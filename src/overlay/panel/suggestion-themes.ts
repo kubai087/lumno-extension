@@ -93,6 +93,7 @@ function createSuggestionThemes(deps: SuggestionThemesDeps) {
     'copilot.microsoft.com': [34, 83, 206],
     'grok.com': [17, 24, 39],
     'chat.qwen.ai': [99, 54, 231],
+    'chat.antafu.com': [114, 94, 216],
     'aistudio.google.com': [66, 133, 244],
     'bing.com': [0, 120, 215],
     'baidu.com': [41, 98, 255],

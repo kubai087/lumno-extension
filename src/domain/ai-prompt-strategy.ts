@@ -377,6 +377,17 @@ const STRATEGIES: Readonly<Record<string, SubmitStrategy>> = Object.freeze({
     buttonWaitAttempts: 24,
     editorWaitAttempts: 48
   }),
+  // 蚂蚁阿福's composer is an antd textarea whose placeholder changes with the
+  // mode tab (深度搜索, 健康问答, ...), so match it by its class instead.
+  afuPrompt: createEnterPromptStrategy([
+    'textarea.ant-input[class*="textArea"]',
+    'textarea.ant-input:not([aria-hidden="true"])'
+  ], {
+    sendButtonSelectors: [
+      'button[class*="sendButton"]'
+    ],
+    editorWaitAttempts: 36
+  }),
   qianwenQuery: {
     urlOnly: true
   }
@@ -394,7 +405,8 @@ const STRATEGY_ALLOWED_ORIGINS: Readonly<Record<string, readonly string[]>> = Ob
   copilotPrompt: Object.freeze(['https://copilot.com']),
   grokPrompt: Object.freeze(['https://grok.com']),
   qwenChatPrompt: Object.freeze(['https://chat.qwen.ai']),
-  aiStudioPrompt: Object.freeze(['https://aistudio.google.com'])
+  aiStudioPrompt: Object.freeze(['https://aistudio.google.com']),
+  afuPrompt: Object.freeze(['https://chat.antafu.com'])
 });
 
 // Own entries only: a name such as "constructor" names no strategy.

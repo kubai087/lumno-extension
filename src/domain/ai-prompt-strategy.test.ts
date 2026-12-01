@@ -14,7 +14,8 @@ describe('AI prompt strategies', () => {
     ['copilotPrompt', 'https://copilot.com'],
     ['grokPrompt', 'https://grok.com'],
     ['qwenChatPrompt', 'https://chat.qwen.ai'],
-    ['aiStudioPrompt', 'https://aistudio.google.com']
+    ['aiStudioPrompt', 'https://aistudio.google.com'],
+    ['afuPrompt', 'https://chat.antafu.com']
   ])('submits %s only on its official HTTPS origin %s', (strategy, origin) => {
     expect(getAllowedStrategyOrigins(strategy)).toEqual([origin]);
     expect(isAllowedStrategyOrigin(strategy, origin)).toBe(true);
