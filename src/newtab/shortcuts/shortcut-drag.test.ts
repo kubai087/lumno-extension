@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createShortcutDrag } from './shortcut-drag';
 import { ShortcutList } from './shortcut-list';
 import { DragSessions } from '../drag-sessions';
@@ -164,5 +164,60 @@ describe('moving a shortcut with the keyboard', () => {
     fixture.tile('b')?.dispatchEvent(new MouseEvent('pointerdown', { bubbles: true, button: 0, clientX: 10, clientY: 10 }));
     expect(fixture.drag.moveShortcutByKeyboard('a', 1)).toBe(false);
     expect(fixture.order()).toEqual(['g1:a', 'g1:b']);
+  });
+});
+
+// A finger that lands on a tile is usually scrolling the page: a touch
+// press only picks the tile up after a hold (touch-drag-hold.ts).
+describe('a touch press on a shortcut', () => {
+  const pointer = (type: string, target: EventTarget | null, pointerType: string, clientY: number) => {
+    target?.dispatchEvent(new PointerEvent(type, { bubbles: true, pointerId: 5, pointerType, button: 0, clientX: 10, clientY }));
+  };
+  const isDragging = (fixture: ReturnType<typeof createFixture>) =>
+    fixture.tile('a')?.parentElement?.getAttribute('data-shortcut-dragging') === 'true';
+
+  // Ending a drag looks for a bookmark folder menu under the pointer.
+  beforeEach(() => {
+    Object.defineProperty(document, 'elementFromPoint', { configurable: true, value: () => null });
+  });
+
+  afterEach(() => {
+    pointer('pointercancel', document, 'touch', 0);
+    vi.useRealTimers();
+    Reflect.deleteProperty(document, 'elementFromPoint');
+  });
+
+  it('scrolls instead of dragging when the finger moves at once', () => {
+    const fixture = createFixture([{ id: 'a', groupId: 'g1' }, { id: 'b', groupId: 'g1' }]);
+
+    pointer('pointerdown', fixture.tile('a'), 'touch', 10);
+    pointer('pointermove', document, 'touch', 60);
+    expect(isDragging(fixture)).toBe(false);
+    // The press is over; the rest of the swipe drags nothing either.
+    pointer('pointermove', document, 'touch', 120);
+    pointer('pointerup', document, 'touch', 120);
+    expect(isDragging(fixture)).toBe(false);
+    expect(fixture.order()).toEqual(['g1:a', 'g1:b']);
+  });
+
+  it('drags once the finger has held still', () => {
+    vi.useFakeTimers();
+    const fixture = createFixture([{ id: 'a', groupId: 'g1' }, { id: 'b', groupId: 'g1' }]);
+
+    pointer('pointerdown', fixture.tile('a'), 'touch', 10);
+    pointer('pointermove', document, 'touch', 14);
+    vi.advanceTimersByTime(350);
+    expect(fixture.tile('a')?.getAttribute('data-touch-drag-ready')).toBe('true');
+    pointer('pointermove', document, 'touch', 60);
+    expect(isDragging(fixture)).toBe(true);
+  });
+
+  it('leaves a mouse drag as it was', () => {
+    const fixture = createFixture([{ id: 'a', groupId: 'g1' }, { id: 'b', groupId: 'g1' }]);
+
+    pointer('pointerdown', fixture.tile('a'), 'mouse', 10);
+    pointer('pointermove', document, 'mouse', 60);
+    expect(isDragging(fixture)).toBe(true);
+    pointer('pointercancel', document, 'mouse', 60);
   });
 });

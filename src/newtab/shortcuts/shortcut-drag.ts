@@ -16,6 +16,7 @@ import { hasBookmarkFolder } from '../cross-surface-drag';
 import type { DragDropTarget, ShortcutStackTarget, SurfaceDragState } from '../cross-surface-drag';
 import * as LumnoNewtabDismissStack from '../dismiss-stack';
 import * as LumnoNewtabDragClickGuard from '../drag-click-guard';
+import * as LumnoNewtabTouchDragHold from '../touch-drag-hold';
 import type { FormatMessage, ShowToast, Translate } from '../newtab-types';
 import type { ShortcutContextMenu } from './shortcut-context-menu';
 import type { PersistShortcuts, ShortcutInsertionSlot } from './shortcut-types';
@@ -209,6 +210,10 @@ function createShortcutDrag(deps: ShortcutDragDeps) {
   function getDragClickGuard() {
     return LumnoNewtabDragClickGuard.getDragClickGuard();
   }
+
+  // A touch press waits for a hold before it drags (touch-drag-hold.ts).
+  // Made now, so its touch listener is in place before the first touch.
+  const touchDragHold = LumnoNewtabTouchDragHold.getTouchDragHold();
 
   const SHORTCUT_DRAG_START_THRESHOLD_PX = 10;
   const SHORTCUT_DROP_ANIMATION_MS = 210;
@@ -475,6 +480,8 @@ function createShortcutDrag(deps: ShortcutDragDeps) {
     state.isDragging = true;
     hideCursorTooltip();
     closeBookmarkCascadeMenu();
+    // A touch long-press may have opened the tile's menu before it moved.
+    closeShortcutContextMenu();
     if (document.body) {
       document.body.setAttribute('data-drag-source', 'shortcut');
     }
@@ -609,6 +616,7 @@ function createShortcutDrag(deps: ShortcutDragDeps) {
       return undefined;
     }
     detachShortcutDragDocumentListeners();
+    touchDragHold.release(state.pointerId);
     if (event && Number.isFinite(event.clientX) && Number.isFinite(event.clientY)) {
       state.pendingPointerX = event.clientX;
       state.pendingPointerY = event.clientY;
@@ -963,6 +971,7 @@ function createShortcutDrag(deps: ShortcutDragDeps) {
       pendingX: Number(event.clientX),
       pendingY: Number(event.clientY)
     };
+    touchDragHold.press(event, header);
     document.addEventListener('pointermove', handleShortcutGroupDragPointerMove, true);
     document.addEventListener('pointerup', handleShortcutGroupDragPointerUp, true);
     document.addEventListener('pointercancel', handleShortcutGroupDragPointerCancel, true);
@@ -1038,6 +1047,12 @@ function createShortcutDrag(deps: ShortcutDragDeps) {
     const pointerX = Number(event.clientX);
     const pointerY = Number(event.clientY);
     if (!state.isDragging) {
+      const touch = touchDragHold.move(event);
+      if (touch === 'release') {
+        finishShortcutGroupDrag(false, null);
+        return;
+      }
+      if (touch === 'wait') return;
       if (Math.hypot(pointerX - state.startX, pointerY - state.startY) < SHORTCUT_GROUP_DRAG_START_THRESHOLD_PX) return;
       startShortcutGroupDrag(state);
     }
@@ -1050,6 +1065,7 @@ function createShortcutDrag(deps: ShortcutDragDeps) {
     const state = shortcutGroupDragState;
     if (!state) return;
     shortcutGroupDragState = null;
+    touchDragHold.release(state.pointerId);
     document.removeEventListener('pointermove', handleShortcutGroupDragPointerMove, true);
     document.removeEventListener('pointerup', handleShortcutGroupDragPointerUp, true);
     document.removeEventListener('pointercancel', handleShortcutGroupDragPointerCancel, true);
@@ -1119,6 +1135,7 @@ function createShortcutDrag(deps: ShortcutDragDeps) {
       isDragging: false,
       hasReordered: false
     });
+    touchDragHold.press(event, tile);
     attachShortcutDragDocumentListeners();
     if (typeof tile.setPointerCapture === 'function') {
       try {
@@ -1138,6 +1155,17 @@ function createShortcutDrag(deps: ShortcutDragDeps) {
     const pointerY = Number(event.clientY);
     if (!Number.isFinite(pointerX) || !Number.isFinite(pointerY)) {
       return;
+    }
+    if (!state.isDragging) {
+      const touch = touchDragHold.move(event);
+      if (touch === 'release') {
+        // The finger is scrolling the page; the press was never a drag.
+        finishShortcutDrag(null, { cancel: true });
+        return;
+      }
+      if (touch === 'wait') {
+        return;
+      }
     }
     const dx = pointerX - state.startX;
     const dy = pointerY - state.startY;

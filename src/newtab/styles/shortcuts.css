@@ -87,9 +87,12 @@ body[data-zen-mode="true"] .x-lumno-feature-hint--update-notice-newtab {
   position: relative;
   z-index: 1;
 }
+/* A finger may scroll the page from a tile; a touch drag starts only after
+   a hold (touch-drag-hold.ts), so the browser keeps panning. */
 .x-nt-shortcut-tile[data-shortcut-draggable="true"] {
   cursor: pointer;
-  touch-action: none;
+  touch-action: manipulation;
+  -webkit-touch-callout: none;
 }
 .x-nt-shortcuts-grid[data-shortcut-dragging="true"],
 .x-nt-shortcuts-grid[data-shortcut-dragging="true"] .x-nt-shortcut-tile {
