@@ -52,6 +52,17 @@ function collectSearchMatches<T extends IntentItem>(
   ));
 }
 
+// A hash that is the page's route ("#/container/1", "#!/inbox") names a
+// different page of a single-page app, so it counts when matching; any other
+// hash only scrolls within the page and is left out. An empty route is none.
+function readRouteHash(hash: string): string {
+  if (!/^#!?\//.test(hash)) {
+    return '';
+  }
+  const route = hash.replace(/\/+$/, '');
+  return route === '#' || route === '#!' ? '' : route;
+}
+
 function buildComparableNavigationUrl(url: unknown): string {
   try {
     const parsed = new URL(String(url || '').trim());
@@ -60,7 +71,7 @@ function buildComparableNavigationUrl(url: unknown): string {
     if ((parsed.protocol === 'http:' && parsed.port === '80') || (parsed.protocol === 'https:' && parsed.port === '443')) {
       parsed.port = '';
     }
-    parsed.hash = '';
+    parsed.hash = readRouteHash(parsed.hash);
     parsed.pathname = parsed.pathname !== '/' ? (parsed.pathname.replace(/\/+$/, '') || '/') : '/';
     return parsed.toString();
   } catch (e) {
@@ -88,7 +99,7 @@ function buildTabMatchUrl(url: unknown, options?: { includeSearch?: boolean } | 
       path = '/';
     }
     const search = settings.includeSearch === false ? '' : (parsed.search || '');
-    return `${authority}${path}${search}`;
+    return `${authority}${path}${search}${readRouteHash(parsed.hash)}`;
   } catch (e) {
     return String(url).trim().toLowerCase();
   }
