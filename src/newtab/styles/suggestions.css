@@ -385,6 +385,12 @@ body[data-glass-style] [data-glass-ink-theme="dark"] .x-nt-suggestion-item[data-
 body[data-glass-style] .x-nt-suggestion-item[data-row-state="active"][data-glass-ink-theme="dark"] .x-nt-suggestion-icon-slot[data-favicon="true"] {
   background-color: #FFFFFF;
 }
+/* Light artwork would vanish into that white backing, so it gets a dark plate instead. */
+body[data-theme="dark"] .x-nt-suggestion-item[data-row-state="active"] .x-nt-suggestion-icon-slot[data-favicon="true"]:has(> .x-nt-suggestion-favicon[data-favicon-tone="light"]),
+body[data-glass-style] [data-glass-ink-theme="dark"] .x-nt-suggestion-item[data-row-state="active"] .x-nt-suggestion-icon-slot[data-favicon="true"]:has(> .x-nt-suggestion-favicon[data-favicon-tone="light"]),
+body[data-glass-style] .x-nt-suggestion-item[data-row-state="active"][data-glass-ink-theme="dark"] .x-nt-suggestion-icon-slot[data-favicon="true"]:has(> .x-nt-suggestion-favicon[data-favicon-tone="light"]) {
+  background-color: #3A3A3C;
+}
 body[data-theme="dark"] .x-nt-suggestion-icon-slot[data-emphasis="true"][data-favicon="false"],
 body[data-glass-style] [data-glass-ink-theme="dark"] .x-nt-suggestion-icon-slot[data-emphasis="true"][data-favicon="false"],
 body[data-glass-style] .x-nt-suggestion-icon-slot[data-emphasis="true"][data-favicon="false"][data-glass-ink-theme="dark"] {

@@ -430,6 +430,11 @@
   background-color: #FFFFFF;
 }
 
+/* Light artwork would vanish into that white backing, so it gets a dark plate instead. */
+:is(#_x_extension_overlay_2024_unique_[data-theme="dark"], #_x_extension_onboarding_overlay_demo_2026_unique_[data-theme="dark"]) .x-ov-suggestion-item[data-row-state="active"] .x-ov-suggestion-icon-slot[data-favicon="true"]:has(> .x-ov-suggestion-favicon[data-favicon-tone="light"]) {
+  background-color: #3A3A3C;
+}
+
 :is(#_x_extension_overlay_2024_unique_, #_x_extension_onboarding_overlay_demo_2026_unique_) .x-ov-suggestion-text {
   all: unset;
   display: flex;
