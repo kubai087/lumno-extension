@@ -3,6 +3,7 @@
 // way back to the last icon that worked after a candidate fails.
 import {
   applyFaviconOpticalShift,
+  applyFaviconTone,
   ensureFaviconStartsLoading,
   setFaviconIntrinsicSize,
   setFaviconLoadState
@@ -211,6 +212,7 @@ class FaviconReveal {
     }
     img.setAttribute('data-favicon-has-appeared', 'true');
     applyFaviconOpticalShift(this.doc, img);
+    applyFaviconTone(this.doc, img);
     if (load.persist) {
       this.persist(img, nextSrc);
     }

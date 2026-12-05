@@ -47,6 +47,15 @@ describe('Highlighted result styles', () => {
     expect(rule(newtab, 'body[data-theme="dark"] .x-nt-suggestion-item[data-row-state="active"] .x-nt-suggestion-icon-slot[data-favicon="true"]')
       .get('background-color')).toBe('#FFFFFF');
   });
+
+  it('gives a highlighted light favicon a dark plate on both surfaces', () => {
+    const lightNewtab = 'body[data-theme="dark"] .x-nt-suggestion-item[data-row-state="active"] ' +
+      '.x-nt-suggestion-icon-slot[data-favicon="true"]:has(> .x-nt-suggestion-favicon[data-favicon-tone="light"])';
+    expect(rule(newtab, lightNewtab).get('background-color')).toBe('#3A3A3C');
+    const lightOverlay = '.x-ov-suggestion-item[data-row-state="active"] ' +
+      '.x-ov-suggestion-icon-slot[data-favicon="true"]:has(> .x-ov-suggestion-favicon[data-favicon-tone="light"])';
+    expect(rule(overlay, `${overlayDark} ${lightOverlay}`).get('background-color')).toBe('#3A3A3C');
+  });
 });
 
 describe.each(SURFACES)('%s highlighted result', (name) => {
