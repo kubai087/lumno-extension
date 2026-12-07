@@ -14,7 +14,7 @@ import { webdavStatus } from '../../domain/settings/sync-state';
 import * as NEWTAB_SHORTCUT_ICON_STORE from './shortcut-icon-store';
 import * as NEWTAB_BOOKMARK_MOVE_HISTORY from '../bookmarks/bookmark-move-history';
 import type { StorageAreaLike, StorageItems } from '../../domain/storage-port';
-import type { ShortcutGroup, ShortcutItem, ShortcutLink, ShortcutNormalizeOptions, ShortcutState, VisibleShortcutItem } from '../../domain/shortcuts/types';
+import type { ShortcutFolderUnavailableReason, ShortcutGroup, ShortcutItem, ShortcutLink, ShortcutNormalizeOptions, ShortcutState, VisibleShortcutItem } from '../../domain/shortcuts/types';
 import type { FolderBindingRuntime } from '../../platform/bookmark-folder-bindings';
 import type { ProviderStorageRuntime } from '../../platform/settings-storage';
 import type { SettingsStore } from '../../platform/settings-store';
@@ -145,11 +145,11 @@ function createShortcutData(deps: ShortcutDataDeps) {
       });
     }
     const visible = shortcutFolderRuntime.visibleItems(shortcutList.items, snapshot.nodeMap);
-    if (snapshot.ready) {
-      lastVisibleFolderIds = new Map(visible
-        .filter(isShortcutFolder)
-        .map((item): [string, string] => [item.id, item.folderId]));
-    }
+    // Until the bookmarks load, every folder would look unavailable.
+    if (!snapshot.ready) return visible.filter((item) => !isShortcutFolder(item) || !item.unavailable);
+    lastVisibleFolderIds = new Map(visible.flatMap((item): Array<[string, string]> => (
+      isShortcutFolder(item) && item.folderId ? [[item.id, item.folderId]] : []
+    )));
     return visible;
   }
 
@@ -332,6 +332,13 @@ function createShortcutData(deps: ShortcutDataDeps) {
   }
 
 
+
+  // Why a folder from another device does not open here.
+  function getUnavailableFolderMessage(reason: ShortcutFolderUnavailableReason): string {
+    return reason === 'device-only'
+      ? t('newtab_shortcuts_folder_device_only', 'This folder is only in the bookmarks of the device that added it.')
+      : t('newtab_shortcuts_folder_not_synced', 'This folder is in another device’s bookmarks and appears here once bookmark sync brings it over.');
+  }
 
   function getShortcutTitle(shortcut: ShortcutItem | VisibleShortcutItem): string {
     if (isShortcutFolder(shortcut)) {
@@ -856,6 +863,7 @@ function createShortcutData(deps: ShortcutDataDeps) {
     getShortcutById,
     getShortcutFolderId,
     getVisibleShortcuts,
+    getUnavailableFolderMessage,
     getShortcutTitle,
     getShortcutIconDataUrl,
     getShortcutStoreOptions,

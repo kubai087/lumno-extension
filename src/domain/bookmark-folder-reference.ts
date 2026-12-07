@@ -168,6 +168,16 @@ function resolveReference(reference: unknown, nodeMap: ReadonlyMap<string, Bookm
   return candidates.length === 1 ? candidates[0] : null;
 }
 
+// The bookmarks bar browser sync carries. Chrome keeps a second bar for the
+// signed-in account beside the device's own one (id 1) when the user has
+// not turned on full sync; folders made on the device's bar stay on it.
+function findSyncedBookmarksBar(nodeMap: ReadonlyMap<string, BookmarkNode>): BookmarkNode | null {
+  const rootNode = getTreeRoot(nodeMap);
+  const rootNodes = rootNode && Array.isArray(rootNode.children) ? rootNode.children : [...nodeMap.values()];
+  return rootNodes.find((node) => isTreeRootId(node.parentId) && !node.url &&
+    getRootType(node) === 'bookmarks-bar' && node.syncing === true) || null;
+}
+
 function createEntryId(): string {
   return `shortcut-folder-${globalThis.crypto.randomUUID()}`;
 }
@@ -189,6 +199,7 @@ export {
   normalizeBindings,
   describe,
   resolveReference,
+  findSyncedBookmarksBar,
   isTreeRootId,
   getTreeRoot,
   getBookmarkRootType,

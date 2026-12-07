@@ -2828,6 +2828,12 @@
   "newtab_shortcuts_folder_missing": {
     "message": "此收藏夹文件夹已不存在。"
   },
+  "newtab_shortcuts_folder_device_only": {
+    "message": "这个文件夹只保存在添加它的设备的书签中。"
+  },
+  "newtab_shortcuts_folder_not_synced": {
+    "message": "这个文件夹在其他设备的书签中，书签同步到本机后会显示。"
+  },
   "newtab_shortcuts_moved_to_bookmarks": {
     "message": "已移到书签"
   },

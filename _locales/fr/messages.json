@@ -2828,6 +2828,12 @@
   "newtab_shortcuts_folder_missing": {
     "message": "Ce dossier de favoris n’existe plus."
   },
+  "newtab_shortcuts_folder_device_only": {
+    "message": "Ce dossier se trouve uniquement dans les favoris de l’appareil où il a été ajouté."
+  },
+  "newtab_shortcuts_folder_not_synced": {
+    "message": "Ce dossier se trouve dans les favoris d’un autre appareil et apparaîtra ici une fois les favoris synchronisés."
+  },
   "newtab_shortcuts_moved_to_bookmarks": {
     "message": "Déplacé vers les favoris"
   },

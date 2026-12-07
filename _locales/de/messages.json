@@ -2828,6 +2828,12 @@
   "newtab_shortcuts_folder_missing": {
     "message": "Dieser Lesezeichenordner ist nicht mehr vorhanden."
   },
+  "newtab_shortcuts_folder_device_only": {
+    "message": "Dieser Ordner ist nur in den Lesezeichen des Geräts gespeichert, auf dem er hinzugefügt wurde."
+  },
+  "newtab_shortcuts_folder_not_synced": {
+    "message": "Dieser Ordner liegt in den Lesezeichen eines anderen Geräts und erscheint hier, sobald die Lesezeichen synchronisiert sind."
+  },
   "newtab_shortcuts_moved_to_bookmarks": {
     "message": "Zu Lesezeichen verschoben"
   },

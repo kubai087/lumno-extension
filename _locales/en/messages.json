@@ -2828,6 +2828,12 @@
   "newtab_shortcuts_folder_missing": {
     "message": "This bookmark folder is no longer available."
   },
+  "newtab_shortcuts_folder_device_only": {
+    "message": "This folder is only in the bookmarks of the device that added it."
+  },
+  "newtab_shortcuts_folder_not_synced": {
+    "message": "This folder is in another device’s bookmarks and appears here once bookmark sync brings it over."
+  },
   "newtab_shortcuts_moved_to_bookmarks": {
     "message": "Moved to bookmarks"
   },

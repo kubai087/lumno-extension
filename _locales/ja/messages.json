@@ -2828,6 +2828,12 @@
   "newtab_shortcuts_folder_missing": {
     "message": "このブックマークフォルダは利用できなくなりました。"
   },
+  "newtab_shortcuts_folder_device_only": {
+    "message": "このフォルダは、追加した端末のブックマークにのみ保存されています。"
+  },
+  "newtab_shortcuts_folder_not_synced": {
+    "message": "このフォルダは別の端末のブックマークにあります。ブックマークがこの端末に同期されると表示されます。"
+  },
   "newtab_shortcuts_moved_to_bookmarks": {
     "message": "ブックマークに移動しました"
   },

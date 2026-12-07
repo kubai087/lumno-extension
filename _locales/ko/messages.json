@@ -2828,6 +2828,12 @@
   "newtab_shortcuts_folder_missing": {
     "message": "이 북마크 폴더는 더 이상 존재하지 않습니다."
   },
+  "newtab_shortcuts_folder_device_only": {
+    "message": "이 폴더는 추가한 기기의 북마크에만 저장되어 있습니다."
+  },
+  "newtab_shortcuts_folder_not_synced": {
+    "message": "이 폴더는 다른 기기의 북마크에 있습니다. 북마크가 이 기기로 동기화되면 표시됩니다."
+  },
   "newtab_shortcuts_moved_to_bookmarks": {
     "message": "북마크로 이동됨"
   },

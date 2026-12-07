@@ -20,7 +20,7 @@ function twin(id: string) {
 }
 
 describe('New Tab shortcut folders', () => {
-  it('hides a folder entry this device cannot open and keeps it in place when the visible shortcuts move', async () => {
+  it('shows a folder entry from another device as unavailable, in place, and keeps it there when the shortcuts move', async () => {
     const folderRef = describeFolder('42', buildNodeMap(folderTree()));
     const page = await openDragPage({
       shortcuts: [
@@ -29,6 +29,30 @@ describe('New Tab shortcut folders', () => {
         { id: 'after', url: 'https://after.example/', title: 'After' }
       ],
       bookmarks: [{ id: '200', title: 'Docs', url: 'https://docs.example/' }]
+    });
+    expect(page.shortcuts()).toEqual(['Before', '灵感', 'After']);
+    const tile = page.tile('灵感');
+    expect(tile.classList.contains('x-nt-shortcut-tile--folder-unavailable')).toBe(true);
+    expect(tile.hasAttribute('data-bookmark-drop-folder-id')).toBe(false);
+    tile.click();
+    expect(page.toast()).toBe('This folder is in another device’s bookmarks and appears here once bookmark sync brings it over.');
+
+    await page.dragTo(page.tile('After'), page.shortcutSlot(0));
+
+    expect(page.shortcuts()).toEqual(['After', 'Before', '灵感']);
+    expect(await storedIds(page)).toEqual(['after', 'before', 'entry-a']);
+  });
+
+  it('hides a folder entry whose folder was removed on this device and keeps it in place when the visible shortcuts move', async () => {
+    const folderRef = describeFolder('42', buildNodeMap(folderTree()));
+    const page = await openDragPage({
+      shortcuts: [
+        { id: 'before', url: 'https://before.example/', title: 'Before' },
+        { id: 'entry-a', type: 'folder', title: '灵感', folderRef },
+        { id: 'after', url: 'https://after.example/', title: 'After' }
+      ],
+      bookmarks: [{ id: '200', title: 'Docs', url: 'https://docs.example/' }],
+      local: { [shortcutFolderBindings.key]: { 'entry-a': { folderId: '42' } } }
     });
     expect(page.shortcuts()).toEqual(['Before', 'After']);
     expect(await storedIds(page)).toEqual(['before', 'entry-a', 'after']);
@@ -55,7 +79,7 @@ describe('New Tab shortcut folders', () => {
   });
 
   describe('with every entry hidden', () => {
-    // Folders that exist on another device only.
+    // Folders this device was bound to and has since removed.
     const elsewhere = (() => {
       const tree = folderTree('unused');
       const bar = barOf(tree);
@@ -66,11 +90,14 @@ describe('New Tab shortcut folders', () => {
       });
       return buildNodeMap(tree);
     })();
-    const unbound = (count: number) => Array.from({ length: count }, (_, index) => ({
+    const removed = (count: number) => Array.from({ length: count }, (_, index) => ({
       id: `hidden-${index}`, type: 'folder', title: `f${index}`, folderRef: describeFolder(`f${index}`, elsewhere)
     }));
+    const bindings = (count: number) => Object.fromEntries(Array.from({ length: count }, (_, index) => (
+      [`hidden-${index}`, { folderId: `f${index}` }]
+    )));
     const sectionVisible = async (count: number) => {
-      await openDragPage({ shortcuts: unbound(count), bookmarks: [] });
+      await openDragPage({ shortcuts: removed(count), bookmarks: [], local: { [shortcutFolderBindings.key]: bindings(count) } });
       return getElement(document, '.x-nt-shortcuts-section').getAttribute('data-visible');
     };
 

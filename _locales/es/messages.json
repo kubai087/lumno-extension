@@ -2828,6 +2828,12 @@
   "newtab_shortcuts_folder_missing": {
     "message": "Esta carpeta de marcadores ya no está disponible."
   },
+  "newtab_shortcuts_folder_device_only": {
+    "message": "Esta carpeta solo está en los marcadores del dispositivo donde se añadió."
+  },
+  "newtab_shortcuts_folder_not_synced": {
+    "message": "Esta carpeta está en los marcadores de otro dispositivo y aparecerá aquí cuando se sincronicen los marcadores."
+  },
   "newtab_shortcuts_moved_to_bookmarks": {
     "message": "Movido a marcadores"
   },

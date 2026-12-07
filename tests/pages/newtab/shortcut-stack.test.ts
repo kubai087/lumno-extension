@@ -50,6 +50,23 @@ describe('stacking shortcuts', () => {
     expect((newtab.bookmarks.find('60')?.children || []).some((node) => node.url === 'https://three.example/')).toBe(true);
   });
 
+  it('puts the new folder on the bar browser sync carries when the bar this page shows stays on this device', async () => {
+    const newtab = await openDragPage({
+      shortcuts: [site('one'), site('two'), site('three')],
+      bookmarks: [{ id: '50', title: 'Existing', url: 'https://existing.example/' }],
+      accountBookmarks: [{ id: '70', title: 'Synced', url: 'https://synced.example/' }]
+    });
+    const box = newtab.tile('Two').getBoundingClientRect();
+    await newtab.drag(newtab.tile('Three'), [[box.left + box.width / 2, box.top + box.height / 2]]);
+    await newtab.advance(200);
+
+    const accountBar = required(newtab.bookmarks.find('9'), 'the account bookmarks bar');
+    const created = required((accountBar.children || []).find((node) => !node.url), 'the stacked folder');
+    expect([created.title, created.index, created.syncing]).toEqual(['New folder', 1, true]);
+    expect((required(newtab.bookmarks.find('1'), 'the bookmarks bar').children || []).some((node) => !node.url)).toBe(false);
+    expect(newtab.shortcuts()).toEqual(['One', 'New folder']);
+  });
+
   it('stacks two sites into a new folder at the end of the bookmarks bar, in the target\'s place', async () => {
     const newtab = await openNewtab();
     await newtab.drop('Three', 'Two');

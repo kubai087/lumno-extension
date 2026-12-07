@@ -30,6 +30,7 @@ function createShortcutData(shortcutList: ShortcutList): ShortcutData {
     getShortcutById: vi.fn(),
     getShortcutFolderId: vi.fn(),
     getVisibleShortcuts: () => [],
+    getUnavailableFolderMessage: vi.fn(),
     getShortcutTitle: vi.fn(),
     getShortcutIconDataUrl: vi.fn(),
     getShortcutStoreOptions: () => ({}),

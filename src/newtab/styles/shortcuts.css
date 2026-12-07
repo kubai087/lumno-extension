@@ -123,6 +123,11 @@ body[data-drag-source="shortcut"] .x-nt-shortcuts-section {
   opacity: 0;
   pointer-events: none;
 }
+/* A folder from another device that this device does not have. */
+.x-nt-shortcut-tile--folder-unavailable .x-nt-shortcut-icon--folder svg {
+  opacity: 0.4;
+  filter: grayscale(1);
+}
 .x-nt-shortcut-tile--add {
   color: var(--x-nt-text, #111827);
 }

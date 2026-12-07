@@ -2828,6 +2828,12 @@
   "newtab_shortcuts_folder_missing": {
     "message": "Esta pasta de favoritos não está mais disponível."
   },
+  "newtab_shortcuts_folder_device_only": {
+    "message": "Esta pasta está apenas nos favoritos do dispositivo em que foi adicionada."
+  },
+  "newtab_shortcuts_folder_not_synced": {
+    "message": "Esta pasta está nos favoritos de outro dispositivo e aparecerá aqui quando os favoritos forem sincronizados."
+  },
   "newtab_shortcuts_moved_to_bookmarks": {
     "message": "Movido para os favoritos"
   },

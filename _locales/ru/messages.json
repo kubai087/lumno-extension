@@ -2828,6 +2828,12 @@
   "newtab_shortcuts_folder_missing": {
     "message": "Эта папка закладок больше не существует."
   },
+  "newtab_shortcuts_folder_device_only": {
+    "message": "Эта папка есть только в закладках устройства, на котором её добавили."
+  },
+  "newtab_shortcuts_folder_not_synced": {
+    "message": "Эта папка находится в закладках другого устройства и появится здесь после синхронизации закладок."
+  },
   "newtab_shortcuts_moved_to_bookmarks": {
     "message": "Перемещено в закладки"
   },
