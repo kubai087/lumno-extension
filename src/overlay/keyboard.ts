@@ -244,7 +244,11 @@ class OverlayKeyRouter {
     if (event.type !== 'keypress' && config.handleNumberShortcut(event)) {
       return true;
     }
-    if (event.type === 'keydown' && searchInputActive && config.getSuggestionNavigationKey(event)) {
+    // Enter, with or without a modifier, opens the result here and only
+    // here: let through, a modified Enter also reached the input's own
+    // listener and the document one, and opened twice (#161).
+    if (event.type === 'keydown' && searchInputActive &&
+        (event.key === 'Enter' || config.getSuggestionNavigationKey(event))) {
       config.handleInputKeydown(event);
       return true;
     }

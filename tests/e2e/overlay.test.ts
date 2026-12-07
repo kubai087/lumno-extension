@@ -177,6 +177,26 @@ describe('search overlay', () => {
     expect(await tabCount()).toBe(before + 2);
   });
 
+  // Issue #161: Ctrl/Command+Enter opened the result in two background tabs.
+  flow('opens a result once in the background with Ctrl or Command+Enter', async ({ browser, fixtures }) => {
+    const web = await browser.openPage(fixtures.url('/page.html'));
+    const countTabs = (url: string) => browser.worker.evaluate(
+      `chrome.tabs.query({}).then((tabs) => tabs.filter((tab) => (tab.pendingUrl || tab.url) === ${JSON.stringify(url)}).length)`);
+    for (const modifier of ['Control', 'Meta'] as const) {
+      const target = fixtures.url(`/target.html?${modifier}`);
+      await focusTab(browser, web);
+      await openOverlay(browser, web);
+      await web.type(target);
+      await delay(800);
+      await web.press('Enter', { modifiers: [modifier] });
+      await browser.worker.waitFor(`chrome.tabs.query({}).then((tabs) => tabs.some((tab) => (tab.pendingUrl || tab.url) === ${JSON.stringify(target)}))`,
+        { message: `${modifier}+Enter did not open the result in a background tab` });
+      await delay(600);
+      expect(await countTabs(target), `${modifier}+Enter opened the result more than once`).toBe(1);
+      await web.press('Escape');
+    }
+  });
+
   // The onboarding page's demo overlay is the overlay the worker injects
   // into web pages: the search shortcut on the onboarding page imports it
   // there and opens it.
