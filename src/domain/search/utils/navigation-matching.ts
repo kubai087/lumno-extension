@@ -2,7 +2,7 @@
 // URLs, direct navigation matches and promoting a strong navigation match.
 import type { BlacklistRule } from '../../blacklist-utils';
 import type { SuggestionLike } from '../types';
-import { normalizeHost } from './direct-navigation';
+import { normalizeHost, readRouteHash } from './direct-navigation';
 import { matchesSearchQueryText } from './query-intent';
 import type { IntentItem, QueryTextContext } from './query-intent';
 import { findSearchLiteral, normalizeSearchText, splitSearchTerms } from './text-normalize';
@@ -50,17 +50,6 @@ function collectSearchMatches<T extends IntentItem>(
     matchesSearchQueryText(item, context, settings) &&
     !isUrlBlocked(item && item.url, searchBlacklistItems)
   ));
-}
-
-// A hash that is the page's route ("#/container/1", "#!/inbox") names a
-// different page of a single-page app, so it counts when matching; any other
-// hash only scrolls within the page and is left out. An empty route is none.
-function readRouteHash(hash: string): string {
-  if (!/^#!?\//.test(hash)) {
-    return '';
-  }
-  const route = hash.replace(/\/+$/, '');
-  return route === '#' || route === '#!' ? '' : route;
 }
 
 function buildComparableNavigationUrl(url: unknown): string {

@@ -10,6 +10,7 @@ import type {
   SuggestionActionTagModel
 } from './types';
 import type { SearchActionModelOptions } from '../../../../domain/search/suggestion-action-model';
+import { readRouteHash } from '../../../../domain/search/utils/direct-navigation';
 
 export function getSuggestionUrlLineText(
   options: NormalizedOptions,
@@ -39,7 +40,13 @@ export function getSuggestionUrlLineText(
     const displayPath = pathname === '/'
       ? ''
       : (pathname.replace(/\/+$/, '') || '');
-    return `${host}${displayPath}`;
+    let route = readRouteHash(parsed.hash);
+    try {
+      route = decodeURI(route);
+    } catch {
+      // Keep an encoded route when it cannot be decoded safely.
+    }
+    return `${host}${route ? `${displayPath}/${route}` : displayPath}`;
   } catch {
     return options.getUrlDisplay(rawUrl);
   }

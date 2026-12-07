@@ -72,6 +72,18 @@ function normalizeHost(hostname: unknown): string {
   return String(hostname || '').toLowerCase().replace(/^www\./, '');
 }
 
+// A hash that is the page's route ("#/container/1", "#!/inbox") names a
+// different page of a single-page app, so it counts when matching,
+// deduplicating and showing an address; any other hash only scrolls within
+// the page and is left out. An empty route is none.
+function readRouteHash(hash: string): string {
+  if (!/^#!?\//.test(hash)) {
+    return '';
+  }
+  const route = hash.replace(/\/+$/, '');
+  return route === '#' || route === '#!' ? '' : route;
+}
+
 // Host identity for favicons, page themes and site-search providers, as the
 // background and New Tab compute it: my.feishu.cn is Feishu's account portal
 // and shares feishu.cn's identity. Search ranking, dedup and saved selection
@@ -324,5 +336,6 @@ export {
   isUrlLikeSearchQuery,
   normalizeHost,
   normalizeHostIdentity,
+  readRouteHash,
   sanitizeDisplayText
 };
