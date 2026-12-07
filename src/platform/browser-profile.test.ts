@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { canOpenBrowserPages, getBrowserInternalProfile, getBrowserInternalScheme } from './browser-profile';
+import { canOpenBrowserPages, getBrowserInternalProfile, getBrowserInternalScheme, getVendorApiBrowserName } from './browser-profile';
 
 describe('browser internal pages', () => {
   it('names the internal scheme of each Chromium browser from its user agent', () => {
@@ -35,6 +35,21 @@ describe('browser internal pages', () => {
       userAgent,
       userAgentData: { brands: [{ brand: 'Comet' }, { brand: 'Chromium' }] }
     })).toEqual({ scheme: 'chrome://', name: 'Comet' });
+  });
+
+  it('names Aside by its own extension APIs, though its client hints say only Chromium', () => {
+    // What Aside 2.0 (Chromium 159) reports.
+    const navigatorLike = {
+      userAgent: 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36',
+      userAgentData: { brands: [{ brand: 'Chromium' }, { brand: 'Not/A)Brand' }] }
+    };
+
+    expect(getBrowserInternalProfile(navigatorLike, { runtime: {}, asideOmnibox: {}, asideAccount: {} }))
+      .toEqual({ scheme: 'chrome://', name: 'Aside' });
+    // A content script's chrome has none of them.
+    expect(getBrowserInternalProfile(navigatorLike, { runtime: {}, storage: {} }))
+      .toEqual({ scheme: 'chrome://', name: 'Chromium' });
+    expect(getVendorApiBrowserName({ asideness: {} })).toBe('');
   });
 
   it('names Edge from its user agent without client hints', () => {

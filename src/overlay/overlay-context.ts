@@ -25,6 +25,8 @@ interface OverlayOpenOptions {
   loadingSessionTracked: boolean;
   // The input to put back after the page loaded under the overlay.
   loadingSession: OverlayLoadingSession | null;
+  // The browser's name from the worker; '' when it sent none.
+  browserName: string;
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -90,7 +92,8 @@ function readOverlayOpenOptions(value: unknown, now: number): OverlayOpenOptions
     siteSearchProviders,
     ensureOpen: context.ensureOpen === true,
     loadingSessionTracked: context.loadingSessionTracked === true,
-    loadingSession: readLoadingSession(context.loadingSession)
+    loadingSession: readLoadingSession(context.loadingSession),
+    browserName: typeof context.browserName === 'string' ? context.browserName.trim().slice(0, 64) : ''
   };
 }
 

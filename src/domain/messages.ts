@@ -432,6 +432,9 @@ interface OverlayOpenContext {
   loadingSessionTracked: boolean;
   // The input to restore after the page loaded under the overlay.
   loadingSession: OverlayLoadingSession | null;
+  // The browser's name as the worker knows it; the page may not see what
+  // tells it (see browser-profile.ts).
+  browserName: string;
 }
 
 interface TabSwitcherThumbnailUpdate {
