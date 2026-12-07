@@ -4,7 +4,8 @@ import { parsePageCss, parseStylesheet, type CssRule, type ParsedCss } from '../
 import { SURFACES, openSearchSurface, type SurfaceMessage } from './surfaces';
 
 // How the highlighted search result looks: a background, not an outline or
-// shadow, with a white tile behind a dark-theme favicon; and on the live
+// shadow, with a white tile behind a dark-theme favicon unless it is drawn
+// in light ink; and on the live
 // surfaces, the row state the styles key off.
 
 function rule(css: ParsedCss, selector: string): CssRule {
@@ -46,6 +47,13 @@ describe('Highlighted result styles', () => {
     expect(rule(overlay, `${overlayDark} ${tile}`).get('background-color')).toBe('#FFFFFF');
     expect(rule(newtab, 'body[data-theme="dark"] .x-nt-suggestion-item[data-row-state="active"] .x-nt-suggestion-icon-slot[data-favicon="true"]')
       .get('background-color')).toBe('#FFFFFF');
+  });
+
+  it('leaves a light-ink favicon off that white tile, so a white logo stays visible (#159)', () => {
+    const tile = '.x-ov-suggestion-item[data-row-state="active"] .x-ov-suggestion-icon-slot[data-favicon="true"]:has(> [data-favicon-ink="light"])';
+    expect(rule(overlay, `${overlayDark} ${tile}`).get('background-color')).toBe('transparent');
+    expect(rule(newtab, 'body[data-theme="dark"] .x-nt-suggestion-item[data-row-state="active"] .x-nt-suggestion-icon-slot[data-favicon="true"]:has(> [data-favicon-ink="light"])')
+      .get('background-color')).toBe('transparent');
   });
 });
 
