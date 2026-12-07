@@ -410,6 +410,48 @@ check('many shortcuts stay clickable above the dock', { width: 1440, height: 900
   return problems;
 });
 
+// Issue #156: with recent sites and bookmarks off there is no dock, and the
+// page itself does not scroll, so grouped shortcuts taller than the window
+// scroll inside their section, above the bottom of the window.
+check('grouped shortcuts scroll inside the window without the dock', { width: 935, height: 868 }, async (page) => {
+  const groups = [['g0', 'A', 10], ['g1', 'B', 10], ['g2', 'C', 9], ['g3', 'D', 6], ['g4', 'E', 10], ['g5', 'F', 10]];
+  const settings = {
+    _x_extension_recent_count_2024_unique_: 0,
+    _x_extension_bookmark_count_2024_unique_: 0,
+    _x_extension_newtab_wordmark_visible_2026_unique_: 'time'
+  };
+  const read = () => page.evaluate(`(() => {
+    const section = document.querySelector('.x-nt-shortcuts-section');
+    const r = section.getBoundingClientRect();
+    return { bottom: r.bottom, scrollTop: section.scrollTop,
+      scrollable: section.getAttribute('data-shortcuts-scrollable') === 'true' };
+  })()`);
+  try {
+    await page.seed(groups.map(([id, title]) => ({ id, title })),
+      groups.flatMap(([id, , count]) => Array.from({ length: count }, (_, index) => link(`${id}x${index}`, id))), settings);
+    const problems = [];
+    for (let pass = 0; pass < 3; pass += 1) {
+      if (pass) {
+        await page.evaluate(`window.dispatchEvent(new Event('resize'))`);
+        await page.settle(500);
+      }
+      const state = await read();
+      if (!state.scrollable) problems.push({ key: `pass ${pass}: section not scrollable`, dx: 0, dy: 0 });
+      if (state.bottom > 868) problems.push({ key: `pass ${pass}: section ends below the window`, dx: 0, dy: state.bottom - 868 });
+    }
+    const area = await page.rect('.x-nt-shortcuts-section');
+    await page.mouse('mouseMoved', area.x, area.y, { button: 'none' });
+    for (let index = 0; index < 4; index += 1) {
+      await page.send('Input.dispatchMouseEvent', { type: 'mouseWheel', x: area.x, y: area.y, deltaX: 0, deltaY: 120 });
+      await page.settle(120);
+    }
+    if (!((await read()).scrollTop > 0)) problems.push({ key: 'the wheel did not scroll the shortcuts', dx: 0, dy: 0 });
+    return problems;
+  } finally {
+    await page.evaluate(`chrome.storage.sync.remove(${JSON.stringify(Object.keys(settings))})`);
+  }
+});
+
 // A row of shortcuts under the clock, over a dock full of bookmarks: the
 // shortcut area is already below its minimum height, so the dock stops above
 // it instead of letting its scroller's top padding take the tiles' clicks.
