@@ -145,6 +145,7 @@ function WallpaperPanel(props: WallpaperPanelProps) {
 export interface WallpaperViewController {
   button: HTMLButtonElement;
   closeOpenSelect(options?: { restoreFocus?: boolean }): boolean;
+  closeDynamicPreview(): boolean;
   containsSelectMenuTarget(target: Node | null): boolean;
   control: HTMLDivElement;
   destroy(): void;
@@ -242,6 +243,13 @@ export function createWallpaperViewController(
       if (options?.restoreFocus) {
         getSelectTrigger(getWallpaperPanelRef(control, SELECT_HOST_REFS[openId]))?.focus();
       }
+      return true;
+    },
+    closeDynamicPreview() {
+      const popover = control.querySelector<HTMLElement>('[data-wallpaper-ref="dynamicPreviewPopover"]:popover-open');
+      const close = popover && getWallpaperPanelRefTag(popover, 'dynamicPreviewClose', 'button');
+      if (!close) return false;
+      close.click();
       return true;
     },
     // The menus are portaled to the body but still belong to the panel.

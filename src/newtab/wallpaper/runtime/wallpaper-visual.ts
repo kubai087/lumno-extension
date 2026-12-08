@@ -15,6 +15,10 @@ import { afterNextPaint, waitForDocumentLoad } from './motion';
 import { WALLPAPER_FILTER_TRANSITION_MS, WALLPAPER_VISUAL_TRANSITION_MS } from '../../dom/wallpaper-transition-layer';
 import { createEventBus } from '../../../shared/state/events';
 import type { WallpaperEffects } from '../../dom/wallpaper-effects';
+import { getDynamicWallpaper } from '../dynamic-wallpapers';
+import { applyDynamicWallpaperMotion } from '../dynamic-wallpaper-motion';
+import type { DynamicWallpaper } from '../dynamic-wallpapers';
+import type { DynamicWallpaperClock } from './dynamic-wallpaper-clock';
 
 interface WallpaperVisualDeps extends
   Pick<WallpaperSources, 'isNetworkWallpaperImageUrl' | 'getDisplayedWallpaperImageUrl' | 'getWallpaperSample'> {
@@ -29,6 +33,8 @@ interface WallpaperVisualDeps extends
   overlay: Pick<WallpaperOverlay, 'getResolvedMode' | 'getOpacityForCurrentMode'>;
   panelView: WallpaperPanelView;
   wallpaperEffects: Pick<WallpaperEffects, 'refresh'>;
+  dynamicClock: DynamicWallpaperClock;
+  getDynamicPreview(): DynamicWallpaper | null;
 }
 
 interface WallpaperVisualEvents {
@@ -39,6 +45,8 @@ interface WallpaperVisualEvents {
 function createWallpaperVisual(deps: WallpaperVisualDeps) {
   const {
     wallpaperEffects,
+    dynamicClock,
+    getDynamicPreview,
     panelView,
     overlay,
     document,
@@ -99,9 +107,9 @@ function createWallpaperVisual(deps: WallpaperVisualDeps) {
     return targets;
   }
 
-  function refreshWallpaperEffects(): Promise<void> {
+  function refreshWallpaperEffects(animate: boolean): Promise<void> {
     if (wallpaperEffects) {
-      return wallpaperEffects.refresh();
+      return wallpaperEffects.refresh(animate ? undefined : { immediate: true, animate: false });
     }
     return Promise.resolve();
   }
@@ -287,20 +295,78 @@ function createWallpaperVisual(deps: WallpaperVisualDeps) {
 
   // Network images start after the page has loaded, so they never hold the tab's spinner.
   let visualSeq = 0;
-  let appliedVisual = { url: '', active: false };
+  let appliedVisual = { url: '', id: '' };
+  let appliedWallpaper: WallpaperItem | null = null;
+  let paintedDynamic: DynamicWallpaper | null = null;
+  let dynamicSampleUrl = '';
+
+  function refreshDynamicVisual(): void {
+    if (!paintedDynamic) return;
+    const frame = dynamicClock.getFrame();
+    if (!frame || frame.sampleUrl === dynamicSampleUrl) return;
+    dynamicSampleUrl = frame.sampleUrl;
+    const root = document.documentElement;
+    root.style.setProperty('--x-nt-wallpaper-image', frame.background);
+    applyDynamicWallpaperMotion(root, frame.motion);
+    wallpaperEffectPreload?.updateSource(paintedDynamic, frame.sampleUrl, null);
+    scheduleWallpaperVisualRefresh(visualSeq, false);
+  }
+
+  dynamicClock.store.subscribe(refreshDynamicVisual);
 
   function applyWallpaperVisualState(wallpaper: WallpaperItem | null | undefined): string {
-    const target = document.documentElement;
     const imageUrl = wallpaper ? getDisplayedWallpaperImageUrl(wallpaper) : '';
+    appliedWallpaper = wallpaper || null;
+    appliedVisual = { url: imageUrl, id: wallpaper?.id || '' };
+    paintWallpaper();
+    return imageUrl;
+  }
+
+  function refreshDynamicPreview(): void {
+    if (!getDynamicPreview()) dynamicClock.setPreviewMinute(null);
+    paintWallpaper();
+    scheduleWallpaperVisualRefresh(visualSeq, false);
+  }
+
+  async function waitForDynamicWallpaperReady(): Promise<void> {
+    const frame = dynamicClock.getFrame();
+    if (!frame?.waitForDecode) return;
+    const preload = readBootValue('wallpaperPreload');
+    if (preload?.initialImageUrl === frame.sampleUrl && preload.visualReady) {
+      await preload.visualReady;
+      return;
+    }
+    await waitForWallpaperImageReady(frame.sampleUrl);
+  }
+
+  function paintWallpaper(): void {
+    const target = document.documentElement;
+    const preview = getDynamicPreview();
+    const wallpaper = preview || appliedWallpaper;
+    const imageUrl = preview ? '' : appliedVisual.url;
     const wallpaperPreload = readBootValue('wallpaperPreload');
     if (wallpaperPreload && typeof wallpaperPreload === 'object') {
       // A copy the preload is still reading must not paint over the runtime's choice.
       wallpaperPreload.runtimeApplied = true;
     }
-    appliedVisual = { url: imageUrl, active: Boolean(wallpaper) };
+    const scene = getDynamicWallpaper(wallpaper?.id);
+    if (scene !== paintedDynamic) {
+      const hadDynamic = Boolean(paintedDynamic);
+      paintedDynamic = null;
+      dynamicClock.setWallpaper(scene);
+      paintedDynamic = scene;
+      if (scene && !hadDynamic) window.addEventListener('resize', refreshDynamicVisual);
+      else if (!scene) window.removeEventListener('resize', refreshDynamicVisual);
+    }
+    const frame = dynamicClock.getFrame();
+    dynamicSampleUrl = frame?.sampleUrl || '';
+    if (frame && !preview) {
+      getCssSafeWallpaperUrl('');
+    }
     if (target) {
+      applyDynamicWallpaperMotion(target, frame?.motion);
       target.style.setProperty('--x-nt-wallpaper-image',
-        imageUrl ? getCssUrlValue(getCssSafeWallpaperUrl(imageUrl)) : 'none');
+        frame?.background || (imageUrl ? getCssUrlValue(getCssSafeWallpaperUrl(imageUrl)) : 'none'));
       target.style.setProperty('--x-nt-wallpaper-size', 'cover');
       target.style.setProperty('--x-nt-wallpaper-position', 'center center');
       target.setAttribute('data-wallpaper-active', wallpaper ? 'true' : 'false');
@@ -309,17 +375,16 @@ function createWallpaperVisual(deps: WallpaperVisualDeps) {
       document.body.setAttribute('data-wallpaper-active', wallpaper ? 'true' : 'false');
     }
     if (wallpaperEffectPreload && typeof wallpaperEffectPreload.updateSource === 'function') {
-      wallpaperEffectPreload.updateSource(wallpaper, imageUrl, wallpaper ? getWallpaperSample(wallpaper) : null);
+      wallpaperEffectPreload.updateSource(wallpaper, dynamicSampleUrl || imageUrl, wallpaper ? getWallpaperSample(wallpaper) : null);
     }
-    return imageUrl;
   }
 
-  function runWallpaperVisualRefresh(seq: number): void {
+  function runWallpaperVisualRefresh(seq: number, animate: boolean): void {
     if (seq !== visualSeq) {
       return;
     }
     events.emit('settled', null);
-    void refreshWallpaperEffects();
+    void refreshWallpaperEffects(animate);
   }
 
   // Starts showing another wallpaper; returns its token. A change started
@@ -333,19 +398,19 @@ function createWallpaperVisual(deps: WallpaperVisualDeps) {
     return seq === visualSeq;
   }
 
-  // The image on screen, and whether a wallpaper shows at all.
-  function getAppliedVisual(): { url: string; active: boolean } {
+  // The selected wallpaper, even while a temporary preview covers it.
+  function getAppliedVisual(): { url: string; id: string } {
     return appliedVisual;
   }
 
-  function scheduleWallpaperVisualRefresh(seq: number): void {
+  function scheduleWallpaperVisualRefresh(seq: number, animate = true): void {
     if (wallpaperVisualRefreshTimer) {
       window.clearTimeout(wallpaperVisualRefreshTimer);
       wallpaperVisualRefreshTimer = 0;
     }
     wallpaperVisualRefreshTimer = window.setTimeout(() => {
       wallpaperVisualRefreshTimer = 0;
-      afterNextPaint(window, () => runWallpaperVisualRefresh(seq));
+      afterNextPaint(window, () => runWallpaperVisualRefresh(seq, animate));
     }, WALLPAPER_VISUAL_REFRESH_DELAY_MS);
   }
 
@@ -357,6 +422,8 @@ function createWallpaperVisual(deps: WallpaperVisualDeps) {
     takePreloadedDecodedImage,
     waitForWallpaperImageReady,
     applyWallpaperVisualState,
+    refreshDynamicPreview,
+    waitForDynamicWallpaperReady,
     beginVisualChange,
     isLatestVisualChange,
     getAppliedVisual,

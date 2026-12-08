@@ -300,12 +300,23 @@ class ContextSettingsStore implements SettingsStore {
     }
     const target = this.areas.areaFor(area);
     if (!target) return;
-    if (area === 'preferences') await this.areas.preferences().ready;
+    const provider = area === 'preferences' ? this.areas.preferences() : null;
+    if (provider) {
+      await provider.ready;
+      if (!provider.isModeKnown()) {
+        this.values.markUnread(list);
+        return;
+      }
+    }
     const keys = list.map((setting) => setting.key);
     let items: unknown;
     try {
       const preloaded = this.takePreloadedRead ? await this.takePreloadedRead(target, keys) : null;
-      items = preloaded || await callStorage(this.areas.chromeApi, (done) => target.get(keys, done));
+      // The provider reports asynchronous errors through its promise. Its
+      // callback form can otherwise look like a successful read of empty storage.
+      items = preloaded || (provider
+        ? await provider.area.get(keys)
+        : await callStorage(this.areas.chromeApi, (done) => target.get(keys, done)));
     } catch (_error) {
       // An area that cannot be read leaves its settings at their defaults.
       this.values.markUnread(list);

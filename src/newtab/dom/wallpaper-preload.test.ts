@@ -36,6 +36,13 @@ afterEach(() => {
 const shownImage = () => root.style.getPropertyValue('--x-nt-wallpaper-image');
 
 describe('the wallpaper preload', () => {
+  it.each(['tidal-shore', 'window-light', 'sandbar', 'shallow-pool'])('preloads the bundled fallback for a retired %s choice', async (id) => {
+    cacheWallpaperPreload(lightPreloadCache({ id }, { sameForModes: true }));
+    await runWallpaperPreload();
+    expect(shownImage()).toContain('lumno-newtab-monet-coastal-white.webp');
+    expect(root.hasAttribute('data-wallpaper-motion-scene')).toBe(false);
+  });
+
   // Nothing is cached before a profile's first New Tab: the theme then follows
   // the system, and the first frame paints a dark system's base, not white.
   it('paints the system scheme\'s base with nothing cached', async () => {

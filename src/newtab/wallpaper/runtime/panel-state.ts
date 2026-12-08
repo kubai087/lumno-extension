@@ -54,6 +54,9 @@ import { createViewStore } from '../../../shared/react/view-store';
 import type { Store } from '../../../shared/state/store';
 import type { WallpaperPanelView } from './panel-view';
 import { getAppearanceModeLabels } from './appearance-labels';
+import { DYNAMIC_WALLPAPERS, MINUTES_PER_DAY } from '../dynamic-wallpapers';
+import type { DynamicWallpaper } from '../dynamic-wallpapers';
+import type { DynamicWallpaperClock } from './dynamic-wallpaper-clock';
 import { isLinkWallpaperId } from './wallpaper-library';
 import { NEWTAB_SHORTCUT_GRID_SETTINGS } from '../../../domain/settings/newtab-shortcuts';
 import { newtabGlassAdaptive, newtabGlassStyle, newtabInputAutoFocusEnabled, newtabLiquidGlassTintDark, newtabLiquidGlassTintLight, newtabSearchWidth, newtabWidthMode } from '../../../domain/settings/newtab-page';
@@ -125,8 +128,18 @@ interface PanelStateDeps extends
   effectPrefsStore: WallpaperEffectPrefsRuntime['store'];
   faviconStore: FaviconChooser['store'];
   imageCopyEvents: WallpaperImageCopies['events'];
+  dynamicClock: Pick<DynamicWallpaperClock, 'store'>;
 }
 
+const dynamicThumbnails = new Map<string, string>();
+
+function getDynamicThumbnail(wallpaper: DynamicWallpaper): string {
+  const cached = dynamicThumbnails.get(wallpaper.id);
+  if (cached) return cached;
+  const url = wallpaper.frame(wallpaper.thumbnailMinute, 240, 135).sampleUrl;
+  dynamicThumbnails.set(wallpaper.id, url);
+  return url;
+}
 const WALLPAPER_APPEARANCE_MODES: readonly AppearanceMode[] = ['system', 'light', 'dark'];
 const THEME_SCOPES: readonly ThemeScope[] = ['global', 'home'];
 
@@ -151,6 +164,7 @@ function readTileThumbnailRecord(value: unknown): TileThumbnailRecord | null {
 function createPanelState(deps: PanelStateDeps) {
   const {
     imageCopyEvents,
+    dynamicClock,
     faviconStore,
     effectPrefsStore,
     panelView,
@@ -892,7 +906,9 @@ function createPanelState(deps: PanelStateDeps) {
     const selectedId = getWallpaperSelectionIdForUi();
     const selectedTileId = getWallpaperTileSelectionId(selectedId);
     const split = Boolean(choice.state.prefs && choice.state.prefs.sameForModes === false);
+    const activeTab = split && panelUi.state.tab === 'dynamic' ? 'built-in' : panelUi.state.tab;
     const builtInLabel = t('newtab_wallpaper_builtin_section', 'Built-in');
+    const dynamicLabel = t('newtab_wallpaper_dynamic_section', 'Dynamic');
     const localLabel = t('newtab_wallpaper_local_section', 'Local');
     const curatedLabel = t('newtab_wallpaper_curated_section', 'Curated');
     const sourceLabel = t('newtab_wallpaper_source_title', 'Source');
@@ -900,40 +916,39 @@ function createPanelState(deps: PanelStateDeps) {
       title: t('newtab_wallpaper_title', 'Wallpaper'),
       enabled,
       toggle: buildPanelToggle(enabled, t('newtab_wallpaper_toggle_label', 'Toggle wallpaper')),
-      activeTab: panelUi.state.tab,
-      modeSync: {
-        title: t('newtab_wallpaper_mode_sync_title', 'Match light and dark mode'),
-        toggle: buildPanelToggle(
-          !split,
-          t('newtab_wallpaper_mode_sync_toggle_label', 'Use the same wallpaper for light and dark mode')
-        )
-      },
+      activeTab,
       mode: {
-        visible: split,
         label: t('newtab_wallpaper_mode_row_title', 'Mode'),
         tabs: {
-          active: normalizeWallpaperMode(choice.state.editMode),
+          active: split ? normalizeWallpaperMode(choice.state.editMode) : 'shared',
           label: t('newtab_wallpaper_mode_tabs_label', 'Wallpaper color mode'),
-          options: NEWTAB_WALLPAPER_MODES.map((mode) => ({
-            value: mode,
-            label: mode === NEWTAB_WALLPAPER_MODE_DARK
-              ? t('newtab_wallpaper_dark_mode_tab', 'Dark')
-              : t('newtab_wallpaper_light_mode_tab', 'Light'),
-            ariaLabel: formatMessage(
-              'newtab_wallpaper_mode_select_label',
-              'Edit {mode} wallpaper',
-              { mode: getWallpaperModeLabel(mode) }
-            )
-          }))
+          options: [
+            {
+              value: 'shared',
+              label: t('newtab_wallpaper_mode_shared_tab', 'Shared'),
+              ariaLabel: t('newtab_wallpaper_mode_sync_toggle_label', 'Use the same wallpaper for light and dark mode')
+            },
+            ...NEWTAB_WALLPAPER_MODES.map((mode) => ({
+              value: mode,
+              label: mode === NEWTAB_WALLPAPER_MODE_DARK
+                ? t('newtab_wallpaper_dark_mode_tab', 'Dark')
+                : t('newtab_wallpaper_light_mode_tab', 'Light'),
+              ariaLabel: formatMessage(
+                'newtab_wallpaper_mode_select_label',
+                'Edit {mode} wallpaper',
+                { mode: getWallpaperModeLabel(mode) }
+              )
+            }))
+          ]
         }
       },
       source: {
-        label: sourceLabel,
         tabs: {
-          active: panelUi.state.tab,
+          active: activeTab,
           label: sourceLabel,
           options: withAriaLabels<WallpaperSourceTab>([
             { value: 'built-in', label: builtInLabel },
+            ...(!split ? [{ value: 'dynamic' as const, label: dynamicLabel }] : []),
             { value: 'local', label: localLabel },
             { value: 'bing', label: 'Bing' },
             { value: 'curated', label: curatedLabel }
@@ -942,10 +957,40 @@ function createPanelState(deps: PanelStateDeps) {
       },
       builtIn: {
         label: builtInLabel,
-        tiles: NEWTAB_WALLPAPER_OPTIONS.map((item) => Object.assign(
-          buildWallpaperTileState(item, selectedTileId),
-          { path: getWallpaperLocalPath(item) }
-        ))
+        tiles: NEWTAB_WALLPAPER_OPTIONS.map((item) => ({
+          ...buildWallpaperTileState(item, selectedTileId),
+          path: getWallpaperLocalPath(item)
+        }))
+      },
+      dynamic: split ? null : {
+        label: dynamicLabel,
+        tiles: DYNAMIC_WALLPAPERS.map((wallpaper) => {
+          const name = getWallpaperDisplayName(wallpaper);
+          return {
+            id: wallpaper.id,
+            name,
+            label: getWallpaperSelectLabel(name),
+            selected: wallpaper.id === selectedTileId,
+            previewLabel: formatMessage('newtab_wallpaper_dynamic_preview_label', 'Preview {name}', { name }),
+            thumbnailUrl: getDynamicThumbnail(wallpaper)
+          };
+        }),
+        preview: {
+          time: dynamicClock.store,
+          panelLabel: t('newtab_wallpaper_solar_time_preview', 'Time preview'),
+          localLabel: t('newtab_wallpaper_solar_local_time', 'Local time'),
+          previewLabel: t('newtab_wallpaper_solar_preview_time', 'Preview time'),
+          closeLabel: t('newtab_wallpaper_solar_close_preview', 'Close preview'),
+          periods: [
+            [300, t('newtab_wallpaper_period_night', 'Night')],
+            [420, t('newtab_wallpaper_period_dawn', 'Dawn')],
+            [690, t('newtab_wallpaper_period_morning', 'Morning')],
+            [810, t('newtab_wallpaper_period_midday', 'Midday')],
+            [1020, t('newtab_wallpaper_period_afternoon', 'Afternoon')],
+            [1140, t('newtab_wallpaper_period_dusk', 'Dusk')],
+            [MINUTES_PER_DAY, t('newtab_wallpaper_period_night', 'Night')]
+          ]
+        }
       },
       local: buildLocalWallpaperState(localLabel, selectedTileId),
       bing: buildBingWallpaperState(selectedId, selectedTileId),
@@ -1042,7 +1087,6 @@ function createPanelState(deps: PanelStateDeps) {
     const wallpaper = state.wallpaper;
     return JSON.stringify([
       wallpaper.activeTab,
-      wallpaper.mode.visible ? wallpaper.mode.tabs.active : '',
       wallpaper.local.tiles.length,
       wallpaper.curated.category.tabs.active
     ]);

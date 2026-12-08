@@ -944,6 +944,15 @@
   "newtab_wallpaper_source_title": {
     "message": "Source"
   },
+  "newtab_wallpaper_dynamic_section": {
+    "message": "Dynamiques"
+  },
+  "newtab_wallpaper_mode_shared_tab": {
+    "message": "Commun"
+  },
+  "newtab_wallpaper_solar_close_preview": {
+    "message": "Fermer l’aperçu"
+  },
   "newtab_wallpaper_builtin_section": {
     "message": "Intégrés"
   },
@@ -958,9 +967,6 @@
   },
   "newtab_wallpaper_add_local": {
     "message": "Ajouter un fond d’écran local"
-  },
-  "newtab_wallpaper_mode_sync_title": {
-    "message": "Identique en mode clair et sombre"
   },
   "newtab_wallpaper_mode_sync_toggle_label": {
     "message": "Utiliser le même fond d’écran en mode clair et sombre"
@@ -1285,6 +1291,45 @@
   },
   "newtab_wallpaper_delete_error": {
     "message": "Échec de la suppression du fond d’écran"
+  },
+  "newtab_wallpaper_name_distant_mountains": {
+    "message": "Montagnes lointaines"
+  },
+  "newtab_wallpaper_name_leaf_shadows": {
+    "message": "Ombres de feuilles"
+  },
+  "newtab_wallpaper_period_night": {
+    "message": "Nuit"
+  },
+  "newtab_wallpaper_period_dawn": {
+    "message": "Aube"
+  },
+  "newtab_wallpaper_period_morning": {
+    "message": "Matin"
+  },
+  "newtab_wallpaper_period_midday": {
+    "message": "Midi"
+  },
+  "newtab_wallpaper_period_afternoon": {
+    "message": "Après-midi"
+  },
+  "newtab_wallpaper_period_dusk": {
+    "message": "Crépuscule"
+  },
+  "newtab_wallpaper_dynamic_preview_label": {
+    "message": "Aperçu de {name}"
+  },
+  "newtab_wallpaper_name_solar_gradients": {
+    "message": "Dégradés solaires"
+  },
+  "newtab_wallpaper_solar_time_preview": {
+    "message": "Aperçu horaire"
+  },
+  "newtab_wallpaper_solar_local_time": {
+    "message": "Heure locale"
+  },
+  "newtab_wallpaper_solar_preview_time": {
+    "message": "Heure de l’aperçu"
   },
   "newtab_wallpaper_name_dark_linocut_topographic": {
     "message": "Topographie nocturne"

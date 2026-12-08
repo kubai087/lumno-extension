@@ -92,6 +92,7 @@ function createRecordingWallpaperView(config: {
       recording.selectOpen = false;
       return wasOpen;
     },
+    closeDynamicPreview: () => false,
     containsSelectMenuTarget: (target) => target === recording.selectMenu,
     destroy() {}
   };

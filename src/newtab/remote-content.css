@@ -283,11 +283,7 @@ body[data-theme="dark"] .x-nt-quote-import-status[data-error="true"] { color: #f
   font-size: var(--lumno-font-size-sm);
 }
 
-.x-nt-wallpaper-body:not([data-active-tab="bing"]) .x-nt-bing-panel,
-.x-nt-wallpaper-body:not([data-active-tab="curated"]) .x-nt-curated-panel,
-.x-nt-wallpaper-body:not([data-active-tab="local"]) .x-nt-wallpaper-url-form,
-.x-nt-wallpaper-body:is([data-active-tab="bing"], [data-active-tab="curated"]) .x-nt-wallpaper-grid--built-in,
-.x-nt-wallpaper-body:is([data-active-tab="bing"], [data-active-tab="curated"]) .x-nt-wallpaper-grid--local { display: none; }
+.x-nt-wallpaper-body:not([data-active-tab="local"]) .x-nt-wallpaper-url-form { display: none; }
 .x-nt-bing-panel,
 .x-nt-curated-panel {
   min-width: 0;

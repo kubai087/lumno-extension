@@ -65,6 +65,8 @@ interface WallpaperPage {
 
 const CUSTOM_WALLPAPER_ID = 'custom-upload';
 const CUSTOM_WALLPAPER_ID_PREFIX = 'custom-wallpaper-';
+const LEGACY_CUSTOM_WALLPAPER_ID = `${CUSTOM_WALLPAPER_ID_PREFIX}legacy`;
+const LEGACY_CUSTOM_WALLPAPER_KEY = 'custom';
 
 // An option given, even as undefined, wins over the fallback.
 function getOption<T, K extends keyof T>(options: T | null | undefined, key: K, fallback: T[K]): T[K] {
@@ -85,6 +87,8 @@ function getDefaultWindow(): WallpaperWindow {
 export {
   CUSTOM_WALLPAPER_ID,
   CUSTOM_WALLPAPER_ID_PREFIX,
+  LEGACY_CUSTOM_WALLPAPER_ID,
+  LEGACY_CUSTOM_WALLPAPER_KEY,
   getDefaultWindow,
   getOption,
   isRecord

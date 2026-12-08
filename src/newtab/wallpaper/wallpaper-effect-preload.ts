@@ -109,7 +109,7 @@ import { publishBootValue, readBootValue } from '../../platform/boot-handoff';
 
   // An online photo's IndexedDB copy may still be loading; without one, wallpaper.ts takes over.
   const imageReady = state.imageUrl ? null : state.imageReady;
-  state.effectPrefsReady.then((prefs) => {
+  Promise.all([state.effectPrefsReady, state.visualReady]).then(([prefs]) => {
     if (!imageReady) {
       return startEffects(prefs, state.imageUrl);
     }

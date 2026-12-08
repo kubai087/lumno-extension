@@ -944,6 +944,15 @@
   "newtab_wallpaper_source_title": {
     "message": "Source"
   },
+  "newtab_wallpaper_dynamic_section": {
+    "message": "Dynamic"
+  },
+  "newtab_wallpaper_mode_shared_tab": {
+    "message": "Shared"
+  },
+  "newtab_wallpaper_solar_close_preview": {
+    "message": "Close preview"
+  },
   "newtab_wallpaper_builtin_section": {
     "message": "Built-in"
   },
@@ -958,9 +967,6 @@
   },
   "newtab_wallpaper_add_local": {
     "message": "Add local wallpaper"
-  },
-  "newtab_wallpaper_mode_sync_title": {
-    "message": "Match light and dark mode"
   },
   "newtab_wallpaper_mode_sync_toggle_label": {
     "message": "Use the same wallpaper for light and dark mode"
@@ -1285,6 +1291,45 @@
   },
   "newtab_wallpaper_delete_error": {
     "message": "Failed to delete wallpaper"
+  },
+  "newtab_wallpaper_name_distant_mountains": {
+    "message": "Distant Mountains"
+  },
+  "newtab_wallpaper_name_leaf_shadows": {
+    "message": "Leaf Shadows"
+  },
+  "newtab_wallpaper_period_night": {
+    "message": "Night"
+  },
+  "newtab_wallpaper_period_dawn": {
+    "message": "Dawn"
+  },
+  "newtab_wallpaper_period_morning": {
+    "message": "Morning"
+  },
+  "newtab_wallpaper_period_midday": {
+    "message": "Midday"
+  },
+  "newtab_wallpaper_period_afternoon": {
+    "message": "Afternoon"
+  },
+  "newtab_wallpaper_period_dusk": {
+    "message": "Dusk"
+  },
+  "newtab_wallpaper_dynamic_preview_label": {
+    "message": "Preview {name}"
+  },
+  "newtab_wallpaper_name_solar_gradients": {
+    "message": "Solar Gradients"
+  },
+  "newtab_wallpaper_solar_time_preview": {
+    "message": "Time preview"
+  },
+  "newtab_wallpaper_solar_local_time": {
+    "message": "Local time"
+  },
+  "newtab_wallpaper_solar_preview_time": {
+    "message": "Preview time"
   },
   "newtab_wallpaper_name_dark_linocut_topographic": {
     "message": "Night topography"

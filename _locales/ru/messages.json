@@ -944,6 +944,15 @@
   "newtab_wallpaper_source_title": {
     "message": "Источник"
   },
+  "newtab_wallpaper_dynamic_section": {
+    "message": "Динамические"
+  },
+  "newtab_wallpaper_mode_shared_tab": {
+    "message": "Общие"
+  },
+  "newtab_wallpaper_solar_close_preview": {
+    "message": "Закрыть просмотр"
+  },
   "newtab_wallpaper_builtin_section": {
     "message": "Встроенные"
   },
@@ -958,9 +967,6 @@
   },
   "newtab_wallpaper_add_local": {
     "message": "Добавить свои обои"
-  },
-  "newtab_wallpaper_mode_sync_title": {
-    "message": "Одни для светлого и темного"
   },
   "newtab_wallpaper_mode_sync_toggle_label": {
     "message": "Использовать одни обои для светлого и темного режима"
@@ -1285,6 +1291,45 @@
   },
   "newtab_wallpaper_delete_error": {
     "message": "Не удалось удалить обои"
+  },
+  "newtab_wallpaper_name_distant_mountains": {
+    "message": "Дальние горы"
+  },
+  "newtab_wallpaper_name_leaf_shadows": {
+    "message": "Тени листвы"
+  },
+  "newtab_wallpaper_period_night": {
+    "message": "Ночь"
+  },
+  "newtab_wallpaper_period_dawn": {
+    "message": "Рассвет"
+  },
+  "newtab_wallpaper_period_morning": {
+    "message": "Утро"
+  },
+  "newtab_wallpaper_period_midday": {
+    "message": "Полдень"
+  },
+  "newtab_wallpaper_period_afternoon": {
+    "message": "День"
+  },
+  "newtab_wallpaper_period_dusk": {
+    "message": "Сумерки"
+  },
+  "newtab_wallpaper_dynamic_preview_label": {
+    "message": "Предпросмотр «{name}»"
+  },
+  "newtab_wallpaper_name_solar_gradients": {
+    "message": "Градиенты неба"
+  },
+  "newtab_wallpaper_solar_time_preview": {
+    "message": "Просмотр по времени"
+  },
+  "newtab_wallpaper_solar_local_time": {
+    "message": "Местное время"
+  },
+  "newtab_wallpaper_solar_preview_time": {
+    "message": "Время просмотра"
   },
   "newtab_wallpaper_name_dark_linocut_topographic": {
     "message": "Ночная топография"

@@ -26,6 +26,7 @@ import {
 import type { WallpaperPanelContext } from './use-wallpaper-panel';
 import { isNode } from '../../../shared/dom-guards';
 import { RemixIcon } from '../../../shared/react/remix-icon';
+import { DynamicWallpaperTile } from './dynamic-time-preview';
 
 export function WallpaperSection({ panel }: { panel: WallpaperPanelContext }) {
   const {
@@ -50,6 +51,7 @@ export function WallpaperSection({ panel }: { panel: WallpaperPanelContext }) {
     sliderBubble,
     effect
   } = panel;
+  const { dynamic } = wallpaper;
   return (
     <div className="x-nt-wallpaper-section">
       <div {...ref('panelHeader')} className="x-nt-wallpaper-panel-header">
@@ -95,52 +97,38 @@ export function WallpaperSection({ panel }: { panel: WallpaperPanelContext }) {
         data-active-tab={wallpaper.activeTab}
         id="_x_extension_newtab_wallpaper_body_2026_unique_"
       >
-        <div className="x-nt-wallpaper-mode-sync">
-          <span {...ref('modeSyncTitle')} className="x-nt-wallpaper-mode-sync-title">
-            {wallpaper.modeSync.title}
-          </span>
-          <Switch name="modeSyncToggle" onChange={actions.setModeSync} toggle={wallpaper.modeSync.toggle} />
+        <div {...ref('modeRow')} className="x-nt-appearance-setting-row x-nt-wallpaper-mode-row">
+          <span {...ref('modeLabel')} className="x-nt-appearance-setting-title">{wallpaper.mode.label}</span>
+          <SegmentedChoice
+            buttonClassName="x-nt-segmented-tab x-nt-wallpaper-tab x-nt-wallpaper-mode-tab"
+            className="x-nt-wallpaper-tabs x-nt-row-tabs"
+            indicatorClassName="x-nt-wallpaper-tabs-indicator"
+            indicatorRef="modeTabsIndicator"
+            manualActivation
+            name="modeTabs"
+            onSelect={actions.selectWallpaperMode}
+            refFor={(mode) => `${mode}ModeTab`}
+            role="group"
+            segment={wallpaper.mode.tabs}
+            valueAttribute="data-wallpaper-mode"
+            visible={state.open && wallpaperOpen}
+          />
         </div>
-        <div className="x-nt-wallpaper-tab-group">
-          <div
-            {...ref('modeRow')}
-            {...collapsible(wallpaper.mode.visible)}
-            className="x-nt-appearance-setting-row x-nt-wallpaper-mode-row x-nt-panel-collapsible"
-          >
-            <span {...ref('modeLabel')} className="x-nt-appearance-setting-title">{wallpaper.mode.label}</span>
-            <SegmentedChoice
-              buttonClassName="x-nt-segmented-tab x-nt-wallpaper-tab x-nt-wallpaper-mode-tab"
-              className="x-nt-wallpaper-tabs x-nt-wallpaper-mode-tabs x-nt-row-tabs"
-              indicatorClassName="x-nt-wallpaper-tabs-indicator x-nt-wallpaper-mode-tabs-indicator"
-              indicatorRef="modeTabsIndicator"
-              name="modeTabs"
-              onSelect={actions.selectWallpaperMode}
-              refFor={(mode) => (mode === 'light' ? 'lightModeTab' : 'darkModeTab')}
-              role="tablist"
-              segment={wallpaper.mode.tabs}
-              valueAttribute="data-wallpaper-mode"
-              visible={state.open && wallpaperOpen && wallpaper.mode.visible}
-            />
-          </div>
-          <div className="x-nt-appearance-setting-row">
-            <span {...ref('sourceLabel')} className="x-nt-appearance-setting-title">{wallpaper.source.label}</span>
-            <SegmentedChoice<WallpaperSourceTab>
-              buttonClassName="x-nt-segmented-tab x-nt-wallpaper-tab"
-              className="x-nt-wallpaper-tabs x-nt-row-tabs"
-              idFor={sourceTabId}
-              indicatorClassName="x-nt-wallpaper-tabs-indicator"
-              indicatorRef="tabsIndicator"
-              name="tabs"
-              onSelect={actions.selectSourceTab}
-              panelIdFor={sourcePanelId}
-              refFor={(tab) => SOURCE_TAB_REFS[tab]}
-              role="tablist"
-              segment={wallpaper.source.tabs}
-              valueAttribute="data-wallpaper-tab"
-              visible={state.open && wallpaperOpen}
-            />
-          </div>
-        </div>
+        <SegmentedChoice<WallpaperSourceTab>
+          buttonClassName="x-nt-segmented-tab x-nt-wallpaper-tab"
+          className="x-nt-wallpaper-tabs x-nt-wallpaper-source-tabs"
+          idFor={sourceTabId}
+          indicatorClassName="x-nt-wallpaper-tabs-indicator"
+          indicatorRef="tabsIndicator"
+          name="tabs"
+          onSelect={actions.selectSourceTab}
+          panelIdFor={sourcePanelId}
+          refFor={(tab) => SOURCE_TAB_REFS[tab]}
+          role="tablist"
+          segment={wallpaper.source.tabs}
+          valueAttribute="data-wallpaper-tab"
+          visible={state.open && wallpaperOpen}
+        />
         <div
           {...ref('builtInGrid')}
           {...sourceTabPanel('built-in')}
@@ -156,6 +144,24 @@ export function WallpaperSection({ panel }: { panel: WallpaperPanelContext }) {
             />
           ))}
         </div>
+        {dynamic && (
+          <div
+            {...sourceTabPanel('dynamic')}
+            aria-label={dynamic.label || undefined}
+            className="x-nt-wallpaper-dynamic-panel"
+          >
+            <div {...ref('dynamicGrid')} className="x-nt-wallpaper-grid x-nt-wallpaper-grid--dynamic">
+              {state.open && wallpaperOpen && wallpaper.activeTab === 'dynamic' && dynamic.tiles.map((tile) => (
+                <DynamicWallpaperTile
+                  actions={actions}
+                  key={tile.id}
+                  preview={dynamic.preview}
+                  tile={tile}
+                />
+              ))}
+            </div>
+          </div>
+        )}
         <div
           {...ref('localGrid')}
           {...sourceTabPanel('local')}

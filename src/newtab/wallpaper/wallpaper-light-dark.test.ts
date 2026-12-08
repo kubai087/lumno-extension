@@ -70,25 +70,26 @@ async function openedRuntime(runtime: WallpaperRuntime): Promise<WallpaperRuntim
 }
 
 describe('matching light and dark mode', () => {
-  it('is on for a legacy wallpaper, and turning it off copies the choice to both modes', async () => {
+  it('is shared for a legacy wallpaper, and selecting Dark copies the choice without editing Light', async () => {
     const { runtime, browser } = await createRuntime({ sync: { [STORAGE_KEYS.wallpaper]: 'white-shanshui' } });
     await openedRuntime(runtime);
     const wallpaper = () => panelState(runtime).wallpaper;
-    expect(wallpaper().modeSync.title).toBe('Match light and dark mode');
-    expect(wallpaper().modeSync.toggle.checked).toBe(true);
-    expect(wallpaper().mode.visible).toBe(false);
+    expect(wallpaper().mode.tabs.active).toBe('shared');
 
-    panelActions(runtime).setModeSync(false);
+    panelActions(runtime).selectWallpaperMode('dark');
 
     await vi.waitFor(() => expect(browser.storage.sync.values[STORAGE_KEYS.wallpaper])
       .toEqual(splitPrefs('white-shanshui', 'white-shanshui')));
     expect(document.body.getAttribute('data-wallpaper-active')).toBe('true');
     expect(shownWallpaperImage()).toContain('lumno-newtab-white-shanshui.webp');
-    expect(wallpaper().modeSync.toggle.checked).toBe(false);
-    expect(wallpaper().mode.visible).toBe(true);
+    expect(wallpaper().mode.tabs.active).toBe('dark');
     expect(wallpaper().mode.label).toBe('Mode');
     expect(wallpaper().mode.tabs.options.map((option) => [option.value, option.label, option.ariaLabel]))
-      .toEqual([['light', 'Light', 'Edit Light wallpaper'], ['dark', 'Dark', 'Edit Dark wallpaper']]);
+      .toEqual([
+        ['shared', 'Shared', 'Use the same wallpaper for light and dark mode'],
+        ['light', 'Light', 'Edit Light wallpaper'],
+        ['dark', 'Dark', 'Edit Dark wallpaper']
+      ]);
   });
 
   it('turned off, ignores and clears a stale local "disabled" marker', async () => {
@@ -101,7 +102,7 @@ describe('matching light and dark mode', () => {
     });
     await openedRuntime(runtime);
 
-    panelActions(runtime).setModeSync(false);
+    panelActions(runtime).selectWallpaperMode('dark');
 
     await vi.waitFor(() => expect(browser.storage.sync.values[STORAGE_KEYS.wallpaper])
       .toEqual(splitPrefs('white-shanshui', 'white-shanshui')));
@@ -112,6 +113,31 @@ describe('matching light and dark mode', () => {
 });
 
 describe('separate light and dark wallpapers', () => {
+  it('keeps the legacy dynamic choice available only when returning to Shared', async () => {
+    document.body.setAttribute('data-theme', 'light');
+    const prefs = splitPrefs('white-shanshui', 'solar-gradients');
+    const { runtime, browser } = await createRuntime({ sync: { [STORAGE_KEYS.wallpaper]: prefs } });
+    await openedRuntime(runtime);
+    const wallpaper = () => panelState(runtime).wallpaper;
+    expect(wallpaper().activeTab).toBe('built-in');
+    expect(wallpaper().builtIn.tiles.some((tile) => tile.id === 'solar-gradients')).toBe(false);
+
+    panelActions(runtime).selectWallpaperMode('dark');
+    expect(wallpaper().activeTab).toBe('built-in');
+    expect(wallpaper().dynamic).toBeNull();
+    expect(wallpaper().source.tabs.options.some(({ value }) => value === 'dynamic')).toBe(false);
+    expect(findTile(runtime, DEFAULT_WALLPAPER_ID)?.selected).toBe(true);
+    expect(preloadEntry('dark').id).toBe(DEFAULT_WALLPAPER_ID);
+    expect(browser.storage.sync.values[STORAGE_KEYS.wallpaper]).toEqual(prefs);
+    expect(shownWallpaperImage()).toContain('lumno-newtab-white-shanshui.webp');
+
+    panelActions(runtime).selectWallpaperMode('shared');
+    await vi.waitFor(() => expect(browser.storage.sync.values[STORAGE_KEYS.wallpaper]).toBe('solar-gradients'));
+    expect(wallpaper().mode.tabs.active).toBe('shared');
+    expect(wallpaper().activeTab).toBe('dynamic');
+    expect(findTile(runtime, 'solar-gradients')).toMatchObject({ source: 'dynamic', selected: true });
+  });
+
   // A dark page that opened the panel on Light took every filter change to
   // the light wallpaper, and the one on screen never changed.
   it('open the panel on the mode the page shows', async () => {
@@ -121,7 +147,6 @@ describe('separate light and dark wallpapers', () => {
     });
     await openedRuntime(runtime);
     const wallpaper = () => panelState(runtime).wallpaper;
-    expect(wallpaper().mode.visible).toBe(true);
     expect(wallpaper().mode.tabs.active).toBe('dark');
 
     panelActions(runtime).selectEffect('halftone');
@@ -152,7 +177,6 @@ describe('separate light and dark wallpapers', () => {
 
     runtime.createControls();
     openPanel(runtime);
-    expect(panelState(runtime).wallpaper.mode.visible).toBe(true);
     expect(panelState(runtime).wallpaper.mode.tabs.active).toBe('light');
     expect(required(findTile(runtime, 'monet-coastal-white')).selected).toBe(true);
     panelActions(runtime).selectWallpaperMode('dark');

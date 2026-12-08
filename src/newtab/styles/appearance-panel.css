@@ -310,30 +310,6 @@
   opacity: 0;
   pointer-events: none;
 }
-.x-nt-wallpaper-mode-sync {
-  min-width: 0;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--x-nt-panel-header-gap);
-  padding: 0 0 0 2px;
-  box-sizing: border-box;
-}
-.x-nt-wallpaper-mode-sync-title {
-  min-width: 0;
-  color: var(--x-nt-text, #111827);
-  font-size: var(--lumno-font-size-md);
-  font-weight: 400;
-  line-height: 1.25;
-  font-family: "Open Sans", "PingFang SC", -apple-system, BlinkMacSystemFont, "Segoe UI",
-    "Helvetica Neue", Arial, sans-serif;
-}
-.x-nt-wallpaper-tab-group {
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  gap: var(--x-nt-panel-content-gap);
-}
 .x-nt-segmented-tabs {
   --x-nt-segmented-tabs-radius: 10px;
   --x-nt-segmented-tabs-border-width: 1px;
@@ -410,6 +386,16 @@
 .x-nt-wallpaper-tab[data-active="true"] {
   color: var(--x-nt-segmented-active-ink);
 }
+.x-nt-wallpaper-source-tabs {
+  gap: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.x-nt-wallpaper-source-tabs .x-nt-wallpaper-tab {
+  flex: 1 0 auto;
+  padding-inline: 3px;
+  outline-offset: -2px;
+}
 .x-nt-top-content-header {
   flex-wrap: nowrap;
 }
@@ -468,17 +454,8 @@
   font-family: "Open Sans", "PingFang SC", -apple-system, BlinkMacSystemFont, "Segoe UI",
     "Helvetica Neue", Arial, sans-serif;
 }
-.x-nt-wallpaper-body[data-active-tab="built-in"] .x-nt-wallpaper-grid--local,
-.x-nt-wallpaper-body[data-active-tab="local"] .x-nt-wallpaper-grid--built-in {
+.x-nt-wallpaper-body [data-wallpaper-panel][aria-hidden="true"] {
   display: none;
-  opacity: 0;
-  pointer-events: none;
-}
-.x-nt-wallpaper-body[data-active-tab="built-in"] .x-nt-wallpaper-grid--local {
-  transform: translateX(8px);
-}
-.x-nt-wallpaper-body[data-active-tab="local"] .x-nt-wallpaper-grid--built-in {
-  transform: translateX(-8px);
 }
 .x-nt-wallpaper-grid[data-motion="enter-next"] {
   opacity: 0;

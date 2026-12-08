@@ -40,6 +40,13 @@ function createWallpaperTransitionLayer(document: Document, window: Window): HTM
     layer.style.backgroundImage = computedStyle.backgroundImage;
     layer.style.backgroundSize = computedStyle.backgroundSize;
     layer.style.backgroundPosition = computedStyle.backgroundPosition;
+    if (document.documentElement.hasAttribute('data-wallpaper-motion-scene')) {
+      const mask = computedStyle.getPropertyValue('--x-nt-wallpaper-overlay').trim() || 'none';
+      const image = computedStyle.getPropertyValue('--x-nt-wallpaper-image').trim() || 'none';
+      layer.style.backgroundImage = `${mask}, ${image}`;
+      layer.style.backgroundSize = `cover, ${computedStyle.getPropertyValue('--x-nt-wallpaper-size').trim() || 'cover'}`;
+      layer.style.backgroundPosition = `center, ${computedStyle.getPropertyValue('--x-nt-wallpaper-position').trim() || 'center'}`;
+    }
   }
   layer.style.backgroundRepeat = computedStyle.backgroundRepeat;
   layer.style.backgroundAttachment = 'fixed';

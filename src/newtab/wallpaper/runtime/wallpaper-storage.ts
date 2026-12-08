@@ -9,6 +9,7 @@ import type { WallpaperSourceTab } from '../../react/wallpaper-panel/panel-model
 import type { WallpaperSources } from './wallpaper-sources';
 import * as REMOTE_CONTENT from '../../remote-content';
 import { NEWTAB_CUSTOM_WALLPAPER_ID, NEWTAB_LOCAL_WALLPAPER_DISABLED_VALUE, NEWTAB_WALLPAPER_DEFAULT_ID, NEWTAB_WALLPAPER_MODES, NEWTAB_WALLPAPER_MODE_DARK, NEWTAB_WALLPAPER_MODE_LIGHT, NEWTAB_WALLPAPER_PREFS_STORAGE_VERSION, WALLPAPER_SOURCE_TABS } from '../wallpaper-options';
+import { getDynamicWallpaper } from '../dynamic-wallpapers';
 import type {
   LocalWallpaperOverrides,
   WallpaperMode,
@@ -22,6 +23,7 @@ import type { WallpaperChoice } from './wallpaper-choice';
 interface StoredValue {
   hasValue: boolean;
   value: unknown;
+  unread?: boolean;
   // Read from the key online picks live under.
   fromOnlineKey?: boolean;
 }
@@ -48,15 +50,15 @@ interface SyncedModeResolution {
   localMigrationId: string;
   // Whether the stored value should be rewritten.
   sanitized: boolean;
-  // An ID this version does not know, perhaps from a newer install.
-  unrecognized?: boolean;
+  // An unsupported ID or a local file that may still exist on another device.
+  preserveStoredValue?: boolean;
 }
 
 interface WallpaperStorageDeps extends Pick<WallpaperSources,
   'normalizeWallpaperMode' | 'isCustomWallpaperId' | 'getCustomWallpaperById' | 'cloneWallpaperPrefs' |
   'cloneLocalWallpaperOverrides' | 'normalizeNewtabWallpaperId' | 'getDefaultLocalWallpaperOverrides' |
   'getDefaultWallpaperPrefs' | 'getWallpaperById'> {
-  settings: Pick<SettingsStore, 'getStored' | 'include' | 'set' | 'setMany'>;
+  settings: Pick<SettingsStore, 'getStored' | 'include' | 'isRead' | 'set' | 'setMany'>;
   showToast: ShowToast;
   t: Translate;
   localWallpaperStore: Pick<WallpaperLocalStore,
@@ -67,6 +69,10 @@ interface WallpaperStorageDeps extends Pick<WallpaperSources,
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return Boolean(value) && typeof value === 'object';
+}
+
+function isFutureWallpaperPrefs(value: unknown): boolean {
+  return isRecord(value) && Number(value.version) > NEWTAB_WALLPAPER_PREFS_STORAGE_VERSION;
 }
 
 function createWallpaperStorage(deps: WallpaperStorageDeps) {
@@ -94,13 +100,14 @@ function createWallpaperStorage(deps: WallpaperStorageDeps) {
     return isRecord(value) && value.id ? value.id : value;
   }
 
-  // A setting's stored value once read, and whether one is stored; a
-  // failed read stores none.
+  // Keep a failed read distinct from an empty setting when planning repairs.
   function readStoredSetting(setting: Setting<unknown>): Promise<StoredValue> {
+    const unread: StoredValue = { hasValue: false, value: undefined, unread: true };
     return settings.include(setting).then(() => {
+      if (!settings.isRead(setting)) return unread;
       const value = settings.getStored(setting);
       return { hasValue: typeof value !== 'undefined', value };
-    }, (): StoredValue => ({ hasValue: false, value: undefined }));
+    }, () => unread);
   }
 
   function writeSetting(setting: Setting<unknown>, value: unknown, onError?: () => void): void {
@@ -157,11 +164,12 @@ function createWallpaperStorage(deps: WallpaperStorageDeps) {
     });
   }
 
-  function writeLocalWallpaperValue(value: unknown, options?: { showError?: boolean } | null): void {
-    writeSetting(newtabLocalWallpaper, value, () => {
+  function writeLocalWallpaperValue(value: unknown, options?: { showError?: boolean } | null): Promise<boolean> {
+    return settings.set(newtabLocalWallpaper, value).then(() => true, () => {
       if (options && options.showError) {
         showToast(t('newtab_wallpaper_save_error', 'Failed to save wallpaper'), true);
       }
+      return false;
     });
   }
 
@@ -215,7 +223,7 @@ function createWallpaperStorage(deps: WallpaperStorageDeps) {
 
   function hasLoadedStoredCustomWallpaper(id: string): boolean {
     if (id === NEWTAB_CUSTOM_WALLPAPER_ID) {
-      return library.state.uploads.length > 0;
+      return Boolean(normalizeNewtabWallpaperId(id));
     }
     return Boolean(getCustomWallpaperById(id));
   }
@@ -285,7 +293,8 @@ function createWallpaperStorage(deps: WallpaperStorageDeps) {
       return {
         id: NEWTAB_WALLPAPER_DEFAULT_ID,
         localMigrationId: '',
-        sanitized: true
+        sanitized: false,
+        preserveStoredValue: true
       };
     }
     const nextId = normalizeNewtabWallpaperId(value);
@@ -296,7 +305,7 @@ function createWallpaperStorage(deps: WallpaperStorageDeps) {
         id: NEWTAB_WALLPAPER_DEFAULT_ID,
         localMigrationId: '',
         sanitized: false,
-        unrecognized: true
+        preserveStoredValue: true
       };
     }
     return {
@@ -310,6 +319,7 @@ function createWallpaperStorage(deps: WallpaperStorageDeps) {
     prefs: WallpaperPrefs;
     sanitizedValue: SyncedWallpaperValue | null;
     localMigrations: LocalWallpaperOverrides;
+    canRewrite: boolean;
   } {
     const record = isRecord(value) ? value : null;
     const isObjectValue = Boolean(record);
@@ -340,9 +350,10 @@ function createWallpaperStorage(deps: WallpaperStorageDeps) {
       localMigrations.dark = darkResolution.localMigrationId;
     }
     const sanitizedValue = buildSyncedWallpaperStorageValue(prefs);
-    const hasUnrecognizedId = lightResolution.unrecognized || (!sameForModes && darkResolution.unrecognized);
-    const shouldSanitize = !hasUnrecognizedId && (!hasValue ||
-      lightResolution.sanitized ||
+    const canRewrite = !isFutureWallpaperPrefs(value) &&
+      !(lightResolution.preserveStoredValue || darkResolution.preserveStoredValue);
+    // A missing key can still be filled by startup's local-to-sync migration.
+    const shouldSanitize = hasValue && canRewrite && (lightResolution.sanitized ||
       (!sameForModes && darkResolution.sanitized) ||
       (record && (
         Number(record.version) !== NEWTAB_WALLPAPER_PREFS_STORAGE_VERSION ||
@@ -351,61 +362,47 @@ function createWallpaperStorage(deps: WallpaperStorageDeps) {
     return {
       prefs,
       sanitizedValue: shouldSanitize ? sanitizedValue : null,
-      localMigrations
+      localMigrations,
+      canRewrite
     };
   }
 
-  function resolveLocalWallpaperModeValue(raw: unknown, hasRaw: boolean): { override: string | null; shouldClear: boolean } {
-    if (!hasRaw) {
-      return { override: null, shouldClear: false };
-    }
+  function resolveLocalWallpaperModeValue(raw: unknown): string | null {
     const rawId = String(getRawWallpaperId(raw) || '').trim();
-    if (!rawId) {
-      return { override: null, shouldClear: false };
-    }
-    if (rawId === NEWTAB_LOCAL_WALLPAPER_DISABLED_VALUE) {
-      return { override: NEWTAB_LOCAL_WALLPAPER_DISABLED_VALUE, shouldClear: false };
-    }
+    if (!rawId) return null;
+    if (rawId === NEWTAB_LOCAL_WALLPAPER_DISABLED_VALUE) return rawId;
     const nextId = normalizeNewtabWallpaperId(raw);
-    if (nextId && isCustomWallpaperId(nextId)) {
-      return { override: nextId, shouldClear: false };
-    }
-    return { override: null, shouldClear: true };
+    if (nextId && isCustomWallpaperId(nextId)) return nextId;
+    // Local preferences may arrive before their image records during a restore.
+    return rawId === NEWTAB_CUSTOM_WALLPAPER_ID || isCustomWallpaperId(rawId) ? rawId : null;
   }
 
   function resolveLocalWallpaperOverride(value: unknown, hasValue: boolean): {
     overrides: LocalWallpaperOverrides;
-    shouldClear: boolean;
+    shouldRewrite: boolean;
+    canRewrite: boolean;
   } {
     const overrides = getDefaultLocalWallpaperOverrides();
     if (!hasValue) {
-      return { overrides, shouldClear: false };
+      return { overrides, shouldRewrite: false, canRewrite: true };
     }
     if (!isRecord(value)) {
-      const resolution = resolveLocalWallpaperModeValue(value, true);
-      overrides.light = resolution.override;
-      overrides.dark = resolution.override;
+      const override = resolveLocalWallpaperModeValue(value);
+      overrides.light = override;
+      overrides.dark = override;
       return {
         overrides,
-        shouldClear: resolution.shouldClear
+        shouldRewrite: value !== (override || ''),
+        canRewrite: true
       };
     }
-    const lightResolution = resolveLocalWallpaperModeValue(
-      getWallpaperStorageModeValue(value, NEWTAB_WALLPAPER_MODE_LIGHT, ''),
-      true
-    );
-    const darkResolution = resolveLocalWallpaperModeValue(
-      getWallpaperStorageModeValue(value, NEWTAB_WALLPAPER_MODE_DARK, ''),
-      true
-    );
-    overrides.light = lightResolution.override;
-    overrides.dark = darkResolution.override;
+    overrides.light = resolveLocalWallpaperModeValue(getWallpaperStorageModeValue(value, NEWTAB_WALLPAPER_MODE_LIGHT, ''));
+    overrides.dark = resolveLocalWallpaperModeValue(getWallpaperStorageModeValue(value, NEWTAB_WALLPAPER_MODE_DARK, ''));
     const normalizedValue = buildLocalWallpaperStorageValue(overrides, false);
     return {
       overrides,
-      shouldClear: lightResolution.shouldClear ||
-      darkResolution.shouldClear ||
-        getComparableLocalWallpaperStorageValue(value) !== getComparableLocalWallpaperStorageValue(normalizedValue)
+      shouldRewrite: getComparableLocalWallpaperStorageValue(value) !== getComparableLocalWallpaperStorageValue(normalizedValue),
+      canRewrite: !isFutureWallpaperPrefs(value)
     };
   }
 
@@ -422,15 +419,16 @@ function createWallpaperStorage(deps: WallpaperStorageDeps) {
     return normalizeNewtabWallpaperId(id) || '';
   }
 
-  function getEffectiveWallpaperIdForMode(mode: unknown): string {
+  function getEffectiveWallpaperIdForMode(mode: unknown, allowDynamic = choice.state.prefs?.sameForModes !== false): string {
     const override = getWallpaperLocalOverrideForMode(mode);
     if (override === NEWTAB_LOCAL_WALLPAPER_DISABLED_VALUE) {
       return '';
     }
-    if (override && isCustomWallpaperId(override)) {
-      return normalizeNewtabWallpaperId(override) || '';
-    }
-    return getSyncedWallpaperIdForMode(mode);
+    const localId = override ? normalizeNewtabWallpaperId(override) : '';
+    if (localId && isCustomWallpaperId(localId)) return localId;
+    const id = getSyncedWallpaperIdForMode(mode);
+    // Keep a legacy dynamic selection available for switching back to Shared.
+    return !allowDynamic && getDynamicWallpaper(id) ? NEWTAB_WALLPAPER_DEFAULT_ID : id;
   }
 
   // Daily mode highlights the photo it currently resolves to.
@@ -449,10 +447,12 @@ function createWallpaperStorage(deps: WallpaperStorageDeps) {
   }
 
   function normalizeWallpaperSourceTab(tab: unknown): WallpaperSourceTab {
+    if (tab === 'dynamic' && choice.state.prefs?.sameForModes === false) return 'built-in';
     return WALLPAPER_SOURCE_TABS.find((sourceTab) => sourceTab === tab) || 'built-in';
   }
 
   function getWallpaperSourceTabForId(id: unknown): WallpaperSourceTab {
+    if (getDynamicWallpaper(id)) return 'dynamic';
     const provider = REMOTE_CONTENT.getWallpaperProvider(id);
     if (provider) return normalizeWallpaperSourceTab(provider);
     return isCustomWallpaperId(id) || isLinkWallpaperId(id) ? 'local' : 'built-in';
@@ -506,10 +506,10 @@ function createWallpaperStorage(deps: WallpaperStorageDeps) {
     return null;
   }
 
-  function setWallpaperPrefs(nextPrefs: unknown, nextOverrides: unknown): void {
+  function setWallpaperPrefs(nextPrefs: unknown, nextOverrides: unknown, editMode = choice.state.editMode): void {
     const prefs = cloneWallpaperPrefs(nextPrefs);
     choice.setPrefs(prefs, cloneLocalWallpaperOverrides(nextOverrides),
-      prefs.sameForModes ? choice.getResolvedWallpaperMode() : normalizeWallpaperMode(choice.state.editMode));
+      prefs.sameForModes ? choice.getResolvedWallpaperMode() : normalizeWallpaperMode(editMode));
   }
 
   function getWritableWallpaperPrefs(): WallpaperPrefs {
@@ -528,7 +528,7 @@ function createWallpaperStorage(deps: WallpaperStorageDeps) {
     let changed = false;
     NEWTAB_WALLPAPER_MODES.forEach((mode) => {
       const migrationId = migrations && migrations[mode] ? migrations[mode] : '';
-      if (!migrationId) {
+      if (!migrationId || nextOverrides[mode]) {
         return;
       }
       nextOverrides[mode] = migrationId;

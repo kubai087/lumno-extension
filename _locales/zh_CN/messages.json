@@ -944,6 +944,15 @@
   "newtab_wallpaper_source_title": {
     "message": "来源"
   },
+  "newtab_wallpaper_dynamic_section": {
+    "message": "动态"
+  },
+  "newtab_wallpaper_mode_shared_tab": {
+    "message": "共用"
+  },
+  "newtab_wallpaper_solar_close_preview": {
+    "message": "关闭预览"
+  },
   "newtab_wallpaper_builtin_section": {
     "message": "内置"
   },
@@ -958,9 +967,6 @@
   },
   "newtab_wallpaper_add_local": {
     "message": "添加本地壁纸"
-  },
-  "newtab_wallpaper_mode_sync_title": {
-    "message": "深浅模式一致"
   },
   "newtab_wallpaper_mode_sync_toggle_label": {
     "message": "深浅模式使用同一张壁纸"
@@ -1285,6 +1291,45 @@
   },
   "newtab_wallpaper_delete_error": {
     "message": "壁纸删除失败"
+  },
+  "newtab_wallpaper_name_distant_mountains": {
+    "message": "远山"
+  },
+  "newtab_wallpaper_name_leaf_shadows": {
+    "message": "树影"
+  },
+  "newtab_wallpaper_period_night": {
+    "message": "夜间"
+  },
+  "newtab_wallpaper_period_dawn": {
+    "message": "黎明"
+  },
+  "newtab_wallpaper_period_morning": {
+    "message": "晨间"
+  },
+  "newtab_wallpaper_period_midday": {
+    "message": "正午"
+  },
+  "newtab_wallpaper_period_afternoon": {
+    "message": "午后"
+  },
+  "newtab_wallpaper_period_dusk": {
+    "message": "黄昏"
+  },
+  "newtab_wallpaper_dynamic_preview_label": {
+    "message": "预览{name}"
+  },
+  "newtab_wallpaper_name_solar_gradients": {
+    "message": "天空渐变"
+  },
+  "newtab_wallpaper_solar_time_preview": {
+    "message": "时间预览"
+  },
+  "newtab_wallpaper_solar_local_time": {
+    "message": "本地时间"
+  },
+  "newtab_wallpaper_solar_preview_time": {
+    "message": "预览时间"
   },
   "newtab_wallpaper_name_dark_linocut_topographic": {
     "message": "夜色等高线"

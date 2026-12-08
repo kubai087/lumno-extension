@@ -55,6 +55,13 @@
   transition: opacity 170ms ease,
     transform var(--lumno-duration-xl) cubic-bezier(0.22, 1, 0.36, 1);
 }
+.x-nt-wallpaper-grid--built-in,
+.x-nt-wallpaper-grid--dynamic {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 76px), 1fr));
+}
+.x-nt-wallpaper-grid:is(.x-nt-wallpaper-grid--built-in, .x-nt-wallpaper-grid--dynamic) .x-nt-wallpaper-thumb {
+  min-height: 44px;
+}
 .x-nt-wallpaper-file-input {
   display: none;
 }
@@ -127,6 +134,96 @@
   border-radius: inherit;
   transition: filter var(--lumno-duration-xs) ease;
 }
+
+.x-nt-dynamic-wallpaper-tile {
+  min-width: 0;
+}
+.x-nt-dynamic-thumbnail {
+  position: relative;
+}
+.x-nt-dynamic-select {
+  align-items: flex-start;
+  width: 100%;
+  text-align: start;
+}
+.x-nt-dynamic-tile-name {
+  display: block;
+  margin-top: 5px;
+  color: var(--x-nt-panel-muted-ink);
+  font-size: var(--lumno-font-size-sm);
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+.x-nt-dynamic-time-preview {
+  --x-nt-dynamic-preview-shift: -4px;
+  position: fixed;
+  inset: auto;
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  border: 1px solid var(--x-nt-surface-border);
+  border-radius: var(--lumno-radius-lg);
+  background: var(--x-nt-panel-surface);
+  box-shadow: var(--x-nt-panel-shadow-focus, 0 18px 44px rgb(0 0 0 / 10%));
+  color: var(--x-nt-text);
+  opacity: 0;
+  transform: translateY(var(--x-nt-dynamic-preview-shift));
+  pointer-events: none;
+  transition:
+    opacity var(--lumno-duration-sm) ease,
+    transform var(--lumno-duration-sm) ease,
+    display var(--lumno-duration-sm) allow-discrete,
+    overlay var(--lumno-duration-sm) allow-discrete;
+}
+.x-nt-dynamic-time-preview[data-placement="above"] {
+  --x-nt-dynamic-preview-shift: 4px;
+}
+.x-nt-dynamic-time-preview:popover-open {
+  opacity: 1;
+  transform: none;
+  pointer-events: auto;
+}
+@starting-style {
+  .x-nt-dynamic-time-preview:popover-open {
+    opacity: 0;
+    transform: translateY(var(--x-nt-dynamic-preview-shift));
+  }
+}
+html[data-lumno-motion-effects="off"] .x-nt-dynamic-time-preview {
+  transition: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .x-nt-dynamic-time-preview {
+    transition: none;
+  }
+}
+.x-nt-dynamic-time-preview::backdrop {
+  background: transparent;
+  pointer-events: none;
+}
+.x-nt-dynamic-time-controls {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  padding: 5px 7px 5px 12px;
+}
+.x-nt-dynamic-time-controls output {
+  min-inline-size: 5ch;
+  font-size: var(--lumno-font-size-sm);
+  font-variant-numeric: tabular-nums;
+}
+.x-nt-dynamic-time-controls output span {
+  display: block;
+  color: var(--x-nt-panel-muted-ink);
+  font-size: var(--lumno-font-size-xs);
+  line-height: 1.2;
+}
+.x-nt-dynamic-time-controls .x-nt-panel-icon-button {
+  width: 28px;
+  height: 28px;
+}
+
 .x-nt-favicon-group {
   min-width: 0;
   display: flex;
@@ -260,11 +357,10 @@
   opacity: 1;
   transform: scale(1);
 }
-.x-nt-wallpaper-delete-button {
+:is(.x-nt-wallpaper-delete-button, .x-nt-dynamic-preview-trigger) {
   all: unset;
   position: absolute;
   top: 5px;
-  right: 5px;
   z-index: 4;
   width: 18px;
   height: 18px;
@@ -282,22 +378,45 @@
   pointer-events: none;
   transition: opacity var(--lumno-duration-xs) ease, transform var(--lumno-duration-xs) ease, background-color var(--lumno-duration-xs) ease;
 }
+.x-nt-wallpaper-delete-button {
+  right: 5px;
+}
+.x-nt-dynamic-preview-trigger {
+  left: 5px;
+  width: 24px;
+  height: 24px;
+}
 .x-nt-wallpaper-delete-button[hidden] {
   display: none;
 }
-.x-nt-wallpaper-delete-button:hover,
-.x-nt-wallpaper-delete-button:focus-visible {
+:is(.x-nt-wallpaper-delete-button, .x-nt-dynamic-preview-trigger):is(:hover, :focus-visible) {
   background: rgba(17, 24, 39, 0.9);
 }
-.x-nt-wallpaper-delete-button:focus-visible {
+:is(.x-nt-wallpaper-delete-button, .x-nt-dynamic-preview-trigger):focus-visible {
   outline: 2px solid var(--lumno-color-focus-ring);
   outline-offset: 2px;
 }
 .x-nt-wallpaper-custom-tile:hover .x-nt-wallpaper-delete-button,
-.x-nt-wallpaper-custom-tile:has(:focus-visible) .x-nt-wallpaper-delete-button {
+.x-nt-wallpaper-custom-tile:has(:focus-visible) .x-nt-wallpaper-delete-button,
+.x-nt-dynamic-thumbnail:is(:hover, :focus-within) .x-nt-dynamic-preview-trigger {
   opacity: 1;
   transform: scale(1);
   pointer-events: auto;
+}
+@media (hover: none), (pointer: coarse) {
+  .x-nt-dynamic-thumbnail .x-nt-dynamic-preview-trigger {
+    opacity: 1;
+    transform: none;
+    pointer-events: auto;
+  }
+}
+html[data-lumno-motion-effects="off"] .x-nt-dynamic-preview-trigger {
+  transition: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .x-nt-dynamic-preview-trigger {
+    transition: none;
+  }
 }
 body[data-theme="dark"] .x-nt-favicon-svg-preview,
 body[data-glass-style] [data-glass-ink-theme="dark"] .x-nt-favicon-svg-preview,
@@ -316,20 +435,17 @@ body[data-glass-style] .x-nt-appearance-check[data-glass-ink-theme="dark"] {
   background: linear-gradient(180deg, #f3f4f6 0%, #e5e7eb 100%);
   border-color: #d1d5db;
 }
-body[data-theme="dark"] .x-nt-wallpaper-delete-button,
-body[data-glass-style] [data-glass-ink-theme="dark"] .x-nt-wallpaper-delete-button,
-body[data-glass-style] .x-nt-wallpaper-delete-button[data-glass-ink-theme="dark"] {
+body[data-theme="dark"] :is(.x-nt-wallpaper-delete-button, .x-nt-dynamic-preview-trigger),
+body[data-glass-style] [data-glass-ink-theme="dark"] :is(.x-nt-wallpaper-delete-button, .x-nt-dynamic-preview-trigger),
+body[data-glass-style] :is(.x-nt-wallpaper-delete-button, .x-nt-dynamic-preview-trigger)[data-glass-ink-theme="dark"] {
   color: #111111;
   background: rgba(243, 244, 246, 0.88);
   box-shadow: 0 4px 10px rgba(0, 0, 0, 0.34),
     inset 0 1px 1px rgba(255, 255, 255, 0.55);
 }
-body[data-theme="dark"] .x-nt-wallpaper-delete-button:hover,
-body[data-theme="dark"] .x-nt-wallpaper-delete-button:focus-visible,
-body[data-glass-style] [data-glass-ink-theme="dark"] .x-nt-wallpaper-delete-button:hover,
-body[data-glass-style] [data-glass-ink-theme="dark"] .x-nt-wallpaper-delete-button:focus-visible,
-body[data-glass-style] .x-nt-wallpaper-delete-button[data-glass-ink-theme="dark"]:hover,
-body[data-glass-style] .x-nt-wallpaper-delete-button[data-glass-ink-theme="dark"]:focus-visible {
+body[data-theme="dark"] :is(.x-nt-wallpaper-delete-button, .x-nt-dynamic-preview-trigger):is(:hover, :focus-visible),
+body[data-glass-style] [data-glass-ink-theme="dark"] :is(.x-nt-wallpaper-delete-button, .x-nt-dynamic-preview-trigger):is(:hover, :focus-visible),
+body[data-glass-style] :is(.x-nt-wallpaper-delete-button, .x-nt-dynamic-preview-trigger)[data-glass-ink-theme="dark"]:is(:hover, :focus-visible) {
   background: rgba(255, 255, 255, 0.96);
 }
 body[data-theme="dark"] .x-nt-wallpaper-check::after,
