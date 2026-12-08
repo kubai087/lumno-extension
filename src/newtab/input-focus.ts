@@ -8,7 +8,7 @@ import type { FocusResume } from './focus-resume';
 import * as SHORTCUT_KEY_MATCHER from '../domain/shortcut-key-matcher';
 import type { SearchBoxParts } from './search/search-box-parts';
 import type { SearchFocusPress } from './search/focus-press';
-import { isEditableElement } from '../shared/dom-guards';
+import { isEditableElement, isHtmlElement } from '../shared/dom-guards';
 
 
 interface InputFocusDeps {
@@ -27,6 +27,31 @@ interface InputFocusDeps {
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return Boolean(value) && typeof value === 'object';
+}
+
+// Whether this key activates the focused control itself: Enter and Space press a button, follow a
+// link, open a select or a summary. Taking focus for the search box first would cancel that
+// activation, so a control that handles the key keeps it.
+function activatesFocusedControl(element: Element | null, key: string): boolean {
+  if (!key || (key !== 'Enter' && key !== ' ')) {
+    return false;
+  }
+  if (!isHtmlElement(element)) {
+    return false;
+  }
+  const tag = element.localName;
+  if (tag === 'button' || tag === 'summary' || tag === 'select') {
+    return true;
+  }
+  if (tag === 'a') {
+    return element.hasAttribute('href');
+  }
+  if (tag === 'input') {
+    return ['button', 'submit', 'reset', 'checkbox', 'radio']
+      .includes((element.getAttribute('type') || '').toLowerCase());
+  }
+  const role = element.getAttribute('role');
+  return role === 'button' || role === 'link' || role === 'menuitem' || role === 'option' || role === 'tab';
 }
 
 function createInputFocus(deps: InputFocusDeps) {
@@ -288,6 +313,11 @@ function createInputFocus(deps: InputFocusDeps) {
     }
     const key = event.key || '';
     if (!key || key === 'Tab' || key === 'Escape' || key.startsWith('Arrow')) {
+      return;
+    }
+    // A control that presses itself on this key keeps it: typing anywhere still reaches the search
+    // box from the page, but not by taking Enter or Space away from the control the user is on.
+    if (activatesFocusedControl(activeElement, key)) {
       return;
     }
     searchBox.focusInput();

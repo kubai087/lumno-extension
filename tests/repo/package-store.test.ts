@@ -106,6 +106,8 @@ describe('store package', () => {
   });
 
   it('keeps the wallpaper effect preload as the first body script of newtab.html', () => {
-    expect(readArchive('newtab.html')).toMatch(/<body\b[^>]*>\s*<script src="\.\.\/\.\.\/build\/wallpaper-effect-preload\.js"><\/script>/);
+    // Markup may precede it; no other script may, so the preload still runs before the page's own code.
+    const body = readArchive('newtab.html').split(/<body\b[^>]*>/)[1] || '';
+    expect(body.match(/<script\b[^>]*>/)?.[0]).toBe('<script src="../../build/wallpaper-effect-preload.js">');
   });
 });

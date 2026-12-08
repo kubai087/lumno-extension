@@ -162,14 +162,27 @@ function createWallpaperVisual(deps: WallpaperVisualDeps) {
     return windowObj.URL.createObjectURL(new windowObj.Blob([bytes], { type }));
   }
 
+  function revokeWallpaperCssObjectUrl(url: string): void {
+    if (!url) {
+      return;
+    }
+    // A transition layer may still be fading the old image out; free it once that is done.
+    windowObj.setTimeout(() => windowObj.URL.revokeObjectURL(url),
+      Math.max(WALLPAPER_VISUAL_TRANSITION_MS, WALLPAPER_FILTER_TRANSITION_MS) + 1000);
+  }
+
   function releaseWallpaperCssObjectUrl(): void {
     const previous = wallpaperCssObjectUrl.url;
     wallpaperCssObjectUrl = { source: '', url: '' };
-    if (previous) {
-      // A transition layer may still be fading the old image out; free it once that is done.
-      windowObj.setTimeout(() => windowObj.URL.revokeObjectURL(previous),
-        Math.max(WALLPAPER_VISUAL_TRANSITION_MS, WALLPAPER_FILTER_TRANSITION_MS) + 1000);
-    }
+    revokeWallpaperCssObjectUrl(previous);
+  }
+
+  // A dynamic scene paints CSS rather than an image URL, so no object URL this page or the preload
+  // holds is on screen any more. A preview keeps them: the chosen image returns when it ends.
+  function releaseUnusedWallpaperCssObjectUrls(): void {
+    const preloaded = takePreloadedCssObjectUrl();
+    releaseWallpaperCssObjectUrl();
+    revokeWallpaperCssObjectUrl(preloaded?.url || '');
   }
 
   function getCssSafeWallpaperUrl(url: unknown): string {
@@ -361,7 +374,7 @@ function createWallpaperVisual(deps: WallpaperVisualDeps) {
     const frame = dynamicClock.getFrame();
     dynamicSampleUrl = frame?.sampleUrl || '';
     if (frame && !preview) {
-      getCssSafeWallpaperUrl('');
+      releaseUnusedWallpaperCssObjectUrls();
     }
     if (target) {
       applyDynamicWallpaperMotion(target, frame?.motion);

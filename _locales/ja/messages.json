@@ -1277,6 +1277,9 @@
   "newtab_wallpaper_save_error": {
     "message": "壁紙を保存できませんでした"
   },
+  "newtab_wallpaper_dynamic_shared_only": {
+    "message": "動的壁紙は両方のモードに適用されます。共通に切り替えてから使用してください。"
+  },
   "newtab_wallpaper_importing": {
     "message": "壁紙を追加しています…"
   },

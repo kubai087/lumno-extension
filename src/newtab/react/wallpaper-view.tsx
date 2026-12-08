@@ -28,6 +28,7 @@ import { useStore } from '../../shared/react/use-store';
 import { createViewStore } from '../../shared/react/view-store';
 import { createStore } from '../../shared/state/store';
 import type { Store } from '../../shared/state/store';
+import { queryHtmlElement } from '../../shared/dom-lookup';
 import { getWallpaperPanelRef, getWallpaperPanelRefTag, getWallpaperPanelRefs } from '../dom/wallpaper-panel-refs';
 import { getSelectMenuByOwner, getSelectTrigger } from '../dom/select-menus';
 export { EFFECT_SLIDER_KEYS } from './wallpaper-panel/panel-model';
@@ -246,7 +247,7 @@ export function createWallpaperViewController(
       return true;
     },
     closeDynamicPreview() {
-      const popover = control.querySelector<HTMLElement>('[data-wallpaper-ref="dynamicPreviewPopover"]:popover-open');
+      const popover = queryHtmlElement(control, '[data-wallpaper-ref="dynamicPreviewPopover"]:popover-open');
       const close = popover && getWallpaperPanelRefTag(popover, 'dynamicPreviewClose', 'button');
       if (!close) return false;
       close.click();

@@ -710,6 +710,8 @@ function createWallpaperRuntime(options: WallpaperRuntimeOptions) {
     hasLoadedStoredCustomWallpaper,
     readCustomWallpaperRecordsByIds,
     warnWallpaperStoreFailure,
+    showToast,
+    t,
     remoteClient,
     getCachedWallpaperImage,
     dailyWallpaperStandIns,

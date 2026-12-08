@@ -18,8 +18,7 @@ function createWallpaperTransitionLayer(document: Document, window: Window): HTM
   layer.style.backgroundColor = computedStyle.backgroundColor;
   if (document.body.getAttribute('data-wallpaper-effect') === 'blur') {
     layer.setAttribute('data-wallpaper-effect', 'blur');
-    layer.style.backgroundImage =
-      computedStyle.getPropertyValue('--x-nt-wallpaper-image').trim() || 'none';
+    layer.style.backgroundImage = getVisibleWallpaperImage(computedStyle);
     layer.style.backgroundSize =
       computedStyle.getPropertyValue('--x-nt-wallpaper-size').trim() || 'cover';
     layer.style.backgroundPosition =
@@ -42,7 +41,7 @@ function createWallpaperTransitionLayer(document: Document, window: Window): HTM
     layer.style.backgroundPosition = computedStyle.backgroundPosition;
     if (document.documentElement.hasAttribute('data-wallpaper-motion-scene')) {
       const mask = computedStyle.getPropertyValue('--x-nt-wallpaper-overlay').trim() || 'none';
-      const image = computedStyle.getPropertyValue('--x-nt-wallpaper-image').trim() || 'none';
+      const image = getVisibleWallpaperImage(computedStyle);
       layer.style.backgroundImage = `${mask}, ${image}`;
       layer.style.backgroundSize = `cover, ${computedStyle.getPropertyValue('--x-nt-wallpaper-size').trim() || 'cover'}`;
       layer.style.backgroundPosition = `center, ${computedStyle.getPropertyValue('--x-nt-wallpaper-position').trim() || 'center'}`;
@@ -52,6 +51,14 @@ function createWallpaperTransitionLayer(document: Document, window: Window): HTM
   layer.style.backgroundAttachment = 'fixed';
   document.body.insertBefore(layer, document.body.firstChild);
   return layer;
+}
+
+// The image the page shows: a motion scene's layer when one is painted, else the wallpaper itself,
+// as body resolves --x-nt-wallpaper-visible-image. A snapshot of the plain wallpaper would cross-fade
+// from a picture the page never showed.
+function getVisibleWallpaperImage(computedStyle: CSSStyleDeclaration): string {
+  return computedStyle.getPropertyValue('--x-nt-wallpaper-visible-image').trim() ||
+    computedStyle.getPropertyValue('--x-nt-wallpaper-image').trim() || 'none';
 }
 
 function releaseWallpaperTransitionLayer(window: Window, layer: HTMLElement | null | undefined): void {

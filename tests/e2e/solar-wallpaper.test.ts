@@ -1,6 +1,7 @@
 import { expect } from 'vitest';
 import { newtabWallpaper, newtabWallpaperEffect, newtabWallpaperPreload } from '../../src/domain/settings/newtab-wallpaper';
 import { themeMode } from '../../src/domain/settings/appearance';
+import { language } from '../../src/domain/settings/locale';
 import { createSolarGradient } from '../../src/newtab/wallpaper/solar-gradients';
 import { defineFlows } from './flow';
 import { numberAt } from './driver/cdp';
@@ -40,8 +41,19 @@ flow('Solar Gradients preloads the local sky and keeps the time slider on this t
   const newtabUrl = browser.extensionUrl('newtab.html');
   const page = await browser.openPage(newtabUrl);
   await browser.cdp.send('Page.bringToFront', {}, page.sessionId);
+  // This flow reads the periods the slider names, so it pins the copy instead of following the
+  // browser's language, which is not English on every machine that runs it.
+  await page.evaluate(`(async () => {
+    const key = ${JSON.stringify(language.key)};
+    await chrome.storage.local.set({ [key]: 'en' });
+    await chrome.storage.sync.set({ [key]: 'en' });
+  })()`);
+  await page.goto(newtabUrl);
+  await browser.cdp.send('Page.bringToFront', {}, page.sessionId);
   const click = (selector: string) => page.evaluate(`document.querySelector(${JSON.stringify(selector)}).click()`);
   const openPreviewWithKeyboard = async () => {
+    // The panel fades in, and a control that is still hidden cannot take focus.
+    await page.waitFor(`getComputedStyle(document.querySelector(${JSON.stringify(EYE)})).visibility === 'visible'`);
     await page.evaluate(`document.querySelector(${JSON.stringify(EYE)}).focus()`);
     await page.press('Enter');
   };

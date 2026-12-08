@@ -1277,6 +1277,9 @@
   "newtab_wallpaper_save_error": {
     "message": "Échec de l’enregistrement du fond d’écran"
   },
+  "newtab_wallpaper_dynamic_shared_only": {
+    "message": "Les fonds dynamiques s’appliquent aux deux modes. Passez en « Commun » pour en utiliser un."
+  },
   "newtab_wallpaper_importing": {
     "message": "Importation du fond d’écran…"
   },

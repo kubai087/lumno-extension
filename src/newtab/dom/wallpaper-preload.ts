@@ -132,6 +132,12 @@ function isRecord(value: unknown): value is Record<string, unknown> {
       const id = entry && typeof entry.id === 'string' ? entry.id : '';
       const path = entry && typeof entry.path === 'string' ? entry.path.trim() : '';
       const useDefault = isRetiredDynamicWallpaper(id);
+      // A dynamic scene is only painted when the record says both modes share it, as the runtime
+      // resolves it. A record naming one without saying so is not one this build wrote, and
+      // painting the bundled default for it would flash a wallpaper the page never shows.
+      if (!useDefault && getDynamicWallpaper(id) && data.sameForModes !== true) {
+        return null;
+      }
       const overlayStops = normalizeCachedOverlayStops(data.overlayStops);
       if (!overlayStops) {
         return null;

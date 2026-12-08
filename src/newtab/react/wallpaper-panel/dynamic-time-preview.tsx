@@ -1,6 +1,6 @@
 import { useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react';
 import type { RefObject } from 'react';
-import { isElementNode, isNode } from '../../../shared/dom-guards';
+import { isElementNode, isHtmlElement, isNode } from '../../../shared/dom-guards';
 import { RangeSlider } from '../../../shared/react/range-slider';
 import { RemixIcon } from '../../../shared/react/remix-icon';
 import { followViewport } from '../../../shared/react/select-menu/hooks';
@@ -197,10 +197,10 @@ function followTimePreviewPosition(node: HTMLElement, thumbnail: HTMLElement, cl
   if (!win) return;
   const panel = thumbnail.closest('.x-nt-wallpaper-panel');
   const scrollHost = thumbnail.closest('.x-nt-wallpaper-panel-scroll');
-  const place = () => positionTimePreview(node, thumbnail, panel, scrollHost, win);
-  if (!place()) return;
+  const place = (reveal: boolean) => positionTimePreview(node, thumbnail, panel, scrollHost, win, reveal);
+  if (!place(true)) return;
   return followViewport(win, [thumbnail, panel, scrollHost, node], () => {
-    if (!place()) close();
+    if (!place(false)) close();
   });
 }
 
@@ -216,11 +216,17 @@ function getPreviewViewport(win: Window) {
 }
 
 function positionTimePreview(node: HTMLElement, thumbnail: HTMLElement, panel: Element | null,
-  scrollHost: Element | null, win: Window): boolean {
+  scrollHost: Element | null, win: Window, reveal: boolean): boolean {
   const viewport = getPreviewViewport(win);
   const { left, top, right, bottom } = viewport;
   const tile = thumbnail.getBoundingClientRect();
   const clip = scrollHost?.getBoundingClientRect() ?? viewport;
+  // Opening the preview must not fail silently: a tile the panel scrolled out of view is brought
+  // back first, and the preview is placed against where it ends up.
+  if (reveal && scrollHost && (tile.top < clip.top || tile.bottom > clip.bottom)) {
+    revealTimePreviewAnchor(thumbnail, scrollHost);
+    return positionTimePreview(node, thumbnail, panel, scrollHost, win, false);
+  }
   if (tile.bottom <= Math.max(top, clip.top) || tile.top >= Math.min(bottom, clip.bottom) ||
       tile.right <= Math.max(left, clip.left) || tile.left >= Math.min(right, clip.right)) {
     return false;
@@ -244,4 +250,18 @@ function positionTimePreview(node: HTMLElement, thumbnail: HTMLElement, panel: E
   node.style.top = `${opensBelow ? below : above}px`;
   node.dataset.placement = opensBelow ? 'below' : 'above';
   return true;
+}
+
+// Scrolls the panel just far enough to show the whole tile, leaving the preview's gap below it.
+function revealTimePreviewAnchor(thumbnail: HTMLElement, scrollHost: Element): void {
+  if (!isHtmlElement(scrollHost)) {
+    return;
+  }
+  const tile = thumbnail.getBoundingClientRect();
+  const clip = scrollHost.getBoundingClientRect();
+  if (tile.top < clip.top) {
+    scrollHost.scrollTop -= clip.top - tile.top + PREVIEW_GAP;
+  } else if (tile.bottom > clip.bottom) {
+    scrollHost.scrollTop += tile.bottom - clip.bottom + PREVIEW_GAP;
+  }
 }

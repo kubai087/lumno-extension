@@ -1277,6 +1277,9 @@
   "newtab_wallpaper_save_error": {
     "message": "壁纸保存失败"
   },
+  "newtab_wallpaper_dynamic_shared_only": {
+    "message": "动态壁纸对两种模式通用，请切换到共用后再使用。"
+  },
   "newtab_wallpaper_importing": {
     "message": "正在导入壁纸…"
   },

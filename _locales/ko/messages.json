@@ -1277,6 +1277,9 @@
   "newtab_wallpaper_save_error": {
     "message": "배경화면을 저장하지 못했습니다"
   },
+  "newtab_wallpaper_dynamic_shared_only": {
+    "message": "동적 배경화면은 두 모드에 모두 적용됩니다. 공통으로 전환한 후 사용하세요."
+  },
   "newtab_wallpaper_importing": {
     "message": "배경화면 가져오는 중…"
   },

@@ -1277,6 +1277,9 @@
   "newtab_wallpaper_save_error": {
     "message": "Failed to save wallpaper"
   },
+  "newtab_wallpaper_dynamic_shared_only": {
+    "message": "Dynamic wallpapers apply to both modes. Switch to Shared to use one."
+  },
   "newtab_wallpaper_importing": {
     "message": "Importing wallpaper…"
   },

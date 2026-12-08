@@ -1277,6 +1277,9 @@
   "newtab_wallpaper_save_error": {
     "message": "桌布儲存失敗"
   },
+  "newtab_wallpaper_dynamic_shared_only": {
+    "message": "動態桌布適用於兩種模式，請切換到共用後再使用。"
+  },
   "newtab_wallpaper_importing": {
     "message": "正在匯入桌布…"
   },

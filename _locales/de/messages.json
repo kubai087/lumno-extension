@@ -1277,6 +1277,9 @@
   "newtab_wallpaper_save_error": {
     "message": "Hintergrundbild konnte nicht gespeichert werden"
   },
+  "newtab_wallpaper_dynamic_shared_only": {
+    "message": "Dynamische Hintergrundbilder gelten für beide Modi. Wechsle zu „Gemeinsam“, um eines zu verwenden."
+  },
   "newtab_wallpaper_importing": {
     "message": "Hintergrundbild wird importiert…"
   },

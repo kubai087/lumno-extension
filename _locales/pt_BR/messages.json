@@ -1277,6 +1277,9 @@
   "newtab_wallpaper_save_error": {
     "message": "Não foi possível salvar o plano de fundo"
   },
+  "newtab_wallpaper_dynamic_shared_only": {
+    "message": "Papéis de parede dinâmicos valem para os dois modos. Mude para «Comum» para usar um."
+  },
   "newtab_wallpaper_importing": {
     "message": "Importando plano de fundo…"
   },
