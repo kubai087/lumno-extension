@@ -16,7 +16,7 @@ import { WALLPAPER_FILTER_TRANSITION_MS, WALLPAPER_VISUAL_TRANSITION_MS } from '
 import { createEventBus } from '../../../shared/state/events';
 import type { WallpaperEffects } from '../../dom/wallpaper-effects';
 import { getDynamicWallpaper } from '../dynamic-wallpapers';
-import { applyDynamicWallpaperMotion } from '../dynamic-wallpaper-motion';
+import { getDynamicWallpaperArt, loadDynamicWallpaperArt } from '../dynamic-wallpaper-loader';
 import type { DynamicWallpaper } from '../dynamic-wallpapers';
 import type { DynamicWallpaperClock } from './dynamic-wallpaper-clock';
 import type { TidelineController } from '../tideline-motion';
@@ -34,7 +34,7 @@ interface WallpaperVisualDeps extends
   overlay: Pick<WallpaperOverlay, 'getResolvedMode' | 'getOpacityForCurrentMode'>;
   panelView: WallpaperPanelView;
   wallpaperEffects: Pick<WallpaperEffects, 'refresh'>;
-  dynamicClock: DynamicWallpaperClock;
+  getDynamicClock(): DynamicWallpaperClock | undefined;
   tideline: TidelineController;
   getDynamicPreview(): DynamicWallpaper | null;
 }
@@ -47,7 +47,7 @@ interface WallpaperVisualEvents {
 function createWallpaperVisual(deps: WallpaperVisualDeps) {
   const {
     wallpaperEffects,
-    dynamicClock,
+    getDynamicClock,
     tideline,
     getDynamicPreview,
     panelView,
@@ -315,21 +315,21 @@ function createWallpaperVisual(deps: WallpaperVisualDeps) {
   let appliedWallpaper: WallpaperItem | null = null;
   let paintedDynamic: DynamicWallpaper | null = null;
   let dynamicSampleUrl = '';
+  let dynamicClock: DynamicWallpaperClock | undefined;
+  let artworkReady: Promise<void> | undefined;
 
   function refreshDynamicVisual(): void {
     if (!paintedDynamic) return;
-    const frame = dynamicClock.getFrame();
+    const frame = dynamicClock?.getFrame();
     if (!frame || frame.sampleUrl === dynamicSampleUrl) return;
     dynamicSampleUrl = frame.sampleUrl;
     const root = document.documentElement;
     root.style.setProperty('--x-nt-wallpaper-image', frame.background);
-    applyDynamicWallpaperMotion(root, frame.motion);
+    getDynamicWallpaperArt()?.applyDynamicWallpaperMotion(root, frame.motion);
     tideline.update(frame.tideline);
     wallpaperEffectPreload?.updateSource(paintedDynamic, frame.sampleUrl, null);
     scheduleWallpaperVisualRefresh(visualSeq, false);
   }
-
-  dynamicClock.store.subscribe(refreshDynamicVisual);
 
   function applyWallpaperVisualState(wallpaper: WallpaperItem | null | undefined): string {
     const imageUrl = wallpaper ? getDisplayedWallpaperImageUrl(wallpaper) : '';
@@ -340,13 +340,14 @@ function createWallpaperVisual(deps: WallpaperVisualDeps) {
   }
 
   function refreshDynamicPreview(): void {
-    if (!getDynamicPreview()) dynamicClock.setPreviewMinute(null);
+    if (!getDynamicPreview()) dynamicClock?.setPreviewMinute(null);
     paintWallpaper();
     scheduleWallpaperVisualRefresh(visualSeq, false);
   }
 
   async function waitForDynamicWallpaperReady(): Promise<void> {
-    const frame = dynamicClock.getFrame();
+    await artworkReady;
+    const frame = dynamicClock?.getFrame();
     if (!frame?.waitForDecode) return;
     const preload = readBootValue('wallpaperPreload');
     if (preload?.initialImageUrl === frame.sampleUrl && preload.visualReady) {
@@ -367,21 +368,32 @@ function createWallpaperVisual(deps: WallpaperVisualDeps) {
       wallpaperPreload.runtimeApplied = true;
     }
     const scene = getDynamicWallpaper(wallpaper?.id);
+    if (scene && !dynamicClock) {
+      dynamicClock = getDynamicClock();
+      if (!dynamicClock) {
+        artworkReady ??= loadDynamicWallpaperArt().then(() => {
+          paintWallpaper();
+          scheduleWallpaperVisualRefresh(visualSeq, false);
+        }).catch(() => {}).finally(() => { artworkReady = undefined; });
+        return;
+      }
+      dynamicClock.store.subscribe(refreshDynamicVisual);
+    }
     if (scene !== paintedDynamic) {
       const hadDynamic = Boolean(paintedDynamic);
       paintedDynamic = null;
-      dynamicClock.setWallpaper(scene);
+      dynamicClock?.setWallpaper(scene);
       paintedDynamic = scene;
       if (scene && !hadDynamic) window.addEventListener('resize', refreshDynamicVisual);
       else if (!scene) window.removeEventListener('resize', refreshDynamicVisual);
     }
-    const frame = dynamicClock.getFrame();
+    const frame = dynamicClock?.getFrame();
     dynamicSampleUrl = frame?.sampleUrl || '';
     if (frame && !preview) {
       releaseUnusedWallpaperCssObjectUrls();
     }
     if (target) {
-      applyDynamicWallpaperMotion(target, frame?.motion);
+      getDynamicWallpaperArt()?.applyDynamicWallpaperMotion(target, frame?.motion);
       tideline.update(frame?.tideline);
       target.style.setProperty('--x-nt-wallpaper-image',
         frame?.background || (imageUrl ? getCssUrlValue(getCssSafeWallpaperUrl(imageUrl)) : 'none'));

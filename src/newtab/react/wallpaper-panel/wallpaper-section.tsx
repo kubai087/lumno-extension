@@ -2,6 +2,7 @@
 // daily, curated, Bing, local and links) with their tiles, the overlay and
 // the effect controls.
 import type { ChangeEvent } from 'react';
+import { lazy, Suspense } from 'react';
 import { ref, Switch, SegmentedChoice, tooltipHandlers, PanelSlider } from './panel-primitives';
 import { SectionTrigger, CuratedMixSelect, PanelSelect } from './panel-controls';
 import {
@@ -26,7 +27,7 @@ import {
 import type { WallpaperPanelContext } from './use-wallpaper-panel';
 import { isNode } from '../../../shared/dom-guards';
 import { RemixIcon } from '../../../shared/react/remix-icon';
-import { DynamicWallpaperTile } from './dynamic-time-preview';
+const DynamicWallpaperTile = lazy(async () => ({ default: (await import('./dynamic-time-preview')).DynamicWallpaperTile }));
 
 export function WallpaperSection({ panel }: { panel: WallpaperPanelContext }) {
   const {
@@ -151,14 +152,12 @@ export function WallpaperSection({ panel }: { panel: WallpaperPanelContext }) {
             className="x-nt-wallpaper-dynamic-panel"
           >
             <div {...ref('dynamicGrid')} className="x-nt-wallpaper-grid x-nt-wallpaper-grid--dynamic">
-              {state.open && wallpaperOpen && wallpaper.activeTab === 'dynamic' && dynamic.tiles.map((tile) => (
-                <DynamicWallpaperTile
-                  actions={actions}
-                  key={tile.id}
-                  preview={dynamic.preview}
-                  tile={tile}
-                />
-              ))}
+              {state.open && wallpaperOpen && wallpaper.activeTab === 'dynamic' && (
+                <Suspense fallback={null}>
+                  {dynamic.tiles.map((tile) => <DynamicWallpaperTile
+                    actions={actions} key={tile.id} preview={dynamic.preview} tile={tile} />)}
+                </Suspense>
+              )}
             </div>
           </div>
         )}

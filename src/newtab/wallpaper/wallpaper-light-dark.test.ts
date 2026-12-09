@@ -135,7 +135,7 @@ describe('separate light and dark wallpapers', () => {
     await vi.waitFor(() => expect(browser.storage.sync.values[STORAGE_KEYS.wallpaper]).toBe('solar-gradients'));
     expect(wallpaper().mode.tabs.active).toBe('shared');
     expect(wallpaper().activeTab).toBe('dynamic');
-    expect(findTile(runtime, 'solar-gradients')).toMatchObject({ source: 'dynamic', selected: true });
+    await vi.waitFor(() => expect(findTile(runtime, 'solar-gradients')).toMatchObject({ source: 'dynamic', selected: true }));
   });
 
   // A dark page that opened the panel on Light took every filter change to

@@ -3,11 +3,13 @@ import { installCanvasFake } from '../../../tests/fakes/canvas';
 import { getDynamicWallpaper, isRetiredDynamicWallpaper } from './dynamic-wallpapers';
 import { createTidelineController } from './tideline-motion';
 import { createTidelineFrame, getTidelineConditions } from './tideline-scene';
+import { renderDynamicWallpaper } from './dynamic-wallpaper-art';
 
 it('keeps the new scene distinct from the retired tide and supplies a first-paint still', () => {
   expect(getDynamicWallpaper('tidal-shore')).toBeNull();
   expect(isRetiredDynamicWallpaper('tidal-shore')).toBe(true);
-  expect(getDynamicWallpaper('tideline')?.frame(375, 1920, 1080)).toEqual(createTidelineFrame(375, 1920, 1080));
+  expect(getDynamicWallpaper('tideline')).not.toBeNull();
+  expect(renderDynamicWallpaper('tideline', 375, 1920, 1080)).toEqual(createTidelineFrame(375, 1920, 1080));
   const portrait = createTidelineFrame(740, 900, 1440);
   const midnight = createTidelineFrame(0, 900, 1440);
   expect(portrait.background).toContain(portrait.sampleUrl);

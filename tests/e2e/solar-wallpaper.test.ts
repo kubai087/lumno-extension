@@ -4,7 +4,7 @@ import { themeMode } from '../../src/domain/settings/appearance';
 import { language } from '../../src/domain/settings/locale';
 import { createSolarGradient } from '../../src/newtab/wallpaper/solar-gradients';
 import { defineFlows } from './flow';
-import { numberAt } from './driver/cdp';
+import { numberAt, recordAt, stringAt } from './driver/cdp';
 
 const flow = defineFlows();
 const BACKGROUND = "document.documentElement.style.getPropertyValue('--x-nt-wallpaper-image')";
@@ -40,6 +40,13 @@ const FIX_LOCAL_TIME = `(() => {
 flow('Solar Gradients preloads the local sky and keeps the time slider on this tab', async ({ browser, fixtures }) => {
   const newtabUrl = browser.extensionUrl('newtab.html');
   const page = await browser.openPage(newtabUrl);
+  const artRequests: string[] = [];
+  browser.cdp.onEvent(({ sessionId, method, params }) => {
+    if (sessionId !== page.sessionId || method !== 'Network.requestWillBeSent') return;
+    const url = stringAt(recordAt(params, 'request'), 'url');
+    if (url === browser.extensionUrl('build/dynamic-wallpaper-art.js')) artRequests.push(url);
+  });
+  await browser.cdp.send('Network.enable', {}, page.sessionId);
   await browser.cdp.send('Page.bringToFront', {}, page.sessionId);
   // This flow reads the periods the slider names, so it pins the copy instead of following the
   // browser's language, which is not English on every machine that runs it.
@@ -67,12 +74,15 @@ flow('Solar Gradients preloads the local sky and keeps the time slider on this t
 
   await page.waitFor(`document.body.dataset.ntEnter === 'done' &&
     document.querySelector(${JSON.stringify(PANEL)}) && (${BACKGROUND}).includes('monet-coastal-white')`);
+  expect(artRequests).toHaveLength(0);
   await click(PANEL);
   expect(await page.evaluate(`document.querySelector('[data-wallpaper-panel="built-in"] ${TILE}') === null`)).toBe(true);
   expect(await page.evaluate(`document.querySelector('[data-wallpaper-ref=overlayControl]').getBoundingClientRect().height > 0 &&
     document.querySelector('[data-wallpaper-ref=effectSelectHost]').getBoundingClientRect().height > 0`)).toBe(true);
   await click(DYNAMIC_TAB);
   await page.waitFor(`document.querySelector(${JSON.stringify(DYNAMIC_TAB)}).getAttribute('aria-selected') === 'true'`);
+  await page.waitFor(`Boolean(document.querySelector(${JSON.stringify(TILE)}))`);
+  expect(artRequests).toHaveLength(1);
   expect(await page.evaluate(`Array.from(document.querySelectorAll('[data-wallpaper-panel="dynamic"] [data-wallpaper-id]'),
     (tile) => tile.dataset.wallpaperId)`)).toEqual([
     'solar-gradients', 'distant-mountains', 'leaf-shadows', 'tideline'

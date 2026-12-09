@@ -54,8 +54,7 @@ import { createViewStore } from '../../../shared/react/view-store';
 import type { Store } from '../../../shared/state/store';
 import type { WallpaperPanelView } from './panel-view';
 import { getAppearanceModeLabels } from './appearance-labels';
-import { DYNAMIC_WALLPAPERS, MINUTES_PER_DAY } from '../dynamic-wallpapers';
-import type { DynamicWallpaper } from '../dynamic-wallpapers';
+import { getDynamicWallpaperArt, loadDynamicWallpaperArt } from '../dynamic-wallpaper-loader';
 import type { DynamicWallpaperClock } from './dynamic-wallpaper-clock';
 import { isLinkWallpaperId } from './wallpaper-library';
 import { NEWTAB_SHORTCUT_GRID_SETTINGS } from '../../../domain/settings/newtab-shortcuts';
@@ -128,18 +127,9 @@ interface PanelStateDeps extends
   effectPrefsStore: WallpaperEffectPrefsRuntime['store'];
   faviconStore: FaviconChooser['store'];
   imageCopyEvents: WallpaperImageCopies['events'];
-  dynamicClock: Pick<DynamicWallpaperClock, 'store'>;
+  getDynamicClock(): Pick<DynamicWallpaperClock, 'store'> | undefined;
 }
 
-const dynamicThumbnails = new Map<string, string>();
-
-function getDynamicThumbnail(wallpaper: DynamicWallpaper): string {
-  const cached = dynamicThumbnails.get(wallpaper.id);
-  if (cached) return cached;
-  const url = wallpaper.frame(wallpaper.thumbnailMinute, 240, 135).sampleUrl;
-  dynamicThumbnails.set(wallpaper.id, url);
-  return url;
-}
 const WALLPAPER_APPEARANCE_MODES: readonly AppearanceMode[] = ['system', 'light', 'dark'];
 const THEME_SCOPES: readonly ThemeScope[] = ['global', 'home'];
 
@@ -164,7 +154,7 @@ function readTileThumbnailRecord(value: unknown): TileThumbnailRecord | null {
 function createPanelState(deps: PanelStateDeps) {
   const {
     imageCopyEvents,
-    dynamicClock,
+    getDynamicClock,
     faviconStore,
     effectPrefsStore,
     panelView,
@@ -909,6 +899,7 @@ function createPanelState(deps: PanelStateDeps) {
     const activeTab = split && panelUi.state.tab === 'dynamic' ? 'built-in' : panelUi.state.tab;
     const builtInLabel = t('newtab_wallpaper_builtin_section', 'Built-in');
     const dynamicLabel = t('newtab_wallpaper_dynamic_section', 'Dynamic');
+    const dynamicClock = panelUi.state.open && activeTab === 'dynamic' ? getDynamicClock() : undefined;
     const localLabel = t('newtab_wallpaper_local_section', 'Local');
     const curatedLabel = t('newtab_wallpaper_curated_section', 'Curated');
     const sourceLabel = t('newtab_wallpaper_source_title', 'Source');
@@ -962,36 +953,11 @@ function createPanelState(deps: PanelStateDeps) {
           path: getWallpaperLocalPath(item)
         }))
       },
-      dynamic: split ? null : {
-        label: dynamicLabel,
-        tiles: DYNAMIC_WALLPAPERS.map((wallpaper) => {
-          const name = getWallpaperDisplayName(wallpaper);
-          return {
-            id: wallpaper.id,
-            name,
-            label: getWallpaperSelectLabel(name),
-            selected: wallpaper.id === selectedTileId,
-            previewLabel: formatMessage('newtab_wallpaper_dynamic_preview_label', 'Preview {name}', { name }),
-            thumbnailUrl: getDynamicThumbnail(wallpaper)
-          };
-        }),
-        preview: {
-          time: dynamicClock.store,
-          panelLabel: t('newtab_wallpaper_solar_time_preview', 'Time preview'),
-          localLabel: t('newtab_wallpaper_solar_local_time', 'Local time'),
-          previewLabel: t('newtab_wallpaper_solar_preview_time', 'Preview time'),
-          closeLabel: t('newtab_wallpaper_solar_close_preview', 'Close preview'),
-          periods: [
-            [300, t('newtab_wallpaper_period_night', 'Night')],
-            [420, t('newtab_wallpaper_period_dawn', 'Dawn')],
-            [690, t('newtab_wallpaper_period_morning', 'Morning')],
-            [810, t('newtab_wallpaper_period_midday', 'Midday')],
-            [1020, t('newtab_wallpaper_period_afternoon', 'Afternoon')],
-            [1140, t('newtab_wallpaper_period_dusk', 'Dusk')],
-            [MINUTES_PER_DAY, t('newtab_wallpaper_period_night', 'Night')]
-          ]
-        }
-      },
+      dynamic: dynamicClock
+        ? getDynamicWallpaperArt()?.buildDynamicWallpaperPanel({
+          label: dynamicLabel, selectedId: selectedTileId, time: dynamicClock.store,
+          getWallpaperName: getWallpaperDisplayName, getSelectLabel: getWallpaperSelectLabel, formatMessage, t
+        }) || null : null,
       local: buildLocalWallpaperState(localLabel, selectedTileId),
       bing: buildBingWallpaperState(selectedId, selectedTileId),
       curated: buildCuratedWallpaperState(curatedLabel, selectedId, selectedTileId),
@@ -1149,7 +1115,13 @@ function createPanelState(deps: PanelStateDeps) {
     panelView.button.setAttribute('data-active', active);
   }
 
+  let loadingDynamicThumbnails = false;
   function drawWallpaperPanelState(): void {
+    if (panelUi.state.open && panelUi.state.tab === 'dynamic' && !getDynamicWallpaperArt() && !loadingDynamicThumbnails) {
+      loadingDynamicThumbnails = true;
+      void loadDynamicWallpaperArt().then(renderWallpaperPanelState)
+        .catch(() => {}).finally(() => { loadingDynamicThumbnails = false; });
+    }
     const stateStore = panelStateStore;
     const state = stateStore ? buildWallpaperPanelState() : null;
     if (!stateStore || !state) {

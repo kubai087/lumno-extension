@@ -1,8 +1,8 @@
 import { afterEach, expect, it, vi } from 'vitest';
 import { createSolarGradient, SOLAR_WALLPAPER_ID } from '../solar-gradients';
 import { getDynamicWallpaper } from '../dynamic-wallpapers';
+import { createClock, renderDynamicWallpaper } from '../dynamic-wallpaper-art';
 import { applyDynamicWallpaperMotion } from '../dynamic-wallpaper-motion';
-import { createDynamicWallpaperClock } from './dynamic-wallpaper-clock';
 
 afterEach(() => vi.useRealTimers());
 
@@ -10,7 +10,7 @@ it('follows local minute boundaries, suspends during preview and stops when swit
   vi.useFakeTimers();
   vi.spyOn(document, 'hidden', 'get').mockReturnValue(false);
   vi.setSystemTime(new Date(2026, 11, 4, 23, 59, 59));
-  const clock = createDynamicWallpaperClock(document, window);
+  const clock = createClock(document, window);
 
   clock.setWallpaper(getDynamicWallpaper(SOLAR_WALLPAPER_ID));
   try {
@@ -42,8 +42,7 @@ it('keeps the high clouds, ridge-masked mist and night stars in place when previ
   const host = page.createElement('div');
   host.className = 'x-nt-wallpaper-scene-motion';
   page.body.append(host);
-  const mountains = getDynamicWallpaper('distant-mountains');
-  applyDynamicWallpaperMotion(page.documentElement, mountains?.frame(700, 1600, 900).motion);
+  applyDynamicWallpaperMotion(page.documentElement, renderDynamicWallpaper('distant-mountains', 700, 1600, 900)?.motion);
   const field = host.firstElementChild;
   const noon = page.documentElement.style.getPropertyValue('--x-nt-wallpaper-motion-color');
   expect(field?.querySelectorAll(':scope > .x-nt-wallpaper-mountain-cloud')).toHaveLength(2);
@@ -54,7 +53,7 @@ it('keeps the high clouds, ridge-masked mist and night stars in place when previ
   expect(stars?.childElementCount).toBe(5);
   expect(page.documentElement.style.getPropertyValue('--x-nt-wallpaper-starlight')).toBe('0.000');
   expect(page.documentElement.style.getPropertyValue('--x-nt-star-play-state')).toBe('paused');
-  applyDynamicWallpaperMotion(page.documentElement, mountains?.frame(0, 1600, 900).motion);
+  applyDynamicWallpaperMotion(page.documentElement, renderDynamicWallpaper('distant-mountains', 0, 1600, 900)?.motion);
   expect(host.firstElementChild).toBe(field);
   expect(field?.querySelector('.x-nt-wallpaper-valley-mist')).toBe(valleyMist);
   expect(field?.querySelector('.x-nt-wallpaper-mountain-stars')).toBe(stars);
@@ -76,7 +75,7 @@ function parseMountainSvg(source: string): Document {
 }
 
 it('places still mist above the far ridge and masks moving mist using only the ridges in front', () => {
-  const frame = getDynamicWallpaper('distant-mountains')?.frame(388, 1600, 900);
+  const frame = renderDynamicWallpaper('distant-mountains', 388, 1600, 900);
   expect(frame?.motion?.kind).toBe('mountains');
   if (frame?.motion?.kind !== 'mountains') return;
   const svg = parseMountainSvg(frame.sampleUrl);
@@ -91,7 +90,7 @@ it('places still mist above the far ridge and masks moving mist using only the r
 
 it('lights the left shoulder in the morning and the right shoulder at dusk, with both off at noon and midnight', () => {
   const shouldersAt = (minute: number) => {
-    const frame = getDynamicWallpaper('distant-mountains')?.frame(minute, 1600, 900);
+    const frame = renderDynamicWallpaper('distant-mountains', minute, 1600, 900);
     const svg = parseMountainSvg(frame?.sampleUrl || '');
     return ['far-morning-facet', 'far-evening-facet'].map((id) => Number(svg.getElementById(id)?.getAttribute('opacity')));
   };
@@ -102,7 +101,7 @@ it('lights the left shoulder in the morning and the right shoulder at dusk, with
 });
 
 it('samples the complete canopy while displaying one moving branch-and-leaf silhouette', () => {
-  const tree = getDynamicWallpaper('leaf-shadows')?.frame(720, 1600, 900);
+  const tree = renderDynamicWallpaper('leaf-shadows', 720, 1600, 900);
   expect(tree?.sampleUrl).toContain('penumbra');
   expect(tree?.motion?.kind).toBe('tree');
   if (tree?.motion?.kind !== 'tree') return;

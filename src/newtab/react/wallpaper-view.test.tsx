@@ -494,12 +494,15 @@ describe('New Tab React wallpaper view', () => {
     expect(actions.showTooltip).toHaveBeenLastCalledWith(refs().appearanceInfoButton, state.theme.infoTooltip);
   });
 
-  it('selects a dynamic wallpaper from the whole card and keeps preview a sibling action', () => {
+  it('selects a dynamic wallpaper from the whole card and keeps preview a sibling action', async () => {
     const { actions, state } = createState((draft) => {
       draft.open = true;
       draft.wallpaper.activeTab = 'dynamic';
     });
-    mount(state);
+    await act(async () => {
+      mount(state);
+      await import('./wallpaper-panel/dynamic-time-preview');
+    });
     const select = getTag(refs().panel, '[data-wallpaper-id="solar-gradients"]', 'button');
     const preview = getTag(refs().panel, '[data-wallpaper-action="preview"]', 'button');
     expect(select.parentElement).toBe(preview.parentElement);

@@ -12,8 +12,8 @@ import type {
 import { PRELOAD_STORAGE_VERSION } from '../wallpaper/wallpaper-preload-types';
 import { publishBootValue } from '../../platform/boot-handoff';
 import { newtabWallpaperEffect, newtabWallpaperPreload } from '../../domain/settings/newtab-wallpaper';
-import { getDynamicWallpaper, getLocalWallpaperMinute, isRetiredDynamicWallpaper } from '../wallpaper/dynamic-wallpapers';
-import { applyDynamicWallpaperMotion } from '../wallpaper/dynamic-wallpaper-motion';
+import { getLocalWallpaperMinute, isDynamicWallpaperId, isRetiredDynamicWallpaper } from '../wallpaper/dynamic-wallpapers';
+import { loadDynamicWallpaperArt } from '../wallpaper/dynamic-wallpaper-loader';
 import { NEWTAB_WALLPAPER_DEFAULT_FILE, NEWTAB_WALLPAPER_DEFAULT_ID, NEWTAB_WALLPAPER_EXTENSION_DIRECTORY, NEWTAB_WALLPAPER_SOURCE_SIZE } from '../wallpaper/wallpaper-options';
 import * as ProviderStorage from '../../platform/provider-storage';
 
@@ -135,7 +135,7 @@ function isRecord(value: unknown): value is Record<string, unknown> {
       // A dynamic scene is only painted when the record says both modes share it, as the runtime
       // resolves it. A record naming one without saying so is not one this build wrote, and
       // painting the bundled default for it would flash a wallpaper the page never shows.
-      if (!useDefault && getDynamicWallpaper(id) && data.sameForModes !== true) {
+      if (!useDefault && isDynamicWallpaperId(id) && data.sameForModes !== true) {
         return null;
       }
       const overlayStops = normalizeCachedOverlayStops(data.overlayStops);
@@ -439,21 +439,31 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   }
 
   // Older caches did not record whether a dynamic wallpaper was shared.
-  const dynamicWallpaper = cachedWallpaper.sameForModes ? getDynamicWallpaper(cachedWallpaper.id) : null;
-  if (dynamicWallpaper) {
-    const frame = dynamicWallpaper.frame(getLocalWallpaperMinute(), Math.max(1, window.innerWidth), Math.max(1, window.innerHeight));
-    const url = frame.sampleUrl;
-    const decodedImage = decodeWallpaperImage(url, url);
-    publishBootValue('wallpaperPreload', createPreloadState({
-      imageUrl: url,
-      initialImageUrl: url,
+  const { id } = cachedWallpaper;
+  if (cachedWallpaper.sameForModes && isDynamicWallpaperId(id)) {
+    const preload = createPreloadState({
+      imageUrl: '',
       sample: null,
-      decodedImage,
-      visualReady: frame.waitForDecode ? decodedImage?.ready : undefined,
-      wallpaper: { id: dynamicWallpaper.id }
-    }));
-    if (root) applyDynamicWallpaperMotion(root, frame.motion);
-    applyWallpaperBackground(frame.background);
+      decodedImage: null,
+      wallpaper: { id }
+    });
+    preload.imageReady = loadDynamicWallpaperArt().then(async (art) => {
+      if (preload.runtimeApplied) return '';
+      const frame = art.renderDynamicWallpaper(id, getLocalWallpaperMinute(),
+        Math.max(1, window.innerWidth), Math.max(1, window.innerHeight));
+      const url = frame.sampleUrl;
+      const decoded = decodeWallpaperImage(url, url);
+      preload.imageUrl = preload.initialImageUrl = url;
+      preload.decodedImage = decoded;
+      if (root) art.applyDynamicWallpaperMotion(root, frame.motion);
+      applyWallpaperBackground(frame.background);
+      if (frame.waitForDecode) {
+        preload.visualReady = decoded?.ready;
+        await preload.visualReady;
+      }
+      return url;
+    }).catch(() => '');
+    publishBootValue('wallpaperPreload', preload);
     return;
   }
 

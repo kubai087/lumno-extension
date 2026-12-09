@@ -1,9 +1,10 @@
 import { createStore } from '../../../shared/state/store';
 import { getLocalWallpaperMinute, MINUTES_PER_DAY } from '../dynamic-wallpapers';
 import type { DynamicWallpaper, DynamicWallpaperFrame } from '../dynamic-wallpapers';
+import type { renderDynamicWallpaper } from '../dynamic-wallpaper-art';
 
 // Owns the clock and temporary slider value for one New Tab.
-function createDynamicWallpaperClock(document: Document, window: Window) {
+function createDynamicWallpaperClock(document: Document, window: Window, render: typeof renderDynamicWallpaper) {
   const store = createStore({ minute: getLocalWallpaperMinute(), previewing: false });
   let wallpaper: DynamicWallpaper | null = null;
   let preview: number | null = null;
@@ -54,12 +55,13 @@ function createDynamicWallpaperClock(document: Document, window: Window) {
     reschedule();
   }
 
-  function getFrame(id = wallpaper?.id): DynamicWallpaperFrame | null {
+  function getFrame(id: string | undefined = wallpaper?.id): DynamicWallpaperFrame | null {
     if (!wallpaper || wallpaper.id !== id) return null;
     const width = Math.max(1, window.innerWidth);
     const height = Math.max(1, window.innerHeight);
     if (!frameCache || frameCache.width !== width || frameCache.height !== height) {
-      frameCache = { width, height, frame: wallpaper.frame(store.getSnapshot().minute, width, height) };
+      const frame = render(wallpaper.id, store.getSnapshot().minute, width, height);
+      frameCache = { width, height, frame };
     }
     return frameCache.frame;
   }

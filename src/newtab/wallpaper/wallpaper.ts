@@ -32,8 +32,8 @@ import { WallpaperLibrary } from './runtime/wallpaper-library';
 import { WallpaperChoice } from './runtime/wallpaper-choice';
 import { InitialWallpaper } from './runtime/initial-wallpaper';
 import { WallpaperPanelView } from './runtime/panel-view';
-import { createDynamicWallpaperClock } from './runtime/dynamic-wallpaper-clock';
-import { createTidelineController } from './tideline-motion';
+import type { DynamicWallpaperClock } from './runtime/dynamic-wallpaper-clock';
+import { createLazyTidelineController, getDynamicWallpaperArt } from './dynamic-wallpaper-loader';
 import { getDynamicWallpaper } from './dynamic-wallpapers';
 import type { DynamicWallpaper } from './dynamic-wallpapers';
 import * as WALLPAPER_WALLPAPER_EFFECT_PREFS from './runtime/wallpaper-effect-prefs';
@@ -464,12 +464,13 @@ function createWallpaperRuntime(options: WallpaperRuntimeOptions) {
   });
 
   // The effects draw over the wallpaper; the tones follow each render.
-  const dynamicClock = createDynamicWallpaperClock(document, window);
-  const tideline = createTidelineController(document, window);
+  let dynamicClock: DynamicWallpaperClock | undefined;
+  const getDynamicClock = () => dynamicClock ??= getDynamicWallpaperArt()?.createClock(document, window);
+  const tideline = createLazyTidelineController(document, window);
   let dynamicPreview: DynamicWallpaper | null = null;
   const getSamplingWallpaper = () => dynamicPreview || getWallpaperById(choice.state.shownId);
   const getWallpaperImageUrlForSampling = (wallpaper: WallpaperItem) => getDynamicWallpaper(wallpaper.id)
-    ? (wallpaper.id === 'tideline' && tideline.getSampleUrl()) || dynamicClock.getFrame(wallpaper.id)?.sampleUrl || ''
+    ? (wallpaper.id === 'tideline' && tideline.getSampleUrl()) || dynamicClock?.getFrame(wallpaper.id)?.sampleUrl || ''
     : getDisplayedWallpaperImageUrl(wallpaper);
   const effectRenders = createEventBus<{ rendered: null }>();
   const wallpaperEffectPreload = readBootValue('wallpaperEffectPreload') || null;
@@ -602,7 +603,7 @@ function createWallpaperRuntime(options: WallpaperRuntimeOptions) {
     scheduleWallpaperVisualRefresh
   } = WALLPAPER_WALLPAPER_VISUAL.createWallpaperVisual({
     wallpaperEffects,
-    dynamicClock,
+    getDynamicClock,
     tideline,
     getDynamicPreview: () => dynamicPreview,
     panelView,
@@ -931,7 +932,7 @@ function createWallpaperRuntime(options: WallpaperRuntimeOptions) {
     getWallpaperStyleSliderValue
   } = WALLPAPER_PANEL_STATE.createPanelState({
     imageCopyEvents,
-    dynamicClock,
+    getDynamicClock,
     faviconStore,
     effectPrefsStore,
     panelView,
@@ -1033,7 +1034,7 @@ function createWallpaperRuntime(options: WallpaperRuntimeOptions) {
       dynamicPreview = next;
       refreshDynamicPreview();
     },
-    setDynamicPreviewMinute: dynamicClock.setPreviewMinute,
+    setDynamicPreviewMinute: (minute) => dynamicClock?.setPreviewMinute(minute),
     closeOnlineWallpaperMenu,
     panelView,
     overlay,
