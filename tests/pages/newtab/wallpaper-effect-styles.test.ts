@@ -24,7 +24,7 @@ describe('the wallpaper effect layers', () => {
     expect(copy?.style.getPropertyValue('filter').replace(/\s+/g, ' ').trim()).toBe(
       'blur(var(--x-nt-wallpaper-blur-radius)) saturate(var(--x-nt-wallpaper-blur-saturate)) brightness(var(--x-nt-wallpaper-blur-brightness)) contrast(var(--x-nt-wallpaper-blur-contrast))'
     );
-    expect(rule(blurLayer).get('background-image')).toMatch(/^var\(--x-nt-wallpaper-image,/);
+    expect(rule(blurLayer).get('background-image')).toMatch(/^var\(--x-nt-wallpaper-visible-image/);
   });
 
   it('replace the body wallpaper with the blurred copy instead of painting it twice', () => {

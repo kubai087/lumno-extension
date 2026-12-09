@@ -1805,10 +1805,11 @@ function createWallpaperEffects<W>(options?: WallpaperEffectsOptions<W> | null) 
     return waitForRenderRevision(scheduleRender());
   }
 
-  function refresh(options?: { immediate?: boolean } | null): Promise<void> {
+  function refresh(options?: { immediate?: boolean; animate?: boolean } | null): Promise<void> {
     const normalized = normalizePrefs(prefs);
     const immediate = Boolean(options && options.immediate);
-    if (canvas &&
+    if (options?.animate !== false &&
+        canvas &&
         context &&
         canAnimateTransition() &&
         normalized.type !== 'none' &&

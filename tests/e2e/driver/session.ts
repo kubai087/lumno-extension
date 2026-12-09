@@ -36,6 +36,9 @@ export const delay = (ms: number) => new Promise((resolve) => setTimeout(resolve
 
 const modifierBits = (modifiers: Modifier[] = []) => modifiers.reduce((sum, name) => sum + MODIFIERS[name], 0);
 const keyOf = (key: string) => KEYS[key] || { code: key, keyCode: 0 };
+// What a key types, which is what makes the browser's own activation run: a button is pressed by
+// Enter's keypress, so a keyDown without this text leaves a focused button unpressed.
+const KEY_TEXT: Record<string, string> = { Enter: '\r' };
 
 function describeException(details: unknown): string {
   const exception = recordAt(details, 'exception');
@@ -102,7 +105,8 @@ export function createSession(cdp: CdpConnection, sessionId: string) {
   }
 
   async function press(key: string, options: InputOptions = {}): Promise<void> {
-    await dispatchKey('keyDown', key, options);
+    const text = options.modifiers?.length ? '' : KEY_TEXT[key] || '';
+    await dispatchKey('keyDown', key, options, text ? { text } : {});
     await dispatchKey('keyUp', key, options);
   }
 

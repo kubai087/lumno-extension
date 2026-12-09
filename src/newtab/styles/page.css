@@ -15,9 +15,10 @@ html[data-wallpaper-preload-theme="dark"] body:not([data-theme]) {
   color-scheme: dark;
 }
 body {
+  --x-nt-wallpaper-visible-image: var(--x-nt-wallpaper-motion-background, var(--x-nt-wallpaper-image, none));
   margin: 0;
   background-color: var(--x-nt-bg);
-  background-image: var(--x-nt-wallpaper-overlay, none), var(--x-nt-wallpaper-image, none);
+  background-image: var(--x-nt-wallpaper-overlay, none), var(--x-nt-wallpaper-visible-image);
   background-repeat: no-repeat;
   background-size: cover, var(--x-nt-wallpaper-size, cover);
   background-position: center center, var(--x-nt-wallpaper-position, center center);
@@ -694,9 +695,135 @@ body[data-wallpaper-active="true"][data-wallpaper-effect="blur"]::before,
     contrast(var(--x-nt-wallpaper-blur-contrast));
 }
 body[data-wallpaper-active="true"][data-wallpaper-effect="blur"]::before {
-  background-image: var(--x-nt-wallpaper-image, none);
+  background-image: var(--x-nt-wallpaper-visible-image);
   opacity: 1;
   will-change: opacity, filter;
+}
+.x-nt-wallpaper-scene-motion {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: clip;
+  pointer-events: none;
+}
+html[data-wallpaper-motion-scene] .x-nt-wallpaper-scene-motion {
+  display: block;
+}
+html:is([data-wallpaper-motion-scene], [data-wallpaper-tideline]) body:is(:not([data-wallpaper-effect]), [data-wallpaper-effect="none"]) {
+  background-image: var(--x-nt-wallpaper-visible-image);
+}
+html[data-wallpaper-motion-scene] body[data-wallpaper-effect="blur"] .x-nt-wallpaper-scene-motion,
+body[data-wallpaper-effect="blur"] .x-nt-wallpaper-tideline {
+  z-index: 0;
+  filter: blur(var(--x-nt-wallpaper-blur-radius)) saturate(var(--x-nt-wallpaper-blur-saturate));
+}
+.x-nt-wallpaper-tideline {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  contain: strict;
+  pointer-events: none;
+}
+.x-nt-wallpaper-tideline > canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+html[data-wallpaper-motion-scene="tree"] .x-nt-wallpaper-scene-motion::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--x-nt-wallpaper-motion-color);
+  mask: var(--x-nt-wallpaper-motion-mask) center / cover no-repeat;
+  transform-origin: 90% 74%;
+  animation: x-nt-tree-shadow-sway 14s ease-in-out infinite;
+}
+.x-nt-wallpaper-mountain-sky {
+  /* Match the centered 16:9 artwork's crop when the viewport is taller or wider. */
+  --x-nt-mountain-sky-width: max(100vw, 177.778vh);
+  position: absolute;
+  inset: 50% auto auto 50%;
+  width: var(--x-nt-mountain-sky-width);
+  aspect-ratio: 16 / 9;
+  transform: translate(-50%, -50%);
+}
+.x-nt-wallpaper-mountain-stars {
+  position: absolute;
+  inset: 0;
+  opacity: var(--x-nt-wallpaper-starlight, 0);
+}
+.x-nt-wallpaper-mountain-stars > span {
+  position: absolute;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: #e3e9fb;
+  opacity: .66;
+  translate: -50% -50%;
+  animation: x-nt-mountain-starlight var(--x-nt-star-duration) ease-in-out var(--x-nt-star-offset) infinite;
+  animation-play-state: var(--x-nt-star-play-state, paused);
+}
+.x-nt-wallpaper-mountain-cloud {
+  position: absolute;
+  left: 0;
+  top: var(--x-nt-cloud-y);
+  width: var(--x-nt-cloud-width);
+  height: var(--x-nt-cloud-height);
+  opacity: var(--x-nt-cloud-opacity);
+  background: var(--x-nt-wallpaper-motion-color);
+  mask: var(--x-nt-cloud-mask) center / 100% 100% no-repeat;
+  animation: x-nt-mountain-cloud-drift var(--x-nt-cloud-duration) linear var(--x-nt-cloud-offset) infinite;
+}
+.x-nt-wallpaper-mountain-valley {
+  position: absolute;
+  inset: 0;
+  mask: var(--x-nt-mountain-valley-mask) center / 100% 100% no-repeat;
+}
+.x-nt-wallpaper-valley-mist {
+  position: absolute;
+  background: var(--x-nt-wallpaper-motion-color);
+  opacity: var(--x-nt-mountain-valley-opacity);
+  mask: var(--x-nt-mountain-mist-art) center / 100% 100% no-repeat;
+  animation: x-nt-mountain-valley-drift var(--x-nt-mountain-mist-duration) ease-in-out var(--x-nt-mountain-mist-delay) infinite alternate;
+}
+html[data-lumno-motion-effects="off"] .x-nt-wallpaper-scene-motion::before,
+html[data-lumno-motion-effects="off"] .x-nt-wallpaper-mountain-stars > span,
+html[data-lumno-motion-effects="off"] .x-nt-wallpaper-valley-mist {
+  animation: none;
+}
+html[data-lumno-motion-effects="off"] .x-nt-wallpaper-mountain-cloud {
+  animation: none;
+  left: var(--x-nt-cloud-rest-x);
+}
+@media (prefers-reduced-motion: reduce) {
+  html[data-wallpaper-motion-scene] .x-nt-wallpaper-scene-motion::before,
+  .x-nt-wallpaper-mountain-stars > span,
+  .x-nt-wallpaper-valley-mist {
+    animation: none;
+  }
+  .x-nt-wallpaper-mountain-cloud {
+    animation: none;
+    left: var(--x-nt-cloud-rest-x);
+  }
+}
+@keyframes x-nt-tree-shadow-sway {
+  0%, 100% { transform: rotate(-.32deg) translateX(-.1%); }
+  38% { transform: rotate(.39deg) translateX(.24%); }
+  71% { transform: rotate(.15deg) translateX(.08%); }
+}
+@keyframes x-nt-mountain-cloud-drift {
+  from { transform: translateX(calc(-.59 * var(--x-nt-mountain-sky-width))); }
+  to { transform: translateX(calc(1.01 * var(--x-nt-mountain-sky-width))); }
+}
+@keyframes x-nt-mountain-valley-drift {
+  from { transform: translate(-25%, 2%); }
+  to { transform: translate(23%, -4%); }
+}
+@keyframes x-nt-mountain-starlight {
+  0%, 100% { opacity: .45; }
+  36% { opacity: var(--x-nt-star-peak); }
+  73% { opacity: .59; }
 }
 body::after {
   content: "";
@@ -711,6 +838,11 @@ body::after {
 body[data-wallpaper-active="true"]:not([data-wallpaper-effect="none"])::after {
   background: var(--x-nt-wallpaper-effect-overlay, none);
   opacity: 1;
+}
+html:is([data-wallpaper-motion-scene], [data-wallpaper-tideline]) body:is(:not([data-wallpaper-effect]), [data-wallpaper-effect="none"])::after {
+  background: var(--x-nt-wallpaper-overlay, none);
+  opacity: 1;
+  z-index: -1;
 }
 body[data-wallpaper-active="true"][data-wallpaper-effect="halftone"]::after,
 body[data-wallpaper-active="true"][data-wallpaper-effect="ascii"]::after {

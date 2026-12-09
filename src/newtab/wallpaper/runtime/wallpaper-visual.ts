@@ -15,6 +15,11 @@ import { afterNextPaint, waitForDocumentLoad } from './motion';
 import { WALLPAPER_FILTER_TRANSITION_MS, WALLPAPER_VISUAL_TRANSITION_MS } from '../../dom/wallpaper-transition-layer';
 import { createEventBus } from '../../../shared/state/events';
 import type { WallpaperEffects } from '../../dom/wallpaper-effects';
+import { getDynamicWallpaper } from '../dynamic-wallpapers';
+import { getDynamicWallpaperArt, loadDynamicWallpaperArt } from '../dynamic-wallpaper-loader';
+import type { DynamicWallpaper } from '../dynamic-wallpapers';
+import type { DynamicWallpaperClock } from './dynamic-wallpaper-clock';
+import type { TidelineController } from '../tideline-motion';
 
 interface WallpaperVisualDeps extends
   Pick<WallpaperSources, 'isNetworkWallpaperImageUrl' | 'getDisplayedWallpaperImageUrl' | 'getWallpaperSample'> {
@@ -29,6 +34,9 @@ interface WallpaperVisualDeps extends
   overlay: Pick<WallpaperOverlay, 'getResolvedMode' | 'getOpacityForCurrentMode'>;
   panelView: WallpaperPanelView;
   wallpaperEffects: Pick<WallpaperEffects, 'refresh'>;
+  getDynamicClock(): DynamicWallpaperClock | undefined;
+  tideline: TidelineController;
+  getDynamicPreview(): DynamicWallpaper | null;
 }
 
 interface WallpaperVisualEvents {
@@ -39,6 +47,9 @@ interface WallpaperVisualEvents {
 function createWallpaperVisual(deps: WallpaperVisualDeps) {
   const {
     wallpaperEffects,
+    getDynamicClock,
+    tideline,
+    getDynamicPreview,
     panelView,
     overlay,
     document,
@@ -99,9 +110,9 @@ function createWallpaperVisual(deps: WallpaperVisualDeps) {
     return targets;
   }
 
-  function refreshWallpaperEffects(): Promise<void> {
+  function refreshWallpaperEffects(animate: boolean): Promise<void> {
     if (wallpaperEffects) {
-      return wallpaperEffects.refresh();
+      return wallpaperEffects.refresh(animate ? undefined : { immediate: true, animate: false });
     }
     return Promise.resolve();
   }
@@ -154,14 +165,27 @@ function createWallpaperVisual(deps: WallpaperVisualDeps) {
     return windowObj.URL.createObjectURL(new windowObj.Blob([bytes], { type }));
   }
 
+  function revokeWallpaperCssObjectUrl(url: string): void {
+    if (!url) {
+      return;
+    }
+    // A transition layer may still be fading the old image out; free it once that is done.
+    windowObj.setTimeout(() => windowObj.URL.revokeObjectURL(url),
+      Math.max(WALLPAPER_VISUAL_TRANSITION_MS, WALLPAPER_FILTER_TRANSITION_MS) + 1000);
+  }
+
   function releaseWallpaperCssObjectUrl(): void {
     const previous = wallpaperCssObjectUrl.url;
     wallpaperCssObjectUrl = { source: '', url: '' };
-    if (previous) {
-      // A transition layer may still be fading the old image out; free it once that is done.
-      windowObj.setTimeout(() => windowObj.URL.revokeObjectURL(previous),
-        Math.max(WALLPAPER_VISUAL_TRANSITION_MS, WALLPAPER_FILTER_TRANSITION_MS) + 1000);
-    }
+    revokeWallpaperCssObjectUrl(previous);
+  }
+
+  // A dynamic scene paints CSS rather than an image URL, so no object URL this page or the preload
+  // holds is on screen any more. A preview keeps them: the chosen image returns when it ends.
+  function releaseUnusedWallpaperCssObjectUrls(): void {
+    const preloaded = takePreloadedCssObjectUrl();
+    releaseWallpaperCssObjectUrl();
+    revokeWallpaperCssObjectUrl(preloaded?.url || '');
   }
 
   function getCssSafeWallpaperUrl(url: unknown): string {
@@ -287,20 +311,92 @@ function createWallpaperVisual(deps: WallpaperVisualDeps) {
 
   // Network images start after the page has loaded, so they never hold the tab's spinner.
   let visualSeq = 0;
-  let appliedVisual = { url: '', active: false };
+  let appliedVisual = { url: '', id: '' };
+  let appliedWallpaper: WallpaperItem | null = null;
+  let paintedDynamic: DynamicWallpaper | null = null;
+  let dynamicSampleUrl = '';
+  let dynamicClock: DynamicWallpaperClock | undefined;
+  let artworkReady: Promise<void> | undefined;
+
+  function refreshDynamicVisual(): void {
+    if (!paintedDynamic) return;
+    const frame = dynamicClock?.getFrame();
+    if (!frame || frame.sampleUrl === dynamicSampleUrl) return;
+    dynamicSampleUrl = frame.sampleUrl;
+    const root = document.documentElement;
+    root.style.setProperty('--x-nt-wallpaper-image', frame.background);
+    getDynamicWallpaperArt()?.applyDynamicWallpaperMotion(root, frame.motion);
+    tideline.update(frame.tideline);
+    wallpaperEffectPreload?.updateSource(paintedDynamic, frame.sampleUrl, null);
+    scheduleWallpaperVisualRefresh(visualSeq, false);
+  }
 
   function applyWallpaperVisualState(wallpaper: WallpaperItem | null | undefined): string {
-    const target = document.documentElement;
     const imageUrl = wallpaper ? getDisplayedWallpaperImageUrl(wallpaper) : '';
+    appliedWallpaper = wallpaper || null;
+    appliedVisual = { url: imageUrl, id: wallpaper?.id || '' };
+    paintWallpaper();
+    return imageUrl;
+  }
+
+  function refreshDynamicPreview(): void {
+    if (!getDynamicPreview()) dynamicClock?.setPreviewMinute(null);
+    paintWallpaper();
+    scheduleWallpaperVisualRefresh(visualSeq, false);
+  }
+
+  async function waitForDynamicWallpaperReady(): Promise<void> {
+    await artworkReady;
+    const frame = dynamicClock?.getFrame();
+    if (!frame?.waitForDecode) return;
+    const preload = readBootValue('wallpaperPreload');
+    if (preload?.initialImageUrl === frame.sampleUrl && preload.visualReady) {
+      await preload.visualReady;
+      return;
+    }
+    await waitForWallpaperImageReady(frame.sampleUrl);
+  }
+
+  function paintWallpaper(): void {
+    const target = document.documentElement;
+    const preview = getDynamicPreview();
+    const wallpaper = preview || appliedWallpaper;
+    const imageUrl = preview ? '' : appliedVisual.url;
     const wallpaperPreload = readBootValue('wallpaperPreload');
     if (wallpaperPreload && typeof wallpaperPreload === 'object') {
       // A copy the preload is still reading must not paint over the runtime's choice.
       wallpaperPreload.runtimeApplied = true;
     }
-    appliedVisual = { url: imageUrl, active: Boolean(wallpaper) };
+    const scene = getDynamicWallpaper(wallpaper?.id);
+    if (scene && !dynamicClock) {
+      dynamicClock = getDynamicClock();
+      if (!dynamicClock) {
+        artworkReady ??= loadDynamicWallpaperArt().then(() => {
+          paintWallpaper();
+          scheduleWallpaperVisualRefresh(visualSeq, false);
+        }).catch(() => {}).finally(() => { artworkReady = undefined; });
+        return;
+      }
+      dynamicClock.store.subscribe(refreshDynamicVisual);
+    }
+    if (scene !== paintedDynamic) {
+      const hadDynamic = Boolean(paintedDynamic);
+      paintedDynamic = null;
+      dynamicClock?.setWallpaper(scene);
+      paintedDynamic = scene;
+      if (scene && !hadDynamic) window.addEventListener('resize', refreshDynamicVisual);
+      else if (!scene) window.removeEventListener('resize', refreshDynamicVisual);
+    }
+    const frame = dynamicClock?.getFrame();
+    dynamicSampleUrl = frame?.sampleUrl || '';
+    if (frame && !preview) {
+      releaseUnusedWallpaperCssObjectUrls();
+    }
     if (target) {
+      getDynamicWallpaperArt()?.applyDynamicWallpaperMotion(target, frame?.motion);
+      tideline.update(frame?.tideline);
       target.style.setProperty('--x-nt-wallpaper-image',
-        imageUrl ? getCssUrlValue(getCssSafeWallpaperUrl(imageUrl)) : 'none');
+        frame?.background || (imageUrl ? getCssUrlValue(getCssSafeWallpaperUrl(imageUrl)) : 'none'));
       target.style.setProperty('--x-nt-wallpaper-size', 'cover');
       target.style.setProperty('--x-nt-wallpaper-position', 'center center');
       target.setAttribute('data-wallpaper-active', wallpaper ? 'true' : 'false');
@@ -309,17 +405,19 @@ function createWallpaperVisual(deps: WallpaperVisualDeps) {
       document.body.setAttribute('data-wallpaper-active', wallpaper ? 'true' : 'false');
     }
     if (wallpaperEffectPreload && typeof wallpaperEffectPreload.updateSource === 'function') {
-      wallpaperEffectPreload.updateSource(wallpaper, imageUrl, wallpaper ? getWallpaperSample(wallpaper) : null);
+      wallpaperEffectPreload.updateSource(wallpaper, tideline.getSampleUrl() || dynamicSampleUrl || imageUrl,
+        wallpaper ? getWallpaperSample(wallpaper) : null);
     }
-    return imageUrl;
   }
 
-  function runWallpaperVisualRefresh(seq: number): void {
+  function runWallpaperVisualRefresh(seq: number, animate: boolean): void {
     if (seq !== visualSeq) {
       return;
     }
+    const captured = tideline.capture();
+    if (captured && paintedDynamic) wallpaperEffectPreload?.updateSource(paintedDynamic, captured, null);
     events.emit('settled', null);
-    void refreshWallpaperEffects();
+    void refreshWallpaperEffects(animate);
   }
 
   // Starts showing another wallpaper; returns its token. A change started
@@ -333,19 +431,19 @@ function createWallpaperVisual(deps: WallpaperVisualDeps) {
     return seq === visualSeq;
   }
 
-  // The image on screen, and whether a wallpaper shows at all.
-  function getAppliedVisual(): { url: string; active: boolean } {
+  // The selected wallpaper, even while a temporary preview covers it.
+  function getAppliedVisual(): { url: string; id: string } {
     return appliedVisual;
   }
 
-  function scheduleWallpaperVisualRefresh(seq: number): void {
+  function scheduleWallpaperVisualRefresh(seq: number, animate = true): void {
     if (wallpaperVisualRefreshTimer) {
       window.clearTimeout(wallpaperVisualRefreshTimer);
       wallpaperVisualRefreshTimer = 0;
     }
     wallpaperVisualRefreshTimer = window.setTimeout(() => {
       wallpaperVisualRefreshTimer = 0;
-      afterNextPaint(window, () => runWallpaperVisualRefresh(seq));
+      afterNextPaint(window, () => runWallpaperVisualRefresh(seq, animate));
     }, WALLPAPER_VISUAL_REFRESH_DELAY_MS);
   }
 
@@ -357,6 +455,8 @@ function createWallpaperVisual(deps: WallpaperVisualDeps) {
     takePreloadedDecodedImage,
     waitForWallpaperImageReady,
     applyWallpaperVisualState,
+    refreshDynamicPreview,
+    waitForDynamicWallpaperReady,
     beginVisualChange,
     isLatestVisualChange,
     getAppliedVisual,

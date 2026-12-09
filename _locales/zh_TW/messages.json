@@ -956,6 +956,15 @@
   "newtab_wallpaper_source_title": {
     "message": "來源"
   },
+  "newtab_wallpaper_dynamic_section": {
+    "message": "動態"
+  },
+  "newtab_wallpaper_mode_shared_tab": {
+    "message": "共用"
+  },
+  "newtab_wallpaper_solar_close_preview": {
+    "message": "關閉預覽"
+  },
   "newtab_wallpaper_builtin_section": {
     "message": "內建"
   },
@@ -970,9 +979,6 @@
   },
   "newtab_wallpaper_add_local": {
     "message": "新增本機桌布"
-  },
-  "newtab_wallpaper_mode_sync_title": {
-    "message": "深淺模式一致"
   },
   "newtab_wallpaper_mode_sync_toggle_label": {
     "message": "深淺模式使用同一張桌布"
@@ -1283,6 +1289,9 @@
   "newtab_wallpaper_save_error": {
     "message": "桌布儲存失敗"
   },
+  "newtab_wallpaper_dynamic_shared_only": {
+    "message": "動態桌布適用於兩種模式，請切換到共用後再使用。"
+  },
   "newtab_wallpaper_importing": {
     "message": "正在匯入桌布…"
   },
@@ -1297,6 +1306,48 @@
   },
   "newtab_wallpaper_delete_error": {
     "message": "桌布刪除失敗"
+  },
+  "newtab_wallpaper_name_distant_mountains": {
+    "message": "遠山"
+  },
+  "newtab_wallpaper_name_tideline": {
+    "message": "潮線"
+  },
+  "newtab_wallpaper_name_leaf_shadows": {
+    "message": "樹影"
+  },
+  "newtab_wallpaper_period_night": {
+    "message": "夜間"
+  },
+  "newtab_wallpaper_period_dawn": {
+    "message": "黎明"
+  },
+  "newtab_wallpaper_period_morning": {
+    "message": "晨間"
+  },
+  "newtab_wallpaper_period_midday": {
+    "message": "正午"
+  },
+  "newtab_wallpaper_period_afternoon": {
+    "message": "午後"
+  },
+  "newtab_wallpaper_period_dusk": {
+    "message": "黃昏"
+  },
+  "newtab_wallpaper_dynamic_preview_label": {
+    "message": "預覽{name}"
+  },
+  "newtab_wallpaper_name_solar_gradients": {
+    "message": "天空漸層"
+  },
+  "newtab_wallpaper_solar_time_preview": {
+    "message": "時間預覽"
+  },
+  "newtab_wallpaper_solar_local_time": {
+    "message": "本地時間"
+  },
+  "newtab_wallpaper_solar_preview_time": {
+    "message": "預覽時間"
   },
   "newtab_wallpaper_name_dark_linocut_topographic": {
     "message": "夜色等高線"

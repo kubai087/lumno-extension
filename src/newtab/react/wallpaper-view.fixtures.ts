@@ -9,6 +9,7 @@ import type {
   WallpaperPanelState
 } from './wallpaper-view';
 import type { SliderState, ToggleState } from './wallpaper-panel/panel-primitives';
+import { createStore } from '../../shared/state/store';
 
 // A complete panel state with English labels, for tests to edit; the runtime builds
 // the real one (src/newtab/wallpaper/wallpaper.ts).
@@ -51,9 +52,10 @@ export function createPanelActions<F extends () => void>(make: () => F): Record<
     setInputAutoFocus: make(),
     setGlassAdaptive: make(),
     setLiquidGlassTint: make(),
-    setModeSync: make(),
     setOverlay: make(),
     setSearchWidth: make(),
+    setDynamicPreviewMinute: make(),
+    setDynamicPreviewOpen: make(),
     setShortcutAddVisible: make(),
     setShortcutColumns: make(),
     setShortcutDockMagnification: make(),
@@ -239,6 +241,25 @@ export function createDefaultPanelState(): WallpaperPanelState {
         tiles: []
       },
       builtIn: { label: 'Built-in', tiles: [] },
+      dynamic: {
+        label: 'Dynamic',
+        tiles: [{
+          id: 'solar-gradients',
+          name: 'Solar Gradients',
+          label: 'Select Solar Gradients',
+          previewLabel: 'Preview Solar Gradients',
+          thumbnailUrl: '/solar-gradients.png',
+          selected: false
+        }],
+        preview: {
+          time: createStore({ minute: 0, previewing: false }),
+          panelLabel: 'Time preview',
+          localLabel: 'Local time',
+          previewLabel: 'Preview time',
+          closeLabel: 'Close preview',
+          periods: [[1440, 'Night']]
+        }
+      },
       curated: {
         category: { label: 'Category', tabs: { active: '', options: [] } },
         daily: daily('Auto-update daily'),
@@ -292,22 +313,23 @@ export function createDefaultPanelState(): WallpaperPanelState {
       mode: {
         label: 'Mode',
         tabs: {
-          active: 'light',
+          active: 'shared',
+          label: 'Wallpaper color mode',
           options: [
+            { label: 'Shared', value: 'shared' },
             { label: 'Light', value: 'light' },
             { label: 'Dark', value: 'dark' }
           ]
-        },
-        visible: false
+        }
       },
-      modeSync: { title: '', toggle: toggle('', true) },
       overlay: slider('Mask effect', 50, 0, 100),
       source: {
-        label: 'Source',
         tabs: {
           active: 'built-in',
+          label: 'Source',
           options: [
             { label: 'Built-in', value: 'built-in' },
+            { label: 'Dynamic', value: 'dynamic' },
             { label: 'Local', value: 'local' },
             { label: 'Bing', value: 'bing' },
             { label: 'Curated', value: 'curated' }

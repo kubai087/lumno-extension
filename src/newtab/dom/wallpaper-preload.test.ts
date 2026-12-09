@@ -9,6 +9,7 @@ import { createBrowserFake } from '../../../tests/fakes/browser';
 import { required } from '../../../tests/fakes/dom';
 import { installImageFake } from '../../../tests/fakes/canvas';
 import { WALLPAPER_DATABASES, installIndexedDb } from '../../../tests/fakes/indexed-db';
+import { createSolarGradient } from '../wallpaper/solar-gradients';
 
 const root = document.documentElement;
 
@@ -30,12 +31,32 @@ afterEach(() => {
   Array.from(root.attributes).forEach((attribute) => root.removeAttribute(attribute.name));
   localStorage.clear();
   Reflect.deleteProperty(globalThis, '__lumnoBoot');
+  vi.useRealTimers();
   vi.unstubAllGlobals();
 });
 
 const shownImage = () => root.style.getPropertyValue('--x-nt-wallpaper-image');
 
 describe('the wallpaper preload', () => {
+  it('hands off the cached dynamic choice and paints the local-time frame once its art is loaded', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(new Date(2026, 11, 4, 0, 7));
+    cacheWallpaperPreload(lightPreloadCache({ id: 'solar-gradients' }, { sameForModes: true }));
+
+    const preload = required(await runWallpaperPreload(), 'the preload state');
+    const frame = createSolarGradient(7);
+    expect(preload.wallpaper?.id).toBe('solar-gradients');
+    expect(await preload.imageReady).toBe(frame.getSampleUrl(window.innerWidth, window.innerHeight));
+    expect(shownImage()).toBe(frame.background);
+  });
+
+  it.each(['tidal-shore', 'window-light', 'sandbar', 'shallow-pool'])('preloads the bundled fallback for a retired %s choice', async (id) => {
+    cacheWallpaperPreload(lightPreloadCache({ id }, { sameForModes: true }));
+    await runWallpaperPreload();
+    expect(shownImage()).toContain('lumno-newtab-monet-coastal-white.webp');
+    expect(root.hasAttribute('data-wallpaper-motion-scene')).toBe(false);
+  });
+
   // Nothing is cached before a profile's first New Tab: the theme then follows
   // the system, and the first frame paints a dark system's base, not white.
   it('paints the system scheme\'s base with nothing cached', async () => {

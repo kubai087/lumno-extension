@@ -45,6 +45,8 @@ interface WallpaperPreloadState {
   sample: WallpaperSample | null;
   decodedImage: PreloadDecodedImage | null;
   wallpaper: PreloadWallpaper | null;
+  // A generated SVG is both the displayed image and the sampled source.
+  visualReady?: Promise<HTMLImageElement | null>;
   // A wallpaper read from this device's IndexedDB: the URL it paints with
   // once read, the record itself, and the upload's ID when it is one.
   imageReady?: Promise<string> | null;

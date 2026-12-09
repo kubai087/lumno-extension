@@ -12,6 +12,9 @@ import type {
 import { PRELOAD_STORAGE_VERSION } from '../wallpaper/wallpaper-preload-types';
 import { publishBootValue } from '../../platform/boot-handoff';
 import { newtabWallpaperEffect, newtabWallpaperPreload } from '../../domain/settings/newtab-wallpaper';
+import { getLocalWallpaperMinute, isDynamicWallpaperId, isRetiredDynamicWallpaper } from '../wallpaper/dynamic-wallpapers';
+import { loadDynamicWallpaperArt } from '../wallpaper/dynamic-wallpaper-loader';
+import { NEWTAB_WALLPAPER_DEFAULT_FILE, NEWTAB_WALLPAPER_DEFAULT_ID, NEWTAB_WALLPAPER_EXTENSION_DIRECTORY, NEWTAB_WALLPAPER_SOURCE_SIZE } from '../wallpaper/wallpaper-options';
 import * as ProviderStorage from '../../platform/provider-storage';
 
 type OverlayPosition = 'top' | 'mid' | 'bottom';
@@ -126,7 +129,15 @@ function isRecord(value: unknown): value is Record<string, unknown> {
       const mode = resolveCachedWallpaperMode(data);
       const storedEntry = data.wallpapers[mode];
       const entry = isRecord(storedEntry) ? storedEntry : null;
+      const id = entry && typeof entry.id === 'string' ? entry.id : '';
       const path = entry && typeof entry.path === 'string' ? entry.path.trim() : '';
+      const useDefault = isRetiredDynamicWallpaper(id);
+      // A dynamic scene is only painted when the record says both modes share it, as the runtime
+      // resolves it. A record naming one without saying so is not one this build wrote, and
+      // painting the bundled default for it would flash a wallpaper the page never shows.
+      if (!useDefault && isDynamicWallpaperId(id) && data.sameForModes !== true) {
+        return null;
+      }
       const overlayStops = normalizeCachedOverlayStops(data.overlayStops);
       if (!overlayStops) {
         return null;
@@ -137,18 +148,23 @@ function isRecord(value: unknown): value is Record<string, unknown> {
       const nextImage = next && next.day === getLocalDay(Date.now()) ? normalizeCachedImage(next.cachedImage) : null;
       return {
         mode,
-        id: entry && typeof entry.id === 'string' ? entry.id : '',
-        path: WALLPAPER_PATH_PATTERN.test(path) ? path : '',
-        sourceSize: normalizeSourceSize(entry),
+        sameForModes: data.sameForModes === true,
+        id: useDefault ? NEWTAB_WALLPAPER_DEFAULT_ID : id,
+        path: useDefault ? `${NEWTAB_WALLPAPER_EXTENSION_DIRECTORY}/${NEWTAB_WALLPAPER_DEFAULT_FILE}` : normalizeBundledPath(path),
+        sourceSize: useDefault ? NEWTAB_WALLPAPER_SOURCE_SIZE : normalizeSourceSize(entry),
         cachedImage: nextImage || normalizeCachedImage(entry && entry.cachedImage),
         customImage: normalizeCustomImage(entry && entry.customImage),
-        luminance: nextImage ? null : normalizeLuminance(entry && entry.luminance),
+        luminance: useDefault || nextImage ? null : normalizeLuminance(entry && entry.luminance),
         overlayStops,
         effectPrefs: getEffectPrefsForMode(data.wallpaperEffects, mode)
       };
     } catch {
       return null;
     }
+  }
+
+  function normalizeBundledPath(path: string): string {
+    return WALLPAPER_PATH_PATTERN.test(path) ? path : '';
   }
 
   // A full image's size as an entry or record names it, or 0 by 0 when it does not.
@@ -412,14 +428,43 @@ function isRecord(value: unknown): value is Record<string, unknown> {
     return { url: sourceUrl || url, ready };
   }
 
-  function applyWallpaperImage(url: string): void {
+  function applyWallpaperBackground(background: string): void {
     if (root) {
-      root.style.setProperty('--x-nt-wallpaper-image', getCssUrlValue(url));
+      root.style.setProperty('--x-nt-wallpaper-image', background);
       root.style.setProperty('--x-nt-wallpaper-size', 'cover');
       root.style.setProperty('--x-nt-wallpaper-position', 'center center');
       root.setAttribute('data-wallpaper-active', 'true');
     }
     markBodyActive();
+  }
+
+  // Older caches did not record whether a dynamic wallpaper was shared.
+  const { id } = cachedWallpaper;
+  if (cachedWallpaper.sameForModes && isDynamicWallpaperId(id)) {
+    const preload = createPreloadState({
+      imageUrl: '',
+      sample: null,
+      decodedImage: null,
+      wallpaper: { id }
+    });
+    preload.imageReady = loadDynamicWallpaperArt().then(async (art) => {
+      if (preload.runtimeApplied) return '';
+      const frame = art.renderDynamicWallpaper(id, getLocalWallpaperMinute(),
+        Math.max(1, window.innerWidth), Math.max(1, window.innerHeight));
+      const url = frame.sampleUrl;
+      const decoded = decodeWallpaperImage(url, url);
+      preload.imageUrl = preload.initialImageUrl = url;
+      preload.decodedImage = decoded;
+      if (root) art.applyDynamicWallpaperMotion(root, frame.motion);
+      applyWallpaperBackground(frame.background);
+      if (frame.waitForDecode) {
+        preload.visualReady = decoded?.ready;
+        await preload.visualReady;
+      }
+      return url;
+    }).catch(() => '');
+    publishBootValue('wallpaperPreload', preload);
+    return;
   }
 
   if (cachedWallpaper.path) {
@@ -438,7 +483,7 @@ function isRecord(value: unknown): value is Record<string, unknown> {
         path: cachedWallpaper.path
       }
     }));
-    applyWallpaperImage(url);
+    applyWallpaperBackground(getCssUrlValue(url));
     if (document.head) {
       const link = document.createElement('link');
       link.rel = 'preload';
@@ -491,7 +536,7 @@ function isRecord(value: unknown): value is Record<string, unknown> {
       preloadState.sample ? preloadState.sample.url : cssImage.url,
       record.imageDataUrl
     );
-    applyWallpaperImage(cssImage.url);
+    applyWallpaperBackground(getCssUrlValue(cssImage.url));
     return record.imageDataUrl;
   });
   publishBootValue('wallpaperPreload', preloadState);

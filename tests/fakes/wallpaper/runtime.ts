@@ -183,12 +183,13 @@ function openPanel(runtime: WallpaperRuntime): void {
   if (!runtime.isPanelOpen()) panelActions(runtime).togglePanel();
 }
 
-type SourcedTile = (TileState | OnlineTileState) & { source: 'built-in' | 'local' | 'bing' | 'curated' };
+type SourcedTile = (TileState | OnlineTileState) & { source: 'built-in' | 'dynamic' | 'local' | 'bing' | 'curated' };
 
 function findTile(runtime: WallpaperRuntime, id: string): SourcedTile | null {
   const { wallpaper } = panelState(runtime);
   const sources: Array<[SourcedTile['source'], ReadonlyArray<TileState | OnlineTileState>]> = [
     ['built-in', wallpaper.builtIn.tiles],
+    ['dynamic', wallpaper.dynamic?.tiles || []],
     ['local', wallpaper.local.tiles],
     ['bing', wallpaper.bing.tiles],
     ['curated', wallpaper.curated.tiles]
