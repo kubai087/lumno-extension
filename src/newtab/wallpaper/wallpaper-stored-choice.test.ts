@@ -1,3 +1,4 @@
+import { act } from 'react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   CUSTOM_WALLPAPER_ID_PREFIX,
@@ -185,6 +186,52 @@ describe('the stored wallpaper at start-up', () => {
     await settleTasks();
     expect(browser.storage.local.values[STORAGE_KEYS.localWallpaper]).toBe(id);
     expect(browser.storage.sync.values[STORAGE_KEYS.wallpaper]).toBe('white-shanshui');
+  });
+
+  it.each([
+    { newer: 'local', title: 'a new local choice', expectedUpload: 'latest', expectedShared: DEFAULT_WALLPAPER_ID },
+    { newer: 'return', title: 'a return to the first upload', expectedUpload: 'in-flight', expectedShared: DEFAULT_WALLPAPER_ID },
+    { newer: 'panel', title: 'a user selection', expectedUpload: '', expectedShared: 'white-shanshui' },
+    { newer: 'none', title: 'no newer change', expectedUpload: 'queued', expectedShared: DEFAULT_WALLPAPER_ID }
+  ])('re-evaluates an upload repair after $title', async ({ newer, expectedUpload, expectedShared }) => {
+    const first = `${CUSTOM_WALLPAPER_ID_PREFIX}in-flight`;
+    const queued = `${CUSTOM_WALLPAPER_ID_PREFIX}queued`;
+    const latest = `${CUSTOM_WALLPAPER_ID_PREFIX}latest`;
+    const browser = createBrowserFake({ sync: { [STORAGE_KEYS.wallpaper]: first } });
+    installUploads([first, queued, latest].map((id) => upload(id, `data:image/webp;base64,${id}`, 'data:image/webp;base64,thumb')), browser);
+    const saveLocal = browser.storage.local.set;
+    let acknowledgeFirst: (() => void) | undefined;
+    let holdFirst = true;
+    const writes = vi.spyOn(browser.storage.local, 'set').mockImplementation((payload, callback) => {
+      if (!holdFirst || payload[STORAGE_KEYS.localWallpaper] !== first) return saveLocal(payload, callback);
+      holdFirst = false;
+      // The write itself has landed. Its acknowledgement is still in flight.
+      return saveLocal(payload, () => { acknowledgeFirst = callback; });
+    });
+    const { runtime } = await createRuntime({ browser });
+    await runtime.bootstrapInitialWallpaper();
+    await vi.waitFor(() => expect(acknowledgeFirst).toBeTypeOf('function'));
+
+    browser.storage.local.externalSet({ [STORAGE_KEYS.localWallpaper]: { version: 1, light: queued, dark: queued } });
+    await vi.waitFor(() => expect(shownWallpaperImage()).toContain(queued));
+
+    await act(async () => {
+      if (newer === 'panel') {
+        runtime.createControls();
+        openPanel(runtime);
+        panelActions(runtime).selectWallpaper('white-shanshui');
+      } else if (newer !== 'none') {
+        browser.storage.local.externalSet({ [STORAGE_KEYS.localWallpaper]: newer === 'local' ? latest : first });
+      }
+      // A acknowledges before the asynchronous reload can replace the queued B repair.
+      acknowledgeFirst?.();
+      await settleTasks();
+    });
+
+    expect(writes.mock.calls.some(([payload]) => payload[STORAGE_KEYS.localWallpaper] === queued)).toBe(newer === 'none');
+    expect(browser.storage.local.values[STORAGE_KEYS.localWallpaper])
+      .toBe(expectedUpload ? `${CUSTOM_WALLPAPER_ID_PREFIX}${expectedUpload}` : '');
+    expect(browser.storage.sync.values[STORAGE_KEYS.wallpaper]).toBe(expectedShared);
   });
 
   it('does not replace an upload reference when its file has not reached this device yet', async () => {

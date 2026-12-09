@@ -10,6 +10,7 @@ import {
 import * as WallpaperEffects from '../dom/wallpaper-effects';
 import { installCanvasFake } from '../../../tests/fakes/canvas';
 import { expectElement } from '../../../tests/fakes/dom';
+import { createWallpaperTransitionLayer } from '../dom/wallpaper-transition-layer';
 
 vi.mock('../react/wallpaper-view', async () => ({
   createWallpaperViewController: (await import('../../../tests/fakes/wallpaper/view-recorder')).createRecordingWallpaperView
@@ -35,6 +36,19 @@ async function nextFrames(count: number): Promise<void> {
 }
 
 const transitionLayer = () => document.body.querySelector('.x-nt-wallpaper-transition-layer');
+
+it.each(['none', 'blur'])('keeps the branches and leaves in the outgoing tree-shadow frame with %s', (effect) => {
+  media.setSilently('(prefers-reduced-motion: reduce)', false);
+  document.documentElement.setAttribute('data-wallpaper-motion-scene', 'tree');
+  document.body.setAttribute('data-nt-enter', 'done');
+  document.body.setAttribute('data-wallpaper-effect', effect);
+  document.body.style.setProperty('--x-nt-wallpaper-visible-image', 'url("walls-only.svg")');
+  document.body.style.setProperty('--x-nt-wallpaper-image', 'url("walls-and-canopy.svg")');
+  const layer = expectElement(createWallpaperTransitionLayer(document, window), 'outgoing snapshot');
+  expect(layer.style.backgroundImage).toContain('walls-and-canopy.svg');
+  expect(layer.style.backgroundImage).not.toContain('walls-only.svg');
+  expect(layer.getAttribute('data-wallpaper-effect')).toBe(effect === 'blur' ? 'blur' : null);
+});
 
 describe('switching to and from glass blur', () => {
   async function setup() {

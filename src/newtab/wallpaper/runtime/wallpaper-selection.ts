@@ -260,50 +260,42 @@ function createWallpaperSelection(deps: WallpaperSelectionDeps) {
     if (choice.state.loaded) cacheShownWallpaperImages();
   }
 
-  let repairingLocalWallpaper: { synced: unknown; local: unknown } | null = null;
-  let queuedLocalWallpaperRepair: { synced: unknown; local: unknown } | null = null;
+  let repairingLocalWallpaper: string | null = null;
+  let rereadAfterLocalRepair = false;
 
   function syncSnapshot(): string {
     return JSON.stringify([settings.getStored(newtabWallpaper), settings.getStored(newtabOnlineWallpaper)]);
   }
 
-  function isSameWallpaperRepair(left: { synced: unknown; local: unknown }, synced: unknown, local: unknown): boolean {
-    return JSON.stringify([left.synced, left.local]) === JSON.stringify([synced, local]);
-  }
-
   function persistStoredWallpaperRepairs(synced: unknown, local: unknown): void {
-    // The store notifies subscribers optimistically, so its own notification repeats the repair in
-    // flight; that repeat is dropped. A different repair is kept and runs once the one in flight
-    // settles, so a change that arrives mid-write is not lost.
-    if (repairingLocalWallpaper) {
-      if (!isSameWallpaperRepair(repairingLocalWallpaper, synced, local)) {
-        queuedLocalWallpaperRepair = { synced, local };
-      }
+    const repair = JSON.stringify([synced, local]);
+    if (repairingLocalWallpaper !== null) {
+      // Ignore our own optimistic notification. If the choice changes, only queue a reread:
+      // the local and sync values may both change again while this write is in flight.
+      if (repair !== repairingLocalWallpaper) rereadAfterLocalRepair = true;
       return;
     }
-    runStoredWallpaperRepair(synced, local);
-  }
-
-  function runStoredWallpaperRepair(synced: unknown, local: unknown): void {
     if (local === null) {
       if (synced !== null) writeSyncedWallpaperValue(synced);
       return;
     }
     const expectedSync = syncSnapshot();
-    repairingLocalWallpaper = { synced, local };
+    repairingLocalWallpaper = repair;
     // Retire a synced upload only after its local choice is durable. The store
     // notifies subscribers optimistically, so those notifications must not retire it early.
     void writeLocalWallpaperValue(local).then((saved) => {
-      if (saved && synced !== null && syncSnapshot() === expectedSync &&
-          JSON.stringify(settings.getStored(newtabLocalWallpaper)) === JSON.stringify(local)) {
+      const inputsStillMatch = syncSnapshot() === expectedSync &&
+        JSON.stringify(settings.getStored(newtabLocalWallpaper)) === JSON.stringify(local);
+      if (!inputsStillMatch) {
+        rereadAfterLocalRepair = true;
+      } else if (saved && synced !== null) {
         writeSyncedWallpaperValue(synced);
       }
     }).finally(() => {
       repairingLocalWallpaper = null;
-      const queued = queuedLocalWallpaperRepair;
-      queuedLocalWallpaperRepair = null;
-      if (queued && !isSameWallpaperRepair({ synced, local }, queued.synced, queued.local)) {
-        runStoredWallpaperRepair(queued.synced, queued.local);
+      if (rereadAfterLocalRepair) {
+        rereadAfterLocalRepair = false;
+        void loadStoredWallpaperState();
       }
     });
   }

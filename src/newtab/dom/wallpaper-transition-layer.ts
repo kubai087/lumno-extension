@@ -18,7 +18,7 @@ function createWallpaperTransitionLayer(document: Document, window: Window): HTM
   layer.style.backgroundColor = computedStyle.backgroundColor;
   if (document.body.getAttribute('data-wallpaper-effect') === 'blur') {
     layer.setAttribute('data-wallpaper-effect', 'blur');
-    layer.style.backgroundImage = getVisibleWallpaperImage(computedStyle);
+    layer.style.backgroundImage = getTransitionWallpaperImage(document, computedStyle);
     layer.style.backgroundSize =
       computedStyle.getPropertyValue('--x-nt-wallpaper-size').trim() || 'cover';
     layer.style.backgroundPosition =
@@ -41,7 +41,7 @@ function createWallpaperTransitionLayer(document: Document, window: Window): HTM
     layer.style.backgroundPosition = computedStyle.backgroundPosition;
     if (document.documentElement.matches('[data-wallpaper-motion-scene], [data-wallpaper-tideline]')) {
       const mask = computedStyle.getPropertyValue('--x-nt-wallpaper-overlay').trim() || 'none';
-      const image = getVisibleWallpaperImage(computedStyle);
+      const image = getTransitionWallpaperImage(document, computedStyle);
       layer.style.backgroundImage = `${mask}, ${image}`;
       layer.style.backgroundSize = `cover, ${computedStyle.getPropertyValue('--x-nt-wallpaper-size').trim() || 'cover'}`;
       layer.style.backgroundPosition = `center, ${computedStyle.getPropertyValue('--x-nt-wallpaper-position').trim() || 'center'}`;
@@ -53,12 +53,12 @@ function createWallpaperTransitionLayer(document: Document, window: Window): HTM
   return layer;
 }
 
-// The image the page shows: a motion scene's layer when one is painted, else the wallpaper itself,
-// as body resolves --x-nt-wallpaper-visible-image. A snapshot of the plain wallpaper would cross-fade
-// from a picture the page never showed.
-function getVisibleWallpaperImage(computedStyle: CSSStyleDeclaration): string {
-  return computedStyle.getPropertyValue('--x-nt-wallpaper-visible-image').trim() ||
-    computedStyle.getPropertyValue('--x-nt-wallpaper-image').trim() || 'none';
+function getTransitionWallpaperImage(document: Document, computedStyle: CSSStyleDeclaration): string {
+  const still = computedStyle.getPropertyValue('--x-nt-wallpaper-image').trim();
+  // The visible background is only the wall for Tree Shadows. The complete still
+  // includes the canopy now carried by a separate live layer that will be removed.
+  if (still && document.documentElement.getAttribute('data-wallpaper-motion-scene') === 'tree') return still;
+  return computedStyle.getPropertyValue('--x-nt-wallpaper-visible-image').trim() || still || 'none';
 }
 
 function releaseWallpaperTransitionLayer(window: Window, layer: HTMLElement | null | undefined): void {
