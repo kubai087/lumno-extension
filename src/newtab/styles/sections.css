@@ -323,9 +323,31 @@ body[data-glass-style] .x-nt-section-mode-select[data-open="true"][data-glass-in
 }
 .x-nt-bookmark-card[data-bookmark-draggable="true"] {
   cursor: pointer;
-  touch-action: none;
+  /* Scrolling may start from a card; see the touch hold below. */
+  touch-action: manipulation;
+  -webkit-touch-callout: none;
   -webkit-user-select: none;
   user-select: none;
+}
+/* A touch press held long enough to drag (touch-drag-hold.ts) lifts the
+   tile, card or group title slightly, until the drag takes it over. */
+.x-nt-shortcut-tile[data-touch-drag-ready="true"]:not([data-shortcut-dragging="true"]),
+.x-nt-bookmark-card[data-touch-drag-ready="true"]:not([data-bookmark-dragging="true"]),
+.x-nt-shortcut-group-header[data-touch-drag-ready="true"]:not([data-shortcut-group-dragging="true"]) {
+  scale: 1.05;
+  animation: x-nt-touch-drag-ready 160ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+@keyframes x-nt-touch-drag-ready {
+  from {
+    scale: 1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .x-nt-shortcut-tile[data-touch-drag-ready="true"],
+  .x-nt-bookmark-card[data-touch-drag-ready="true"],
+  .x-nt-shortcut-group-header[data-touch-drag-ready="true"] {
+    animation: none;
+  }
 }
 .x-nt-bookmark-card[data-bookmark-dragging="true"]:not(.x-nt-bookmark-card-drag-preview) {
   opacity: 0.36;

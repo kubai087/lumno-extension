@@ -87,9 +87,12 @@ body[data-zen-mode="true"] .x-lumno-feature-hint--update-notice-newtab {
   position: relative;
   z-index: 1;
 }
+/* A finger may scroll the page from a tile; a touch drag starts only after
+   a hold (touch-drag-hold.ts), so the browser keeps panning. */
 .x-nt-shortcut-tile[data-shortcut-draggable="true"] {
   cursor: pointer;
-  touch-action: none;
+  touch-action: manipulation;
+  -webkit-touch-callout: none;
 }
 .x-nt-shortcuts-grid[data-shortcut-dragging="true"],
 .x-nt-shortcuts-grid[data-shortcut-dragging="true"] .x-nt-shortcut-tile {
@@ -119,6 +122,11 @@ body[data-drag-source="shortcut"] .x-nt-shortcuts-section {
 .x-nt-shortcut-icon--folder .x-nt-folder-shape--hover {
   opacity: 0;
   pointer-events: none;
+}
+/* A folder from another device that this device does not have. */
+.x-nt-shortcut-tile--folder-unavailable .x-nt-shortcut-icon--folder svg {
+  opacity: 0.4;
+  filter: grayscale(1);
 }
 .x-nt-shortcut-tile--add {
   color: var(--x-nt-text, #111827);

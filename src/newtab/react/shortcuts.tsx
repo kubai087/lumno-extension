@@ -14,7 +14,7 @@ import { createStore } from '../../shared/state/store';
 import type { Store } from '../../shared/state/store';
 import { RemixIcon } from '../../shared/react/remix-icon';
 import { FolderIcon } from './folder-icon';
-import type { ShortcutGroup, ShortcutLink, VisibleShortcutFolder, VisibleShortcutItem } from '../../domain/shortcuts/types';
+import type { ShortcutFolderUnavailableReason, ShortcutGroup, ShortcutLink, VisibleShortcutItem } from '../../domain/shortcuts/types';
 import { getPagePortals } from '../app/portals';
 import * as ShortcutIconCache from '../../domain/favicon/shortcut-favicon/persisted';
 import { shortcutIconEvents } from '../shortcuts/shortcut-icon-events';
@@ -105,6 +105,8 @@ export interface ShortcutsViewOptions {
   ) => unknown;
   hideTooltip?: () => void;
   formatOpenLabel?: (title: string) => string;
+  // Why a folder from another device does not open here.
+  getUnavailableFolderMessage?: (reason: ShortcutFolderUnavailableReason) => string;
   isMiddleClick?: (event: ReactMouseEvent<HTMLElement>) => boolean;
   openShortcut?: (
     shortcut: VisibleShortcutItem,
@@ -196,6 +198,7 @@ interface NormalizedOptions {
   ) => unknown;
   hideTooltip: () => void;
   formatOpenLabel: (title: string) => string;
+  getUnavailableFolderMessage: (reason: ShortcutFolderUnavailableReason) => string;
   isMiddleClick: (event: ReactMouseEvent<HTMLElement>) => boolean;
   openShortcut: (
     shortcut: VisibleShortcutItem,
@@ -258,6 +261,7 @@ function normalizeOptions(
     bindTooltip: options.bindTooltip || (() => null),
     hideTooltip: options.hideTooltip || (() => {}),
     formatOpenLabel: options.formatOpenLabel || ((title) => title),
+    getUnavailableFolderMessage: options.getUnavailableFolderMessage || (() => ''),
     isMiddleClick:
       options.isMiddleClick ||
       ((event) => Number(event.button) === 1),
@@ -282,7 +286,7 @@ function normalizeOptions(
   };
 }
 
-function isFolderShortcut(shortcut: VisibleShortcutItem): shortcut is VisibleShortcutFolder {
+function isFolderShortcut(shortcut: VisibleShortcutItem): shortcut is Exclude<VisibleShortcutItem, ShortcutLink> {
   return shortcut.type === 'folder';
 }
 
@@ -427,9 +431,15 @@ function ShortcutTile({
   const folderIconRef = useRef<HTMLSpanElement>(null);
   const folder = isFolderShortcut(shortcut) ? shortcut : null;
   const link = isFolderShortcut(shortcut) ? null : shortcut;
-  const folderId = folder ? folder.folderId : '';
+  // A folder from another device that this device does not have: it shows
+  // dimmed, says why, and opens no menu.
+  const unavailable = folder && folder.unavailable ? folder.unavailable : null;
+  const unavailableMessage = unavailable ? options.getUnavailableFolderMessage(unavailable) : '';
+  const folderId = folder && !folder.unavailable ? folder.folderId : '';
   const isFolder = Boolean(folder);
+  const canOpenFolder = Boolean(folderId);
   const title = options.getShortcutTitle(shortcut);
+  const tooltipText = unavailableMessage ? `${title}\n${unavailableMessage}` : title;
   const url = link ? link.url : '';
   const host = link && link.host ? link.host : options.getHostFromUrl(url);
   const shortcutId = shortcut.id || url;
@@ -438,7 +448,7 @@ function ShortcutTile({
     contextMenuMark.shortcutId === shortcutId);
   // A folder tile's contents menu is open; its icon stays open for that or its context menu.
   const [menuOpen, setMenuOpen] = useState(false);
-  const folderOpen = isFolder && (menuOpen || contextMenuOpen);
+  const folderOpen = canOpenFolder && (menuOpen || contextMenuOpen);
   const folderOpenRef = useRef(false);
   const localIconDataUrl = options.getShortcutIconDataUrl(shortcut.id);
   const themeSuggestion = useMemo<ThemeSuggestion>(() => ({
@@ -479,17 +489,17 @@ function ShortcutTile({
     }
     options.bindTooltip(
       tile,
-      () => tile.getAttribute('data-shortcut-title') || title,
+      () => tile.getAttribute('data-tooltip') || title,
       { maxWidth: 360 }
     );
-    if (isFolder && folderIconRef.current) {
+    if (canOpenFolder && folderIconRef.current) {
       options.initFolderIcon(folderIconRef.current);
       // The folder menu calls this from outside React and reads the tile right after.
       tile._xSetBookmarkMenuVisualActive = (active) => flushSync(() => setMenuOpen(active));
       return () => { delete tile._xSetBookmarkMenuVisualActive; };
     }
     return undefined;
-  }, [isFolder, options, title]);
+  }, [canOpenFolder, options, title]);
 
   useLayoutEffect(() => {
     if (folderOpenRef.current === folderOpen) {
@@ -549,25 +559,26 @@ function ShortcutTile({
     <button
       ref={tileRef}
       type="button"
-      className={`x-nt-shortcut-tile${isFolder ? ' x-nt-shortcut-tile--folder' : ''}`}
+      className={`x-nt-shortcut-tile${canOpenFolder ? ' x-nt-shortcut-tile--folder' : ''}${unavailable ? ' x-nt-shortcut-tile--folder-unavailable' : ''}`}
       draggable={false}
       data-shortcut-id={shortcutId}
       data-shortcut-group-id={shortcut.groupId || undefined}
       data-shortcut-url={url}
       data-shortcut-title={title}
       data-shortcut-draggable="true"
-      data-bookmark-id={isFolder ? folderId : undefined}
-      data-bookmark-drop-folder-id={isFolder ? folderId : undefined}
-      data-bookmark-drop-folder-title={isFolder ? title : undefined}
-      aria-haspopup={isFolder ? 'menu' : undefined}
-      aria-expanded={isFolder ? menuOpen : undefined}
+      data-bookmark-id={canOpenFolder ? folderId : undefined}
+      data-bookmark-drop-folder-id={canOpenFolder ? folderId : undefined}
+      data-bookmark-drop-folder-title={canOpenFolder ? title : undefined}
+      aria-haspopup={canOpenFolder ? 'menu' : undefined}
+      aria-expanded={canOpenFolder ? menuOpen : undefined}
       data-shortcut-folder-open={folderOpen ? 'true' : undefined}
       data-shortcut-context-menu-open={contextMenuOpen ? 'true' : undefined}
       data-shortcut-custom-icon={localIconDataUrl ? 'true' : undefined}
       data-shortcut-from-bookmark={link && link.fromBookmark === true ? 'true' : undefined}
-      data-tooltip={title}
+      data-tooltip={tooltipText}
       aria-keyshortcuts="Alt+ArrowLeft Alt+ArrowRight"
-      aria-label={options.formatOpenLabel(title)}
+      aria-label={unavailable ? title : options.formatOpenLabel(title)}
+      aria-description={unavailableMessage || undefined}
       onClick={activate}
       onAuxClick={handleAuxClick}
       onKeyDown={handleKeyDown}
@@ -589,7 +600,7 @@ function ShortcutTile({
         host={host}
         options={options}
       /> : <span
-        ref={folderIconRef}
+        ref={canOpenFolder ? folderIconRef : undefined}
         className="x-nt-shortcut-icon x-nt-shortcut-icon--folder"
       >
         <FolderIcon idSuffix={`shortcut-${shortcutId}`} folderId={folderId} />

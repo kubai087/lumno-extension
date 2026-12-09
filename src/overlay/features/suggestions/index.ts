@@ -234,6 +234,7 @@ function createSuggestionsFeature(ctx: OverlayContext, deps: SuggestionsFeatureD
     getHostFromUrl,
     isLocalNetworkHost,
     locale,
+    browserName: openOptions.browserName,
     getProviderIcon,
     t,
     isSlashCommandInput,

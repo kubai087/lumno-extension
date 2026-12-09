@@ -2,7 +2,7 @@
 // URLs, direct navigation matches and promoting a strong navigation match.
 import type { BlacklistRule } from '../../blacklist-utils';
 import type { SuggestionLike } from '../types';
-import { normalizeHost } from './direct-navigation';
+import { normalizeHost, readRouteHash } from './direct-navigation';
 import { matchesSearchQueryText } from './query-intent';
 import type { IntentItem, QueryTextContext } from './query-intent';
 import { findSearchLiteral, normalizeSearchText, splitSearchTerms } from './text-normalize';
@@ -60,7 +60,7 @@ function buildComparableNavigationUrl(url: unknown): string {
     if ((parsed.protocol === 'http:' && parsed.port === '80') || (parsed.protocol === 'https:' && parsed.port === '443')) {
       parsed.port = '';
     }
-    parsed.hash = '';
+    parsed.hash = readRouteHash(parsed.hash);
     parsed.pathname = parsed.pathname !== '/' ? (parsed.pathname.replace(/\/+$/, '') || '/') : '/';
     return parsed.toString();
   } catch (e) {
@@ -88,7 +88,7 @@ function buildTabMatchUrl(url: unknown, options?: { includeSearch?: boolean } | 
       path = '/';
     }
     const search = settings.includeSearch === false ? '' : (parsed.search || '');
-    return `${authority}${path}${search}`;
+    return `${authority}${path}${search}${readRouteHash(parsed.hash)}`;
   } catch (e) {
     return String(url).trim().toLowerCase();
   }

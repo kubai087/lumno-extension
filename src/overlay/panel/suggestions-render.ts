@@ -1,7 +1,7 @@
 // Rendering suggestions: the React suggestions view, selection and
 // scrolling, activating or deleting a row, favicons in rows, the empty
 // state and the open tabs list.
-import type { OverlayTab } from '../../domain/messages';
+import type { BackgroundRequest, OverlayTab } from '../../domain/messages';
 import type { SuggestionInputPreview } from '../../domain/search/suggestion-input-preview';
 import * as LumnoMessaging from '../../platform/messaging';
 import type {
@@ -21,6 +21,7 @@ import { createSuggestionsView } from '../../shared/react/search/suggestions';
 import { createStore } from '../../shared/state/store';
 import * as SearchDirectNavigation from '../../domain/search/utils/direct-navigation';
 import { simpleModeEnabled } from '../../domain/settings/appearance';
+import { overlayOpenTabsOrder } from '../../domain/settings/overlay-panel';
 import { searchResultDisplayLimit, tabRankScoreDebug } from '../../domain/settings/search';
 import type { OverlaySettings } from '../overlay-settings';
 import type { OverlayFaviconRuntime } from '../dom/favicon-view';
@@ -472,7 +473,10 @@ function createSuggestionsRender(deps: SuggestionsRenderDeps) {
       clearDefaultOpenTabsSuggestions();
       return;
     }
-    const request: { action: 'getTabsForOverlay'; currentTabId?: number } = { action: 'getTabsForOverlay' };
+    const request: BackgroundRequest<'getTabsForOverlay'> = {
+      action: 'getTabsForOverlay',
+      sortByRecency: settings.get(overlayOpenTabsOrder) === 'recent'
+    };
     if (typeof overlayTabs.currentTabId === 'number') {
       request.currentTabId = overlayTabs.currentTabId;
     }

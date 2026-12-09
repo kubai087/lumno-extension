@@ -130,6 +130,32 @@ describe('Shortcuts React island', () => {
     required(folderTile._xSetBookmarkMenuVisualActive, 'folderTile._xSetBookmarkMenuVisualActive')(false);
     expect(tile.hasAttribute('data-shortcut-folder-open')).toBe(false);
   });
+  it('shows a folder this device does not have dimmed, with the reason, and no folder menu or drop target', () => {
+    const initFolderIcon = vi.fn();
+    const openShortcut = vi.fn();
+    const queueThemeForTarget = vi.fn();
+    const { view, options } = createView({
+      initFolderIcon, openShortcut, queueThemeForTarget,
+      getUnavailableFolderMessage: (reason) => `reason:${reason}`
+    });
+    renderItems(view, [{
+      id: 'folder-elsewhere', type: 'folder', title: 'Design', unavailable: 'not-synced',
+      folderRef: { version: 1, root: 'bookmarks-bar', scope: 'account', path: ['Design'], fingerprint: '0123456789abcdef' }
+    }]);
+    const tile = getTag(required(options.grid, 'options.grid'), '[data-shortcut-id="folder-elsewhere"]', 'button');
+    expect(tile.classList.contains('x-nt-shortcut-tile--folder-unavailable')).toBe(true);
+    expect(tile.classList.contains('x-nt-shortcut-tile--folder')).toBe(false);
+    expect(tile.getAttribute('data-tooltip')).toBe('Design\nreason:not-synced');
+    expect(tile.getAttribute('aria-label')).toBe('Design');
+    expect(tile.getAttribute('aria-description')).toBe('reason:not-synced');
+    expect(tile.hasAttribute('aria-haspopup')).toBe(false);
+    expect(tile.hasAttribute('data-bookmark-drop-folder-id')).toBe(false);
+    expect(tile.querySelector('.x-nt-shortcut-icon--folder')).not.toBeNull();
+    expect(initFolderIcon).not.toHaveBeenCalled();
+    expect(queueThemeForTarget).not.toHaveBeenCalled();
+    act(() => tile.click());
+    expect(openShortcut).toHaveBeenCalledWith(expect.objectContaining({ unavailable: 'not-synced' }), expect.anything());
+  });
   it('preserves animated SVG nodes when a folder shortcut rerenders or is renamed', () => {
     const { view, options } = createView();
     const folder = folderEntry;

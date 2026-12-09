@@ -57,6 +57,42 @@ describe('search overlay', () => {
     await web.waitFor(`!document.getElementById('${OVERLAY_HOST_ID}')`, { message: 'Escape did not close the overlay' });
   });
 
+  flow('lists other open tabs by recency and omits the current page', async ({ browser, fixtures }) => {
+    const older = await browser.openPage(fixtures.url('/fixture.html'));
+    const web = await browser.openPage(fixtures.url('/page.html'));
+    // The worker coalesces repeat switches to the same tab within 450 ms.
+    await focusTab(browser, older);
+    await focusTab(browser, web);
+    await delay(500);
+    await focusTab(browser, older);
+    const recent = await browser.openPage(fixtures.url('/target.html'));
+    await focusTab(browser, recent);
+    await focusTab(browser, web);
+
+    await openOverlay(browser, web);
+    await web.waitForShadow(OVERLAY_HOST_ID, '.x-ov-suggestion-item', getText, (texts) => {
+      const rows = strings(texts);
+      const recentIndex = rows.findIndex((row) => row.includes('Lumno target page'));
+      const olderIndex = rows.findIndex((row) => row.includes('Lumno fixture page'));
+      return recentIndex === 0 && olderIndex > recentIndex && !rows.some((row) => row.includes('Lumno web page'));
+    }, { message: 'the current page was listed or the recent tab did not come first' });
+  });
+
+  flow('lists the current page second when the open tabs are ordered by frequency', async ({ browser, fixtures }) => {
+    await browser.worker.evaluate(`chrome.storage.sync.set(${JSON.stringify({ [SETTINGS.overlayOpenTabsOrder.key]: 'frequent' })})`);
+    const other = await browser.openPage(fixtures.url('/fixture.html'));
+    const web = await browser.openPage(fixtures.url('/page.html'));
+    await focusTab(browser, other);
+    await delay(500);
+    await focusTab(browser, web);
+
+    await openOverlay(browser, web);
+    await web.waitForShadow(OVERLAY_HOST_ID, '.x-ov-suggestion-item', getText, (texts) => {
+      const rows = strings(texts);
+      return rows.length >= 2 && rows[1].includes('Lumno web page') && !rows[0].includes('Lumno web page');
+    }, { message: 'the current page was not listed second' });
+  });
+
   // The overlay keeps its focus and its typed keys under a page's key
   // grabber, and one Escape still closes it (#127).
   flow('keeps its focus and typed keys under a page key grabber, and closes on one Escape', async ({ browser, fixtures }) => {
@@ -139,6 +175,26 @@ describe('search overlay', () => {
       { message: 'Enter on a pinned tab did not open a new tab' });
     expect(await web.evaluate('location.href'), 'Enter navigated the pinned tab').toBe(target);
     expect(await tabCount()).toBe(before + 2);
+  });
+
+  // Issue #161: Ctrl/Command+Enter opened the result in two background tabs.
+  flow('opens a result once in the background with Ctrl or Command+Enter', async ({ browser, fixtures }) => {
+    const web = await browser.openPage(fixtures.url('/page.html'));
+    const countTabs = (url: string) => browser.worker.evaluate(
+      `chrome.tabs.query({}).then((tabs) => tabs.filter((tab) => (tab.pendingUrl || tab.url) === ${JSON.stringify(url)}).length)`);
+    for (const modifier of ['Control', 'Meta'] as const) {
+      const target = fixtures.url(`/target.html?${modifier}`);
+      await focusTab(browser, web);
+      await openOverlay(browser, web);
+      await web.type(target);
+      await delay(800);
+      await web.press('Enter', { modifiers: [modifier] });
+      await browser.worker.waitFor(`chrome.tabs.query({}).then((tabs) => tabs.some((tab) => (tab.pendingUrl || tab.url) === ${JSON.stringify(target)}))`,
+        { message: `${modifier}+Enter did not open the result in a background tab` });
+      await delay(600);
+      expect(await countTabs(target), `${modifier}+Enter opened the result more than once`).toBe(1);
+      await web.press('Escape');
+    }
   });
 
   // The onboarding page's demo overlay is the overlay the worker injects

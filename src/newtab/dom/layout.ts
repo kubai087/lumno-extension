@@ -774,9 +774,36 @@ function createLayoutController(layoutOptions?: LayoutControllerOptions) {
     setBooleanAttribute(section, 'data-shortcuts-more-below', scrollable && rest > 1);
   }
 
-  // The section scrolls only when its grid is taller than the room above
-  // the dock. Mobile flow scrolls the page instead. Returns whether the
-  // limit changed, since the dock's own reserve can depend on it.
+  // The bottom of the room the shortcut area has: above the bottom dock,
+  // which keeps what its content needs up to the usual floor, or above the
+  // bottom of the window when there is no dock.
+  function getShortcutAreaBottom(viewportHeight: number): number {
+    const bottomDock = getBottomDock();
+    if (!bottomDock || bottomDock.style.getPropertyValue('display') === 'none') {
+      return viewportHeight - minBottomPx;
+    }
+    // The dock's scroller reaches above the dock itself, and drops count
+    // from where it starts.
+    const dockSurface = bottomDock.firstElementChild || null;
+    const dockTop = Math.min(
+      Number(bottomDock.getBoundingClientRect().top) || viewportHeight,
+      dockSurface ? Number(dockSurface.getBoundingClientRect().top) || viewportHeight : viewportHeight
+    );
+    // On short screens recent cards alone need less than the floor, and
+    // that room is where a last row of shortcuts or the add tile fits.
+    const dockOverflow = dockSurface
+      ? Math.max(0, (Number(dockSurface.scrollHeight) || 0) - (Number(dockSurface.clientHeight) || 0))
+      : 0;
+    const dockNeed = dockSurface && Number(dockSurface.scrollHeight) > 0
+      ? Math.min(shortcutAreaMinDockHeightPx, viewportHeight - dockTop + dockOverflow)
+      : shortcutAreaMinDockHeightPx;
+    return Math.min(dockTop - shortcutAreaDockGapPx, viewportHeight - dockNeed);
+  }
+
+  // The section scrolls only when its grid is taller than its room: the
+  // page itself does not scroll, with or without the dock (#156). Mobile
+  // flow scrolls the page instead. Returns whether the limit changed, since
+  // the dock's own reserve can depend on it.
   function updateShortcutAreaLimit(): boolean {
     const section = getShortcutSection();
     if (!section || !section.style || typeof section.getBoundingClientRect !== 'function') {
@@ -785,32 +812,10 @@ function createLayoutController(layoutOptions?: LayoutControllerOptions) {
     const grid = typeof section.querySelector === 'function'
       ? queryHtmlElement(section, '.x-nt-shortcuts-grid')
       : null;
-    const bottomDock = getBottomDock();
     const viewportHeight = Math.max(0, windowObj.innerHeight || 0);
     let limit = 0;
-    if (grid && isSectionVisible(section) && !isMobileFlowViewport() && bottomDock &&
-        bottomDock.style.getPropertyValue('display') !== 'none' && viewportHeight > 0) {
-      const sectionTop = Number(section.getBoundingClientRect().top) || 0;
-      // The dock's scroller reaches above the dock itself, and drops count
-      // from where it starts.
-      const dockSurface = bottomDock.firstElementChild || null;
-      const dockTop = Math.min(
-        Number(bottomDock.getBoundingClientRect().top) || viewportHeight,
-        dockSurface ? Number(dockSurface.getBoundingClientRect().top) || viewportHeight : viewportHeight
-      );
-      // The dock keeps what its content needs, up to the usual floor: on
-      // short screens recent cards alone need less, and that room is
-      // where a last row of shortcuts or the add tile fits.
-      const dockOverflow = dockSurface
-        ? Math.max(0, (Number(dockSurface.scrollHeight) || 0) - (Number(dockSurface.clientHeight) || 0))
-        : 0;
-      const dockNeed = dockSurface && Number(dockSurface.scrollHeight) > 0
-        ? Math.min(shortcutAreaMinDockHeightPx, viewportHeight - dockTop + dockOverflow)
-        : shortcutAreaMinDockHeightPx;
-      const room = Math.min(
-        dockTop - shortcutAreaDockGapPx,
-        viewportHeight - dockNeed
-      ) - sectionTop;
+    if (grid && isSectionVisible(section) && !isMobileFlowViewport() && viewportHeight > 0) {
+      const room = getShortcutAreaBottom(viewportHeight) - (Number(section.getBoundingClientRect().top) || 0);
       const gridHeight = Math.max(0, Number(grid.offsetHeight) || 0);
       if (gridHeight > Math.max(shortcutAreaMinHeightPx, room)) {
         limit = Math.floor(Math.max(shortcutAreaMinHeightPx, room));

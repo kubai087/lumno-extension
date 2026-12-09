@@ -69,6 +69,7 @@ function createShortcutMenusPart(ctx: PageContext, deps: ShortcutMenusPartDeps) 
     getShortcutGroups,
     bookmarksRuntime,
     getShortcutFolderId,
+    getUnavailableFolderMessage: deps.shortcutStore.shortcutData.getUnavailableFolderMessage,
     getShortcutById,
     openShortcutDialog,
     openBookmarkEditor,

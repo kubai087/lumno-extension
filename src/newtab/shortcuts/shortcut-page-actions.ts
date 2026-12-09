@@ -26,6 +26,7 @@ interface ShortcutPageActionsDeps {
   getShortcutGroups(): ShortcutGroup[];
   bookmarksRuntime: BookmarksRuntime;
   getShortcutFolderId: ShortcutData['getShortcutFolderId'];
+  getUnavailableFolderMessage: ShortcutData['getUnavailableFolderMessage'];
   getShortcutById: ShortcutData['getShortcutById'];
   showToast: ShowToast;
   openBookmarkCascadeMenu: BookmarkCascadeActions['openBookmarkCascadeMenu'];
@@ -47,6 +48,7 @@ function createShortcutPageActions(deps: ShortcutPageActionsDeps) {
     getShortcutGroups,
     bookmarksRuntime,
     getShortcutFolderId,
+    getUnavailableFolderMessage,
     getShortcutById,
     showToast,
     openBookmarkCascadeMenu,
@@ -106,6 +108,11 @@ function createShortcutPageActions(deps: ShortcutPageActionsDeps) {
       ];
     }
     const shortcut = target && target.kind === 'shortcut' ? getShortcutById(target.shortcutId) : null;
+    // A folder this device does not have can only be removed.
+    if (shortcut && isShortcutFolder(shortcut) && !getShortcutFolderId(shortcut)) {
+      return [{ action: SHORTCUT_CONTEXT_MENU_REMOVE_VALUE, value: SHORTCUT_CONTEXT_MENU_REMOVE_VALUE,
+        label: t('shortcuts_remove', 'Remove') }];
+    }
     if (shortcut && isShortcutFolder(shortcut)) {
       return [
         { action: NEWTAB_CONTEXT_MENU_OPEN_VALUE, value: NEWTAB_CONTEXT_MENU_OPEN_VALUE,
@@ -151,8 +158,13 @@ function createShortcutPageActions(deps: ShortcutPageActionsDeps) {
 
 
   // Tiles are dragged by pointer events, never natively.
-  // A link opens its site; a folder opens its bookmarks in the folder menu.
+  // A link opens its site; a folder opens its bookmarks in the folder menu,
+  // or says why this device cannot open it.
   function openShortcutUrl(shortcut: ShortcutItem | VisibleShortcutItem | null | undefined, event?: OpenEvent | null): void {
+    if (shortcut && shortcut.type === 'folder' && 'unavailable' in shortcut && shortcut.unavailable) {
+      showToast(getUnavailableFolderMessage(shortcut.unavailable));
+      return;
+    }
     if (shortcut && shortcut.type === 'folder') {
       const tile = getShortcutTileById(shortcutGrid, shortcut.id);
       void bookmarksRuntime.ensureReady(false).then((ready) => {

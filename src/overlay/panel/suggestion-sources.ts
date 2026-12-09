@@ -60,6 +60,8 @@ interface SuggestionSourcesDeps {
   getHostFromUrl(url: string): string;
   isLocalNetworkHost(host: string): boolean;
   locale: Pick<SurfaceLocale, 'store' | 't' | 'formatMessage'>;
+  // The browser's name from the worker (OverlayOpenOptions.browserName).
+  browserName: string;
   getProviderIcon(provider: SiteSearchProvider): string;
   isSlashCommandInput(input: string): boolean;
   isModeCommand(input: string): boolean;
@@ -124,6 +126,7 @@ function createSuggestionSources(deps: SuggestionSourcesDeps) {
     getHostFromUrl,
     isLocalNetworkHost,
     locale,
+    browserName,
     getProviderIcon,
     t,
     isSlashCommandInput,
@@ -155,7 +158,7 @@ function createSuggestionSources(deps: SuggestionSourcesDeps) {
   // Lumno Help Center search lists the matching help pages under its search row.
   let pendingProviderReload = false;
 
-  const quickNavigation = new QuickNavigation({ locale, getFaviconUrl: getPageFaviconCandidateUrl });
+  const quickNavigation = new QuickNavigation({ locale, getFaviconUrl: getPageFaviconCandidateUrl, browserName });
 
   // The row that opens a typed address, or null when it is no address.
   function getDirectUrlSuggestion(input: string): OverlaySuggestion | null {

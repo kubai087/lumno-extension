@@ -133,7 +133,8 @@ function createShortcutsController(deps: ShortcutsControllerDeps) {
     isShortcutGroupLayoutActive,
     getShortcutGroups,
     getShortcutIconDataUrl,
-    getShortcutTitle
+    getShortcutTitle,
+    getUnavailableFolderMessage
   } = shortcutData;
 
 
@@ -238,6 +239,7 @@ function createShortcutsController(deps: ShortcutsControllerDeps) {
       bindTooltip: bindShortcutTooltip,
       hideTooltip: hideShortcutTooltip,
       formatOpenLabel: (title) => formatMessage('open_prefix', '打开 {title}', { title }),
+      getUnavailableFolderMessage,
       isMiddleClick,
       openShortcut: openShortcutUrl,
       isActivationSuppressed: isCardActivationSuppressed,

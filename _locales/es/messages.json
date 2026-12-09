@@ -380,6 +380,18 @@
   "settings_overlay_open_tabs_default_title": {
     "message": "Mostrar todas las pestañas abiertas"
   },
+  "settings_overlay_open_tabs_order_title": {
+    "message": "Orden de las pestañas abiertas"
+  },
+  "settings_overlay_open_tabs_order_desc": {
+    "message": "Orden de las pestañas que se muestran antes de escribir. «Usadas recientemente» omite la pestaña actual."
+  },
+  "overlay_open_tabs_order_recent": {
+    "message": "Usadas recientemente"
+  },
+  "overlay_open_tabs_order_frequent": {
+    "message": "Más usadas"
+  },
   "settings_favicon_enhanced_fetch_title": {
     "message": "Obtención mejorada de iconos y colores de tema"
   },
@@ -2021,6 +2033,9 @@
   "site_search_name_ai_studio": {
     "message": "Google AI Studio"
   },
+  "site_search_name_afu": {
+    "message": "Ant Afu"
+  },
   "site_search_name_zhihu": {
     "message": "Zhihu"
   },
@@ -2863,6 +2878,12 @@
   },
   "newtab_shortcuts_folder_missing": {
     "message": "Esta carpeta de marcadores ya no está disponible."
+  },
+  "newtab_shortcuts_folder_device_only": {
+    "message": "Esta carpeta solo está en los marcadores del dispositivo donde se añadió."
+  },
+  "newtab_shortcuts_folder_not_synced": {
+    "message": "Esta carpeta está en los marcadores de otro dispositivo y aparecerá aquí cuando se sincronicen los marcadores."
   },
   "newtab_shortcuts_moved_to_bookmarks": {
     "message": "Movido a marcadores"

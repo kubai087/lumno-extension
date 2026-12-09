@@ -54,9 +54,22 @@ type ShortcutItem = ShortcutLink | ShortcutFolder;
 interface VisibleShortcutFolder extends ShortcutFolderBase {
   folderId: string;
   folderRef?: FolderReference;
+  unavailable?: undefined;
 }
 
-type VisibleShortcutItem = ShortcutLink | VisibleShortcutFolder;
+// Why this device cannot open a folder another device added: it is in that
+// device's own bookmarks only, or bookmark sync has not brought it here.
+type ShortcutFolderUnavailableReason = 'device-only' | 'not-synced';
+
+// A folder entry from another device whose bookmark folder this device
+// does not have. Its tile stays in place and says why it cannot open.
+interface UnavailableShortcutFolder extends ShortcutFolderBase {
+  folderId?: undefined;
+  folderRef: FolderReference;
+  unavailable: ShortcutFolderUnavailableReason;
+}
+
+type VisibleShortcutItem = ShortcutLink | VisibleShortcutFolder | UnavailableShortcutFolder;
 
 // An item of a normalized state, which always names its group.
 type GroupedShortcutItem = ShortcutItem & { groupId: string };
@@ -207,6 +220,7 @@ export type {
   PortableShortcutFolder,
   ShortcutFolder,
   ShortcutFolderBase,
+  ShortcutFolderUnavailableReason,
   ShortcutGroup,
   ShortcutIconPlate,
   ShortcutIconSource,
@@ -226,6 +240,7 @@ export type {
   ShortcutSyncRead,
   ShortcutSyncSummary,
   ShortcutSyncUsage,
+  UnavailableShortcutFolder,
   VisibleShortcutFolder,
   VisibleShortcutItem
 };

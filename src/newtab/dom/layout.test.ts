@@ -459,6 +459,19 @@ describe('a tall shortcut area', () => {
     expect(shortcutSection.style.getPropertyValue('--x-nt-shortcuts-max-height')).toBe('');
   });
 
+  it('scrolls above the bottom of the window when there is no dock (#156)', () => {
+    const layout = createLayout();
+    const { bottomDock, shortcutSection, controller } = createFixture(layout, { shortcutBox: { top: 378, height: 764 }, shortcutVisible: true });
+    attachShortcutGrid(layout, shortcutSection, 764);
+    bottomDock.style.setProperty('display', 'none', 'important');
+
+    controller.updateSearchEntryLayout();
+
+    expect(shortcutSection.getAttribute('data-shortcuts-scrollable')).toBe('true');
+    // 900px window, 20px bottom margin.
+    expect(shortcutSection.style.getPropertyValue('--x-nt-shortcuts-max-height')).toBe('502px');
+  });
+
   it('leaves the dock its minimum room on short screens', () => {
     const layout = createLayout();
     const { shortcutSection, controller } = createFixture(layout, {

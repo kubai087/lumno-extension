@@ -380,6 +380,18 @@
   "settings_overlay_open_tabs_default_title": {
     "message": "Show all open tabs by default"
   },
+  "settings_overlay_open_tabs_order_title": {
+    "message": "Open tabs order"
+  },
+  "settings_overlay_open_tabs_order_desc": {
+    "message": "How the tabs listed before you type are ordered. Recently used leaves out the current tab."
+  },
+  "overlay_open_tabs_order_recent": {
+    "message": "Recently used"
+  },
+  "overlay_open_tabs_order_frequent": {
+    "message": "Most used"
+  },
   "settings_favicon_enhanced_fetch_title": {
     "message": "Enhanced Icon and Theme Color Fetching"
   },
@@ -2021,6 +2033,9 @@
   "site_search_name_ai_studio": {
     "message": "Google AI Studio"
   },
+  "site_search_name_afu": {
+    "message": "Ant Afu"
+  },
   "site_search_name_zhihu": {
     "message": "Zhihu"
   },
@@ -2863,6 +2878,12 @@
   },
   "newtab_shortcuts_folder_missing": {
     "message": "This bookmark folder is no longer available."
+  },
+  "newtab_shortcuts_folder_device_only": {
+    "message": "This folder is only in the bookmarks of the device that added it."
+  },
+  "newtab_shortcuts_folder_not_synced": {
+    "message": "This folder is in another device’s bookmarks and appears here once bookmark sync brings it over."
   },
   "newtab_shortcuts_moved_to_bookmarks": {
     "message": "Moved to bookmarks"

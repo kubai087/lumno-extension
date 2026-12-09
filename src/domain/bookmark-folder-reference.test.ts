@@ -1,5 +1,5 @@
 import { describe as describeTests, expect, it } from 'vitest';
-import { buildNodeMap, describe, normalizeReference, resolveReference } from './bookmark-folder-reference';
+import { buildNodeMap, describe, findSyncedBookmarksBar, normalizeReference, resolveReference } from './bookmark-folder-reference';
 import type { BookmarkNode } from './bookmark-folder-reference';
 import { barOf, folderOf, folderTree } from '../../tests/fakes/bookmark-folder-tree';
 import { required } from '../../tests/fakes/dom';
@@ -59,6 +59,16 @@ describeTests('bookmark folder references', () => {
     const localTree = folderTree();
     barOf(localTree).syncing = false;
     expect(resolveReference(describe('42', buildNodeMap(localTree)), homeMap)).toBeNull();
+  });
+
+  it('finds the bookmarks bar browser sync carries beside the device’s own one', () => {
+    const tree = folderTree();
+    barOf(tree).syncing = false;
+    expect(findSyncedBookmarksBar(buildNodeMap(tree))).toBeNull();
+    tree[0].children?.push({ id: '900', parentId: '0', title: '书签栏', folderType: 'bookmarks-bar', syncing: true, children: [] });
+    tree[0].children?.push({ id: '901', parentId: '0', title: '其他书签', folderType: 'other', syncing: true, children: [] });
+    expect(findSyncedBookmarksBar(buildNodeMap(tree))?.id).toBe('900');
+    expect(findSyncedBookmarksBar(homeMap)?.id).toBe('1');
   });
 
   it('does not depend on the order of the folder’s items', () => {

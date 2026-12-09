@@ -1,6 +1,7 @@
 // What a favicon <img> shows and how it sits: its intrinsic size and load
-// state attributes, the optical shift that centers its visual weight, and a
-// hash of its pixels to compare it with another image.
+// state attributes, the optical shift that centers its visual weight, whether
+// it is drawn in light ink, and a hash of its pixels to compare it with
+// another image.
 
 // A favicon <img>; the load token tells a finished load whether a newer
 // one started since. The surfaces read it too.
@@ -97,6 +98,34 @@ function readContentCenter(data: Uint8ClampedArray): { x: number; y: number } | 
   return sumAlpha > 0 ? { x: weightedX / sumAlpha, y: weightedY / sumAlpha } : null;
 }
 
+// Whether nearly all of the visible pixels are close to white, as in a
+// white logo on a transparent ground: such an icon vanishes on the white tile
+// a highlighted dark-theme row puts behind favicons (#159).
+function isLightInk(data: Uint8ClampedArray): boolean {
+  let visible = 0;
+  let light = 0;
+  for (let i = 0; i < data.length; i += 4) {
+    const alpha = data[i + 3];
+    if (alpha < 18) {
+      continue;
+    }
+    visible += alpha;
+    const luminance = (0.2126 * data[i] + 0.7152 * data[i + 1] + 0.0722 * data[i + 2]) / 255;
+    if (luminance >= 0.82) {
+      light += alpha;
+    }
+  }
+  return visible > 0 && light / visible >= 0.85;
+}
+
+function setFaviconInk(img: FaviconImage, data: Uint8ClampedArray | null): void {
+  if (data && isLightInk(data)) {
+    img.setAttribute('data-favicon-ink', 'light');
+  } else {
+    img.removeAttribute('data-favicon-ink');
+  }
+}
+
 // How far to move a content center to the middle: at most 2px, and none
 // below 0.4px.
 function readOpticalOffset(center: number): number {
@@ -104,13 +133,15 @@ function readOpticalOffset(center: number): number {
   return Math.abs(offset) < 0.4 ? 0 : offset;
 }
 
-// Shifts the icon by up to 2px so its visual weight sits in the middle.
+// Shifts the icon by up to 2px so its visual weight sits in the middle,
+// and marks one drawn in light ink with data-favicon-ink="light".
 function applyFaviconOpticalShift(doc: Document | null, img: FaviconImage | null | undefined): void {
   if (!img || !doc) {
     return;
   }
   try {
     const data = img.complete && img.naturalWidth > 0 && img.naturalHeight > 0 ? readSamplePixels(doc, img) : null;
+    setFaviconInk(img, data);
     const center = data ? readContentCenter(data) : null;
     if (!center) {
       img.style.setProperty('transform', 'none');
@@ -118,6 +149,7 @@ function applyFaviconOpticalShift(doc: Document | null, img: FaviconImage | null
     }
     img.style.setProperty('transform', `translate(${readOpticalOffset(center.x)}px, ${readOpticalOffset(center.y)}px)`);
   } catch (_error) {
+    img.removeAttribute('data-favicon-ink');
     img.style.setProperty('transform', 'none');
   }
 }
@@ -137,6 +169,7 @@ export {
   applyFaviconOpticalAlignment,
   applyFaviconOpticalShift,
   ensureFaviconStartsLoading,
+  isLightInk,
   readImageSignature,
   setFaviconIntrinsicSize,
   setFaviconLoadState

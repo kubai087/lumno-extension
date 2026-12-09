@@ -2,7 +2,9 @@
 // Other bookmarks ('2') hold what a test starts from, with create, move,
 // update and remove that change it and fire the matching events, as Chrome
 // does. Every call is recorded; a test can make the next calls of a method
-// fail through runtime.lastError.
+// fail through runtime.lastError. An account bar ('9') can stand beside
+// them, as Chrome keeps one for a signed-in user without full sync; only
+// its nodes report syncing.
 //
 //   const bookmarks = createBookmarksFake({ bar: [{ id: '10', title: 'A', url: 'https://a.example/' }] });
 //   const browser = { ...createBrowserFake(), bookmarks: bookmarks.api };
@@ -20,6 +22,7 @@ interface BookmarkInput {
 interface FakeBookmarkNode {
   id: string;
   syncing: boolean;
+  folderType?: 'bookmarks-bar' | 'other' | 'mobile' | 'managed';
   parentId?: string;
   index?: number;
   title: string;
@@ -50,6 +53,8 @@ type MutationName = 'create' | 'move' | 'update' | 'remove';
 interface BookmarksFakeOptions {
   bar?: BookmarkInput[];
   other?: BookmarkInput[];
+  // Adds the signed-in account's own bookmarks bar.
+  accountBar?: BookmarkInput[];
   // Where failures report themselves; the page's chrome.runtime.
   runtime?: object;
 }
@@ -93,6 +98,19 @@ function createBookmarksFake(options: BookmarksFakeOptions = {}) {
       { id: '2', title: 'Other bookmarks', children: options.other || [] }
     ]
   }, undefined, 0);
+  const roots = root.children || [];
+  roots[0].folderType = 'bookmarks-bar';
+  roots[1].folderType = 'other';
+  if (options.accountBar) {
+    const markSyncing = (node: FakeBookmarkNode) => {
+      node.syncing = true;
+      (node.children || []).forEach(markSyncing);
+    };
+    const accountBar = adopt({ id: '9', title: 'Bookmarks bar', children: options.accountBar }, '0', roots.length);
+    accountBar.folderType = 'bookmarks-bar';
+    markSyncing(accountBar);
+    roots.push(accountBar);
+  }
   const find = (id: string, node: FakeBookmarkNode = root): FakeBookmarkNode | null => {
     if (node.id === String(id)) return node;
     for (const child of node.children || []) {
@@ -187,7 +205,7 @@ function createBookmarksFake(options: BookmarksFakeOptions = {}) {
       record('create', [details]);
       if (fails('create')) return failed('create', callback);
       const parent = find(details.parentId || '2') || root;
-      const node: FakeBookmarkNode = { id: String(nextId += 1), parentId: parent.id, title: details.title || '', syncing: false, dateAdded: Date.now() };
+      const node: FakeBookmarkNode = { id: String(nextId += 1), parentId: parent.id, title: details.title || '', syncing: parent.syncing, dateAdded: Date.now() };
       if (details.url) node.url = details.url;
       else node.children = [];
       parent.children = parent.children || [];
