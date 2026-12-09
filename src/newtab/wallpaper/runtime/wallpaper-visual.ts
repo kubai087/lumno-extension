@@ -19,6 +19,7 @@ import { getDynamicWallpaper } from '../dynamic-wallpapers';
 import { applyDynamicWallpaperMotion } from '../dynamic-wallpaper-motion';
 import type { DynamicWallpaper } from '../dynamic-wallpapers';
 import type { DynamicWallpaperClock } from './dynamic-wallpaper-clock';
+import type { TidelineController } from '../tideline-motion';
 
 interface WallpaperVisualDeps extends
   Pick<WallpaperSources, 'isNetworkWallpaperImageUrl' | 'getDisplayedWallpaperImageUrl' | 'getWallpaperSample'> {
@@ -34,6 +35,7 @@ interface WallpaperVisualDeps extends
   panelView: WallpaperPanelView;
   wallpaperEffects: Pick<WallpaperEffects, 'refresh'>;
   dynamicClock: DynamicWallpaperClock;
+  tideline: TidelineController;
   getDynamicPreview(): DynamicWallpaper | null;
 }
 
@@ -46,6 +48,7 @@ function createWallpaperVisual(deps: WallpaperVisualDeps) {
   const {
     wallpaperEffects,
     dynamicClock,
+    tideline,
     getDynamicPreview,
     panelView,
     overlay,
@@ -321,6 +324,7 @@ function createWallpaperVisual(deps: WallpaperVisualDeps) {
     const root = document.documentElement;
     root.style.setProperty('--x-nt-wallpaper-image', frame.background);
     applyDynamicWallpaperMotion(root, frame.motion);
+    tideline.update(frame.tideline);
     wallpaperEffectPreload?.updateSource(paintedDynamic, frame.sampleUrl, null);
     scheduleWallpaperVisualRefresh(visualSeq, false);
   }
@@ -378,6 +382,7 @@ function createWallpaperVisual(deps: WallpaperVisualDeps) {
     }
     if (target) {
       applyDynamicWallpaperMotion(target, frame?.motion);
+      tideline.update(frame?.tideline);
       target.style.setProperty('--x-nt-wallpaper-image',
         frame?.background || (imageUrl ? getCssUrlValue(getCssSafeWallpaperUrl(imageUrl)) : 'none'));
       target.style.setProperty('--x-nt-wallpaper-size', 'cover');
@@ -388,7 +393,8 @@ function createWallpaperVisual(deps: WallpaperVisualDeps) {
       document.body.setAttribute('data-wallpaper-active', wallpaper ? 'true' : 'false');
     }
     if (wallpaperEffectPreload && typeof wallpaperEffectPreload.updateSource === 'function') {
-      wallpaperEffectPreload.updateSource(wallpaper, dynamicSampleUrl || imageUrl, wallpaper ? getWallpaperSample(wallpaper) : null);
+      wallpaperEffectPreload.updateSource(wallpaper, tideline.getSampleUrl() || dynamicSampleUrl || imageUrl,
+        wallpaper ? getWallpaperSample(wallpaper) : null);
     }
   }
 
@@ -396,6 +402,8 @@ function createWallpaperVisual(deps: WallpaperVisualDeps) {
     if (seq !== visualSeq) {
       return;
     }
+    const captured = tideline.capture();
+    if (captured && paintedDynamic) wallpaperEffectPreload?.updateSource(paintedDynamic, captured, null);
     events.emit('settled', null);
     void refreshWallpaperEffects(animate);
   }

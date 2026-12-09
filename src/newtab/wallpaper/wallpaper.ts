@@ -33,6 +33,7 @@ import { WallpaperChoice } from './runtime/wallpaper-choice';
 import { InitialWallpaper } from './runtime/initial-wallpaper';
 import { WallpaperPanelView } from './runtime/panel-view';
 import { createDynamicWallpaperClock } from './runtime/dynamic-wallpaper-clock';
+import { createTidelineController } from './tideline-motion';
 import { getDynamicWallpaper } from './dynamic-wallpapers';
 import type { DynamicWallpaper } from './dynamic-wallpapers';
 import * as WALLPAPER_WALLPAPER_EFFECT_PREFS from './runtime/wallpaper-effect-prefs';
@@ -464,10 +465,11 @@ function createWallpaperRuntime(options: WallpaperRuntimeOptions) {
 
   // The effects draw over the wallpaper; the tones follow each render.
   const dynamicClock = createDynamicWallpaperClock(document, window);
+  const tideline = createTidelineController(document, window);
   let dynamicPreview: DynamicWallpaper | null = null;
   const getSamplingWallpaper = () => dynamicPreview || getWallpaperById(choice.state.shownId);
   const getWallpaperImageUrlForSampling = (wallpaper: WallpaperItem) => getDynamicWallpaper(wallpaper.id)
-    ? dynamicClock.getFrame(wallpaper.id)?.sampleUrl || ''
+    ? (wallpaper.id === 'tideline' && tideline.getSampleUrl()) || dynamicClock.getFrame(wallpaper.id)?.sampleUrl || ''
     : getDisplayedWallpaperImageUrl(wallpaper);
   const effectRenders = createEventBus<{ rendered: null }>();
   const wallpaperEffectPreload = readBootValue('wallpaperEffectPreload') || null;
@@ -601,6 +603,7 @@ function createWallpaperRuntime(options: WallpaperRuntimeOptions) {
   } = WALLPAPER_WALLPAPER_VISUAL.createWallpaperVisual({
     wallpaperEffects,
     dynamicClock,
+    tideline,
     getDynamicPreview: () => dynamicPreview,
     panelView,
     overlay,

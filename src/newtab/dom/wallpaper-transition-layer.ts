@@ -39,7 +39,7 @@ function createWallpaperTransitionLayer(document: Document, window: Window): HTM
     layer.style.backgroundImage = computedStyle.backgroundImage;
     layer.style.backgroundSize = computedStyle.backgroundSize;
     layer.style.backgroundPosition = computedStyle.backgroundPosition;
-    if (document.documentElement.hasAttribute('data-wallpaper-motion-scene')) {
+    if (document.documentElement.matches('[data-wallpaper-motion-scene], [data-wallpaper-tideline]')) {
       const mask = computedStyle.getPropertyValue('--x-nt-wallpaper-overlay').trim() || 'none';
       const image = getVisibleWallpaperImage(computedStyle);
       layer.style.backgroundImage = `${mask}, ${image}`;

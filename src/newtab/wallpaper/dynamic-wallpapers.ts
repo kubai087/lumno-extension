@@ -2,6 +2,8 @@ import { createMountainLandscape } from './dynamic-landscapes';
 import { createTreeLandscape } from './leaf-shadow-landscape';
 import { createSolarGradient, SOLAR_WALLPAPER_ID } from './solar-gradients';
 import type { DynamicWallpaperMotion } from './dynamic-wallpaper-motion';
+import { createTidelineFrame } from './tideline-scene';
+import type { TidelineConditions } from './tideline-scene';
 export { getLocalSolarMinute as getLocalWallpaperMinute, MINUTES_PER_DAY } from './solar-gradients';
 
 interface DynamicWallpaperFrame {
@@ -9,6 +11,7 @@ interface DynamicWallpaperFrame {
   sampleUrl: string;
   waitForDecode?: boolean;
   motion?: DynamicWallpaperMotion;
+  tideline?: TidelineConditions;
 }
 
 interface DynamicWallpaper {
@@ -43,6 +46,13 @@ const DYNAMIC_WALLPAPERS: readonly DynamicWallpaper[] = [
     fallbackName: 'Leaf Shadows',
     thumbnailMinute: 988,
     frame: createTreeLandscape
+  },
+  {
+    id: 'tideline',
+    nameKey: 'newtab_wallpaper_name_tideline',
+    fallbackName: 'Tideline',
+    thumbnailMinute: 741,
+    frame: createTidelineFrame
   }
 ];
 

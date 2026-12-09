@@ -75,7 +75,7 @@ flow('Solar Gradients preloads the local sky and keeps the time slider on this t
   await page.waitFor(`document.querySelector(${JSON.stringify(DYNAMIC_TAB)}).getAttribute('aria-selected') === 'true'`);
   expect(await page.evaluate(`Array.from(document.querySelectorAll('[data-wallpaper-panel="dynamic"] [data-wallpaper-id]'),
     (tile) => tile.dataset.wallpaperId)`)).toEqual([
-    'solar-gradients', 'distant-mountains', 'leaf-shadows'
+    'solar-gradients', 'distant-mountains', 'leaf-shadows', 'tideline'
   ]);
   const previousChoice = await page.evaluate(storedWallpaper);
   await page.evaluate(`document.querySelector(${JSON.stringify(TILE)}).scrollIntoView({ block: 'center' })`);
