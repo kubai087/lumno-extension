@@ -403,7 +403,8 @@ html[data-lumno-motion-effects="off"] .x-nt-dynamic-time-preview {
   transform: scale(1);
   pointer-events: auto;
 }
-@media (hover: none), (pointer: coarse) {
+/* Keep a visible tap target for touch without treating an absent pointer as touch. */
+@media (pointer: coarse) {
   .x-nt-dynamic-thumbnail .x-nt-dynamic-preview-trigger {
     opacity: 1;
     transform: none;

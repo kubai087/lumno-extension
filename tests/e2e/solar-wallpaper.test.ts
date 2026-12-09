@@ -58,6 +58,19 @@ flow('Solar Gradients preloads the local sky and keeps the time slider on this t
   await page.goto(newtabUrl);
   await browser.cdp.send('Page.bringToFront', {}, page.sessionId);
   const click = (selector: string) => page.evaluate(`document.querySelector(${JSON.stringify(selector)}).click()`);
+  const centerOf = async (selector: string) => {
+    const bounds = await page.evaluate(`(() => {
+      const rect = document.querySelector(${JSON.stringify(selector)}).getBoundingClientRect();
+      return { x: rect.x + rect.width / 2, y: rect.y + rect.height / 2 };
+    })()`);
+    const x = numberAt(bounds, 'x');
+    const y = numberAt(bounds, 'y');
+    if (x === null || y === null) throw new Error(`No screen coordinates for ${selector}`);
+    return { x, y };
+  };
+  const movePointer = (point: { x: number; y: number }) =>
+    browser.cdp.send('Input.dispatchMouseEvent', { type: 'mouseMoved', ...point }, page.sessionId);
+  const moveAway = () => movePointer({ x: 20, y: 20 });
   const openPreviewWithKeyboard = async () => {
     // The panel fades in, and a control that is still hidden cannot take focus.
     await page.waitFor(`getComputedStyle(document.querySelector(${JSON.stringify(EYE)})).visibility === 'visible'`);
@@ -89,14 +102,9 @@ flow('Solar Gradients preloads the local sky and keeps the time slider on this t
   ]);
   const previousChoice = await page.evaluate(storedWallpaper);
   await page.evaluate(`document.querySelector(${JSON.stringify(TILE)}).scrollIntoView({ block: 'center' })`);
-  const tileCenter = await page.evaluate(`(() => {
-    const rect = document.querySelector(${JSON.stringify(TILE)}).getBoundingClientRect();
-    return { x: rect.x + rect.width / 2, y: rect.y + rect.height / 2 };
-  })()`);
-  const x = numberAt(tileCenter, 'x');
-  const y = numberAt(tileCenter, 'y');
-  if (x === null || y === null) throw new Error('The dynamic tile has no screen coordinates.');
-  await browser.cdp.send('Input.dispatchMouseEvent', { type: 'mouseMoved', x, y }, page.sessionId);
+  await moveAway();
+  await page.waitFor(`getComputedStyle(document.querySelector(${JSON.stringify(EYE)})).opacity === '0'`);
+  await movePointer(await centerOf(TILE));
   await page.waitFor(`getComputedStyle(document.querySelector(${JSON.stringify(EYE)})).opacity === '1'`);
   expect(await page.evaluate(`(() => {
     const eye = document.querySelector(${JSON.stringify(EYE)}).getBoundingClientRect();
@@ -118,7 +126,7 @@ flow('Solar Gradients preloads the local sky and keeps the time slider on this t
   await page.waitFor(`!document.querySelector(${JSON.stringify(OPEN_PREVIEW)}) && (${BACKGROUND}).includes('monet-coastal-white')`);
   expect(await page.evaluate(storedWallpaper)).toEqual(previousChoice);
   expect(await page.evaluate(`document.activeElement.matches(${JSON.stringify(DYNAMIC_TAB)})`)).toBe(true);
-  await browser.cdp.send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: 0, y: 0 }, page.sessionId);
+  await moveAway();
   await page.waitFor(`getComputedStyle(document.querySelector(${JSON.stringify(EYE)})).opacity === '0'`);
   await page.evaluate(`document.querySelector(${JSON.stringify(TILE)}).focus()`);
   await page.waitFor(`getComputedStyle(document.querySelector(${JSON.stringify(EYE)})).opacity === '1'`);
@@ -132,7 +140,13 @@ flow('Solar Gradients preloads the local sky and keeps the time slider on this t
   await page.evaluate('document.activeElement.blur()');
   await page.waitFor(`matchMedia('(pointer: coarse)').matches &&
     getComputedStyle(document.querySelector(${JSON.stringify(EYE)})).opacity === '1'`);
+  await browser.cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [await centerOf(EYE)] }, page.sessionId);
+  await browser.cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }, page.sessionId);
+  await page.waitFor(`document.querySelector(${JSON.stringify(OPEN_PREVIEW)}) && (${BACKGROUND}).includes('radial-gradient')`);
   await browser.cdp.send('Emulation.setTouchEmulationEnabled', { enabled: false }, page.sessionId);
+  await page.press('Escape');
+  await page.waitFor(`!document.querySelector(${JSON.stringify(OPEN_PREVIEW)}) && (${BACKGROUND}).includes('monet-coastal-white')`);
+  expect(await page.evaluate(storedWallpaper)).toEqual(previousChoice);
 
   await click(TILE);
   await page.waitFor(`(async () => {
