@@ -962,8 +962,8 @@
   "newtab_wallpaper_mode_shared_tab": {
     "message": "Comum"
   },
-  "newtab_wallpaper_solar_close_preview": {
-    "message": "Fechar prévia"
+  "newtab_wallpaper_dynamic_auto_time": {
+    "message": "Automático"
   },
   "newtab_wallpaper_builtin_section": {
     "message": "Integrados"
@@ -1333,9 +1333,6 @@
   },
   "newtab_wallpaper_period_dusk": {
     "message": "Crepúsculo"
-  },
-  "newtab_wallpaper_dynamic_preview_label": {
-    "message": "Prévia de {name}"
   },
   "newtab_wallpaper_name_solar_gradients": {
     "message": "Gradientes solares"

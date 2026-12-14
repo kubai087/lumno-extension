@@ -962,8 +962,8 @@
   "newtab_wallpaper_mode_shared_tab": {
     "message": "공통"
   },
-  "newtab_wallpaper_solar_close_preview": {
-    "message": "미리보기 닫기"
+  "newtab_wallpaper_dynamic_auto_time": {
+    "message": "자동"
   },
   "newtab_wallpaper_builtin_section": {
     "message": "기본 제공"
@@ -1333,9 +1333,6 @@
   },
   "newtab_wallpaper_period_dusk": {
     "message": "황혼"
-  },
-  "newtab_wallpaper_dynamic_preview_label": {
-    "message": "{name} 미리보기"
   },
   "newtab_wallpaper_name_solar_gradients": {
     "message": "하늘 그라데이션"

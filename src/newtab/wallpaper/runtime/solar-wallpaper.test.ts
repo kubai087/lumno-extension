@@ -37,6 +37,32 @@ it('follows local minute boundaries, suspends during preview and stops when swit
   expect(clock.store.getSnapshot().minute).toBe(2);
 });
 
+it('keeps the preview time while the preview moves between dynamic wallpapers until it is cleared', () => {
+  vi.useFakeTimers();
+  vi.spyOn(document, 'hidden', 'get').mockReturnValue(false);
+  vi.setSystemTime(new Date(2026, 11, 4, 9, 30));
+  const clock = createClock(document, window);
+  try {
+    clock.setWallpaper(getDynamicWallpaper(SOLAR_WALLPAPER_ID));
+    clock.setPreviewMinute(1336);
+    clock.setWallpaper(getDynamicWallpaper('distant-mountains'));
+    expect(clock.store.getSnapshot()).toEqual({ minute: 1336, previewing: true });
+    // Between two tiles the shown wallpaper may briefly be a photo.
+    clock.setWallpaper(null);
+    expect(clock.store.getSnapshot().previewing).toBe(true);
+    clock.setWallpaper(getDynamicWallpaper('leaf-shadows'));
+    expect(clock.store.getSnapshot()).toEqual({ minute: 1336, previewing: true });
+
+    // Closing the preview clears it even while no dynamic wallpaper is shown.
+    clock.setWallpaper(null);
+    clock.setPreviewMinute(null);
+    clock.setWallpaper(getDynamicWallpaper(SOLAR_WALLPAPER_ID));
+    expect(clock.store.getSnapshot()).toEqual({ minute: 570, previewing: false });
+  } finally {
+    clock.setWallpaper(null);
+  }
+});
+
 it('keeps the high clouds, ridge-masked mist and night stars in place when preview time changes', () => {
   const page = document.implementation.createHTMLDocument();
   const host = page.createElement('div');

@@ -135,12 +135,6 @@
   transition: filter var(--lumno-duration-xs) ease;
 }
 
-.x-nt-dynamic-wallpaper-tile {
-  min-width: 0;
-}
-.x-nt-dynamic-thumbnail {
-  position: relative;
-}
 .x-nt-dynamic-select {
   align-items: flex-start;
   width: 100%;
@@ -154,40 +148,23 @@
   line-height: 1.25;
   overflow-wrap: anywhere;
 }
+/* With a dynamic wallpaper chosen, its time row unfolds below the tiles like an accordion.
+   Folded, it also takes back the grid gap above it. */
 .x-nt-dynamic-time-preview {
-  --x-nt-dynamic-preview-shift: -4px;
-  position: fixed;
-  inset: auto;
-  box-sizing: border-box;
-  margin: 0;
-  padding: 0;
-  border: 1px solid var(--x-nt-surface-border);
-  border-radius: var(--lumno-radius-lg);
-  background: var(--x-nt-panel-surface);
-  box-shadow: var(--x-nt-panel-shadow-focus, 0 18px 44px rgb(0 0 0 / 10%));
-  color: var(--x-nt-text);
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-rows: 0fr;
+  margin-top: calc(-1 * var(--x-nt-panel-grid-gap));
   opacity: 0;
-  transform: translateY(var(--x-nt-dynamic-preview-shift));
-  pointer-events: none;
   transition:
-    opacity var(--lumno-duration-sm) ease,
-    transform var(--lumno-duration-sm) ease,
-    display var(--lumno-duration-sm) allow-discrete,
-    overlay var(--lumno-duration-sm) allow-discrete;
+    grid-template-rows var(--lumno-duration-sm) ease,
+    margin-top var(--lumno-duration-sm) ease,
+    opacity var(--lumno-duration-sm) ease;
 }
-.x-nt-dynamic-time-preview[data-placement="above"] {
-  --x-nt-dynamic-preview-shift: 4px;
-}
-.x-nt-dynamic-time-preview:popover-open {
+.x-nt-dynamic-time-preview[data-open="true"] {
+  grid-template-rows: 1fr;
+  margin-top: 0;
   opacity: 1;
-  transform: none;
-  pointer-events: auto;
-}
-@starting-style {
-  .x-nt-dynamic-time-preview:popover-open {
-    opacity: 0;
-    transform: translateY(var(--x-nt-dynamic-preview-shift));
-  }
 }
 html[data-lumno-motion-effects="off"] .x-nt-dynamic-time-preview {
   transition: none;
@@ -197,31 +174,51 @@ html[data-lumno-motion-effects="off"] .x-nt-dynamic-time-preview {
     transition: none;
   }
 }
-.x-nt-dynamic-time-preview::backdrop {
-  background: transparent;
-  pointer-events: none;
+.x-nt-dynamic-time-fold {
+  min-height: 0;
+  overflow: hidden;
 }
 .x-nt-dynamic-time-controls {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: center;
-  gap: 10px;
-  padding: 5px 7px 5px 12px;
+  gap: 12px;
+  min-height: 36px;
 }
+/* The panel's slider rows reserve 30px; here the slider sits on the row's center line. */
+.x-nt-dynamic-time-controls .x-nt-range-slider-row {
+  min-height: 0;
+}
+/* Time and period share one line and one baseline. */
 .x-nt-dynamic-time-controls output {
-  min-inline-size: 5ch;
-  font-size: var(--lumno-font-size-sm);
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+  white-space: nowrap;
+  font-size: var(--lumno-font-size-md);
+  line-height: 1.25;
+}
+.x-nt-dynamic-time-clock {
   font-variant-numeric: tabular-nums;
 }
-.x-nt-dynamic-time-controls output span {
-  display: block;
+.x-nt-dynamic-time-period {
+  display: inline-grid;
   color: var(--x-nt-panel-muted-ink);
-  font-size: var(--lumno-font-size-xs);
-  line-height: 1.2;
 }
-.x-nt-dynamic-time-controls .x-nt-panel-icon-button {
-  width: 28px;
-  height: 28px;
+.x-nt-dynamic-time-period > span {
+  grid-area: 1 / 1;
+}
+.x-nt-dynamic-time-period > span[data-current="false"] {
+  visibility: hidden;
+}
+.x-nt-dynamic-time-auto {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--x-nt-panel-muted-ink);
+  font-size: var(--lumno-font-size-md);
+  line-height: 1.25;
+  white-space: nowrap;
 }
 
 .x-nt-favicon-group {
@@ -357,7 +354,7 @@ html[data-lumno-motion-effects="off"] .x-nt-dynamic-time-preview {
   opacity: 1;
   transform: scale(1);
 }
-:is(.x-nt-wallpaper-delete-button, .x-nt-dynamic-preview-trigger) {
+.x-nt-wallpaper-delete-button {
   all: unset;
   position: absolute;
   top: 5px;
@@ -381,43 +378,21 @@ html[data-lumno-motion-effects="off"] .x-nt-dynamic-time-preview {
 .x-nt-wallpaper-delete-button {
   right: 5px;
 }
-.x-nt-dynamic-preview-trigger {
-  left: 5px;
-  width: 24px;
-  height: 24px;
-}
 .x-nt-wallpaper-delete-button[hidden] {
   display: none;
 }
-:is(.x-nt-wallpaper-delete-button, .x-nt-dynamic-preview-trigger):is(:hover, :focus-visible) {
+.x-nt-wallpaper-delete-button:is(:hover, :focus-visible) {
   background: rgba(17, 24, 39, 0.9);
 }
-:is(.x-nt-wallpaper-delete-button, .x-nt-dynamic-preview-trigger):focus-visible {
+.x-nt-wallpaper-delete-button:focus-visible {
   outline: 2px solid var(--lumno-color-focus-ring);
   outline-offset: 2px;
 }
 .x-nt-wallpaper-custom-tile:hover .x-nt-wallpaper-delete-button,
-.x-nt-wallpaper-custom-tile:has(:focus-visible) .x-nt-wallpaper-delete-button,
-.x-nt-dynamic-thumbnail:is(:hover, :focus-within) .x-nt-dynamic-preview-trigger {
+.x-nt-wallpaper-custom-tile:has(:focus-visible) .x-nt-wallpaper-delete-button {
   opacity: 1;
   transform: scale(1);
   pointer-events: auto;
-}
-/* Keep a visible tap target for touch without treating an absent pointer as touch. */
-@media (pointer: coarse) {
-  .x-nt-dynamic-thumbnail .x-nt-dynamic-preview-trigger {
-    opacity: 1;
-    transform: none;
-    pointer-events: auto;
-  }
-}
-html[data-lumno-motion-effects="off"] .x-nt-dynamic-preview-trigger {
-  transition: none;
-}
-@media (prefers-reduced-motion: reduce) {
-  .x-nt-dynamic-preview-trigger {
-    transition: none;
-  }
 }
 body[data-theme="dark"] .x-nt-favicon-svg-preview,
 body[data-glass-style] [data-glass-ink-theme="dark"] .x-nt-favicon-svg-preview,
@@ -436,17 +411,17 @@ body[data-glass-style] .x-nt-appearance-check[data-glass-ink-theme="dark"] {
   background: linear-gradient(180deg, #f3f4f6 0%, #e5e7eb 100%);
   border-color: #d1d5db;
 }
-body[data-theme="dark"] :is(.x-nt-wallpaper-delete-button, .x-nt-dynamic-preview-trigger),
-body[data-glass-style] [data-glass-ink-theme="dark"] :is(.x-nt-wallpaper-delete-button, .x-nt-dynamic-preview-trigger),
-body[data-glass-style] :is(.x-nt-wallpaper-delete-button, .x-nt-dynamic-preview-trigger)[data-glass-ink-theme="dark"] {
+body[data-theme="dark"] .x-nt-wallpaper-delete-button,
+body[data-glass-style] [data-glass-ink-theme="dark"] .x-nt-wallpaper-delete-button,
+body[data-glass-style] .x-nt-wallpaper-delete-button[data-glass-ink-theme="dark"] {
   color: #111111;
   background: rgba(243, 244, 246, 0.88);
   box-shadow: 0 4px 10px rgba(0, 0, 0, 0.34),
     inset 0 1px 1px rgba(255, 255, 255, 0.55);
 }
-body[data-theme="dark"] :is(.x-nt-wallpaper-delete-button, .x-nt-dynamic-preview-trigger):is(:hover, :focus-visible),
-body[data-glass-style] [data-glass-ink-theme="dark"] :is(.x-nt-wallpaper-delete-button, .x-nt-dynamic-preview-trigger):is(:hover, :focus-visible),
-body[data-glass-style] :is(.x-nt-wallpaper-delete-button, .x-nt-dynamic-preview-trigger)[data-glass-ink-theme="dark"]:is(:hover, :focus-visible) {
+body[data-theme="dark"] .x-nt-wallpaper-delete-button:is(:hover, :focus-visible),
+body[data-glass-style] [data-glass-ink-theme="dark"] .x-nt-wallpaper-delete-button:is(:hover, :focus-visible),
+body[data-glass-style] .x-nt-wallpaper-delete-button[data-glass-ink-theme="dark"]:is(:hover, :focus-visible) {
   background: rgba(255, 255, 255, 0.96);
 }
 body[data-theme="dark"] .x-nt-wallpaper-check::after,

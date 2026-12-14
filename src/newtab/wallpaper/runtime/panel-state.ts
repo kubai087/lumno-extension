@@ -956,7 +956,7 @@ function createPanelState(deps: PanelStateDeps) {
       dynamic: dynamicClock
         ? getDynamicWallpaperArt()?.buildDynamicWallpaperPanel({
           label: dynamicLabel, selectedId: selectedTileId, time: dynamicClock.store,
-          getWallpaperName: getWallpaperDisplayName, getSelectLabel: getWallpaperSelectLabel, formatMessage, t
+          getWallpaperName: getWallpaperDisplayName, getSelectLabel: getWallpaperSelectLabel, t
         }) || null : null,
       local: buildLocalWallpaperState(localLabel, selectedTileId),
       bing: buildBingWallpaperState(selectedId, selectedTileId),

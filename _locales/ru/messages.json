@@ -962,8 +962,8 @@
   "newtab_wallpaper_mode_shared_tab": {
     "message": "Общие"
   },
-  "newtab_wallpaper_solar_close_preview": {
-    "message": "Закрыть просмотр"
+  "newtab_wallpaper_dynamic_auto_time": {
+    "message": "Авто"
   },
   "newtab_wallpaper_builtin_section": {
     "message": "Встроенные"
@@ -1333,9 +1333,6 @@
   },
   "newtab_wallpaper_period_dusk": {
     "message": "Сумерки"
-  },
-  "newtab_wallpaper_dynamic_preview_label": {
-    "message": "Предпросмотр «{name}»"
   },
   "newtab_wallpaper_name_solar_gradients": {
     "message": "Градиенты неба"

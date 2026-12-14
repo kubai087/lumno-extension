@@ -55,7 +55,6 @@ export function createPanelActions<F extends () => void>(make: () => F): Record<
     setOverlay: make(),
     setSearchWidth: make(),
     setDynamicPreviewMinute: make(),
-    setDynamicPreviewOpen: make(),
     setShortcutAddVisible: make(),
     setShortcutColumns: make(),
     setShortcutDockMagnification: make(),
@@ -247,7 +246,6 @@ export function createDefaultPanelState(): WallpaperPanelState {
           id: 'solar-gradients',
           name: 'Solar Gradients',
           label: 'Select Solar Gradients',
-          previewLabel: 'Preview Solar Gradients',
           thumbnailUrl: '/solar-gradients.png',
           selected: false
         }],
@@ -256,7 +254,7 @@ export function createDefaultPanelState(): WallpaperPanelState {
           panelLabel: 'Time preview',
           localLabel: 'Local time',
           previewLabel: 'Preview time',
-          closeLabel: 'Close preview',
+          autoLabel: 'Auto',
           periods: [[1440, 'Night']]
         }
       },

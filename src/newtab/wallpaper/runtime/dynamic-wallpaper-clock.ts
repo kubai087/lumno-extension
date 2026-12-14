@@ -3,7 +3,9 @@ import { getLocalWallpaperMinute, MINUTES_PER_DAY } from '../dynamic-wallpapers'
 import type { DynamicWallpaper, DynamicWallpaperFrame } from '../dynamic-wallpapers';
 import type { renderDynamicWallpaper } from '../dynamic-wallpaper-art';
 
-// Owns the clock and temporary slider value for one New Tab.
+// Owns the clock and temporary slider value for one New Tab. The slider value
+// belongs to the open time preview, not to one wallpaper: it carries over while
+// the preview moves between dynamic wallpapers, and the preview clears it on close.
 function createDynamicWallpaperClock(document: Document, window: Window, render: typeof renderDynamicWallpaper) {
   const store = createStore({ minute: getLocalWallpaperMinute(), previewing: false });
   let wallpaper: DynamicWallpaper | null = null;
@@ -32,7 +34,6 @@ function createDynamicWallpaperClock(document: Document, window: Window, render:
     if (next === wallpaper) return;
     const wasActive = Boolean(wallpaper);
     wallpaper = next;
-    preview = null;
     frameCache = null;
     if (next && !wasActive) {
       document.addEventListener('visibilitychange', reschedule);
@@ -42,13 +43,14 @@ function createDynamicWallpaperClock(document: Document, window: Window, render:
       document.removeEventListener('visibilitychange', reschedule);
       window.removeEventListener('focus', reschedule);
       window.removeEventListener('pageshow', reschedule);
-      store.setState({ previewing: false });
+      store.setState({ previewing: preview !== null });
     }
     reschedule();
   }
 
   function setPreviewMinute(minute: number | null): void {
-    if (!wallpaper || (minute !== null && !Number.isFinite(minute))) return;
+    // Clearing always applies: the preview may close while no dynamic wallpaper is shown.
+    if (minute !== null && (!wallpaper || !Number.isFinite(minute))) return;
     const next = minute === null ? null : Math.max(0, Math.min(MINUTES_PER_DAY - 1, Math.round(minute)));
     if (preview === next) return;
     preview = next;

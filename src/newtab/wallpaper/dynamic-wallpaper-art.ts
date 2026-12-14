@@ -4,7 +4,7 @@ import { createSolarGradient, SOLAR_WALLPAPER_ID } from './solar-gradients';
 import { createTidelineFrame } from './tideline-scene';
 import { DYNAMIC_WALLPAPERS, MINUTES_PER_DAY } from './dynamic-wallpapers';
 import type { DynamicWallpaper, DynamicWallpaperFrame, DynamicWallpaperId } from './dynamic-wallpapers';
-import type { FormatMessage, Translate } from '../newtab-types';
+import type { Translate } from '../newtab-types';
 import type { DynamicTimePreviewModel, WallpaperPanelState } from '../react/wallpaper-panel/panel-model';
 import { createDynamicWallpaperClock } from './runtime/dynamic-wallpaper-clock';
 
@@ -36,10 +36,9 @@ function buildDynamicWallpaperPanel(options: {
   time: DynamicTimePreviewModel['time'];
   getWallpaperName(wallpaper: DynamicWallpaper): string;
   getSelectLabel(name: string): string;
-  formatMessage: FormatMessage;
   t: Translate;
 }): NonNullable<WallpaperPanelState['wallpaper']['dynamic']> {
-  const { label, selectedId, time, getWallpaperName, getSelectLabel, formatMessage, t } = options;
+  const { label, selectedId, time, getWallpaperName, getSelectLabel, t } = options;
   return {
     label,
     tiles: DYNAMIC_WALLPAPERS.map((wallpaper) => {
@@ -47,17 +46,14 @@ function buildDynamicWallpaperPanel(options: {
       const name = getWallpaperName(wallpaper);
       const thumbnailUrl = thumbnails.get(id) ?? renderDynamicWallpaper(id, thumbnailMinutes[id], 240, 135).sampleUrl;
       thumbnails.set(id, thumbnailUrl);
-      return {
-        id, name, label: getSelectLabel(name), selected: id === selectedId, thumbnailUrl,
-        previewLabel: formatMessage('newtab_wallpaper_dynamic_preview_label', 'Preview {name}', { name })
-      };
+      return { id, name, label: getSelectLabel(name), selected: id === selectedId, thumbnailUrl };
     }),
     preview: {
       time,
       panelLabel: t('newtab_wallpaper_solar_time_preview', 'Time preview'),
       localLabel: t('newtab_wallpaper_solar_local_time', 'Local time'),
       previewLabel: t('newtab_wallpaper_solar_preview_time', 'Preview time'),
-      closeLabel: t('newtab_wallpaper_solar_close_preview', 'Close preview'),
+      autoLabel: t('newtab_wallpaper_dynamic_auto_time', 'Auto'),
       periods: [
         [300, t('newtab_wallpaper_period_night', 'Night')],
         [420, t('newtab_wallpaper_period_dawn', 'Dawn')],

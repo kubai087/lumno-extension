@@ -27,7 +27,7 @@ import {
 import type { WallpaperPanelContext } from './use-wallpaper-panel';
 import { isNode } from '../../../shared/dom-guards';
 import { RemixIcon } from '../../../shared/react/remix-icon';
-const DynamicWallpaperTile = lazy(async () => ({ default: (await import('./dynamic-time-preview')).DynamicWallpaperTile }));
+const DynamicWallpaperTiles = lazy(async () => ({ default: (await import('./dynamic-time-preview')).DynamicWallpaperTiles }));
 
 export function WallpaperSection({ panel }: { panel: WallpaperPanelContext }) {
   const {
@@ -154,8 +154,7 @@ export function WallpaperSection({ panel }: { panel: WallpaperPanelContext }) {
             <div {...ref('dynamicGrid')} className="x-nt-wallpaper-grid x-nt-wallpaper-grid--dynamic">
               {state.open && wallpaperOpen && wallpaper.activeTab === 'dynamic' && (
                 <Suspense fallback={null}>
-                  {dynamic.tiles.map((tile) => <DynamicWallpaperTile
-                    actions={actions} key={tile.id} preview={dynamic.preview} tile={tile} />)}
+                  <DynamicWallpaperTiles actions={actions} preview={dynamic.preview} tiles={dynamic.tiles} />
                 </Suspense>
               )}
             </div>

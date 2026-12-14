@@ -35,7 +35,6 @@ import { WallpaperPanelView } from './runtime/panel-view';
 import type { DynamicWallpaperClock } from './runtime/dynamic-wallpaper-clock';
 import { createLazyTidelineController, getDynamicWallpaperArt } from './dynamic-wallpaper-loader';
 import { getDynamicWallpaper } from './dynamic-wallpapers';
-import type { DynamicWallpaper } from './dynamic-wallpapers';
 import * as WALLPAPER_WALLPAPER_EFFECT_PREFS from './runtime/wallpaper-effect-prefs';
 import { WallpaperOverlay } from './runtime/wallpaper-overlay';
 import * as WALLPAPER_WALLPAPER_SELECTION from './runtime/wallpaper-selection';
@@ -467,8 +466,7 @@ function createWallpaperRuntime(options: WallpaperRuntimeOptions) {
   let dynamicClock: DynamicWallpaperClock | undefined;
   const getDynamicClock = () => dynamicClock ??= getDynamicWallpaperArt()?.createClock(document, window);
   const tideline = createLazyTidelineController(document, window);
-  let dynamicPreview: DynamicWallpaper | null = null;
-  const getSamplingWallpaper = () => dynamicPreview || getWallpaperById(choice.state.shownId);
+  const getSamplingWallpaper = () => getWallpaperById(choice.state.shownId);
   const getWallpaperImageUrlForSampling = (wallpaper: WallpaperItem) => getDynamicWallpaper(wallpaper.id)
     ? (wallpaper.id === 'tideline' && tideline.getSampleUrl()) || dynamicClock?.getFrame(wallpaper.id)?.sampleUrl || ''
     : getDisplayedWallpaperImageUrl(wallpaper);
@@ -598,14 +596,12 @@ function createWallpaperRuntime(options: WallpaperRuntimeOptions) {
     takePreloadedDecodedImage,
     waitForWallpaperImageReady,
     applyWallpaperVisualState,
-    refreshDynamicPreview,
     waitForDynamicWallpaperReady,
     scheduleWallpaperVisualRefresh
   } = WALLPAPER_WALLPAPER_VISUAL.createWallpaperVisual({
     wallpaperEffects,
     getDynamicClock,
     tideline,
-    getDynamicPreview: () => dynamicPreview,
     panelView,
     overlay,
     document,
@@ -1026,14 +1022,6 @@ function createWallpaperRuntime(options: WallpaperRuntimeOptions) {
     createWallpaperSourcesFeatureHint
   } = WALLPAPER_PANEL_ACTIONS.createPanelActions({
     drawWallpaperPanelState,
-    setDynamicPreviewOpen(id, open) {
-      // Closing an old tile must leave a different preview that just opened on screen.
-      if (!open && dynamicPreview?.id !== id) return;
-      const next = open ? getDynamicWallpaper(id) : null;
-      if (dynamicPreview === next) return;
-      dynamicPreview = next;
-      refreshDynamicPreview();
-    },
     setDynamicPreviewMinute: (minute) => dynamicClock?.setPreviewMinute(minute),
     closeOnlineWallpaperMenu,
     panelView,
@@ -1230,8 +1218,7 @@ function createWallpaperRuntime(options: WallpaperRuntimeOptions) {
     createControls: createWallpaperControls,
     getControlElement,
     containsTarget,
-    closeOpenMenu: () => Boolean(panelView.controller &&
-      (panelView.controller.closeDynamicPreview() || panelView.controller.closeOpenSelect({ restoreFocus: true }))) ||
+    closeOpenMenu: () => Boolean(panelView.controller?.closeOpenSelect({ restoreFocus: true })) ||
       closeCustomWallpaperUrlForm(),
     isPanelOpen: isWallpaperPanelOpen,
     closePanel: closeWallpaperPanel,

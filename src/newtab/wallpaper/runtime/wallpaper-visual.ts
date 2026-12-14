@@ -36,7 +36,6 @@ interface WallpaperVisualDeps extends
   wallpaperEffects: Pick<WallpaperEffects, 'refresh'>;
   getDynamicClock(): DynamicWallpaperClock | undefined;
   tideline: TidelineController;
-  getDynamicPreview(): DynamicWallpaper | null;
 }
 
 interface WallpaperVisualEvents {
@@ -49,7 +48,6 @@ function createWallpaperVisual(deps: WallpaperVisualDeps) {
     wallpaperEffects,
     getDynamicClock,
     tideline,
-    getDynamicPreview,
     panelView,
     overlay,
     document,
@@ -339,12 +337,6 @@ function createWallpaperVisual(deps: WallpaperVisualDeps) {
     return imageUrl;
   }
 
-  function refreshDynamicPreview(): void {
-    if (!getDynamicPreview()) dynamicClock?.setPreviewMinute(null);
-    paintWallpaper();
-    scheduleWallpaperVisualRefresh(visualSeq, false);
-  }
-
   async function waitForDynamicWallpaperReady(): Promise<void> {
     await artworkReady;
     const frame = dynamicClock?.getFrame();
@@ -359,9 +351,8 @@ function createWallpaperVisual(deps: WallpaperVisualDeps) {
 
   function paintWallpaper(): void {
     const target = document.documentElement;
-    const preview = getDynamicPreview();
-    const wallpaper = preview || appliedWallpaper;
-    const imageUrl = preview ? '' : appliedVisual.url;
+    const wallpaper = appliedWallpaper;
+    const imageUrl = appliedVisual.url;
     const wallpaperPreload = readBootValue('wallpaperPreload');
     if (wallpaperPreload && typeof wallpaperPreload === 'object') {
       // A copy the preload is still reading must not paint over the runtime's choice.
@@ -389,7 +380,7 @@ function createWallpaperVisual(deps: WallpaperVisualDeps) {
     }
     const frame = dynamicClock?.getFrame();
     dynamicSampleUrl = frame?.sampleUrl || '';
-    if (frame && !preview) {
+    if (frame) {
       releaseUnusedWallpaperCssObjectUrls();
     }
     if (target) {
@@ -455,7 +446,6 @@ function createWallpaperVisual(deps: WallpaperVisualDeps) {
     takePreloadedDecodedImage,
     waitForWallpaperImageReady,
     applyWallpaperVisualState,
-    refreshDynamicPreview,
     waitForDynamicWallpaperReady,
     beginVisualChange,
     isLatestVisualChange,

@@ -962,8 +962,8 @@
   "newtab_wallpaper_mode_shared_tab": {
     "message": "Shared"
   },
-  "newtab_wallpaper_solar_close_preview": {
-    "message": "Close preview"
+  "newtab_wallpaper_dynamic_auto_time": {
+    "message": "Auto"
   },
   "newtab_wallpaper_builtin_section": {
     "message": "Built-in"
@@ -1333,9 +1333,6 @@
   },
   "newtab_wallpaper_period_dusk": {
     "message": "Dusk"
-  },
-  "newtab_wallpaper_dynamic_preview_label": {
-    "message": "Preview {name}"
   },
   "newtab_wallpaper_name_solar_gradients": {
     "message": "Solar Gradients"

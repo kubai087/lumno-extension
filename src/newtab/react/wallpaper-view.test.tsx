@@ -21,7 +21,7 @@ import {
   type WallpaperViewController
 } from './wallpaper-view';
 import { createViewStore } from '../../shared/react/view-store';
-import type { Store } from '../../shared/state/store';
+import { createStore, type Store } from '../../shared/state/store';
 import { expectElement, expectTag, getElement, getElements, getTag, getTags, required } from '../../../tests/fakes/dom';
 import { queryHtmlElement, queryHtmlTag } from '../../shared/dom-lookup';
 
@@ -494,7 +494,7 @@ describe('New Tab React wallpaper view', () => {
     expect(actions.showTooltip).toHaveBeenLastCalledWith(refs().appearanceInfoButton, state.theme.infoTooltip);
   });
 
-  it('selects a dynamic wallpaper from the whole card and keeps preview a sibling action', async () => {
+  it('selects a dynamic wallpaper from the whole card, with no separate time button', async () => {
     const { actions, state } = createState((draft) => {
       draft.open = true;
       draft.wallpaper.activeTab = 'dynamic';
@@ -504,16 +504,62 @@ describe('New Tab React wallpaper view', () => {
       await import('./wallpaper-panel/dynamic-time-preview');
     });
     const select = getTag(refs().panel, '[data-wallpaper-id="solar-gradients"]', 'button');
-    const preview = getTag(refs().panel, '[data-wallpaper-action="preview"]', 'button');
-    expect(select.parentElement).toBe(preview.parentElement);
-    expect(select.contains(preview)).toBe(false);
-    expect(preview.getAttribute('aria-label')).toBe('Preview Solar Gradients');
-    expect(preview.getAttribute('aria-haspopup')).toBe('dialog');
     expect(select.getAttribute('aria-label')).toBe('Select Solar Gradients');
     expect(select.getAttribute('aria-pressed')).toBe('false');
+    expect(refs().panel.querySelector('[data-wallpaper-action="preview"]')).toBeNull();
     act(() => getElement(select, '.x-nt-dynamic-tile-name').click());
     expect(actions.selectWallpaper).toHaveBeenCalledExactlyOnceWith('solar-gradients');
-    expect(actions.setDynamicPreviewOpen).not.toHaveBeenCalled();
+  });
+
+  it('unfolds a time row below the tiles while a dynamic wallpaper is chosen', async () => {
+    const time = createStore({ minute: 0, previewing: false });
+    const { actions, state } = createState((draft) => {
+      draft.open = true;
+      draft.wallpaper.activeTab = 'dynamic';
+      const dynamic = required(draft.wallpaper.dynamic, 'dynamic wallpapers');
+      dynamic.preview.time = time;
+      dynamic.tiles = [...dynamic.tiles, {
+        id: 'distant-mountains', name: 'Distant Mountains', label: 'Select Distant Mountains',
+        thumbnailUrl: '/distant-mountains.png', selected: false
+      }];
+    });
+    const choose = (id: string | null) => {
+      const dynamic = required(state.wallpaper.dynamic, 'dynamic wallpapers');
+      rerender({ ...state, wallpaper: { ...state.wallpaper, dynamic: {
+        ...dynamic, tiles: dynamic.tiles.map((tile) => ({ ...tile, selected: tile.id === id }))
+      } } });
+    };
+    await act(async () => {
+      mount(state);
+      await import('./wallpaper-panel/dynamic-time-preview');
+    });
+    const row = getElement(refs().panel, '[data-wallpaper-ref="dynamicTimeRow"]');
+    expect(row.parentElement?.classList.contains('x-nt-wallpaper-grid--dynamic')).toBe(true);
+    expect([row.dataset.open, row.hasAttribute('inert')]).toEqual(['false', true]);
+
+    choose('solar-gradients');
+    expect([row.dataset.open, row.hasAttribute('inert')]).toEqual(['true', false]);
+    expect(getElement(row, 'output').textContent).toBe('00:00Night');
+    const auto = getTag(row, '[data-wallpaper-ref="dynamicPreviewAuto"]', 'input');
+    expect([auto.checked, auto.getAttribute('aria-label')]).toEqual([true, 'Auto']);
+
+    // Off holds the time shown; on returns to the clock.
+    act(() => auto.click());
+    expect(actions.setDynamicPreviewMinute).toHaveBeenLastCalledWith(0);
+    act(() => time.setState({ minute: 1336, previewing: true }));
+    expect([auto.checked, getElement(row, '.x-nt-dynamic-time-clock').textContent]).toEqual([false, '22:16']);
+    act(() => auto.click());
+    expect(actions.setDynamicPreviewMinute).toHaveBeenLastCalledWith(null);
+
+    // Another dynamic wallpaper keeps the row and its time; leaving them folds it and clears it.
+    act(() => time.setState({ minute: 1336, previewing: true }));
+    actions.setDynamicPreviewMinute.mockClear();
+    choose('distant-mountains');
+    expect(row.dataset.open).toBe('true');
+    expect(actions.setDynamicPreviewMinute).not.toHaveBeenCalled();
+    choose(null);
+    expect(row.dataset.open).toBe('false');
+    expect(actions.setDynamicPreviewMinute).toHaveBeenCalledExactlyOnceWith(null);
   });
 
   it('marks the photo whose context menu is open', () => {

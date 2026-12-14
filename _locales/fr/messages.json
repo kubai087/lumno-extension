@@ -962,8 +962,8 @@
   "newtab_wallpaper_mode_shared_tab": {
     "message": "Commun"
   },
-  "newtab_wallpaper_solar_close_preview": {
-    "message": "Fermer l’aperçu"
+  "newtab_wallpaper_dynamic_auto_time": {
+    "message": "Automatique"
   },
   "newtab_wallpaper_builtin_section": {
     "message": "Intégrés"
@@ -1333,9 +1333,6 @@
   },
   "newtab_wallpaper_period_dusk": {
     "message": "Crépuscule"
-  },
-  "newtab_wallpaper_dynamic_preview_label": {
-    "message": "Aperçu de {name}"
   },
   "newtab_wallpaper_name_solar_gradients": {
     "message": "Dégradés solaires"

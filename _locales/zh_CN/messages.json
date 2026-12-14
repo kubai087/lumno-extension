@@ -962,8 +962,8 @@
   "newtab_wallpaper_mode_shared_tab": {
     "message": "共用"
   },
-  "newtab_wallpaper_solar_close_preview": {
-    "message": "关闭预览"
+  "newtab_wallpaper_dynamic_auto_time": {
+    "message": "自动"
   },
   "newtab_wallpaper_builtin_section": {
     "message": "内置"
@@ -1333,9 +1333,6 @@
   },
   "newtab_wallpaper_period_dusk": {
     "message": "黄昏"
-  },
-  "newtab_wallpaper_dynamic_preview_label": {
-    "message": "预览{name}"
   },
   "newtab_wallpaper_name_solar_gradients": {
     "message": "天空渐变"

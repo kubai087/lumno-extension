@@ -74,7 +74,6 @@ export interface TileState {
 
 export interface DynamicTileState extends TileState {
   name: string;
-  previewLabel: string;
 }
 
 export interface OnlineTileState extends TileState {
@@ -251,7 +250,6 @@ export interface WallpaperPanelActions extends TooltipActions {
   setOverlay(value: number, change: SliderChange): void;
   setSearchWidth(value: number, change: SliderChange): void;
   setDynamicPreviewMinute(minute: number | null): void;
-  setDynamicPreviewOpen(id: string, open: boolean): void;
   setShortcutAddVisible(visible: boolean): void;
   setShortcutColumns(value: number, change: SliderChange): void;
   setShortcutDockMagnification(enabled: boolean): void;
@@ -405,7 +403,7 @@ export interface DynamicTimePreviewModel {
   panelLabel: string;
   localLabel: string;
   previewLabel: string;
-  closeLabel: string;
+  autoLabel: string;
   periods: ReadonlyArray<readonly [end: number, label: string]>;
 }
 

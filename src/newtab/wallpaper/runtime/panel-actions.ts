@@ -87,7 +87,6 @@ interface PanelActionsDeps extends
   chrome: FeatureHintChromeApi | null | undefined;
   featureHintVisibilityGate: PromiseLike<unknown> | null;
   t: Translate;
-  setDynamicPreviewOpen(id: string, open: boolean): void;
   setDynamicPreviewMinute(minute: number | null): void;
   panelUi: WallpaperPanelUi;
   library: Pick<WallpaperLibrary, 'isFull'>;
@@ -155,7 +154,6 @@ function createPanelActions(deps: PanelActionsDeps) {
     persistWallpaperEnabled,
     persistWallpaperModeConsistency,
     setDynamicPreviewMinute,
-    setDynamicPreviewOpen,
     setWallpaperActiveMode,
     setWallpaperActiveTab,
     primeWallpaperImage,
@@ -286,7 +284,6 @@ function createPanelActions(deps: PanelActionsDeps) {
       ),
       setWallpaperEnabled: persistWallpaperEnabled,
       setDynamicPreviewMinute,
-      setDynamicPreviewOpen,
       selectWallpaperMode(scope) {
         const shared = choice.state.prefs?.sameForModes !== false;
         if (scope === 'shared') {

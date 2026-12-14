@@ -10,10 +10,11 @@ const flow = defineFlows();
 const BACKGROUND = "document.documentElement.style.getPropertyValue('--x-nt-wallpaper-image')";
 const BASE_COLOR = "document.body.style.getPropertyValue('--x-nt-wallpaper-base-color')";
 const PANEL = '.x-nt-wallpaper-button';
-const OPEN_PREVIEW = '.x-nt-dynamic-time-preview:popover-open';
-const EYE = '[aria-controls="x-nt-wallpaper-preview-solar-gradients"]';
-const SLIDER = '#x-nt-wallpaper-preview-solar-gradients-time';
+const OPEN_ROW = '.x-nt-dynamic-time-preview[data-open="true"]';
+const SLIDER = '#x-nt-wallpaper-time-preview-time';
 const TILE = '[data-wallpaper-id="solar-gradients"]';
+const MOUNTAINS_TILE = '[data-wallpaper-id="distant-mountains"]';
+const AUTO = `${OPEN_ROW} input[role="switch"]`;
 const DYNAMIC_TAB = '[data-wallpaper-tab="dynamic"]';
 const BUILT_IN_TAB = '[data-wallpaper-tab="built-in"]';
 const CANVAS = 'canvas.x-nt-wallpaper-effect-canvas:not(.x-nt-wallpaper-effect-resize-snapshot)';
@@ -70,12 +71,12 @@ flow('Solar Gradients preloads the local sky and keeps the time slider on this t
   };
   const movePointer = (point: { x: number; y: number }) =>
     browser.cdp.send('Input.dispatchMouseEvent', { type: 'mouseMoved', ...point }, page.sessionId);
-  const moveAway = () => movePointer({ x: 20, y: 20 });
-  const openPreviewWithKeyboard = async () => {
-    // The panel fades in, and a control that is still hidden cannot take focus.
-    await page.waitFor(`getComputedStyle(document.querySelector(${JSON.stringify(EYE)})).visibility === 'visible'`);
-    await page.evaluate(`document.querySelector(${JSON.stringify(EYE)}).focus()`);
-    await page.press('Enter');
+  // A real press, as a person picks a tile.
+  const pressAt = async (selector: string) => {
+    const point = await centerOf(selector);
+    await movePointer(point);
+    await browser.cdp.send('Input.dispatchMouseEvent', { type: 'mousePressed', button: 'left', clickCount: 1, ...point }, page.sessionId);
+    await browser.cdp.send('Input.dispatchMouseEvent', { type: 'mouseReleased', button: 'left', clickCount: 1, ...point }, page.sessionId);
   };
   const expected = (minute: number) => `${BACKGROUND} === ${JSON.stringify(createSolarGradient(minute).background)}`;
   const storedWallpaper = `(async () => (await chrome.storage.sync.get(${JSON.stringify(newtabWallpaper.key)}))[${JSON.stringify(newtabWallpaper.key)}])()`;
@@ -100,55 +101,26 @@ flow('Solar Gradients preloads the local sky and keeps the time slider on this t
     (tile) => tile.dataset.wallpaperId)`)).toEqual([
     'solar-gradients', 'distant-mountains', 'leaf-shadows', 'tideline'
   ]);
-  const previousChoice = await page.evaluate(storedWallpaper);
+  // The time row stays folded until a dynamic wallpaper is chosen; the tiles carry no other button.
+  expect(await page.evaluate(`!document.querySelector(${JSON.stringify(OPEN_ROW)}) &&
+    !document.querySelector('[data-wallpaper-action="preview"]')`)).toBe(true);
   await page.evaluate(`document.querySelector(${JSON.stringify(TILE)}).scrollIntoView({ block: 'center' })`);
-  await moveAway();
-  await page.waitFor(`getComputedStyle(document.querySelector(${JSON.stringify(EYE)})).opacity === '0'`);
-  await movePointer(await centerOf(TILE));
-  await page.waitFor(`getComputedStyle(document.querySelector(${JSON.stringify(EYE)})).opacity === '1'`);
-  expect(await page.evaluate(`(() => {
-    const eye = document.querySelector(${JSON.stringify(EYE)}).getBoundingClientRect();
-    const card = document.querySelector(${JSON.stringify(TILE)}).getBoundingClientRect();
-    return Math.abs(eye.left - card.left - 5) < 2 && Math.abs(eye.top - card.top - 5) < 2 && eye.width <= 24;
-  })()`)).toBe(true);
-  await click(EYE);
-  await page.waitFor(`Boolean(document.querySelector(${JSON.stringify(OPEN_PREVIEW)})) && (${BACKGROUND}).includes('radial-gradient')`);
+  await pressAt(TILE);
+  // It unfolds below the tile row, across it, with its controls on one center line.
   await page.waitFor(`(() => {
-    const rect = document.querySelector(${JSON.stringify(OPEN_PREVIEW)}).getBoundingClientRect();
+    const row = document.querySelector(${JSON.stringify(`${OPEN_ROW} .x-nt-dynamic-time-controls`)});
+    const rect = row?.getBoundingClientRect();
     const tile = document.querySelector(${JSON.stringify(TILE)}).getBoundingClientRect();
-    const gap = Math.max(rect.top - tile.bottom, tile.top - rect.bottom);
-    return gap >= 5 && gap <= 10 && rect.right > tile.left && rect.left < tile.right &&
-      rect.left >= 0 && rect.right <= innerWidth && rect.top >= 0 && rect.bottom <= innerHeight;
+    const grid = document.querySelector('.x-nt-wallpaper-grid--dynamic').getBoundingClientRect();
+    const middle = (selector) => { const box = row.querySelector(selector).getBoundingClientRect(); return box.top + box.height / 2; };
+    const center = rect && rect.top + rect.height / 2;
+    return rect && rect.height >= 32 && rect.top > tile.bottom && rect.top - tile.bottom <= 20 &&
+      Math.abs(rect.left - grid.left) <= 4 && Math.abs(rect.right - grid.right) <= 4 &&
+      ['output', 'input[type=range]', '.x-nt-wallpaper-switch'].every((part) => Math.abs(middle(part) - center) <= 1) &&
+      getComputedStyle(row.querySelector('.x-nt-dynamic-time-clock')).fontSize ===
+        getComputedStyle(row.querySelector('.x-nt-dynamic-time-period [data-current="true"]')).fontSize;
   })()`);
-  await page.evaluate(`document.querySelector(${JSON.stringify(`${OPEN_PREVIEW} button`)}).focus()`);
-  expect(await page.evaluate(`Boolean(document.querySelector(${JSON.stringify(OPEN_PREVIEW)}))`)).toBe(true);
-  await page.evaluate(`document.querySelector(${JSON.stringify(DYNAMIC_TAB)}).focus()`);
-  await page.waitFor(`!document.querySelector(${JSON.stringify(OPEN_PREVIEW)}) && (${BACKGROUND}).includes('monet-coastal-white')`);
-  expect(await page.evaluate(storedWallpaper)).toEqual(previousChoice);
-  expect(await page.evaluate(`document.activeElement.matches(${JSON.stringify(DYNAMIC_TAB)})`)).toBe(true);
-  await moveAway();
-  await page.waitFor(`getComputedStyle(document.querySelector(${JSON.stringify(EYE)})).opacity === '0'`);
-  await page.evaluate(`document.querySelector(${JSON.stringify(TILE)}).focus()`);
-  await page.waitFor(`getComputedStyle(document.querySelector(${JSON.stringify(EYE)})).opacity === '1'`);
-  await page.press('Tab');
-  expect(await page.evaluate(`document.activeElement.matches(${JSON.stringify(EYE)})`)).toBe(true);
-  await openPreviewWithKeyboard();
-  await page.waitFor(`document.activeElement.matches(${JSON.stringify(SLIDER)})`);
-  await page.press('Escape');
-  await page.waitFor(`!document.querySelector(${JSON.stringify(OPEN_PREVIEW)})`);
-  await browser.cdp.send('Emulation.setTouchEmulationEnabled', { enabled: true, maxTouchPoints: 1 }, page.sessionId);
-  await page.evaluate('document.activeElement.blur()');
-  await page.waitFor(`matchMedia('(pointer: coarse)').matches &&
-    getComputedStyle(document.querySelector(${JSON.stringify(EYE)})).opacity === '1'`);
-  await browser.cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [await centerOf(EYE)] }, page.sessionId);
-  await browser.cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }, page.sessionId);
-  await page.waitFor(`document.querySelector(${JSON.stringify(OPEN_PREVIEW)}) && (${BACKGROUND}).includes('radial-gradient')`);
-  await browser.cdp.send('Emulation.setTouchEmulationEnabled', { enabled: false }, page.sessionId);
-  await page.press('Escape');
-  await page.waitFor(`!document.querySelector(${JSON.stringify(OPEN_PREVIEW)}) && (${BACKGROUND}).includes('monet-coastal-white')`);
-  expect(await page.evaluate(storedWallpaper)).toEqual(previousChoice);
-
-  await click(TILE);
+  expect(await page.evaluate(`document.querySelector(${JSON.stringify(AUTO)}).checked`)).toBe(true);
   await page.waitFor(`(async () => {
     const entry = JSON.parse(localStorage.getItem(${JSON.stringify(newtabWallpaperPreload.key)}));
     const synced = (await chrome.storage.sync.get(${JSON.stringify(newtabWallpaper.key)}))[${JSON.stringify(newtabWallpaper.key)}];
@@ -176,7 +148,7 @@ flow('Solar Gradients preloads the local sky and keeps the time slider on this t
 
   await click(PANEL);
   expect(await page.evaluate(`document.querySelector(${JSON.stringify(DYNAMIC_TAB)}).getAttribute('aria-selected')`)).toBe('true');
-  await openPreviewWithKeyboard();
+  await page.waitFor(`Boolean(document.querySelector(${JSON.stringify(OPEN_ROW)}))`);
   await page.waitFor(`document.querySelector(${JSON.stringify(SLIDER)}).getAttribute('aria-valuetext') === '00:07 · Night'`);
   await changePreview(720);
   await page.waitFor(expected(720));
@@ -197,18 +169,29 @@ flow('Solar Gradients preloads the local sky and keeps the time slider on this t
   await page.evaluate(`document.querySelector(${JSON.stringify(SLIDER)}).focus()`);
   await page.press('Home');
   await page.waitFor(expected(0));
+  // Closing the panel returns the wallpaper to the clock.
   await page.press('Escape');
-  await page.waitFor(`${expected(7)} && !document.querySelector(${JSON.stringify(OPEN_PREVIEW)})`);
-  expect(await page.evaluate(`document.activeElement.matches(${JSON.stringify(EYE)}) &&
-    document.body.dataset.wallpaperPanelOpen === 'true'`)).toBe(true);
+  await page.waitFor(`${expected(7)} && document.body.dataset.wallpaperPanelOpen !== 'true'`);
+  await click(PANEL);
+  await page.waitFor(`Boolean(document.querySelector(${JSON.stringify(OPEN_ROW)})) && document.querySelector(${JSON.stringify(AUTO)}).checked`);
 
-  await openPreviewWithKeyboard();
   await changePreview(720);
-  await page.waitFor(expected(720));
-  await click(`${OPEN_PREVIEW} button`);
-  await page.waitFor(expected(7));
+  await page.waitFor(`${expected(720)} && !document.querySelector(${JSON.stringify(AUTO)}).checked`);
+  // Another dynamic wallpaper keeps the row and its time.
+  await pressAt(MOUNTAINS_TILE);
+  await page.waitFor(`document.querySelector(${JSON.stringify(MOUNTAINS_TILE)}).getAttribute('aria-pressed') === 'true' &&
+    Boolean(document.querySelector(${JSON.stringify(OPEN_ROW)})) &&
+    document.querySelector(${JSON.stringify(SLIDER)}).getAttribute('aria-valuetext') === '12:00 · Midday'`);
+  await pressAt(TILE);
+  await page.waitFor(`${expected(720)} && Boolean(document.querySelector(${JSON.stringify(OPEN_ROW)}))`);
+  // Auto returns to the clock, which keeps moving.
+  await click(AUTO);
+  await page.waitFor(`${expected(7)} && document.querySelector(${JSON.stringify(AUTO)}).checked`);
   await page.evaluate('window.setSolarTestTime(8)');
   await page.waitFor(expected(8));
+  // A time set before leaving the dynamic wallpapers is gone when they come back.
+  await changePreview(600);
+  await page.waitFor(expected(600));
 
   await click(BUILT_IN_TAB);
   await click('[data-wallpaper-id="monet-coastal-white"]');

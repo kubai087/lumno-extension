@@ -962,8 +962,8 @@
   "newtab_wallpaper_mode_shared_tab": {
     "message": "Gemeinsam"
   },
-  "newtab_wallpaper_solar_close_preview": {
-    "message": "Vorschau schließen"
+  "newtab_wallpaper_dynamic_auto_time": {
+    "message": "Automatisch"
   },
   "newtab_wallpaper_builtin_section": {
     "message": "Integriert"
@@ -1333,9 +1333,6 @@
   },
   "newtab_wallpaper_period_dusk": {
     "message": "Abenddämmerung"
-  },
-  "newtab_wallpaper_dynamic_preview_label": {
-    "message": "Vorschau für {name}"
   },
   "newtab_wallpaper_name_solar_gradients": {
     "message": "Himmelsverlauf"
