@@ -12,7 +12,7 @@ import type {
 import { PRELOAD_STORAGE_VERSION } from '../wallpaper/wallpaper-preload-types';
 import { publishBootValue } from '../../platform/boot-handoff';
 import { newtabWallpaperEffect, newtabWallpaperPreload } from '../../domain/settings/newtab-wallpaper';
-import { getLocalWallpaperMinute, isDynamicWallpaperId, isRetiredDynamicWallpaper } from '../wallpaper/dynamic-wallpapers';
+import { getLocalWallpaperMinute, isDynamicWallpaperId, isRetiredDynamicWallpaper, normalizeDynamicWallpaperMinute } from '../wallpaper/dynamic-wallpapers';
 import { loadDynamicWallpaperArt } from '../wallpaper/dynamic-wallpaper-loader';
 import { NEWTAB_WALLPAPER_DEFAULT_FILE, NEWTAB_WALLPAPER_DEFAULT_ID, NEWTAB_WALLPAPER_EXTENSION_DIRECTORY, NEWTAB_WALLPAPER_SOURCE_SIZE } from '../wallpaper/wallpaper-options';
 import * as ProviderStorage from '../../platform/provider-storage';
@@ -156,7 +156,8 @@ function isRecord(value: unknown): value is Record<string, unknown> {
         customImage: normalizeCustomImage(entry && entry.customImage),
         luminance: useDefault || nextImage ? null : normalizeLuminance(entry && entry.luminance),
         overlayStops,
-        effectPrefs: getEffectPrefsForMode(data.wallpaperEffects, mode)
+        effectPrefs: getEffectPrefsForMode(data.wallpaperEffects, mode),
+        dynamicMinute: normalizeDynamicWallpaperMinute(entry && entry.minute)
       };
     } catch {
       return null;
@@ -449,7 +450,8 @@ function isRecord(value: unknown): value is Record<string, unknown> {
     });
     preload.imageReady = loadDynamicWallpaperArt().then(async (art) => {
       if (preload.runtimeApplied) return '';
-      const frame = art.renderDynamicWallpaper(id, getLocalWallpaperMinute(),
+      // A held time paints as the runtime will, without a frame of the clock's time first.
+      const frame = art.renderDynamicWallpaper(id, cachedWallpaper.dynamicMinute ?? getLocalWallpaperMinute(),
         Math.max(1, window.innerWidth), Math.max(1, window.innerHeight));
       const url = frame.sampleUrl;
       const decoded = decodeWallpaperImage(url, url);

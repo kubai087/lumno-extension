@@ -7,7 +7,7 @@ import type { WallpaperEffectPrefsRuntime } from './wallpaper-effect-prefs';
 import type { WallpaperSources } from './wallpaper-sources';
 import type { StoredValue, WallpaperStorage } from './wallpaper-storage';
 import type { WallpaperVisual } from './wallpaper-visual';
-import { newtabCuratedMixExcluded, newtabDailyWallpaperPicks, newtabLinkWallpapers, newtabLocalWallpaper, newtabOnlineWallpaper, newtabWallpaper, newtabWallpaperEffect } from '../../../domain/settings/newtab-wallpaper';
+import { newtabCuratedMixExcluded, newtabDailyWallpaperPicks, newtabDynamicWallpaperTime, newtabLinkWallpapers, newtabLocalWallpaper, newtabOnlineWallpaper, newtabWallpaper, newtabWallpaperEffect } from '../../../domain/settings/newtab-wallpaper';
 import type { SettingsStore } from '../../../platform/settings-store';
 import type { ShowToast, Translate } from '../../newtab-types';
 import * as REMOTE_CONTENT from '../../remote-content';
@@ -343,7 +343,9 @@ function createWallpaperSelection(deps: WallpaperSelectionDeps) {
       readStoredSetting(newtabOnlineWallpaper),
       readStoredSetting(newtabLinkWallpapers),
       readStoredSetting(newtabDailyWallpaperPicks),
-      readStoredSetting(newtabCuratedMixExcluded)
+      readStoredSetting(newtabCuratedMixExcluded),
+      // Read with the choice, so a dynamic wallpaper paints its held time from the start.
+      readStoredSetting(newtabDynamicWallpaperTime)
     ]).then((stored) => {
       online.restoreDailyPicks(stored[4].value);
       // Before any photo resolves: the random daily photo and the mix's pages follow it.

@@ -1,4 +1,4 @@
-import { SOLAR_WALLPAPER_ID } from './solar-gradients';
+import { MINUTES_PER_DAY, SOLAR_WALLPAPER_ID } from './solar-gradients';
 import type { DynamicWallpaperMotion } from './dynamic-wallpaper-motion';
 import type { TidelineConditions } from './tideline-scene';
 export { getLocalSolarMinute as getLocalWallpaperMinute, MINUTES_PER_DAY } from './solar-gradients';
@@ -60,5 +60,25 @@ function isRetiredDynamicWallpaper(id: string): boolean {
   return RETIRED_WALLPAPER_IDS.has(id);
 }
 
-export { DYNAMIC_WALLPAPERS, getDynamicWallpaper, isDynamicWallpaperId, isRetiredDynamicWallpaper };
+// A minute of the day, or null for anything that is not one.
+function normalizeDynamicWallpaperMinute(value: unknown): number | null {
+  if (typeof value !== 'number' || !Number.isFinite(value)) return null;
+  return Math.max(0, Math.min(MINUTES_PER_DAY - 1, Math.round(value)));
+}
+
+// The stored time the dynamic wallpapers hold, or null to follow the clock.
+function readDynamicWallpaperTime(value: unknown): number | null {
+  return typeof value === 'object' && value !== null && 'minute' in value
+    ? normalizeDynamicWallpaperMinute(value.minute)
+    : null;
+}
+
+export {
+  DYNAMIC_WALLPAPERS,
+  getDynamicWallpaper,
+  isDynamicWallpaperId,
+  isRetiredDynamicWallpaper,
+  normalizeDynamicWallpaperMinute,
+  readDynamicWallpaperTime
+};
 export type { DynamicWallpaper, DynamicWallpaperFrame, DynamicWallpaperId };

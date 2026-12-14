@@ -1,11 +1,11 @@
 import { createStore } from '../../../shared/state/store';
-import { getLocalWallpaperMinute, MINUTES_PER_DAY } from '../dynamic-wallpapers';
+import { getLocalWallpaperMinute, normalizeDynamicWallpaperMinute } from '../dynamic-wallpapers';
 import type { DynamicWallpaper, DynamicWallpaperFrame } from '../dynamic-wallpapers';
 import type { renderDynamicWallpaper } from '../dynamic-wallpaper-art';
 
-// Owns the clock and temporary slider value for one New Tab. The slider value
-// belongs to the open time preview, not to one wallpaper: it carries over while
-// the preview moves between dynamic wallpapers, and the preview clears it on close.
+// Owns the clock and the held time for one New Tab. The held time belongs to all
+// dynamic wallpapers, not to one: it stays while none is shown, and null returns
+// them to the clock.
 function createDynamicWallpaperClock(document: Document, window: Window, render: typeof renderDynamicWallpaper) {
   const store = createStore({ minute: getLocalWallpaperMinute(), previewing: false });
   let wallpaper: DynamicWallpaper | null = null;
@@ -22,10 +22,9 @@ function createDynamicWallpaperClock(document: Document, window: Window, render:
   function reschedule(): void {
     window.clearTimeout(timer);
     timer = 0;
-    if (!wallpaper) return;
     const now = new Date();
     refresh(now);
-    if (!document.hidden && preview === null) {
+    if (wallpaper && !document.hidden && preview === null) {
       timer = window.setTimeout(reschedule, 60_000 - now.getSeconds() * 1000 - now.getMilliseconds());
     }
   }
@@ -43,15 +42,13 @@ function createDynamicWallpaperClock(document: Document, window: Window, render:
       document.removeEventListener('visibilitychange', reschedule);
       window.removeEventListener('focus', reschedule);
       window.removeEventListener('pageshow', reschedule);
-      store.setState({ previewing: preview !== null });
     }
     reschedule();
   }
 
   function setPreviewMinute(minute: number | null): void {
-    // Clearing always applies: the preview may close while no dynamic wallpaper is shown.
-    if (minute !== null && (!wallpaper || !Number.isFinite(minute))) return;
-    const next = minute === null ? null : Math.max(0, Math.min(MINUTES_PER_DAY - 1, Math.round(minute)));
+    const next = minute === null ? null : normalizeDynamicWallpaperMinute(minute);
+    if (minute !== null && next === null) return;
     if (preview === next) return;
     preview = next;
     reschedule();

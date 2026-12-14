@@ -34,6 +34,8 @@ interface WallpaperPreloadEntry {
   customImage?: { id: string; key?: string };
   luminance?: number;
   luminanceKey?: string;
+  // The time a dynamic wallpaper holds, when it does not follow the clock.
+  minute?: number;
 }
 
 interface WallpaperPreloadCacheDeps extends Pick<WallpaperSources,
@@ -44,6 +46,7 @@ interface WallpaperPreloadCacheDeps extends Pick<WallpaperSources,
   window: Window;
   getEffectiveThemeMode(): string;
   getWallpaperEffectStorageValue(): WallpaperEffectStoragePrefs;
+  getDynamicWallpaperTime(): number | null;
   hasReadWallpaperSettings(): boolean;
   choice: Pick<WallpaperChoice, 'state' | 'getResolvedWallpaperMode'>;
   overlay: Pick<WallpaperOverlay, 'opacity'>;
@@ -68,6 +71,7 @@ function createWallpaperPreloadCache(deps: WallpaperPreloadCacheDeps) {
     window,
     getEffectiveThemeMode,
     getWallpaperEffectStorageValue,
+    getDynamicWallpaperTime,
     hasReadWallpaperSettings,
     choice,
     overlay
@@ -88,7 +92,8 @@ function createWallpaperPreloadCache(deps: WallpaperPreloadCacheDeps) {
 
   function getWallpaperPreloadImageEntry(wallpaper: WallpaperItem | null): WallpaperPreloadEntry | null {
     if (wallpaper && getDynamicWallpaper(wallpaper.id)) {
-      return { id: wallpaper.id };
+      const minute = getDynamicWallpaperTime();
+      return minute === null ? { id: wallpaper.id } : { id: wallpaper.id, minute };
     }
     // Online photos and links cannot paint on the first frame, but the preload reads this device's
     // IndexedDB copy while the page is still parsing.

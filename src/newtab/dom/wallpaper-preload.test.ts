@@ -50,6 +50,17 @@ describe('the wallpaper preload', () => {
     expect(shownImage()).toBe(frame.background);
   });
 
+  it('paints the time a dynamic choice holds instead of the local time', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(new Date(2026, 11, 4, 0, 7));
+    cacheWallpaperPreload(lightPreloadCache({ id: 'solar-gradients', minute: 720 }, { sameForModes: true }));
+
+    const preload = required(await runWallpaperPreload(), 'the preload state');
+    const frame = createSolarGradient(720);
+    expect(await preload.imageReady).toBe(frame.getSampleUrl(window.innerWidth, window.innerHeight));
+    expect(shownImage()).toBe(frame.background);
+  });
+
   it.each(['tidal-shore', 'window-light', 'sandbar', 'shallow-pool'])('preloads the bundled fallback for a retired %s choice', async (id) => {
     cacheWallpaperPreload(lightPreloadCache({ id }, { sameForModes: true }));
     await runWallpaperPreload();

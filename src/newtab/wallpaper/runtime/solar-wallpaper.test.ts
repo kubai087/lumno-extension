@@ -37,7 +37,7 @@ it('follows local minute boundaries, suspends during preview and stops when swit
   expect(clock.store.getSnapshot().minute).toBe(2);
 });
 
-it('keeps the preview time while the preview moves between dynamic wallpapers until it is cleared', () => {
+it('holds a time across dynamic wallpapers, and while none is shown, until it is cleared', () => {
   vi.useFakeTimers();
   vi.spyOn(document, 'hidden', 'get').mockReturnValue(false);
   vi.setSystemTime(new Date(2026, 11, 4, 9, 30));
@@ -53,11 +53,17 @@ it('keeps the preview time while the preview moves between dynamic wallpapers un
     clock.setWallpaper(getDynamicWallpaper('leaf-shadows'));
     expect(clock.store.getSnapshot()).toEqual({ minute: 1336, previewing: true });
 
-    // Closing the preview clears it even while no dynamic wallpaper is shown.
+    // Auto clears it even while no dynamic wallpaper is shown.
     clock.setWallpaper(null);
     clock.setPreviewMinute(null);
     clock.setWallpaper(getDynamicWallpaper(SOLAR_WALLPAPER_ID));
     expect(clock.store.getSnapshot()).toEqual({ minute: 570, previewing: false });
+
+    // A stored time arrives before the wallpaper it is shown on.
+    clock.setWallpaper(null);
+    clock.setPreviewMinute(720);
+    clock.setWallpaper(getDynamicWallpaper('leaf-shadows'));
+    expect(clock.store.getSnapshot()).toEqual({ minute: 720, previewing: true });
   } finally {
     clock.setWallpaper(null);
   }

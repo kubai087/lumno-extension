@@ -1,5 +1,5 @@
 import { expect } from 'vitest';
-import { newtabWallpaper, newtabWallpaperEffect, newtabWallpaperPreload } from '../../src/domain/settings/newtab-wallpaper';
+import { newtabDynamicWallpaperTime, newtabWallpaper, newtabWallpaperEffect, newtabWallpaperPreload } from '../../src/domain/settings/newtab-wallpaper';
 import { themeMode } from '../../src/domain/settings/appearance';
 import { language } from '../../src/domain/settings/locale';
 import { createSolarGradient } from '../../src/newtab/wallpaper/solar-gradients';
@@ -38,7 +38,7 @@ const FIX_LOCAL_TIME = `(() => {
   }).observe(document, { attributes: true, attributeFilter: ['style'], subtree: true });
 })()`;
 
-flow('Solar Gradients preloads the local sky and keeps the time slider on this tab', async ({ browser, fixtures }) => {
+flow('Solar Gradients preloads the local sky and syncs the time it holds', async ({ browser, fixtures }) => {
   const newtabUrl = browser.extensionUrl('newtab.html');
   const page = await browser.openPage(newtabUrl);
   const artRequests: string[] = [];
@@ -80,6 +80,11 @@ flow('Solar Gradients preloads the local sky and keeps the time slider on this t
   };
   const expected = (minute: number) => `${BACKGROUND} === ${JSON.stringify(createSolarGradient(minute).background)}`;
   const storedWallpaper = `(async () => (await chrome.storage.sync.get(${JSON.stringify(newtabWallpaper.key)}))[${JSON.stringify(newtabWallpaper.key)}])()`;
+  const heldTime = (minute: number | null) => `(async () => {
+    const key = ${JSON.stringify(newtabDynamicWallpaperTime.key)};
+    const stored = (await chrome.storage.sync.get(key))[key];
+    return ${minute === null ? 'stored === undefined' : `stored?.minute === ${minute}`};
+  })()`;
   const changePreview = (minute: number) => page.evaluate(`(() => {
     const input = document.querySelector(${JSON.stringify(SLIDER)});
     Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(input, ${minute});
@@ -158,10 +163,13 @@ flow('Solar Gradients preloads the local sky and keeps the time slider on this t
   expect(brightness(noon)).toBeGreaterThan(brightness(night) + 100);
   await page.waitFor(`${BASE_COLOR} && ${BASE_COLOR} !== ${JSON.stringify(nightBaseColor)}`);
 
+  // The held time syncs: another tab paints it from its first frame.
+  await page.waitFor(heldTime(720));
   const otherTab = await browser.openPage(fixtures.url('/page.html'));
   await browser.cdp.send('Page.addScriptToEvaluateOnNewDocument', { source: FIX_LOCAL_TIME }, otherTab.sessionId);
   await otherTab.goto(newtabUrl);
-  await otherTab.waitFor(expected(7));
+  await otherTab.waitFor(expected(720));
+  expect(await otherTab.evaluate('window.firstSolarBackground')).toBe(createSolarGradient(720).background);
   await browser.closePage(otherTab);
   await browser.cdp.send('Page.bringToFront', {}, page.sessionId);
   expect(await page.evaluate(expected(720))).toBe(true);
@@ -169,29 +177,34 @@ flow('Solar Gradients preloads the local sky and keeps the time slider on this t
   await page.evaluate(`document.querySelector(${JSON.stringify(SLIDER)}).focus()`);
   await page.press('Home');
   await page.waitFor(expected(0));
-  // Closing the panel returns the wallpaper to the clock.
+  // It stays when the panel closes and after a reload.
   await page.press('Escape');
-  await page.waitFor(`${expected(7)} && document.body.dataset.wallpaperPanelOpen !== 'true'`);
+  await page.waitFor(`${expected(0)} && document.body.dataset.wallpaperPanelOpen !== 'true'`);
+  await page.waitFor(heldTime(0));
+  await page.goto(newtabUrl);
+  await browser.cdp.send('Page.bringToFront', {}, page.sessionId);
+  await page.waitFor(`document.body.dataset.ntEnter === 'done' && ${expected(0)}`);
+  expect(await page.evaluate('window.firstSolarBackground')).toBe(createSolarGradient(0).background);
   await click(PANEL);
-  await page.waitFor(`Boolean(document.querySelector(${JSON.stringify(OPEN_ROW)})) && document.querySelector(${JSON.stringify(AUTO)}).checked`);
+  await page.waitFor(`Boolean(document.querySelector(${JSON.stringify(OPEN_ROW)})) && !document.querySelector(${JSON.stringify(AUTO)}).checked &&
+    document.querySelector(${JSON.stringify(SLIDER)}).getAttribute('aria-valuetext') === '00:00 · Night'`);
 
   await changePreview(720);
   await page.waitFor(`${expected(720)} && !document.querySelector(${JSON.stringify(AUTO)}).checked`);
   // Another dynamic wallpaper keeps the row and its time.
+  await page.evaluate(`document.querySelector(${JSON.stringify(TILE)}).scrollIntoView({ block: 'center' })`);
   await pressAt(MOUNTAINS_TILE);
   await page.waitFor(`document.querySelector(${JSON.stringify(MOUNTAINS_TILE)}).getAttribute('aria-pressed') === 'true' &&
     Boolean(document.querySelector(${JSON.stringify(OPEN_ROW)})) &&
     document.querySelector(${JSON.stringify(SLIDER)}).getAttribute('aria-valuetext') === '12:00 · Midday'`);
   await pressAt(TILE);
   await page.waitFor(`${expected(720)} && Boolean(document.querySelector(${JSON.stringify(OPEN_ROW)}))`);
-  // Auto returns to the clock, which keeps moving.
+  // Auto returns to the clock, which keeps moving, and clears the stored time.
   await click(AUTO);
   await page.waitFor(`${expected(7)} && document.querySelector(${JSON.stringify(AUTO)}).checked`);
+  await page.waitFor(heldTime(null));
   await page.evaluate('window.setSolarTestTime(8)');
   await page.waitFor(expected(8));
-  // A time set before leaving the dynamic wallpapers is gone when they come back.
-  await changePreview(600);
-  await page.waitFor(expected(600));
 
   await click(BUILT_IN_TAB);
   await click('[data-wallpaper-id="monet-coastal-white"]');

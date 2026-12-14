@@ -11,20 +11,13 @@ type DynamicPreviewActions = Pick<WallpaperPanelActions, 'selectWallpaper' | 'se
 const PREVIEW_ID = 'x-nt-wallpaper-time-preview';
 
 // The dynamic tiles, and below them a time row that unfolds while one of them is the chosen
-// wallpaper. A time set there carries over between dynamic wallpapers; once the row folds away
-// or the panel closes, the wallpaper returns to the clock.
+// wallpaper. The time set there is a setting of all dynamic wallpapers: it stays until Auto is on.
 export function DynamicWallpaperTiles({ actions, preview, tiles }: {
   actions: DynamicPreviewActions;
   preview: DynamicTimePreviewModel;
   tiles: DynamicTileState[];
 }) {
   const open = tiles.some((tile) => tile.selected);
-  const clearPreview = useRef(actions.setDynamicPreviewMinute);
-  clearPreview.current = actions.setDynamicPreviewMinute;
-  useEffect(() => {
-    if (!open) return undefined;
-    return () => clearPreview.current(null);
-  }, [open]);
 
   return (
     <>

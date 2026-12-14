@@ -34,7 +34,8 @@ import { InitialWallpaper } from './runtime/initial-wallpaper';
 import { WallpaperPanelView } from './runtime/panel-view';
 import type { DynamicWallpaperClock } from './runtime/dynamic-wallpaper-clock';
 import { createLazyTidelineController, getDynamicWallpaperArt } from './dynamic-wallpaper-loader';
-import { getDynamicWallpaper } from './dynamic-wallpapers';
+import { getDynamicWallpaper, readDynamicWallpaperTime } from './dynamic-wallpapers';
+import { createDebouncedSaver } from './runtime/debounced-saver';
 import * as WALLPAPER_WALLPAPER_EFFECT_PREFS from './runtime/wallpaper-effect-prefs';
 import { WallpaperOverlay } from './runtime/wallpaper-overlay';
 import * as WALLPAPER_WALLPAPER_SELECTION from './runtime/wallpaper-selection';
@@ -50,7 +51,7 @@ import { createEventBus } from '../../shared/state/events';
 import * as WALLPAPER_LOCAL_STORE from '../../shared/wallpaper-local-store';
 import * as WALLPAPER_CACHES from '../../shared/wallpaper-caches';
 import { readBootValue } from '../../platform/boot-handoff';
-import { newtabFavicon, newtabWallpaperEffect, newtabWallpaperOverlay } from '../../domain/settings/newtab-wallpaper';
+import { newtabDynamicWallpaperTime, newtabFavicon, newtabWallpaperEffect, newtabWallpaperOverlay } from '../../domain/settings/newtab-wallpaper';
 import { bingDailyCache } from '../../domain/settings/newtab-wallpaper';
 import type { SettingsStore } from '../../platform/settings-store';
 import type { SettingPreview } from '../setting-preview';
@@ -464,7 +465,29 @@ function createWallpaperRuntime(options: WallpaperRuntimeOptions) {
 
   // The effects draw over the wallpaper; the tones follow each render.
   let dynamicClock: DynamicWallpaperClock | undefined;
-  const getDynamicClock = () => dynamicClock ??= getDynamicWallpaperArt()?.createClock(document, window);
+  // The time the dynamic wallpapers hold syncs like any setting. A held time saves once the slider
+  // rests; Auto saves at once. While a save waits, it is newer than anything storage reports.
+  const readDynamicTime = () => readDynamicWallpaperTime(options.settings.getStored(newtabDynamicWallpaperTime));
+  const saveDynamicTimeSetting = createDebouncedSaver(window, 300);
+  let dynamicTimeSaving = false;
+  const getDynamicClock = () => {
+    if (!dynamicClock) {
+      dynamicClock = getDynamicWallpaperArt()?.createClock(document, window);
+      dynamicClock?.setPreviewMinute(readDynamicTime());
+    }
+    return dynamicClock;
+  };
+  const setDynamicTime = (minute: number | null) => {
+    dynamicClock?.setPreviewMinute(minute);
+    dynamicTimeSaving = true;
+    saveDynamicTimeSetting('dynamicTime', () => {
+      dynamicTimeSaving = false;
+      const held = dynamicClock?.store.getSnapshot();
+      void (held?.previewing
+        ? options.settings.set(newtabDynamicWallpaperTime, { minute: held.minute })
+        : options.settings.remove(newtabDynamicWallpaperTime));
+    }, { final: minute === null });
+  };
   const tideline = createLazyTidelineController(document, window);
   const getSamplingWallpaper = () => getWallpaperById(choice.state.shownId);
   const getWallpaperImageUrlForSampling = (wallpaper: WallpaperItem) => getDynamicWallpaper(wallpaper.id)
@@ -545,6 +568,7 @@ function createWallpaperRuntime(options: WallpaperRuntimeOptions) {
     window,
     getEffectiveThemeMode,
     getWallpaperEffectStorageValue,
+    getDynamicWallpaperTime: readDynamicTime,
     hasReadWallpaperSettings: () => [SETTINGS.newtabWallpaper, SETTINGS.newtabLocalWallpaper, SETTINGS.newtabOnlineWallpaper]
       .every((setting) => options.settings.isRead(setting)),
     choice,
@@ -1022,7 +1046,7 @@ function createWallpaperRuntime(options: WallpaperRuntimeOptions) {
     createWallpaperSourcesFeatureHint
   } = WALLPAPER_PANEL_ACTIONS.createPanelActions({
     drawWallpaperPanelState,
-    setDynamicPreviewMinute: (minute) => dynamicClock?.setPreviewMinute(minute),
+    setDynamicPreviewMinute: setDynamicTime,
     closeOnlineWallpaperMenu,
     panelView,
     overlay,
@@ -1152,6 +1176,10 @@ function createWallpaperRuntime(options: WallpaperRuntimeOptions) {
     });
     settings.subscribe(newtabWallpaperOverlay, () => {
       overlay.apply(settings.getStored(newtabWallpaperOverlay));
+    });
+    settings.subscribe(newtabDynamicWallpaperTime, () => {
+      if (!dynamicTimeSaving) dynamicClock?.setPreviewMinute(readDynamicTime());
+      if (choice.state.loaded) writeWallpaperPreloadCache();
     });
     settings.subscribe([
       SETTINGS.newtabWallpaper,

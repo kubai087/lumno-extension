@@ -551,15 +551,14 @@ describe('New Tab React wallpaper view', () => {
     act(() => auto.click());
     expect(actions.setDynamicPreviewMinute).toHaveBeenLastCalledWith(null);
 
-    // Another dynamic wallpaper keeps the row and its time; leaving them folds it and clears it.
+    // The time is a setting: another dynamic wallpaper keeps it, and folding the row leaves it.
     act(() => time.setState({ minute: 1336, previewing: true }));
     actions.setDynamicPreviewMinute.mockClear();
     choose('distant-mountains');
     expect(row.dataset.open).toBe('true');
-    expect(actions.setDynamicPreviewMinute).not.toHaveBeenCalled();
     choose(null);
     expect(row.dataset.open).toBe('false');
-    expect(actions.setDynamicPreviewMinute).toHaveBeenCalledExactlyOnceWith(null);
+    expect(actions.setDynamicPreviewMinute).not.toHaveBeenCalled();
   });
 
   it('marks the photo whose context menu is open', () => {
