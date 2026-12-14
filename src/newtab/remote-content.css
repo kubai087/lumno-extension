@@ -360,6 +360,24 @@ body[data-theme="dark"] .x-nt-quote-import-status[data-error="true"] { color: #f
   display: inline-flex;
 }
 .x-nt-wallpaper-grid.x-nt-wallpaper-grid--bing:empty { display: none; }
+.x-nt-wallpaper-daily {
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--x-nt-panel-header-gap);
+  padding: 0 0 0 2px;
+  box-sizing: border-box;
+}
+.x-nt-wallpaper-daily-title {
+  min-width: 0;
+  color: var(--x-nt-text, #111827);
+  font-size: var(--lumno-font-size-md);
+  font-weight: 400;
+  line-height: 1.25;
+  font-family: "Open Sans", "PingFang SC", -apple-system, BlinkMacSystemFont, "Segoe UI",
+    "Helvetica Neue", Arial, sans-serif;
+}
 .x-nt-daily-actions {
   display: inline-flex;
   align-items: center;

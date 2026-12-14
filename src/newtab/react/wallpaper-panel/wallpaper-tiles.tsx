@@ -206,9 +206,9 @@ export function DailyRow({
   onToggle(enabled: boolean): void;
 }) {
   return (
-    <div className="x-nt-wallpaper-mode-sync">
+    <div className="x-nt-wallpaper-daily">
       <span className="x-nt-appearance-setting-title-group">
-        <span {...ref(`${name}DailyLabel`)} className="x-nt-wallpaper-mode-sync-title">{state.label}</span>
+        <span {...ref(`${name}DailyLabel`)} className="x-nt-wallpaper-daily-title">{state.label}</span>
         <InfoButton
           actions={actions}
           label={state.infoTooltip}
