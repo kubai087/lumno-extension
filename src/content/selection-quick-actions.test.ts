@@ -45,7 +45,8 @@ describe('selection toolbar entry', () => {
     expect(host.dataset.runtimeId).toBe(page.browser.runtime.id);
     expect(host.dataset.entryContrast).toBe('light');
     expect(host.style.colorScheme).toBe('light');
-    expect(host.style.getPropertyValue('all')).toBe('initial');
+    // `all: initial` resets every longhand the host does not set itself.
+    expect(host.style.getPropertyValue('text-transform')).toBe('initial');
     const computed = window.getComputedStyle(host);
     expect({
       display: computed.display,

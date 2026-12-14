@@ -28,6 +28,7 @@ interface FixtureOptions {
 }
 
 afterEach(() => {
+  document.body.replaceChildren();
   document.body.removeAttribute('style');
   document.body.removeAttribute('class');
   Array.from(document.body.attributes).forEach((attribute) => document.body.removeAttribute(attribute.name));
@@ -70,6 +71,8 @@ function createFixture(layout: Layout, options: FixtureOptions = {}) {
   const suggestionsContainer = layout.place(element({ 'padding-top': '8px', 'padding-bottom': '12px' }), box(180, 255, 720, 0));
   const suggestionsSurface = element();
   const suggestionsOutline = element();
+  // Computed styles exist only for connected elements, as in a browser.
+  document.body.append(root, searchLayer, suggestionsContainer);
   const controller = createLayoutController({
     documentObj: document,
     windowObj: window,

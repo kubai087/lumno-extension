@@ -43,7 +43,7 @@ describe('Page clip dock', () => {
     act(() => {
       document.dispatchEvent(new MouseEvent('mousemove', { clientY: window.innerHeight - 10 }));
     });
-    expect([dock.dataset.expanded, dock.style.transform]).toEqual(['true', 'translateX(-50%) translateY(0)']);
+    expect([dock.dataset.expanded, dock.style.transform]).toEqual(['true', 'translateX(-50%) translateY(0px)']);
     act(() => {
       document.dispatchEvent(new MouseEvent('mousemove', { clientY: 10 }));
     });

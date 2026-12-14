@@ -47,7 +47,7 @@ describe('top safe areas', () => {
 
       expect([topbar.get('position'), topbar.get('top')]).toEqual(['absolute', 'env(safe-area-inset-top)']);
       expect(topbar.names().filter((name) => /--x-nt-visual-viewport-top-inset|--x-nt-top-safe-inset/.test(topbar.get(name) || '') ||
-        name === 'zoom' || (name === 'transform' && /scale/.test(topbar.get(name) || '')))).toEqual([]);
+        (name === 'zoom' && topbar.get(name) !== 'unset') || (name === 'transform' && /scale/.test(topbar.get(name) || '')))).toEqual([]);
     });
 
     it('keeps the appearance panel below the top bar, scrolling inside its body under a fixed heading', () => {

@@ -48,7 +48,8 @@ describe('Overlay font', () => {
     const root = await page.open();
     const inlineFonts = Array.from(root.querySelectorAll('[style]'))
       .map((element) => (element instanceof HTMLElement ? element.style.fontFamily : ''))
-      .filter(Boolean);
+      // `all: unset` leaves font-family inheriting the token from its parent.
+      .filter((value) => value && value !== 'unset');
     expect(inlineFonts.length).toBeGreaterThan(0);
     inlineFonts.forEach((value) => expect(value).toContain(`var(${FONT_VAR}`));
     // tokens.css never reaches the shadow root.
@@ -65,7 +66,7 @@ describe('Overlay font', () => {
       expect(fontRules.length).toBeGreaterThan(0);
       fontRules.forEach((entry) => {
         const value = entry.style.getPropertyValue('font-family') || entry.style.getPropertyValue('font');
-        if (value === 'inherit') {
+        if (value === 'inherit' || value === 'unset') {
           return;
         }
         if (/remixicon/.test(value)) {
