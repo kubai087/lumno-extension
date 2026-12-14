@@ -55,9 +55,10 @@ function createWallpaperTransitionLayer(document: Document, window: Window): HTM
 
 function getTransitionWallpaperImage(document: Document, computedStyle: CSSStyleDeclaration): string {
   const still = computedStyle.getPropertyValue('--x-nt-wallpaper-image').trim();
-  // The visible background is only the wall for Tree Shadows. The complete still
-  // includes the canopy now carried by a separate live layer that will be removed.
-  if (still && document.documentElement.getAttribute('data-wallpaper-motion-scene') === 'tree') return still;
+  // Under a live scene the visible background leaves out what the scene layer draws (the canopy
+  // of Leaf Shadows, the mist and twinkling stars of Distant Mountains). The complete still has
+  // them, so they fade with the rest when the scene layer is removed.
+  if (still && document.documentElement.hasAttribute('data-wallpaper-motion-scene')) return still;
   return computedStyle.getPropertyValue('--x-nt-wallpaper-visible-image').trim() || still || 'none';
 }
 

@@ -37,16 +37,23 @@ async function nextFrames(count: number): Promise<void> {
 
 const transitionLayer = () => document.body.querySelector('.x-nt-wallpaper-transition-layer');
 
-it.each(['none', 'blur'])('keeps the branches and leaves in the outgoing tree-shadow frame with %s', (effect) => {
+// The scene layer draws the canopy of Leaf Shadows and the mist and twinkling stars of Distant
+// Mountains over a background without them; the outgoing frame is the complete still.
+it.each([
+  ['tree', 'none'],
+  ['tree', 'blur'],
+  ['mountains', 'none'],
+  ['mountains', 'blur']
+])('keeps what the %s scene layer draws in the outgoing frame with %s', (scene, effect) => {
   media.setSilently('(prefers-reduced-motion: reduce)', false);
-  document.documentElement.setAttribute('data-wallpaper-motion-scene', 'tree');
+  document.documentElement.setAttribute('data-wallpaper-motion-scene', scene);
   document.body.setAttribute('data-nt-enter', 'done');
   document.body.setAttribute('data-wallpaper-effect', effect);
-  document.body.style.setProperty('--x-nt-wallpaper-visible-image', 'url("walls-only.svg")');
-  document.body.style.setProperty('--x-nt-wallpaper-image', 'url("walls-and-canopy.svg")');
+  document.body.style.setProperty('--x-nt-wallpaper-visible-image', 'url("scene-background.svg")');
+  document.body.style.setProperty('--x-nt-wallpaper-image', 'url("complete-still.svg")');
   const layer = expectElement(createWallpaperTransitionLayer(document, window), 'outgoing snapshot');
-  expect(layer.style.backgroundImage).toContain('walls-and-canopy.svg');
-  expect(layer.style.backgroundImage).not.toContain('walls-only.svg');
+  expect(layer.style.backgroundImage).toContain('complete-still.svg');
+  expect(layer.style.backgroundImage).not.toContain('scene-background.svg');
   expect(layer.getAttribute('data-wallpaper-effect')).toBe(effect === 'blur' ? 'blur' : null);
 });
 
