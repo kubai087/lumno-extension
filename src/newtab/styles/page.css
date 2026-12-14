@@ -713,10 +713,17 @@ html[data-wallpaper-motion-scene] .x-nt-wallpaper-scene-motion {
 html:is([data-wallpaper-motion-scene], [data-wallpaper-tideline]) body:is(:not([data-wallpaper-effect]), [data-wallpaper-effect="none"]) {
   background-image: var(--x-nt-wallpaper-visible-image);
 }
+/* Under glass blur a live scene stays below the frost material: the blurred still drops to the
+   scene's layer, where it paints first, and the frost canvas covers both. */
+html:is([data-wallpaper-motion-scene], [data-wallpaper-tideline]) body[data-wallpaper-active="true"][data-wallpaper-effect="blur"]::before {
+  z-index: -1;
+}
 html[data-wallpaper-motion-scene] body[data-wallpaper-effect="blur"] .x-nt-wallpaper-scene-motion,
 body[data-wallpaper-effect="blur"] .x-nt-wallpaper-tideline {
-  z-index: 0;
-  filter: blur(var(--x-nt-wallpaper-blur-radius)) saturate(var(--x-nt-wallpaper-blur-saturate));
+  filter: blur(var(--x-nt-wallpaper-blur-radius))
+    saturate(var(--x-nt-wallpaper-blur-saturate))
+    brightness(var(--x-nt-wallpaper-blur-brightness))
+    contrast(var(--x-nt-wallpaper-blur-contrast));
 }
 .x-nt-wallpaper-tideline {
   position: fixed;
