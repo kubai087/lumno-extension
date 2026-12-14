@@ -1,7 +1,7 @@
 import { expect, it, vi } from 'vitest';
 import { installCanvasFake } from '../../../tests/fakes/canvas';
 import { getDynamicWallpaper, isRetiredDynamicWallpaper } from './dynamic-wallpapers';
-import { createTidelineController } from './tideline-motion';
+import { createTidelineController, isCoveredByEffect } from './tideline-motion';
 import { createTidelineFrame, getTidelineConditions } from './tideline-scene';
 import { renderDynamicWallpaper } from './dynamic-wallpaper-art';
 
@@ -44,4 +44,16 @@ it('falls back when WebGL is missing and retries only after leaving the scene', 
     controller.update();
     contexts.mockRestore();
   }
+});
+
+it('rests the animation only under an effect that hides the whole scene', () => {
+  expect(isCoveredByEffect(null)).toBe(false);
+  const body = document.createElement('body');
+  expect(isCoveredByEffect(body)).toBe(false);
+  for (const effect of ['none', 'blur', 'grain', 'blocks', 'halftone', 'dither', 'ascii']) {
+    body.setAttribute('data-wallpaper-effect', effect);
+    expect(isCoveredByEffect(body)).toBe(false);
+  }
+  body.setAttribute('data-wallpaper-effect', 'crt');
+  expect(isCoveredByEffect(body)).toBe(true);
 });

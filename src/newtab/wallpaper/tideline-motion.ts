@@ -7,6 +7,12 @@ const COLOR_UNIFORMS = ['sky', 'middle', 'horizon', 'farSea', 'shallows', 'wetSa
 const VERTEX_SHADER = 'attribute vec2 corners; void main() { gl_Position = vec4(corners, 0., 1.); }';
 const MIN_FRAME_GAP = 32;
 
+// Whether a wallpaper effect draws the whole wallpaper over the scene, so its frames are never seen:
+// CRT paints its own copy of the wallpaper on an opaque canvas above it.
+function isCoveredByEffect(body: HTMLElement | null): boolean {
+  return body?.getAttribute('data-wallpaper-effect') === 'crt';
+}
+
 function compile(gl: WebGLRenderingContext, type: number, source: string): WebGLShader {
   const shader = gl.createShader(type);
   if (!shader) throw new Error('Could not allocate a Tideline shader');
@@ -164,7 +170,10 @@ function createTidelineRenderer(document: Document, win: Window & typeof globalT
     win.cancelAnimationFrame(frame);
     lastFrame = null;
     pointer.active = false;
-    if (!document.hidden && !reduced.matches && root.getAttribute('data-lumno-motion-effects') !== 'off') {
+    if (!document.hidden &&
+        !reduced.matches &&
+        root.getAttribute('data-lumno-motion-effects') !== 'off' &&
+        !isCoveredByEffect(document.body)) {
       frame = win.requestAnimationFrame(tick);
     }
   }
@@ -181,6 +190,7 @@ function createTidelineRenderer(document: Document, win: Window & typeof globalT
   reduced.addEventListener('change', updatePlayback, subscriptions);
   canvas.addEventListener('webglcontextlost', onContextLost, subscriptions);
   preference.observe(root, { attributes: true, attributeFilter: ['data-lumno-motion-effects'] });
+  preference.observe(document.body, { attributes: true, attributeFilter: ['data-wallpaper-effect'] });
   document.body.append(host);
   root.setAttribute('data-wallpaper-tideline', '');
   updatePlayback();
@@ -239,5 +249,5 @@ function createTidelineController(document: Document, win: Window & typeof globa
   };
 }
 
-export { createTidelineController };
+export { createTidelineController, isCoveredByEffect };
 export type TidelineController = ReturnType<typeof createTidelineController>;
