@@ -14,7 +14,8 @@ import type { SearchWidthConfig, SliderConfig } from './runtime/panel-settings';
 import type { CrtParameterKey } from './runtime/panel-state';
 import type { SectionPanelSettings } from './runtime/panel-actions';
 import type {
-  CachedWallpaperImage
+  CachedWallpaperImage,
+  WallpaperItem
 } from './runtime/wallpaper-runtime-types';
 import * as LumnoFeatureHints from '../../shared/ui/feature-hints';
 import * as REMOTE_CONTENT from '../remote-content';
@@ -31,6 +32,10 @@ import { WallpaperLibrary } from './runtime/wallpaper-library';
 import { WallpaperChoice } from './runtime/wallpaper-choice';
 import { InitialWallpaper } from './runtime/initial-wallpaper';
 import { WallpaperPanelView } from './runtime/panel-view';
+import type { DynamicWallpaperClock } from './runtime/dynamic-wallpaper-clock';
+import { createLazyTidelineController, getDynamicWallpaperArt } from './dynamic-wallpaper-loader';
+import { getDynamicWallpaper } from './dynamic-wallpapers';
+import type { DynamicWallpaper } from './dynamic-wallpapers';
 import * as WALLPAPER_WALLPAPER_EFFECT_PREFS from './runtime/wallpaper-effect-prefs';
 import { WallpaperOverlay } from './runtime/wallpaper-overlay';
 import * as WALLPAPER_WALLPAPER_SELECTION from './runtime/wallpaper-selection';
@@ -459,6 +464,14 @@ function createWallpaperRuntime(options: WallpaperRuntimeOptions) {
   });
 
   // The effects draw over the wallpaper; the tones follow each render.
+  let dynamicClock: DynamicWallpaperClock | undefined;
+  const getDynamicClock = () => dynamicClock ??= getDynamicWallpaperArt()?.createClock(document, window);
+  const tideline = createLazyTidelineController(document, window);
+  let dynamicPreview: DynamicWallpaper | null = null;
+  const getSamplingWallpaper = () => dynamicPreview || getWallpaperById(choice.state.shownId);
+  const getWallpaperImageUrlForSampling = (wallpaper: WallpaperItem) => getDynamicWallpaper(wallpaper.id)
+    ? (wallpaper.id === 'tideline' && tideline.getSampleUrl()) || dynamicClock?.getFrame(wallpaper.id)?.sampleUrl || ''
+    : getDisplayedWallpaperImageUrl(wallpaper);
   const effectRenders = createEventBus<{ rendered: null }>();
   const wallpaperEffectPreload = readBootValue('wallpaperEffectPreload') || null;
   const wallpaperEffects = createPageWallpaperEffects();
@@ -479,8 +492,8 @@ function createWallpaperRuntime(options: WallpaperRuntimeOptions) {
     return WALLPAPER_EFFECTS.createWallpaperEffects({
       documentObj,
       windowObj,
-      getCurrentWallpaper: () => getWallpaperById(choice.state.shownId),
-      getWallpaperImageUrl: getDisplayedWallpaperImageUrl,
+      getCurrentWallpaper: getSamplingWallpaper,
+      getWallpaperImageUrl: getWallpaperImageUrlForSampling,
       getWallpaperSample,
       shouldAnimateTransition,
       onRender
@@ -534,6 +547,8 @@ function createWallpaperRuntime(options: WallpaperRuntimeOptions) {
     window,
     getEffectiveThemeMode,
     getWallpaperEffectStorageValue,
+    hasReadWallpaperSettings: () => [SETTINGS.newtabWallpaper, SETTINGS.newtabLocalWallpaper, SETTINGS.newtabOnlineWallpaper]
+      .every((setting) => options.settings.isRead(setting)),
     choice,
     overlay
   });
@@ -583,9 +598,14 @@ function createWallpaperRuntime(options: WallpaperRuntimeOptions) {
     takePreloadedDecodedImage,
     waitForWallpaperImageReady,
     applyWallpaperVisualState,
+    refreshDynamicPreview,
+    waitForDynamicWallpaperReady,
     scheduleWallpaperVisualRefresh
   } = WALLPAPER_WALLPAPER_VISUAL.createWallpaperVisual({
     wallpaperEffects,
+    getDynamicClock,
+    tideline,
+    getDynamicPreview: () => dynamicPreview,
     panelView,
     overlay,
     document,
@@ -604,8 +624,8 @@ function createWallpaperRuntime(options: WallpaperRuntimeOptions) {
     documentObj,
     windowObj,
     getTargets: getWallpaperAdaptiveToneTargets,
-    getCurrentWallpaper: () => getWallpaperById(choice.state.shownId),
-    getWallpaperImageUrl: getDisplayedWallpaperImageUrl,
+    getCurrentWallpaper: getSamplingWallpaper,
+    getWallpaperImageUrl: getWallpaperImageUrlForSampling,
     getWallpaperSample,
     getOverlayAlphaAtViewportY: getWallpaperOverlayAlphaAtViewportY,
     getOverlayLuminance: () => overlay.getResolvedMode() === 'dark' ? 0 : 1,
@@ -694,6 +714,8 @@ function createWallpaperRuntime(options: WallpaperRuntimeOptions) {
     hasLoadedStoredCustomWallpaper,
     readCustomWallpaperRecordsByIds,
     warnWallpaperStoreFailure,
+    showToast,
+    t,
     remoteClient,
     getCachedWallpaperImage,
     dailyWallpaperStandIns,
@@ -910,6 +932,7 @@ function createWallpaperRuntime(options: WallpaperRuntimeOptions) {
     getWallpaperStyleSliderValue
   } = WALLPAPER_PANEL_STATE.createPanelState({
     imageCopyEvents,
+    getDynamicClock,
     faviconStore,
     effectPrefsStore,
     panelView,
@@ -1003,6 +1026,15 @@ function createWallpaperRuntime(options: WallpaperRuntimeOptions) {
     createWallpaperSourcesFeatureHint
   } = WALLPAPER_PANEL_ACTIONS.createPanelActions({
     drawWallpaperPanelState,
+    setDynamicPreviewOpen(id, open) {
+      // Closing an old tile must leave a different preview that just opened on screen.
+      if (!open && dynamicPreview?.id !== id) return;
+      const next = open ? getDynamicWallpaper(id) : null;
+      if (dynamicPreview === next) return;
+      dynamicPreview = next;
+      refreshDynamicPreview();
+    },
+    setDynamicPreviewMinute: (minute) => dynamicClock?.setPreviewMinute(minute),
     closeOnlineWallpaperMenu,
     panelView,
     overlay,
@@ -1199,7 +1231,8 @@ function createWallpaperRuntime(options: WallpaperRuntimeOptions) {
     getControlElement,
     containsTarget,
     closeOpenMenu: () => Boolean(panelView.controller &&
-      panelView.controller.closeOpenSelect({ restoreFocus: true })) || closeCustomWallpaperUrlForm(),
+      (panelView.controller.closeDynamicPreview() || panelView.controller.closeOpenSelect({ restoreFocus: true }))) ||
+      closeCustomWallpaperUrlForm(),
     isPanelOpen: isWallpaperPanelOpen,
     closePanel: closeWallpaperPanel,
     updateLanguageStrings: updateWallpaperLanguageStrings,
@@ -1211,7 +1244,9 @@ function createWallpaperRuntime(options: WallpaperRuntimeOptions) {
     bootstrapInitialWallpaper,
     bootstrapInitialWallpaperOverlay: overlay.bootstrap,
     bootstrapInitialWallpaperEffect,
-    waitForInitialWallpaperEffectVisual,
+    async waitForInitialWallpaperEffectVisual() {
+      await Promise.all([waitForInitialWallpaperEffectVisual(), waitForDynamicWallpaperReady()]);
+    },
     waitForInitialWallpaperTone,
     bootstrapInitialNewtabFavicon,
     handleThemeModeChange,

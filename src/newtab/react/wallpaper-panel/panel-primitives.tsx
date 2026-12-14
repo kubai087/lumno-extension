@@ -87,6 +87,7 @@ export function SegmentedChoice<V extends string>({
   idFor,
   indicatorClassName,
   indicatorRef,
+  manualActivation = false,
   name,
   onSelect,
   panelIdFor,
@@ -101,6 +102,8 @@ export function SegmentedChoice<V extends string>({
   idFor?(value: V): string;
   indicatorClassName: string;
   indicatorRef: string;
+  /** Arrow keys can move focus without applying a setting. Buttons still activate on Enter or Space. */
+  manualActivation?: boolean;
   name: string;
   onSelect(value: V): void;
   panelIdFor?(value: V): string;
@@ -121,7 +124,15 @@ export function SegmentedChoice<V extends string>({
 
   const handleKeyDown = (event: ReactKeyboardEvent<HTMLDivElement>) => {
     const count = segment.options.length;
-    const index = segment.options.findIndex((option) => option.value === segment.active);
+    const index = segment.options.findIndex((option) => manualActivation
+      ? buttons.current.get(option.value) === event.target
+      : option.value === segment.active);
+    if (manualActivation && index !== -1 && (event.key === 'Enter' || event.key === ' ')) {
+      event.preventDefault();
+      const focused = segment.options[index].value;
+      if (!event.repeat && focused !== segment.active) onSelect(focused);
+      return;
+    }
     let next = -1;
     if (event.key === 'ArrowRight') next = (index + 1) % count;
     else if (event.key === 'ArrowLeft') next = (index - 1 + count) % count;
@@ -133,7 +144,7 @@ export function SegmentedChoice<V extends string>({
     event.preventDefault();
     const value = segment.options[next].value;
     buttons.current.get(value)?.focus();
-    if (value !== segment.active) {
+    if (!manualActivation && value !== segment.active) {
       onSelect(value);
     }
   };
@@ -143,7 +154,7 @@ export function SegmentedChoice<V extends string>({
       {...ref(name)}
       aria-label={segment.label || undefined}
       className={`x-nt-segmented-tabs ${className}`}
-      onKeyDown={tabs ? handleKeyDown : undefined}
+      onKeyDown={tabs || manualActivation ? handleKeyDown : undefined}
       role={role}
     >
       <span

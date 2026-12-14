@@ -956,6 +956,15 @@
   "newtab_wallpaper_source_title": {
     "message": "소스"
   },
+  "newtab_wallpaper_dynamic_section": {
+    "message": "동적"
+  },
+  "newtab_wallpaper_mode_shared_tab": {
+    "message": "공통"
+  },
+  "newtab_wallpaper_solar_close_preview": {
+    "message": "미리보기 닫기"
+  },
   "newtab_wallpaper_builtin_section": {
     "message": "기본 제공"
   },
@@ -970,9 +979,6 @@
   },
   "newtab_wallpaper_add_local": {
     "message": "로컬 배경화면 추가"
-  },
-  "newtab_wallpaper_mode_sync_title": {
-    "message": "라이트 및 다크 모드 일치"
   },
   "newtab_wallpaper_mode_sync_toggle_label": {
     "message": "라이트 모드와 다크 모드에 같은 배경화면 사용"
@@ -1283,6 +1289,9 @@
   "newtab_wallpaper_save_error": {
     "message": "배경화면을 저장하지 못했습니다"
   },
+  "newtab_wallpaper_dynamic_shared_only": {
+    "message": "동적 배경화면은 두 모드에 모두 적용됩니다. 공통으로 전환한 후 사용하세요."
+  },
   "newtab_wallpaper_importing": {
     "message": "배경화면 가져오는 중…"
   },
@@ -1297,6 +1306,48 @@
   },
   "newtab_wallpaper_delete_error": {
     "message": "배경화면을 삭제하지 못했습니다"
+  },
+  "newtab_wallpaper_name_distant_mountains": {
+    "message": "먼 산"
+  },
+  "newtab_wallpaper_name_tideline": {
+    "message": "밀물선"
+  },
+  "newtab_wallpaper_name_leaf_shadows": {
+    "message": "나뭇잎 그림자"
+  },
+  "newtab_wallpaper_period_night": {
+    "message": "밤"
+  },
+  "newtab_wallpaper_period_dawn": {
+    "message": "새벽"
+  },
+  "newtab_wallpaper_period_morning": {
+    "message": "아침"
+  },
+  "newtab_wallpaper_period_midday": {
+    "message": "정오"
+  },
+  "newtab_wallpaper_period_afternoon": {
+    "message": "오후"
+  },
+  "newtab_wallpaper_period_dusk": {
+    "message": "황혼"
+  },
+  "newtab_wallpaper_dynamic_preview_label": {
+    "message": "{name} 미리보기"
+  },
+  "newtab_wallpaper_name_solar_gradients": {
+    "message": "하늘 그라데이션"
+  },
+  "newtab_wallpaper_solar_time_preview": {
+    "message": "시간 미리보기"
+  },
+  "newtab_wallpaper_solar_local_time": {
+    "message": "현지 시간"
+  },
+  "newtab_wallpaper_solar_preview_time": {
+    "message": "미리보기 시간"
   },
   "newtab_wallpaper_name_dark_linocut_topographic": {
     "message": "밤의 등고선"

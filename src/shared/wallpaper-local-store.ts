@@ -1,7 +1,7 @@
 // The custom wallpaper library in IndexedDB: uploads, kept as WebP with a
 // thumbnail and a small sample copy.
 import { buildRecordFromFile, buildTileThumbnail } from './wallpaper-image';
-import { CUSTOM_WALLPAPER_ID, CUSTOM_WALLPAPER_ID_PREFIX } from './wallpaper-records';
+import { CUSTOM_WALLPAPER_ID, CUSTOM_WALLPAPER_ID_PREFIX, LEGACY_CUSTOM_WALLPAPER_ID, LEGACY_CUSTOM_WALLPAPER_KEY } from './wallpaper-records';
 import { getDefaultWindow, getOption, isRecord } from './wallpaper-records';
 import type {
   WallpaperLocalStore,
@@ -14,7 +14,6 @@ import type {
 const DB_NAME = 'lumno-newtab-wallpaper';
 const DB_VERSION = 1;
 const STORE_NAME = 'wallpapers';
-const LEGACY_RECORD_KEY = 'custom';
 
 const LEGACY_GENERIC_NAMES = [
   'Custom wallpaper',
@@ -51,10 +50,10 @@ function notifyChange(ctx: WallpaperLocalStoreContext): void {
 // one of its own.
 function readRecordId(record: Record<string, unknown>): { id: string; isLegacyRecord: boolean } {
   const rawId = String(record.id || record.key || '').trim();
-  const isLegacyRecord = rawId === CUSTOM_WALLPAPER_ID || String(record.key || '') === LEGACY_RECORD_KEY;
+  const isLegacyRecord = rawId === CUSTOM_WALLPAPER_ID || record.key === LEGACY_CUSTOM_WALLPAPER_KEY;
   const id = isCustomWallpaperId(rawId)
     ? rawId
-    : `${CUSTOM_WALLPAPER_ID_PREFIX}${isLegacyRecord ? 'legacy' : Date.now()}`;
+    : (isLegacyRecord ? LEGACY_CUSTOM_WALLPAPER_ID : `${CUSTOM_WALLPAPER_ID_PREFIX}${Date.now()}`);
   return { id, isLegacyRecord };
 }
 
@@ -153,17 +152,14 @@ function readByIds(ctx: WallpaperLocalStoreContext, ids: unknown): Promise<Wallp
   };
   const idList: unknown[] = Array.isArray(ids) ? ids : [];
   idList.forEach((value) => {
-    const id = String(value || '').trim();
-    if (id === CUSTOM_WALLPAPER_ID) {
-      addRecordKey(LEGACY_RECORD_KEY);
-      return;
-    }
+    const rawId = String(value || '').trim();
+    const id = rawId === CUSTOM_WALLPAPER_ID ? LEGACY_CUSTOM_WALLPAPER_ID : rawId;
     if (!isCustomWallpaperId(id)) {
       return;
     }
     addRecordKey(id);
-    if (id === `${CUSTOM_WALLPAPER_ID_PREFIX}legacy`) {
-      addRecordKey(LEGACY_RECORD_KEY);
+    if (id === LEGACY_CUSTOM_WALLPAPER_ID) {
+      addRecordKey(LEGACY_CUSTOM_WALLPAPER_KEY);
     }
   });
   if (recordKeys.length === 0) {

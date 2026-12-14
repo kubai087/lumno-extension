@@ -465,8 +465,8 @@ describe('New Tab React wallpaper view', () => {
     expect(actions.selectCuratedCategory).toHaveBeenCalledWith('city');
     act(() => (expectTag(refs().enabledToggle, 'input')).click());
     expect(actions.setWallpaperEnabled).toHaveBeenCalledWith(false);
-    act(() => (expectTag(refs().modeSyncToggle, 'input')).click());
-    expect(actions.setModeSync).toHaveBeenCalledWith(false);
+    act(() => (expectTag(refs().darkModeTab, 'button')).click());
+    expect(actions.selectWallpaperMode).toHaveBeenCalledWith('dark');
     act(() => (expectTag(refs().bingDailyToggle, 'input')).click());
     expect(actions.setBingDaily).toHaveBeenCalledWith(true);
     act(() => (expectTag(refs().bingRefresh, 'button')).click());
@@ -492,6 +492,28 @@ describe('New Tab React wallpaper view', () => {
     expect(actions.importWallpaperFile).toHaveBeenCalledWith(file);
     act(() => refs().appearanceInfoButton.focus());
     expect(actions.showTooltip).toHaveBeenLastCalledWith(refs().appearanceInfoButton, state.theme.infoTooltip);
+  });
+
+  it('selects a dynamic wallpaper from the whole card and keeps preview a sibling action', async () => {
+    const { actions, state } = createState((draft) => {
+      draft.open = true;
+      draft.wallpaper.activeTab = 'dynamic';
+    });
+    await act(async () => {
+      mount(state);
+      await import('./wallpaper-panel/dynamic-time-preview');
+    });
+    const select = getTag(refs().panel, '[data-wallpaper-id="solar-gradients"]', 'button');
+    const preview = getTag(refs().panel, '[data-wallpaper-action="preview"]', 'button');
+    expect(select.parentElement).toBe(preview.parentElement);
+    expect(select.contains(preview)).toBe(false);
+    expect(preview.getAttribute('aria-label')).toBe('Preview Solar Gradients');
+    expect(preview.getAttribute('aria-haspopup')).toBe('dialog');
+    expect(select.getAttribute('aria-label')).toBe('Select Solar Gradients');
+    expect(select.getAttribute('aria-pressed')).toBe('false');
+    act(() => getElement(select, '.x-nt-dynamic-tile-name').click());
+    expect(actions.selectWallpaper).toHaveBeenCalledExactlyOnceWith('solar-gradients');
+    expect(actions.setDynamicPreviewOpen).not.toHaveBeenCalled();
   });
 
   it('marks the photo whose context menu is open', () => {
@@ -589,6 +611,7 @@ describe('New Tab React wallpaper view', () => {
     expect(refs().tabs.getAttribute('role')).toBe('tablist');
     expect(tabs.map((tab) => [tab.dataset.wallpaperTab, tab.tabIndex, tab.getAttribute('aria-selected')])).toEqual([
       ['built-in', 0, 'true'],
+      ['dynamic', -1, 'false'],
       ['local', -1, 'false'],
       ['bing', -1, 'false'],
       ['curated', -1, 'false']
@@ -602,11 +625,11 @@ describe('New Tab React wallpaper view', () => {
     expect(refs().bingPanel.getAttribute('aria-hidden')).toBe('true');
 
     key(tabs[0], 'ArrowRight');
-    expect(actions.selectSourceTab).toHaveBeenLastCalledWith('local');
+    expect(actions.selectSourceTab).toHaveBeenLastCalledWith('dynamic');
     expect(document.activeElement).toBe(tabs[1]);
     key(tabs[0], 'ArrowLeft');
     expect(actions.selectSourceTab).toHaveBeenLastCalledWith('curated');
-    expect(document.activeElement).toBe(tabs[3]);
+    expect(document.activeElement).toBe(tabs[4]);
     key(tabs[0], 'End');
     expect(actions.selectSourceTab).toHaveBeenLastCalledWith('curated');
     const callsBeforeHome = actions.selectSourceTab.mock.calls.length;
@@ -620,7 +643,7 @@ describe('New Tab React wallpaper view', () => {
       draft.wallpaper.source.tabs.active = 'bing';
     });
     rerender(next);
-    expect(tabs.map((tab) => tab.tabIndex)).toEqual([-1, -1, 0, -1]);
+    expect(tabs.map((tab) => tab.tabIndex)).toEqual([-1, -1, -1, 0, -1]);
     expect(refs().body.dataset.activeTab).toBe('bing');
     expect(refs().bingPanel.getAttribute('aria-hidden')).toBe('false');
     expect(refs().builtInGrid.getAttribute('aria-hidden')).toBe('true');
@@ -630,7 +653,7 @@ describe('New Tab React wallpaper view', () => {
     // jsdom has no layout: give each source tab a box from its position in the row.
     const rect = vi.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(function (this: Element) {
       const tab = (expectElement(this)).dataset?.wallpaperTab;
-      const index = ['built-in', 'local', 'bing', 'curated'].indexOf(tab || '');
+      const index = ['built-in', 'dynamic', 'local', 'bing', 'curated'].indexOf(tab || '');
       const left = index >= 0 ? 10 + index * 60 : 0;
       const width = index >= 0 ? 56 : 300;
       return new DOMRect(left, 0, width, 30);
@@ -647,30 +670,28 @@ describe('New Tab React wallpaper view', () => {
       draft.wallpaper.source.tabs.active = 'bing';
     });
     rerender(next);
-    expect(indicator.style.transform).toBe('translateX(130px)');
+    expect(indicator.style.transform).toBe('translateX(190px)');
     rect.mockRestore();
     offsetWidth.mockRestore();
   });
 
-  it('shows the light and dark tabs only for separate wallpapers, with keyboard support', () => {
+  it('shows all three mode controls and moves keyboard focus without applying another mode', () => {
     const { actions, state } = createState();
     mount(state);
-    expect(refs().modeRow.dataset.visible).toBe('false');
+    expect(refs().sharedModeTab.getAttribute('aria-pressed')).toBe('true');
+    expect(refs().lightModeTab.getAttribute('aria-pressed')).toBe('false');
     const { state: split } = createState((draft) => {
-      draft.wallpaper.mode.visible = true;
       draft.wallpaper.mode.tabs.active = 'dark';
-      draft.wallpaper.modeSync.toggle = { checked: false, label: 'Same wallpaper' };
     });
     split.actions = actions;
     rerender(split);
-    expect(refs().modeRow.dataset.visible).toBe('true');
-    expect(refs().modeRow.getAttribute('aria-hidden')).toBe('false');
-    expect((expectTag(refs().modeSyncToggle, 'input')).checked).toBe(false);
-    expect(refs().darkModeTab.getAttribute('aria-selected')).toBe('true');
-    expect(refs().darkModeTab.tabIndex).toBe(0);
-    expect(refs().lightModeTab.tabIndex).toBe(-1);
+    expect(refs().darkModeTab.getAttribute('aria-pressed')).toBe('true');
+    act(() => refs().darkModeTab.focus());
     key(refs().darkModeTab, 'ArrowRight');
-    expect(actions.selectWallpaperMode).toHaveBeenCalledWith('light');
+    expect(document.activeElement).toBe(refs().sharedModeTab);
+    expect(actions.selectWallpaperMode).not.toHaveBeenCalled();
+    key(refs().sharedModeTab, 'Enter');
+    expect(actions.selectWallpaperMode).toHaveBeenCalledWith('shared');
   });
 
   it('reports slider moves, drags and typed values', () => {

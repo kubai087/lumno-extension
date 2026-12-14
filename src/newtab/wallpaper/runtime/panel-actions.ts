@@ -87,6 +87,8 @@ interface PanelActionsDeps extends
   chrome: FeatureHintChromeApi | null | undefined;
   featureHintVisibilityGate: PromiseLike<unknown> | null;
   t: Translate;
+  setDynamicPreviewOpen(id: string, open: boolean): void;
+  setDynamicPreviewMinute(minute: number | null): void;
   panelUi: WallpaperPanelUi;
   library: Pick<WallpaperLibrary, 'isFull'>;
   choice: WallpaperChoice;
@@ -152,6 +154,8 @@ function createPanelActions(deps: PanelActionsDeps) {
     shortcutGapConfig,
     persistWallpaperEnabled,
     persistWallpaperModeConsistency,
+    setDynamicPreviewMinute,
+    setDynamicPreviewOpen,
     setWallpaperActiveMode,
     setWallpaperActiveTab,
     primeWallpaperImage,
@@ -281,8 +285,21 @@ function createPanelActions(deps: PanelActionsDeps) {
         { final: true }
       ),
       setWallpaperEnabled: persistWallpaperEnabled,
-      setModeSync: persistWallpaperModeConsistency,
-      selectWallpaperMode: setWallpaperActiveMode,
+      setDynamicPreviewMinute,
+      setDynamicPreviewOpen,
+      selectWallpaperMode(scope) {
+        const shared = choice.state.prefs?.sameForModes !== false;
+        if (scope === 'shared') {
+          if (shared) return;
+          persistWallpaperModeConsistency(true);
+        } else if (shared) {
+          persistWallpaperModeConsistency(false, scope);
+        } else {
+          setWallpaperActiveMode(scope);
+          return;
+        }
+        syncWallpaperSourceTabToEditMode({ force: true });
+      },
       selectSourceTab: setWallpaperActiveTab,
       selectWallpaper: persistNewtabWallpaper,
       primeWallpaper: (id) => { void primeWallpaperImage(id); },

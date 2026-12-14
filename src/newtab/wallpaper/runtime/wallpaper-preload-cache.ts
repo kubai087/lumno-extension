@@ -17,6 +17,7 @@ import type { WallpaperOverlay } from './wallpaper-overlay';
 import type { WallpaperItem, WallpaperMode } from './wallpaper-runtime-types';
 import type { WallpaperSources } from './wallpaper-sources';
 import type { WallpaperStorage } from './wallpaper-storage';
+import { getDynamicWallpaper } from '../dynamic-wallpapers';
 
 // What the preload reads for one mode to paint before the runtime starts.
 interface WallpaperPreloadEntry {
@@ -43,6 +44,7 @@ interface WallpaperPreloadCacheDeps extends Pick<WallpaperSources,
   window: Window;
   getEffectiveThemeMode(): string;
   getWallpaperEffectStorageValue(): WallpaperEffectStoragePrefs;
+  hasReadWallpaperSettings(): boolean;
   choice: Pick<WallpaperChoice, 'state' | 'getResolvedWallpaperMode'>;
   overlay: Pick<WallpaperOverlay, 'opacity'>;
 }
@@ -66,6 +68,7 @@ function createWallpaperPreloadCache(deps: WallpaperPreloadCacheDeps) {
     window,
     getEffectiveThemeMode,
     getWallpaperEffectStorageValue,
+    hasReadWallpaperSettings,
     choice,
     overlay
   } = deps;
@@ -84,6 +87,9 @@ function createWallpaperPreloadCache(deps: WallpaperPreloadCacheDeps) {
   }
 
   function getWallpaperPreloadImageEntry(wallpaper: WallpaperItem | null): WallpaperPreloadEntry | null {
+    if (wallpaper && getDynamicWallpaper(wallpaper.id)) {
+      return { id: wallpaper.id };
+    }
     // Online photos and links cannot paint on the first frame, but the preload reads this device's
     // IndexedDB copy while the page is still parsing.
     if (wallpaper && isLinkWallpaperId(wallpaper.id)) {
@@ -125,7 +131,7 @@ function createWallpaperPreloadCache(deps: WallpaperPreloadCacheDeps) {
   // A daily photo keeps its catalog id while the image changes, so its luminance follows the photo
   // on screen, which is the previous copy until the new photo's is cached.
   function getWallpaperLuminanceKey(wallpaper: WallpaperItem | null): string {
-    if (!wallpaper) {
+    if (!wallpaper || getDynamicWallpaper(wallpaper.id)) {
       return '';
     }
     if (!REMOTE_CONTENT.wallpaperFromId(wallpaper.id)) {
@@ -202,7 +208,7 @@ function createWallpaperPreloadCache(deps: WallpaperPreloadCacheDeps) {
 
   function writeWallpaperPreloadCache(): void {
     try {
-      if (!window.localStorage) {
+      if (!window.localStorage || !hasReadWallpaperSettings()) {
         return;
       }
       const wallpapers = {
@@ -212,6 +218,7 @@ function createWallpaperPreloadCache(deps: WallpaperPreloadCacheDeps) {
       window.localStorage.setItem(newtabWallpaperPreload.key, JSON.stringify({
         version: PRELOAD_STORAGE_VERSION,
         mode: choice.getResolvedWallpaperMode(),
+        sameForModes: choice.state.prefs?.sameForModes !== false,
         themeMode: getEffectiveThemeMode(),
         wallpapers,
         overlayStops: getWallpaperPreloadOverlayStops(),

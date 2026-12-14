@@ -9,6 +9,7 @@ import type { StoredValue, WallpaperStorage } from './wallpaper-storage';
 import type { WallpaperVisual } from './wallpaper-visual';
 import { newtabCuratedMixExcluded, newtabDailyWallpaperPicks, newtabLinkWallpapers, newtabLocalWallpaper, newtabOnlineWallpaper, newtabWallpaper, newtabWallpaperEffect } from '../../../domain/settings/newtab-wallpaper';
 import type { SettingsStore } from '../../../platform/settings-store';
+import type { ShowToast, Translate } from '../../newtab-types';
 import * as REMOTE_CONTENT from '../../remote-content';
 import { NEWTAB_LOCAL_WALLPAPER_DISABLED_VALUE, NEWTAB_WALLPAPER_DEFAULT_ID, NEWTAB_WALLPAPER_MODES } from '../wallpaper-options';
 import type {
@@ -25,6 +26,7 @@ import type { InitialWallpaper } from './initial-wallpaper';
 import { createWallpaperTransitionLayer, releaseWallpaperTransitionLayer } from '../../dom/wallpaper-transition-layer';
 import type { WallpaperPreloadCache } from './wallpaper-preload-cache';
 import { createEventBus } from '../../../shared/state/events';
+import { getDynamicWallpaper } from '../dynamic-wallpapers';
 
 interface WallpaperSelectionDeps extends
   Pick<WallpaperPreloadCache, 'writeWallpaperPreloadCache'>,
@@ -57,6 +59,8 @@ interface WallpaperSelectionDeps extends
   // Adds the upload the preload already read, if any, to the loaded ones.
   takePreloadedCustomWallpaper(): Promise<void>;
   warnWallpaperStoreFailure(message: string): (error: unknown) => void;
+  showToast: ShowToast;
+  t: Translate;
   remoteClient: Pick<RemoteContentClient, 'restoreWallpaper' | 'setPinnedIds' | 'ensureWallpaper'>;
   dailyWallpaperStandIns: Map<string, CachedWallpaperImage>;
   window: Window;
@@ -66,7 +70,7 @@ interface WallpaperSelectionDeps extends
   initialWallpaper: InitialWallpaper;
   beginVisualChange(): number;
   isLatestVisualChange(seq: number): boolean;
-  getAppliedVisual(): { url: string; active: boolean };
+  getAppliedVisual(): { url: string; id: string };
   document: Document;
 }
 
@@ -125,6 +129,8 @@ function createWallpaperSelection(deps: WallpaperSelectionDeps) {
     hasLoadedStoredCustomWallpaper,
     readCustomWallpaperRecordsByIds,
     warnWallpaperStoreFailure,
+    showToast,
+    t,
     remoteClient,
     getCachedWallpaperImage,
     dailyWallpaperStandIns,
@@ -237,7 +243,10 @@ function createWallpaperSelection(deps: WallpaperSelectionDeps) {
       }
       const displayedUrl = wallpaper ? getDisplayedWallpaperImageUrl(wallpaper) : '';
       const applied = getAppliedVisual();
-      const shouldAnimateVisualChange = displayedUrl !== applied.url || Boolean(wallpaper) !== applied.active;
+      const switchesDynamic = (wallpaper?.id || '') !== applied.id &&
+        Boolean(getDynamicWallpaper(wallpaper?.id) || getDynamicWallpaper(applied.id));
+      const shouldAnimateVisualChange = displayedUrl !== applied.url || Boolean(wallpaper) !== Boolean(applied.id) ||
+        switchesDynamic;
       const transitionLayer = shouldAnimateVisualChange ? createWallpaperTransitionLayer(document, window) : null;
       applyWallpaperVisualState(wallpaper);
       releaseWallpaperTransitionLayer(window, transitionLayer);
@@ -251,10 +260,48 @@ function createWallpaperSelection(deps: WallpaperSelectionDeps) {
     if (choice.state.loaded) cacheShownWallpaperImages();
   }
 
-  // uploadsUnread: this device's uploads could not be read, so an upload the
-  // local choice names may still exist; the page shows the default for now
-  // and leaves the stored choice for the next start.
-  function applyStoredWallpaperState(syncedValue: StoredValue, localValue: StoredValue, uploadsUnread = false): void {
+  let repairingLocalWallpaper: string | null = null;
+  let rereadAfterLocalRepair = false;
+
+  function syncSnapshot(): string {
+    return JSON.stringify([settings.getStored(newtabWallpaper), settings.getStored(newtabOnlineWallpaper)]);
+  }
+
+  function persistStoredWallpaperRepairs(synced: unknown, local: unknown): void {
+    const repair = JSON.stringify([synced, local]);
+    if (repairingLocalWallpaper !== null) {
+      // Ignore our own optimistic notification. If the choice changes, only queue a reread:
+      // the local and sync values may both change again while this write is in flight.
+      if (repair !== repairingLocalWallpaper) rereadAfterLocalRepair = true;
+      return;
+    }
+    if (local === null) {
+      if (synced !== null) writeSyncedWallpaperValue(synced);
+      return;
+    }
+    const expectedSync = syncSnapshot();
+    repairingLocalWallpaper = repair;
+    // Retire a synced upload only after its local choice is durable. The store
+    // notifies subscribers optimistically, so those notifications must not retire it early.
+    void writeLocalWallpaperValue(local).then((saved) => {
+      const inputsStillMatch = syncSnapshot() === expectedSync &&
+        JSON.stringify(settings.getStored(newtabLocalWallpaper)) === JSON.stringify(local);
+      if (!inputsStillMatch) {
+        rereadAfterLocalRepair = true;
+      } else if (saved && synced !== null) {
+        writeSyncedWallpaperValue(synced);
+      }
+    }).finally(() => {
+      repairingLocalWallpaper = null;
+      if (rereadAfterLocalRepair) {
+        rereadAfterLocalRepair = false;
+        void loadStoredWallpaperState();
+      }
+    });
+  }
+
+  function applyStoredWallpaperState(syncedValue: StoredValue, localValue: StoredValue,
+    onlineUnread: boolean, uploadsUnread: boolean): void {
     const syncedResolution = resolveSyncedWallpaperValue(syncedValue.value, syncedValue.hasValue);
     const localResolution = resolveLocalWallpaperOverride(localValue.value, localValue.hasValue);
     const migrated = applyLocalWallpaperMigrations(
@@ -270,18 +317,18 @@ function createWallpaperSelection(deps: WallpaperSelectionDeps) {
     applyWallpaperEffectForResolvedMode();
     applyResolvedNewtabWallpaper();
     events.emit('chosen', null);
-    if (syncedResolution.sanitizedValue !== null) {
-      writeSyncedWallpaperValue(syncedResolution.sanitizedValue);
-    } else if (!syncedValue.fromOnlineKey && getWallpaperStorageRawIds(syncedValue.value).some(isOnlineWallpaperId)) {
-      // Move online picks saved under the shared key before older versions can clear them.
-      writeSyncedWallpaperValue(syncedValue.value);
-    }
-    if ((localResolution.shouldClear || migrated.changed) && !uploadsUnread) {
-      writeLocalWallpaperValue(buildLocalWallpaperStorageValue(
-        choice.state.overrides,
-        syncedResolution.prefs.sameForModes
-      ));
-    }
+    const dependsOnLocal = Boolean(syncedResolution.localMigrations.light || syncedResolution.localMigrations.dark);
+    const canWriteLocal = localResolution.canRewrite && !localValue.unread && !uploadsUnread;
+    const canWriteSynced = syncedResolution.canRewrite && !syncedValue.unread && !onlineUnread &&
+      (!dependsOnLocal || canWriteLocal);
+    // Move online picks saved under the shared key before older versions clear them.
+    const legacyOnline = !syncedValue.fromOnlineKey && getWallpaperStorageRawIds(syncedValue.value).some(isOnlineWallpaperId);
+    const syncedRepair = canWriteSynced ? syncedResolution.sanitizedValue ?? (legacyOnline ? syncedValue.value : null) : null;
+    const needsLocalWrite = localResolution.shouldRewrite || migrated.changed || (dependsOnLocal && syncedRepair !== null);
+    const localRepair = canWriteLocal && needsLocalWrite && (!migrated.changed || canWriteSynced)
+      ? buildLocalWallpaperStorageValue(migrated.overrides, syncedResolution.prefs.sameForModes)
+      : null;
+    persistStoredWallpaperRepairs(syncedRepair, localRepair);
     if (didSyncWallpaperEffects) {
       void settings.set(newtabWallpaperEffect, getWallpaperEffectStorageValue());
     }
@@ -337,7 +384,7 @@ function createWallpaperSelection(deps: WallpaperSelectionDeps) {
             typeof config.shouldApply === 'function' && !config.shouldApply()) {
           return false;
         }
-        applyStoredWallpaperState(results[0], results[1], uploadsUnread);
+        applyStoredWallpaperState(results[0], results[1], Boolean(stored[2].unread), uploadsUnread);
         cacheShownWallpaperImages();
         if (linksChanged && library.state.uploadsLoaded) {
           cacheListedLinkWallpapers();
@@ -444,13 +491,15 @@ function createWallpaperSelection(deps: WallpaperSelectionDeps) {
     writeCurrentWallpaperPrefs({ showError: true });
   }
 
-  function persistWallpaperModeConsistency(sameForModes: unknown): void {
+  function persistWallpaperModeConsistency(sameForModes: boolean, editMode = choice.getResolvedWallpaperMode()): void {
     const nextSameForModes = sameForModes !== false;
     const prefs = getWritableWallpaperPrefs();
     const overrides = getWritableLocalWallpaperOverrides();
     if (prefs.sameForModes === nextSameForModes) {
       return;
     }
+    online.dropSelections();
+    choice.beginStorageChange();
     if (!nextSameForModes) {
       const sharedEffectPrefs = getWallpaperEffectPrefsForEditMode();
       const modeOrder = getWallpaperModePreferenceOrder();
@@ -470,12 +519,11 @@ function createWallpaperSelection(deps: WallpaperSelectionDeps) {
         overrides.light = null;
         overrides.dark = null;
       }
-      choice.setEditMode(choice.getResolvedWallpaperMode());
       setSharedWallpaperEffectPrefs(sharedEffectPrefs);
     } else {
       const sharedMode = choice.getWallpaperEditMode();
       const sharedEffectPrefs = getWallpaperEffectPrefsForMode(sharedMode);
-      const sharedId = getEffectiveWallpaperIdForMode(sharedMode);
+      const sharedId = getEffectiveWallpaperIdForMode(sharedMode, true);
       const sharedOverride = getWallpaperLocalOverrideForMode(sharedMode);
       prefs.sameForModes = true;
       prefs.light = sharedOverride && isCustomWallpaperId(sharedOverride)
@@ -484,10 +532,9 @@ function createWallpaperSelection(deps: WallpaperSelectionDeps) {
       prefs.dark = prefs.light;
       overrides.light = sharedOverride || null;
       overrides.dark = overrides.light;
-      choice.setEditMode(choice.getResolvedWallpaperMode());
       setSharedWallpaperEffectPrefs(sharedEffectPrefs);
     }
-    setWallpaperPrefs(prefs, overrides);
+    setWallpaperPrefs(prefs, overrides, editMode);
     applyWallpaperEffectForResolvedMode();
     applyResolvedNewtabWallpaper();
     events.emit('chosen', null);
@@ -496,9 +543,16 @@ function createWallpaperSelection(deps: WallpaperSelectionDeps) {
   }
 
   function persistNewtabWallpaper(id: unknown): void {
+    const nextId = normalizeNewtabWallpaperId(id);
+    if (choice.state.prefs?.sameForModes === false && getDynamicWallpaper(nextId)) {
+      // A dynamic scene follows the clock, so it cannot differ per mode. Say so rather than
+      // leaving the choice looking like it took effect.
+      showToast(t('newtab_wallpaper_dynamic_shared_only',
+        'Dynamic wallpapers apply to both modes. Switch to Shared to use one.'), true);
+      return;
+    }
     online.dropSelections();
     choice.beginStorageChange();
-    const nextId = normalizeNewtabWallpaperId(id);
     const prefs = getWritableWallpaperPrefs();
     const overrides = getWritableLocalWallpaperOverrides();
     const targetModes = prefs.sameForModes

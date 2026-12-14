@@ -28,6 +28,7 @@ import { useStore } from '../../shared/react/use-store';
 import { createViewStore } from '../../shared/react/view-store';
 import { createStore } from '../../shared/state/store';
 import type { Store } from '../../shared/state/store';
+import { queryHtmlElement } from '../../shared/dom-lookup';
 import { getWallpaperPanelRef, getWallpaperPanelRefTag, getWallpaperPanelRefs } from '../dom/wallpaper-panel-refs';
 import { getSelectMenuByOwner, getSelectTrigger } from '../dom/select-menus';
 export { EFFECT_SLIDER_KEYS } from './wallpaper-panel/panel-model';
@@ -145,6 +146,7 @@ function WallpaperPanel(props: WallpaperPanelProps) {
 export interface WallpaperViewController {
   button: HTMLButtonElement;
   closeOpenSelect(options?: { restoreFocus?: boolean }): boolean;
+  closeDynamicPreview(): boolean;
   containsSelectMenuTarget(target: Node | null): boolean;
   control: HTMLDivElement;
   destroy(): void;
@@ -242,6 +244,13 @@ export function createWallpaperViewController(
       if (options?.restoreFocus) {
         getSelectTrigger(getWallpaperPanelRef(control, SELECT_HOST_REFS[openId]))?.focus();
       }
+      return true;
+    },
+    closeDynamicPreview() {
+      const popover = queryHtmlElement(control, '[data-wallpaper-ref="dynamicPreviewPopover"]:popover-open');
+      const close = popover && getWallpaperPanelRefTag(popover, 'dynamicPreviewClose', 'button');
+      if (!close) return false;
+      close.click();
       return true;
     },
     // The menus are portaled to the body but still belong to the panel.

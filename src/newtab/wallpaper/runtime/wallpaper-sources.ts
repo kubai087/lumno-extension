@@ -2,11 +2,13 @@
 // and daily sources, and the files, URLs, thumbnails and names each resolves
 // to.
 import type { WallpaperLocalStore } from '../../../shared/wallpaper-records';
+import { LEGACY_CUSTOM_WALLPAPER_ID, LEGACY_CUSTOM_WALLPAPER_KEY } from '../../../shared/wallpaper-records';
 import type { Translate } from '../../newtab-types';
 import type { RemoteContentClient } from '../../remote-content';
 import type { WallpaperSample } from '../../dom/wallpaper-effects';
 import * as REMOTE_CONTENT from '../../remote-content';
 import { NEWTAB_CUSTOM_WALLPAPER_ID, NEWTAB_WALLPAPER_DEFAULT_ID, NEWTAB_WALLPAPER_EXTENSION_DIRECTORY, NEWTAB_WALLPAPER_MODE_DARK, NEWTAB_WALLPAPER_MODE_LIGHT, NEWTAB_WALLPAPER_OPTIONS, NEWTAB_WALLPAPER_PREFS_STORAGE_VERSION, NEWTAB_WALLPAPER_SAMPLE_SUFFIX, NEWTAB_WALLPAPER_SOURCE_SIZE, NEWTAB_WALLPAPER_THUMBNAIL_SUFFIX } from '../wallpaper-options';
+import { getDynamicWallpaper, isRetiredDynamicWallpaper } from '../dynamic-wallpapers';
 import type {
   CachedWallpaperImage,
   LocalWallpaperOverrides,
@@ -134,6 +136,8 @@ function createWallpaperSources(deps: WallpaperSourcesDeps) {
     if (!normalizedId) {
       return null;
     }
+    const dynamicWallpaper = getDynamicWallpaper(normalizedId);
+    if (dynamicWallpaper) return dynamicWallpaper;
     if (isCustomWallpaperId(normalizedId)) {
       return getCustomWallpaperById(normalizedId);
     }
@@ -156,9 +160,11 @@ function createWallpaperSources(deps: WallpaperSourcesDeps) {
       ? value.id
       : value;
     const id = String(raw || '').trim();
+    if (isRetiredDynamicWallpaper(id)) return NEWTAB_WALLPAPER_DEFAULT_ID;
     if (id === NEWTAB_CUSTOM_WALLPAPER_ID) {
-      const firstCustomWallpaper = library.state.uploads[0];
-      return firstCustomWallpaper ? firstCustomWallpaper.id : '';
+      const legacy = library.getUpload(LEGACY_CUSTOM_WALLPAPER_ID) ||
+        library.state.uploads.find((record) => record.key === LEGACY_CUSTOM_WALLPAPER_KEY);
+      return legacy?.id || '';
     }
     // Move existing online selections to the daily Bing source without contacting the old provider.
     if (/^wallhaven-[a-z0-9]{6}$/.test(id) && remoteClient) return REMOTE_CONTENT.BING_DAILY_ID;
