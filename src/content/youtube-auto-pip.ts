@@ -3,11 +3,10 @@
 // player leftovers until the video plays inline again.
 import { getContextSettingsStore } from '../platform/settings-store';
 import * as CORE from './auto-pip-core';
-import type { AutoPipState } from './auto-pip-core';
 import { claimContentScript } from '../platform/content-registry';
 import { ENTER_SUPPRESS_AFTER_EXIT_MS, ENTER_SUPPRESS_AFTER_VISIBLE_MS, HARD_RECOVERY_ATTEMPT, VISIBLE_RECOVERY_FAST_ATTEMPTS, VISIBLE_RECOVERY_FAST_DELAY_MS, VISIBLE_RECOVERY_MAX_ATTEMPTS, VISIBLE_RECOVERY_SLOW_DELAY_MS, VISIBLE_RECOVERY_UI_DEFER_MS } from './youtube-auto-pip-context';
-import type { YouTubePipContext } from './youtube-auto-pip-context';
-import { clickButton, forceReloadToReturnInlinePlayback, forceRestoreYouTubeInlineContainer, forceUnminimizeViaPlayerApi, getYouTubePiPToggleButtonIfPressed, isVideoCandidate, looksLikeYouTubeGhostPiP, markUiRecoverySuppressed, maybeHardRecoverByReload, scoreVideo, shouldDeferVisibleRecoveryForUi, tryExitYouTubePipLikeModes, trySoftResetPlayerRender } from './youtube-auto-pip-player';
+import type { YouTubePipContext, YouTubePipState } from './youtube-auto-pip-context';
+import { clickButton, forceReloadToReturnInlinePlayback, forceRestoreYouTubeInlineContainer, forceUnminimizeViaPlayerApi, getYouTubePiPToggleButtonIfPressed, isInlineVideoVisible, isVideoCandidate, looksLikeYouTubeGhostPiP, markUiRecoverySuppressed, maybeHardRecoverByReload, scoreVideo, shouldDeferVisibleRecoveryForUi, tryExitYouTubePipLikeModes, trySoftResetPlayerRender } from './youtube-auto-pip-player';
 
 // Whether auto PiP may try to enter now: enabled, nothing else in PiP, the
 // tab hidden, and not in the pause after leaving ('retry' then).
@@ -53,6 +52,7 @@ async function maybeEnterPiP(ctx: YouTubePipContext, reason: string): Promise<bo
   try {
     await activeVideo.requestPictureInPicture();
     ctx.state.managedPiP = true;
+    ctx.state.pipSinceHide = true;
     ctx.state.lastManagedVideo = activeVideo;
     ctx.core.clearEnterRetryTimer();
     return true;
@@ -146,6 +146,7 @@ function scheduleVisibleRecovery(ctx: YouTubePipContext): void {
     if (stillInPiP || stillGhost) {
       forceReloadToReturnInlinePlayback(ctx);
     }
+    ctx.state.pipSinceHide = false;
     ctx.core.clearRecoveryTimer();
   };
 
@@ -154,7 +155,9 @@ function scheduleVisibleRecovery(ctx: YouTubePipContext): void {
 
 function handleVisibilityChange(ctx: YouTubePipContext): void {
   if (document.visibilityState === "hidden") {
+    ctx.state.pipSinceHide = Boolean(document.pictureInPictureElement);
     ctx.core.capturePlaybackStateOnHide();
+    ctx.state.inlineVisibleOnHide = isInlineVideoVisible(ctx, ctx.state.activeVideo);
     ctx.core.clearRecoveryTimer();
     ctx.core.scheduleDeferredEnterPiP("visibility_hidden_retry");
     maybeEnterPiP(ctx, "visibility_hidden");
@@ -198,6 +201,7 @@ function onVideoEvent(ctx: YouTubePipContext, event: Event): void {
 }
 
 function onEnterPictureInPicture(ctx: YouTubePipContext, event: Event): void {
+  ctx.state.pipSinceHide = true;
   if (ctx.state.enteringPiP) {
     ctx.state.managedPiP = true;
     return;
@@ -254,7 +258,7 @@ function startYouTubeAutoPip(): void {
   if (!/(^|\.)youtube\.com$/.test(String(location.hostname || "").toLowerCase())) {
     return;
   }
-  const state: AutoPipState & { uiRecoverySuppressUntil: number } = {
+  const state: YouTubePipState = {
     autoPipEnabled: false,
     activeVideo: null,
     enteringPiP: false,
@@ -265,6 +269,8 @@ function startYouTubeAutoPip(): void {
     hiddenRetryBudget: 0,
     suppressEnterUntil: 0,
     uiRecoverySuppressUntil: 0,
+    pipSinceHide: false,
+    inlineVisibleOnHide: false,
     shouldResumeInlinePlayback: false,
     wasPlayingBeforeHide: false
   };

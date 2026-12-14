@@ -13,8 +13,18 @@ const VISIBLE_RECOVERY_SLOW_DELAY_MS = 320;
 const VISIBLE_RECOVERY_UI_DEFER_MS = 160;
 const HARD_RECOVERY_ATTEMPT = 8;
 
+// A playing video that cannot be seen means PiP left YouTube's player behind
+// only when the page has been in PiP since the tab last hid (pipSinceHide)
+// and the video could be seen when it hid (inlineVisibleOnHide): YouTube
+// Music hides its video on purpose, in song mode and with the player closed.
+type YouTubePipState = AutoPipState & {
+  uiRecoverySuppressUntil: number;
+  pipSinceHide: boolean;
+  inlineVisibleOnHide: boolean;
+};
+
 interface YouTubePipContext {
-  readonly state: AutoPipState & { uiRecoverySuppressUntil: number };
+  readonly state: YouTubePipState;
   readonly core: AutoPipCore;
 }
 
@@ -30,5 +40,6 @@ export {
   VISIBLE_RECOVERY_UI_DEFER_MS
 };
 export type {
-  YouTubePipContext
+  YouTubePipContext,
+  YouTubePipState
 };

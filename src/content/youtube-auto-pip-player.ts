@@ -277,6 +277,12 @@ function tryExitYouTubeViaPlayerApi(ctx: YouTubePipContext, video: HTMLVideoElem
   return changed;
 }
 
+// Whether a hidden playing video can be blamed on PiP: the page went into
+// PiP while away, and the video was on show before that.
+function lostToPiP(ctx: YouTubePipContext): boolean {
+  return ctx.state.pipSinceHide && ctx.state.inlineVisibleOnHide;
+}
+
 function looksLikeYouTubeGhostPiP(ctx: YouTubePipContext, video: HTMLVideoElement | null): boolean {
   if (document.pictureInPictureElement) {
     return true;
@@ -287,7 +293,7 @@ function looksLikeYouTubeGhostPiP(ctx: YouTubePipContext, video: HTMLVideoElemen
   if (isPressedButton(getYouTubePiPButton()) || isPressedButton(getYouTubeMiniPlayerButton())) {
     return true;
   }
-  if (video && CORE.isVideoPlaying(video) && !isInlineVideoVisible(ctx, video)) {
+  if (video && CORE.isVideoPlaying(video) && !isInlineVideoVisible(ctx, video) && lostToPiP(ctx)) {
     return true;
   }
   return false;
@@ -327,7 +333,7 @@ function trySoftResetPlayerRender(video: HTMLVideoElement | null): void {
 }
 
 function maybeHardRecoverByReload(ctx: YouTubePipContext, video: HTMLVideoElement | null): void {
-  if (document.visibilityState !== "visible") {
+  if (document.visibilityState !== "visible" || !lostToPiP(ctx) || !shouldAllowRecoveryReload()) {
     return;
   }
   if (!video || !CORE.isVideoPlaying(video) || isInlineVideoVisible(ctx, video) || document.pictureInPictureElement) {
@@ -339,6 +345,7 @@ function maybeHardRecoverByReload(ctx: YouTubePipContext, video: HTMLVideoElemen
     url.searchParams.set("t", String(seconds));
   }
   url.searchParams.set("autoplay", "1");
+  markRecoveryReloadNow();
   location.replace(url.toString());
 }
 
