@@ -145,7 +145,7 @@ describe('New Tab select menu React island', () => {
     expect(instance.menu.style.top).toBe('398px');
     expect(instance.menu.style.maxHeight).toBe(`${window.innerHeight - 8 - 398}px`);
     expect(instance.menu.style.overflowY).toBe('auto');
-    expect(instance.menu.style.transformOrigin).toBe('top left');
+    expect(instance.menu.style.transformOrigin).toBe('left top');
   });
 
   it('anchors an upward opening animation at the bottom edge beside its trigger', () => {
@@ -154,7 +154,7 @@ describe('New Tab select menu React island', () => {
     vi.spyOn(instance.trigger, 'getBoundingClientRect').mockReturnValue(new DOMRect(40, 640, 372, 36));
     act(() => controller.setOpen(instance.wrapper, true));
     expect(instance.menu.style.top).toBe('454px');
-    expect(instance.menu.style.transformOrigin).toBe('bottom left');
+    expect(instance.menu.style.transformOrigin).toBe('left bottom');
   });
 
   it('visually closes after selection even inside an open modal', () => {

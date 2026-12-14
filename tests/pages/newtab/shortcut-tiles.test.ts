@@ -1,5 +1,5 @@
 import { act } from 'react';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { newtabOpenInNewTab } from '../../../src/domain/settings/newtab-page';
 import {
   NEWTAB_SHORTCUT_SIZE_MAX,
@@ -149,6 +149,9 @@ describe('shortcut labels', () => {
 
     const box = two.getBoundingClientRect();
     const at = { clientX: box.left + 30, clientY: box.top + 30 };
+    // Synthetic events move no real pointer, so jsdom's `:hover` is held here.
+    const matches = two.matches.bind(two);
+    vi.spyOn(two, 'matches').mockImplementation((selector: string) => selector === ':hover' || matches(selector));
     two.dispatchEvent(new MouseEvent('pointerover', { bubbles: true, ...at }));
     two.dispatchEvent(new MouseEvent('pointerenter', at));
     two.dispatchEvent(new MouseEvent('mouseover', { bubbles: true, ...at }));
