@@ -3575,6 +3575,9 @@
   "settings_progress_tracking_desc": {
     "message": "ドラマや小説を固定すると、次の話や章に進んだときにカードも自動で追従し、次回は続きから開けます"
   },
+  "settings_page_shortcut_menu_title": {
+    "message": "ページの右クリックメニューに「ショートカットに追加」を表示"
+  },
   "settings_newtab_open_in_new_tab_title": {
     "message": "クリックで新しいタブで開く"
   },

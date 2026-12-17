@@ -3575,6 +3575,9 @@
   "settings_progress_tracking_desc": {
     "message": "釘選劇集或小說後，看到下一集、下一章時卡片會自動跟上，下次點開直接接著看"
   },
+  "settings_page_shortcut_menu_title": {
+    "message": "在網頁右鍵選單中顯示「新增到捷徑」"
+  },
   "settings_newtab_open_in_new_tab_title": {
     "message": "點擊後在新分頁開啟"
   },

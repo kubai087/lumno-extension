@@ -3575,6 +3575,9 @@
   "settings_progress_tracking_desc": {
     "message": "Fixe uma série ou um romance e o cartão acompanha você até o próximo episódio ou capítulo, abrindo onde você parou"
   },
+  "settings_page_shortcut_menu_title": {
+    "message": "Mostrar “Adicionar aos atalhos” no menu de contexto das páginas"
+  },
   "settings_newtab_open_in_new_tab_title": {
     "message": "Abrir em nova guia ao clicar"
   },

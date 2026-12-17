@@ -3575,6 +3575,9 @@
   "settings_progress_tracking_desc": {
     "message": "Pinnen Sie eine Serie oder einen Roman an, folgt die Karte Ihnen zur nächsten Folge oder zum nächsten Kapitel und öffnet dort, wo Sie aufgehört haben"
   },
+  "settings_page_shortcut_menu_title": {
+    "message": "„Zu Verknüpfungen hinzufügen“ im Kontextmenü von Webseiten anzeigen"
+  },
   "settings_newtab_open_in_new_tab_title": {
     "message": "Beim Klicken in neuem Tab öffnen"
   },

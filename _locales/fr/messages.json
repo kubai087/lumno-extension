@@ -3575,6 +3575,9 @@
   "settings_progress_tracking_desc": {
     "message": "Épinglez une série ou un roman\u00a0: sa carte vous suit jusqu’à l’épisode ou au chapitre suivant, pour reprendre là où vous en étiez"
   },
+  "settings_page_shortcut_menu_title": {
+    "message": "Afficher « Ajouter aux raccourcis » dans le menu contextuel des pages"
+  },
   "settings_newtab_open_in_new_tab_title": {
     "message": "Ouvrir dans un nouvel onglet au clic"
   },

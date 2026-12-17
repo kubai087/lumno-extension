@@ -3575,6 +3575,9 @@
   "settings_progress_tracking_desc": {
     "message": "드라마나 소설을 고정하면 다음 화나 다음 장으로 넘어갈 때 카드도 따라와, 보던 곳에서 바로 이어서 열립니다"
   },
+  "settings_page_shortcut_menu_title": {
+    "message": "페이지 우클릭 메뉴에 ‘바로가기에 추가’ 표시"
+  },
   "settings_newtab_open_in_new_tab_title": {
     "message": "클릭하면 새 탭에서 열기"
   },

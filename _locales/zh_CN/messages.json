@@ -3575,6 +3575,9 @@
   "settings_progress_tracking_desc": {
     "message": "置顶剧集或小说后，看到下一集、下一章时卡片会自动跟上，下次点开直接接着看"
   },
+  "settings_page_shortcut_menu_title": {
+    "message": "在网页右键菜单中显示「添加到快捷方式」"
+  },
   "settings_newtab_open_in_new_tab_title": {
     "message": "点击后在新标签页打开"
   },

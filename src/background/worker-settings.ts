@@ -42,6 +42,7 @@ import {
   newtabShortcutFaviconCache,
   newtabShortcutIcons,
   newtabShortcutsLocalOverflow,
+  pageShortcutMenuEnabled,
   shortcutFolderBindings
 } from '../domain/settings/newtab-shortcuts';
 
@@ -84,6 +85,7 @@ const WORKER_SETTINGS: readonly Setting<unknown>[] = Object.freeze([
   newtabShortcutIcons,
   newtabShortcutFaviconCache,
   shortcutFolderBindings,
+  pageShortcutMenuEnabled,
   webdavStatus
 ]);
 

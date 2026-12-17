@@ -47,6 +47,15 @@ const newtabShortcutAddVisible = defineSetting({
   schema: flag(true)
 });
 
+// The page context menu item that adds the page to the shortcuts; people
+// who never use it can take it out of the menu.
+const pageShortcutMenuEnabled = defineSetting({
+  key: '_x_extension_page_shortcut_menu_enabled_2026_unique_',
+  area: 'preferences',
+  sync: 'browser',
+  schema: flag(true)
+});
+
 const newtabShortcutDockMagnificationEnabled = defineSetting({
   key: '_x_extension_newtab_shortcut_dock_magnification_enabled_2026_unique_',
   area: 'preferences',
@@ -268,6 +277,7 @@ export {
   newtabShortcutsLegacyChunk3,
   newtabShortcutsLocalOverflow,
   newtabShortcutsVisible,
+  pageShortcutMenuEnabled,
   shortcutFolderBindings,
   shortcutFolderItemIcons
 };

@@ -14,6 +14,7 @@ import { themeMode } from '../domain/settings/appearance';
 import { language } from '../domain/settings/locale';
 import { webdavStatus } from '../domain/settings/sync-state';
 import type { ProviderStorageRuntime } from '../platform/settings-storage';
+import { pageShortcutMenuEnabled } from '../domain/settings/newtab-shortcuts';
 import { DEFAULT_MAX_SHORTCUTS } from '../domain/shortcuts/constants';
 import { createShortcutRecord, isShortcutFolder } from '../domain/shortcuts/normalize';
 
@@ -65,6 +66,7 @@ interface PageShortcutMenuContext {
   readonly shortcutList: ShortcutListStorage;
   readonly loadLocaleMessages: (locale: string) => Promise<Record<string, LocaleMessage>>;
   chain: Promise<unknown>;
+  menuChain: Promise<unknown>;
 }
 
 function getLastError(ctx: PageShortcutMenuContext): chrome.runtime.LastError | null {
@@ -96,11 +98,27 @@ function translate(
   return text;
 }
 
+// Takes the item out of the page menu; one that is already gone is fine.
+function removeMenu(ctx: PageShortcutMenuContext, menus: typeof chrome.contextMenus): Promise<void> {
+  return new Promise<void>((resolve) => {
+    menus.remove(MENU_ITEM_ID, () => {
+      getLastError(ctx);
+      resolve();
+    });
+  });
+}
+
 // Context menu items outlive the worker, so this updates the item and
-// creates it only when it is missing.
+// creates it only when it is missing, or removes it while the person has
+// turned it off.
 async function syncMenu(ctx: PageShortcutMenuContext): Promise<void> {
   const menus = ctx.chromeApi.contextMenus;
   if (!menus) return;
+  await ctx.settingsStore.ready;
+  if (!ctx.settingsStore.get(pageShortcutMenuEnabled)) {
+    await removeMenu(ctx, menus);
+    return;
+  }
   const messages = await getMessages(ctx).catch((): Record<string, LocaleMessage> => ({}));
   const properties: { title: string; contexts: ['page']; documentUrlPatterns: string[] } = {
     title: translate(ctx, messages, 'context_menu_add_page_shortcut', MENU_TITLE_FALLBACK),
@@ -120,6 +138,14 @@ async function syncMenu(ctx: PageShortcutMenuContext): Promise<void> {
       });
     });
   });
+}
+
+// One sync at a time, so turning the item off and on quickly ends with the
+// menu matching the last value.
+function queueMenuSync(ctx: PageShortcutMenuContext): Promise<void> {
+  const job = ctx.menuChain.catch(() => {}).then(() => syncMenu(ctx));
+  ctx.menuChain = job;
+  return job;
 }
 
 function getShortcutTitle(ctx: PageShortcutMenuContext, url: string, pageTitle: string, messages: Record<string, LocaleMessage>): string {
@@ -266,10 +292,10 @@ function start(ctx: PageShortcutMenuContext): void {
   ctx.chromeApi.contextMenus.onClicked.addListener((info, tab) => {
     handleClick(ctx, info, tab);
   });
-  ctx.settingsStore.subscribe(language, () => {
-    syncMenu(ctx).catch(() => {});
+  ctx.settingsStore.subscribe([language, pageShortcutMenuEnabled], () => {
+    queueMenuSync(ctx).catch(() => {});
   });
-  syncMenu(ctx).catch(() => {});
+  queueMenuSync(ctx).catch(() => {});
 }
 
 function createController(options: PageShortcutMenuOptions): PageShortcutMenu {
@@ -279,11 +305,12 @@ function createController(options: PageShortcutMenuOptions): PageShortcutMenu {
     settingsStore: options.settingsStore,
     shortcutList: createShortcutListStorage({ chromeApi, provider: options.provider }),
     loadLocaleMessages: typeof options.loadLocaleMessages === 'function' ? options.loadLocaleMessages : () => Promise.resolve({}),
-    chain: Promise.resolve()
+    chain: Promise.resolve(),
+    menuChain: Promise.resolve()
   };
   return {
     start: () => start(ctx),
-    syncMenu: () => syncMenu(ctx),
+    syncMenu: () => queueMenuSync(ctx),
     handleClick: (info, tab) => handleClick(ctx, info, tab),
     addTabPage: (tab) => addTabPage(ctx, tab),
     showToast: (tabId, toast) => showToast(ctx, tabId, toast)

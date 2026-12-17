@@ -3575,6 +3575,9 @@
   "settings_progress_tracking_desc": {
     "message": "Fija una serie o novela y su tarjeta te seguirá al siguiente episodio o capítulo, para que se abra donde lo dejaste"
   },
+  "settings_page_shortcut_menu_title": {
+    "message": "Mostrar «Añadir a accesos directos» en el menú contextual de las páginas"
+  },
   "settings_newtab_open_in_new_tab_title": {
     "message": "Abrir en una pestaña nueva al hacer clic"
   },

@@ -3575,6 +3575,9 @@
   "settings_progress_tracking_desc": {
     "message": "Pin a show or novel and its card follows you to the next episode or chapter, so it opens where you left off"
   },
+  "settings_page_shortcut_menu_title": {
+    "message": "Show “Add to shortcuts” in the page context menu"
+  },
   "settings_newtab_open_in_new_tab_title": {
     "message": "Open in a new tab when clicked"
   },
