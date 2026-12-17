@@ -11,8 +11,14 @@ import type {
 } from '../wallpaper/wallpaper-preload-types';
 import { PRELOAD_STORAGE_VERSION } from '../wallpaper/wallpaper-preload-types';
 import { publishBootValue } from '../../platform/boot-handoff';
-import { newtabWallpaperEffect, newtabWallpaperPreload } from '../../domain/settings/newtab-wallpaper';
-import { getLocalWallpaperMinute, isDynamicWallpaperId, isRetiredDynamicWallpaper, normalizeDynamicWallpaperMinute } from '../wallpaper/dynamic-wallpapers';
+import { newtabDynamicWallpaperTime, newtabWallpaperEffect, newtabWallpaperPreload } from '../../domain/settings/newtab-wallpaper';
+import {
+  getLocalWallpaperMinute,
+  isDynamicWallpaperId,
+  isRetiredDynamicWallpaper,
+  normalizeDynamicWallpaperMinute,
+  readDynamicWallpaperTime
+} from '../wallpaper/dynamic-wallpapers';
 import { loadDynamicWallpaperArt } from '../wallpaper/dynamic-wallpaper-loader';
 import { NEWTAB_WALLPAPER_DEFAULT_FILE, NEWTAB_WALLPAPER_DEFAULT_ID, NEWTAB_WALLPAPER_EXTENSION_DIRECTORY, NEWTAB_WALLPAPER_SOURCE_SIZE } from '../wallpaper/wallpaper-options';
 import * as ProviderStorage from '../../platform/provider-storage';
@@ -57,6 +63,8 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   const CSS_INLINE_URL_MAX_LENGTH = 32 * 1024;
   // Chrome drops a CSS custom property longer than this (MAX_CSS_URL_LENGTH in wallpaper-local-store.ts).
   const CSS_CUSTOM_PROPERTY_MAX_LENGTH = 2 * 1024 * 1024;
+  // How long the first dynamic frame waits for the stored time beyond loading its art.
+  const DYNAMIC_TIME_READ_WAIT_MS = 150;
   function normalizeWallpaperMode(value: unknown): WallpaperMode {
     return value === 'dark' ? 'dark' : 'light';
   }
@@ -109,6 +117,27 @@ function isRecord(value: unknown): value is Record<string, unknown> {
         });
       } catch {
         resolve(normalizeEffectPrefs(null));
+      }
+    });
+  }
+
+  // The time the dynamic wallpapers hold as storage has it now: another device may have changed it
+  // since this device's cache was written. Read while the art loads; a slow read keeps the cached time.
+  function readStoredDynamicMinute(cachedMinute: number | null): Promise<number | null> {
+    const storage = providerStorageRuntime.area;
+    if (!storage || typeof storage.get !== 'function') return Promise.resolve(cachedMinute);
+    return new Promise((resolve) => {
+      const timer = window.setTimeout(() => resolve(cachedMinute), DYNAMIC_TIME_READ_WAIT_MS);
+      const settle = (minute: number | null) => {
+        window.clearTimeout(timer);
+        resolve(minute);
+      };
+      try {
+        void storage.get([newtabDynamicWallpaperTime.key], (result) => {
+          settle(result ? readDynamicWallpaperTime(result[newtabDynamicWallpaperTime.key]) : cachedMinute);
+        });
+      } catch {
+        settle(cachedMinute);
       }
     });
   }
@@ -448,10 +477,11 @@ function isRecord(value: unknown): value is Record<string, unknown> {
       decodedImage: null,
       wallpaper: { id }
     });
-    preload.imageReady = loadDynamicWallpaperArt().then(async (art) => {
+    const heldMinute = readStoredDynamicMinute(cachedWallpaper.dynamicMinute);
+    preload.imageReady = Promise.all([loadDynamicWallpaperArt(), heldMinute]).then(async ([art, minute]) => {
       if (preload.runtimeApplied) return '';
       // A held time paints as the runtime will, without a frame of the clock's time first.
-      const frame = art.renderDynamicWallpaper(id, cachedWallpaper.dynamicMinute ?? getLocalWallpaperMinute(),
+      const frame = art.renderDynamicWallpaper(id, minute ?? getLocalWallpaperMinute(),
         Math.max(1, window.innerWidth), Math.max(1, window.innerHeight));
       const url = frame.sampleUrl;
       const decoded = decodeWallpaperImage(url, url);

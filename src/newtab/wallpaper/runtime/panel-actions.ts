@@ -87,7 +87,7 @@ interface PanelActionsDeps extends
   chrome: FeatureHintChromeApi | null | undefined;
   featureHintVisibilityGate: PromiseLike<unknown> | null;
   t: Translate;
-  setDynamicPreviewMinute(minute: number | null): void;
+  setDynamicPreviewMinute: WallpaperPanelActions['setDynamicPreviewMinute'];
   panelUi: WallpaperPanelUi;
   library: Pick<WallpaperLibrary, 'isFull'>;
   choice: WallpaperChoice;

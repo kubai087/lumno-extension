@@ -249,7 +249,8 @@ export interface WallpaperPanelActions extends TooltipActions {
   setGlassStyle(value: string): void;
   setOverlay(value: number, change: SliderChange): void;
   setSearchWidth(value: number, change: SliderChange): void;
-  setDynamicPreviewMinute(minute: number | null): void;
+  // A held time, or null for Auto; a final change (Auto, a released slider) saves at once.
+  setDynamicPreviewMinute(minute: number | null, change?: Pick<SliderChange, 'final'>): void;
   setShortcutAddVisible(visible: boolean): void;
   setShortcutColumns(value: number, change: SliderChange): void;
   setShortcutDockMagnification(enabled: boolean): void;

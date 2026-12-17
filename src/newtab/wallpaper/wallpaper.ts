@@ -6,7 +6,7 @@ import type { StorageAreaLike } from '../../domain/storage-port';
 import type { ToastTask } from '../../shared/ui/toast-screen';
 import type { FeatureHintChromeApi } from '../../shared/ui/feature-hint-catalog';
 import type { FormatMessage, ShowToast, Translate } from '../newtab-types';
-import type { ThemeScope } from '../react/wallpaper-panel/panel-model';
+import type { ThemeScope, WallpaperPanelActions } from '../react/wallpaper-panel/panel-model';
 import type { QuoteRuntime } from '../top-content/quotes';
 import type { AdaptiveToneTarget, ToneScheduleOptions } from './wallpaper-adaptive-tone';
 import type { WallpaperEffectPrefs, WallpaperEffectStoragePrefs } from '../dom/wallpaper-effects';
@@ -465,8 +465,9 @@ function createWallpaperRuntime(options: WallpaperRuntimeOptions) {
 
   // The effects draw over the wallpaper; the tones follow each render.
   let dynamicClock: DynamicWallpaperClock | undefined;
-  // The time the dynamic wallpapers hold syncs like any setting. A held time saves once the slider
-  // rests; Auto saves at once. While a save waits, it is newer than anything storage reports.
+  // The time the dynamic wallpapers hold syncs like any setting. A moving slider saves once it
+  // rests; Auto, a released slider and a page about to hide or close save at once. While a save
+  // waits, it is newer than anything storage reports.
   const readDynamicTime = () => readDynamicWallpaperTime(options.settings.getStored(newtabDynamicWallpaperTime));
   const saveDynamicTimeSetting = createDebouncedSaver(window, 300);
   let dynamicTimeSaving = false;
@@ -477,17 +478,25 @@ function createWallpaperRuntime(options: WallpaperRuntimeOptions) {
     }
     return dynamicClock;
   };
-  const setDynamicTime = (minute: number | null) => {
+  const writeDynamicTime = () => {
+    dynamicTimeSaving = false;
+    const held = dynamicClock?.store.getSnapshot();
+    void (held?.previewing
+      ? options.settings.set(newtabDynamicWallpaperTime, { minute: held.minute })
+      : options.settings.remove(newtabDynamicWallpaperTime));
+  };
+  const setDynamicTime: WallpaperPanelActions['setDynamicPreviewMinute'] = (minute, change) => {
     dynamicClock?.setPreviewMinute(minute);
     dynamicTimeSaving = true;
-    saveDynamicTimeSetting('dynamicTime', () => {
-      dynamicTimeSaving = false;
-      const held = dynamicClock?.store.getSnapshot();
-      void (held?.previewing
-        ? options.settings.set(newtabDynamicWallpaperTime, { minute: held.minute })
-        : options.settings.remove(newtabDynamicWallpaperTime));
-    }, { final: minute === null });
+    saveDynamicTimeSetting('dynamicTime', writeDynamicTime, { final: minute === null || Boolean(change?.final) });
   };
+  const flushDynamicTime = () => {
+    if (dynamicTimeSaving) saveDynamicTimeSetting('dynamicTime', writeDynamicTime, { final: true });
+  };
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) flushDynamicTime();
+  });
+  window.addEventListener('pagehide', flushDynamicTime);
   const tideline = createLazyTidelineController(document, window);
   const getSamplingWallpaper = () => getWallpaperById(choice.state.shownId);
   const getWallpaperImageUrlForSampling = (wallpaper: WallpaperItem) => getDynamicWallpaper(wallpaper.id)

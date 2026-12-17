@@ -177,14 +177,12 @@ flow('Solar Gradients preloads the local sky and syncs the time it holds', async
   await page.evaluate(`document.querySelector(${JSON.stringify(SLIDER)}).focus()`);
   await page.press('Home');
   await page.waitFor(expected(0));
-  // It stays when the panel closes and after a reload.
-  await page.press('Escape');
-  await page.waitFor(`${expected(0)} && document.body.dataset.wallpaperPanelOpen !== 'true'`);
-  await page.waitFor(heldTime(0));
+  // A key step saves at once, so it stays when the page is left right away, and after the reload.
   await page.goto(newtabUrl);
   await browser.cdp.send('Page.bringToFront', {}, page.sessionId);
   await page.waitFor(`document.body.dataset.ntEnter === 'done' && ${expected(0)}`);
   expect(await page.evaluate('window.firstSolarBackground')).toBe(createSolarGradient(0).background);
+  expect(await page.evaluate(heldTime(0))).toBe(true);
   await click(PANEL);
   await page.waitFor(`Boolean(document.querySelector(${JSON.stringify(OPEN_ROW)})) && !document.querySelector(${JSON.stringify(AUTO)}).checked &&
     document.querySelector(${JSON.stringify(SLIDER)}).getAttribute('aria-valuetext') === '00:00 · Night'`);
@@ -199,6 +197,14 @@ flow('Solar Gradients preloads the local sky and syncs the time it holds', async
     document.querySelector(${JSON.stringify(SLIDER)}).getAttribute('aria-valuetext') === '12:00 · Midday'`);
   await pressAt(TILE);
   await page.waitFor(`${expected(720)} && Boolean(document.querySelector(${JSON.stringify(OPEN_ROW)}))`);
+  // A time still waiting to save goes out as the page is left.
+  await changePreview(600);
+  await page.goto(newtabUrl);
+  await browser.cdp.send('Page.bringToFront', {}, page.sessionId);
+  await page.waitFor(`document.body.dataset.ntEnter === 'done' && ${expected(600)}`);
+  expect(await page.evaluate(heldTime(600))).toBe(true);
+  await click(PANEL);
+  await page.waitFor(`Boolean(document.querySelector(${JSON.stringify(OPEN_ROW)})) && !document.querySelector(${JSON.stringify(AUTO)}).checked`);
   // Auto returns to the clock, which keeps moving, and clears the stored time.
   await click(AUTO);
   await page.waitFor(`${expected(7)} && document.querySelector(${JSON.stringify(AUTO)}).checked`);

@@ -543,13 +543,25 @@ describe('New Tab React wallpaper view', () => {
     const auto = getTag(row, '[data-wallpaper-ref="dynamicPreviewAuto"]', 'input');
     expect([auto.checked, auto.getAttribute('aria-label')]).toEqual([true, 'Auto']);
 
-    // Off holds the time shown; on returns to the clock.
+    // Off holds the time shown; on returns to the clock. Both save at once.
     act(() => auto.click());
-    expect(actions.setDynamicPreviewMinute).toHaveBeenLastCalledWith(0);
+    expect(actions.setDynamicPreviewMinute).toHaveBeenLastCalledWith(0, { final: true });
     act(() => time.setState({ minute: 1336, previewing: true }));
     expect([auto.checked, getElement(row, '.x-nt-dynamic-time-clock').textContent]).toEqual([false, '22:16']);
     act(() => auto.click());
-    expect(actions.setDynamicPreviewMinute).toHaveBeenLastCalledWith(null);
+    expect(actions.setDynamicPreviewMinute).toHaveBeenLastCalledWith(null, { final: true });
+
+    // The slider previews while it moves and saves once it is released.
+    const slider = getTag(row, 'input[type="range"]', 'input');
+    act(() => {
+      Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')?.set?.call(slider, '540');
+      slider.dispatchEvent(new Event('input', { bubbles: true }));
+    });
+    expect(actions.setDynamicPreviewMinute).toHaveBeenLastCalledWith(540);
+    // The runtime moves the clock to the previewed time.
+    act(() => time.setState({ minute: 540, previewing: true }));
+    act(() => slider.dispatchEvent(new Event('change', { bubbles: true })));
+    expect(actions.setDynamicPreviewMinute).toHaveBeenLastCalledWith(540, { final: true });
 
     // The time is a setting: another dynamic wallpaper keeps it, and folding the row leaves it.
     act(() => time.setState({ minute: 1336, previewing: true }));
