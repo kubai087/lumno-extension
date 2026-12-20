@@ -881,6 +881,12 @@
   "settings_newtab_shortcut_gap_reset": {
     "message": "Redefinir espaçamento dos atalhos"
   },
+  "settings_newtab_shortcut_icon_scale_title": {
+    "message": "Tamanho dos ícones"
+  },
+  "settings_newtab_shortcut_icon_scale_reset": {
+    "message": "Redefinir tamanho dos ícones"
+  },
   "settings_wallpaper_title": {
     "message": "Plano de fundo da Nova guia"
   },

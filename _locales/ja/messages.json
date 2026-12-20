@@ -881,6 +881,12 @@
   "settings_newtab_shortcut_gap_reset": {
     "message": "ショートカットの間隔を初期値に戻す"
   },
+  "settings_newtab_shortcut_icon_scale_title": {
+    "message": "アイコンのサイズ"
+  },
+  "settings_newtab_shortcut_icon_scale_reset": {
+    "message": "アイコンのサイズを初期値に戻す"
+  },
   "settings_wallpaper_title": {
     "message": "新しいタブの壁紙"
   },

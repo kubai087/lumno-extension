@@ -296,7 +296,7 @@ describe('New Tab React wallpaper view', () => {
     expect(refs().effectSelectHost.closest('.x-nt-appearance-setting-row'))
       .toBe(refs().effectLabel.parentElement);
     const sliderRows = getElements(view.control, '.x-nt-range-slider-row');
-    expect(sliderRows).toHaveLength(20);
+    expect(sliderRows).toHaveLength(21);
     sliderRows.forEach((row) => {
       const slider = queryHtmlTag(row, 'input[type="range"]', 'input');
       const valueInput = queryHtmlTag(row, 'input[type="number"]', 'input');
@@ -1103,6 +1103,21 @@ describe('New Tab React wallpaper view', () => {
     expect(closed).toBe(true);
     expect(refs().effectSelectHost.dataset.open).toBe('false');
     expect(document.activeElement).toBe(refs().effectSelectHost.querySelector('button'));
+  });
+
+  it('shows the icon size as a share of the plate and resets it to the default', () => {
+    const { actions, state } = createState((draft) => {
+      draft.shortcuts.iconScale = { ...draft.shortcuts.iconScale, value: 80, resetVisible: true };
+    });
+    mount(state);
+    act(() => expectTag(refs().shortcutsAccordionTrigger, 'button').click());
+    expect((expectTag(refs().shortcutIconScaleSlider, 'input')).value).toBe('80');
+    expect((expectTag(refs().shortcutIconScaleSlider, 'input')).min).toBe('30');
+    expect((expectTag(refs().shortcutIconScaleSlider, 'input')).max).toBe('100');
+    const reset = expectTag(refs().shortcutIconScaleResetButton, 'button');
+    expect(reset.disabled).toBe(false);
+    act(() => reset.click());
+    expect(actions.resetShortcutIconScale).toHaveBeenCalled();
   });
 
   it('preserves zero as an explicit shortcut spacing value', () => {

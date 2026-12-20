@@ -881,6 +881,12 @@
   "settings_newtab_shortcut_gap_reset": {
     "message": "Réinitialiser l’espacement des raccourcis"
   },
+  "settings_newtab_shortcut_icon_scale_title": {
+    "message": "Taille des icônes"
+  },
+  "settings_newtab_shortcut_icon_scale_reset": {
+    "message": "Réinitialiser la taille des icônes"
+  },
   "settings_wallpaper_title": {
     "message": "Fond d’écran du Nouvel onglet"
   },

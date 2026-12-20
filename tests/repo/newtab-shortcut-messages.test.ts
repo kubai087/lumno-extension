@@ -41,6 +41,8 @@ const SHORTCUT_MESSAGES = [
   'settings_newtab_shortcut_gap_title',
   'settings_newtab_shortcut_size_reset',
   'settings_newtab_shortcut_gap_reset',
+  'settings_newtab_shortcut_icon_scale_title',
+  'settings_newtab_shortcut_icon_scale_reset',
   'shortcuts_edit',
   'shortcuts_remove'
 ];

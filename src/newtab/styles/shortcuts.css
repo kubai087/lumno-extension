@@ -114,8 +114,8 @@ body[data-drag-source="shortcut"] .x-nt-shortcuts-section {
   outline-offset: 2px;
 }
 .x-nt-shortcut-icon--folder svg {
-  width: calc(var(--x-nt-shortcut-favicon-size, 28px) * 1.14);
-  height: calc(var(--x-nt-shortcut-favicon-size, 28px) * 1.14);
+  width: min(calc(var(--x-nt-shortcut-favicon-size, 28px) * 1.14), var(--x-nt-shortcut-icon-size, 48px));
+  height: min(calc(var(--x-nt-shortcut-favicon-size, 28px) * 1.14), var(--x-nt-shortcut-icon-size, 48px));
   display: block;
   flex: 0 0 auto;
 }
@@ -591,6 +591,10 @@ body[data-glass-style] .x-nt-shortcut-favicon-mask[data-icon-plate="true"][data-
   background: transparent;
   color: inherit;
   padding: 0;
+}
+/* The link glyph keeps its share of the icon when the icon size changes. */
+.x-nt-shortcut-favicon-mask .x-nt-favicon-fallback .ri-icon {
+  --ri-size: calc(var(--x-nt-shortcut-favicon-size, 28px) * 4 / 7);
 }
 /* Folders sit on the same opaque neutral that monochrome favicons (X, GitHub)
    resolve to, so they read as a site tile without competing with the folder

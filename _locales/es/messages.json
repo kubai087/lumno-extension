@@ -881,6 +881,12 @@
   "settings_newtab_shortcut_gap_reset": {
     "message": "Restablecer espaciado de los accesos directos"
   },
+  "settings_newtab_shortcut_icon_scale_title": {
+    "message": "Tamaño de los iconos"
+  },
+  "settings_newtab_shortcut_icon_scale_reset": {
+    "message": "Restablecer tamaño de los iconos"
+  },
   "settings_wallpaper_title": {
     "message": "Fondo de la Nueva pestaña"
   },

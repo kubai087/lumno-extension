@@ -26,6 +26,7 @@ export function createPanelActions<F extends () => void>(make: () => F): Record<
     refreshBing: make(),
     resetLiquidGlassTint: make(),
     resetShortcutGap: make(),
+    resetShortcutIconScale: make(),
     resetShortcutSize: make(),
     resetTimeFontSize: make(),
     resetTimeFontWeight: make(),
@@ -59,6 +60,7 @@ export function createPanelActions<F extends () => void>(make: () => F): Record<
     setShortcutColumns: make(),
     setShortcutDockMagnification: make(),
     setShortcutGap: make(),
+    setShortcutIconScale: make(),
     setShortcutSize: make(),
     setShortcutsVisible: make(),
     setTime12Hour: make(),
@@ -209,6 +211,7 @@ export function createDefaultPanelState(): WallpaperPanelState {
       dock: { title: '', toggle: toggle('', true) },
       enabled: true,
       gap: { ...slider('Shortcut spacing', 4, 0, 24, { suffix: ' px' }), resetLabel: '', resetVisible: false },
+      iconScale: { ...slider('Icon size', 58, 30, 100, { suffix: '%' }), resetLabel: '', resetVisible: false },
       size: { ...slider('Shortcut size', 64, 48, 112, { suffix: ' px' }), resetLabel: '', resetVisible: false },
       title: 'Shortcuts',
       toggle: toggle('Shortcuts', true)

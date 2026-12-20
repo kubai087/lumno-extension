@@ -881,6 +881,12 @@
   "settings_newtab_shortcut_gap_reset": {
     "message": "Reset shortcut spacing"
   },
+  "settings_newtab_shortcut_icon_scale_title": {
+    "message": "Icon size"
+  },
+  "settings_newtab_shortcut_icon_scale_reset": {
+    "message": "Reset icon size"
+  },
   "settings_wallpaper_title": {
     "message": "New Tab wallpaper"
   },

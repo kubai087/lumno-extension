@@ -881,6 +881,12 @@
   "settings_newtab_shortcut_gap_reset": {
     "message": "바로가기 간격 재설정"
   },
+  "settings_newtab_shortcut_icon_scale_title": {
+    "message": "아이콘 크기"
+  },
+  "settings_newtab_shortcut_icon_scale_reset": {
+    "message": "아이콘 크기 재설정"
+  },
   "settings_wallpaper_title": {
     "message": "새 탭 배경화면"
   },

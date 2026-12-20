@@ -881,6 +881,12 @@
   "settings_newtab_shortcut_gap_reset": {
     "message": "恢复默认间距"
   },
+  "settings_newtab_shortcut_icon_scale_title": {
+    "message": "图标大小"
+  },
+  "settings_newtab_shortcut_icon_scale_reset": {
+    "message": "恢复默认图标大小"
+  },
   "settings_wallpaper_title": {
     "message": "新标签页壁纸"
   },

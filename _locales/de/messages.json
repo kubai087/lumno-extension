@@ -881,6 +881,12 @@
   "settings_newtab_shortcut_gap_reset": {
     "message": "Abstand zurücksetzen"
   },
+  "settings_newtab_shortcut_icon_scale_title": {
+    "message": "Symbolgröße"
+  },
+  "settings_newtab_shortcut_icon_scale_reset": {
+    "message": "Symbolgröße zurücksetzen"
+  },
   "settings_wallpaper_title": {
     "message": "Hintergrundbild für neuen Tab"
   },

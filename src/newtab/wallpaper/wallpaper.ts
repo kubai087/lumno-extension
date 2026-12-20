@@ -906,7 +906,8 @@ function createWallpaperRuntime(options: WallpaperRuntimeOptions) {
     normalizeShortcutSizeValue,
     normalizeShortcutGapValue,
     persistShortcutSizeFromSlider,
-    persistShortcutGapFromSlider
+    persistShortcutGapFromSlider,
+    persistShortcutIconScaleFromSlider
   } = WALLPAPER_PANEL_SETTINGS.createPanelSettings({
     panelView,
     settings: options.settings,
@@ -1099,6 +1100,7 @@ function createWallpaperRuntime(options: WallpaperRuntimeOptions) {
     persistShortcutColumnsFromSlider,
     persistShortcutSizeFromSlider,
     persistShortcutGapFromSlider,
+    persistShortcutIconScaleFromSlider,
     getShortcutLayoutDefault,
     shortcutSizeConfig,
     shortcutGapConfig,
