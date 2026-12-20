@@ -153,6 +153,9 @@ function fetchExtensionFaviconPlaceholderData(faviconUrl: string): Promise<strin
 
 // Reads an approved favicon source into a data: URL (null when unusable).
 function fetchFaviconDataUrl(url: string): Promise<string | null> {
+  if (!FaviconUrlKinds.isFetchableFaviconSourceUrl(url)) {
+    return Promise.resolve(null);
+  }
   return fetch(url, {
     cache: 'force-cache',
     credentials: 'omit',
