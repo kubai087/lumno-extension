@@ -3,15 +3,15 @@
 // Writes assets/kubai-icons/line.css: the Kubai Icons line style drawn in
 // place of the Remix Icon glyphs it has a counterpart for. The rules apply
 // under [data-lumno-icons="kubai-line"] (on a page's root, or on the
-// overlay's host for its shadow root), so the Remix font stays the default
-// and keeps drawing every icon this table leaves out (brand marks and
+// overlay's host for its shadow root), the default style. The Remix font
+// keeps drawing every icon this table leaves out (brand marks and
 // shapes the line set has no equal for).
 //   node scripts/build/generate-kubai-line-icons.js
 // Each icon becomes a mask over the glyph box, painted in currentColor, so
 // the existing sizes and colours apply unchanged.
 //
 // Also writes src/shared/ui/kubai-line-motion-icons.generated.ts: the icons
-// that move on hover (the settings tabs), as SVG data with the layers the
+// that move on hover (the settings tabs and some New Tab buttons), as SVG data with the layers the
 // Kubai motion animates, beside the icon modules that carry the motion.
 
 const fs = require('fs');
@@ -47,7 +47,7 @@ const KUBAI_LINE_ICONS = {
   'ri-book-open-line': 'book-open',
   'ri-bookmark-3-line': 'bookmark',
   'ri-bookmark-line': 'bookmark',
-  'ri-brush-2-line': 'paintbrush',
+  'ri-brush-2-line': 'brush',
   'ri-chat-smile-2-line': 'message-circle',
   'ri-check-line': 'check',
   'ri-checkbox-circle-line': 'circle-check',
@@ -103,8 +103,8 @@ const KUBAI_LINE_ICONS = {
   'ri-screenshot-2-line': 'scan',
   'ri-search-ai-line': 'sparkles',
   'ri-search-line': 'search',
-  'ri-settings-3-line': 'settings',
-  'ri-settings-line': 'settings',
+  'ri-settings-3-line': 'settings-hexagon',
+  'ri-settings-line': 'settings-hexagon',
   'ri-shield-check-line': 'shield-check',
   'ri-shuffle-line': 'shuffle',
   'ri-sparkling-2-line': 'sparkles',
@@ -132,11 +132,12 @@ const SOLID_ICONS = new Set([
 // How far each icon is drawn below full size so its ink covers about as
 // much of the box as the Remix glyph it replaces; icons left out keep their
 // full size. Line icons match the glyph's extent; the dot icons, which have
-// no stroke, match its ink area. A scaled icon's stroke grows by the same
-// factor, so every icon shows STROKE_WIDTH.
+// no stroke, match its ink area. The small plus is drawn larger than its
+// glyph, whose square ends make it look bigger than round ones do. A scaled
+// icon's stroke grows by the same factor, so every icon shows STROKE_WIDTH.
 const OPTICAL_SCALE = {
   'ri-add-large-line': 0.92,
-  'ri-add-line': 0.65,
+  'ri-add-line': 0.8,
   'ri-apps-2-add-line': 0.96,
   'ri-arrow-down-s-line': 0.71,
   'ri-arrow-go-back-line': 0.95,
@@ -148,7 +149,7 @@ const OPTICAL_SCALE = {
   'ri-book-open-line': 0.92,
   'ri-bookmark-3-line': 0.95,
   'ri-bookmark-line': 0.95,
-  'ri-brush-2-line': 0.94,
+  'ri-brush-2-line': 0.91,
   'ri-chat-smile-2-line': 0.92,
   'ri-check-line': 0.85,
   'ri-checkbox-circle-line': 0.92,
@@ -206,7 +207,13 @@ const MOTION_ICONS = [
   'ri-moon-clear-fill',
   'ri-search-line',
   'ri-forbid-2-fill',
-  'ri-test-tube-fill'
+  'ri-test-tube-fill',
+  'ri-message-3-line',
+  'ri-t-shirt-2-line',
+  'ri-settings-line',
+  'ri-brush-2-line',
+  'ri-add-line',
+  'ri-shuffle-line'
 ];
 
 const LINE_STROKE_MAX = 3;

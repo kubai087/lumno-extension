@@ -12,6 +12,8 @@ import { ICON_STYLE_ATTRIBUTE, iconStyle } from '../domain/settings/appearance';
     root.setAttribute(ICON_STYLE_ATTRIBUTE, settingsStore.get(iconStyle));
   }
 
+  // The default until storage answers, so the first paint is in its style.
+  applyIconStyle();
   void settingsStore.include(iconStyle).then(applyIconStyle);
   settingsStore.subscribe(iconStyle, applyIconStyle);
 })();

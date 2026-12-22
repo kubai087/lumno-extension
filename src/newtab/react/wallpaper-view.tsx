@@ -2,7 +2,8 @@ import { flushSync } from 'react-dom';
 import { createViewHost } from '../dom/view-hosts';
 import type { SelectMenuControls } from '../../shared/react/select-menu';
 import { LinkButton } from '../../shared/react/link-button';
-import { RemixIcon } from '../../shared/react/remix-icon';
+import type { SettingSource } from '../../shared/react/use-setting';
+import { HoverMotionIcon } from '../../shared/react/hover-motion-icon';
 import { ref } from './wallpaper-panel/panel-primitives';
 import {
   SELECT_IDS,
@@ -135,7 +136,7 @@ function WallpaperPanel(props: WallpaperPanelProps) {
         onMouseLeave={() => actions.hideTooltip()}
         type="button"
       >
-        <RemixIcon name="ri-t-shirt-2-line" size={20} />
+        <HoverMotionIcon name="ri-t-shirt-2-line" settings={props.settings} size={20} />
       </button>
       {bubbleNode}
     </>
@@ -185,7 +186,7 @@ function WallpaperPanelRoot({ control, stateStore, settingsStores, ...props }: W
 }
 
 export function createWallpaperViewController(
-  config: { documentObj?: Document; model?: WallpaperPanelModel; state: Store<WallpaperPanelStateSlot> }
+  config: { documentObj?: Document; model?: WallpaperPanelModel; settings: SettingSource; state: Store<WallpaperPanelStateSlot> }
 ): WallpaperViewController {
   const documentObj: Document = config.documentObj || document;
   const model = config.model || {};
@@ -202,6 +203,7 @@ export function createWallpaperViewController(
       documentObj={documentObj}
       model={model}
       registerSelect={registerSelect}
+      settings={config.settings}
       settingsStores={settingsStores}
       stateStore={config.state}
     />

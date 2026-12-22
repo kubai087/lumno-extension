@@ -283,7 +283,7 @@ Before you send a pull request, read [CONTRIBUTING.md](.github/CONTRIBUTING.md) 
 
 - Japanese localization: thanks to [Humi](https://github.com/Hum1Tab) for Japanese translation and review.
 - macOS `Ctrl+N` / `Ctrl+P` suggestion navigation experiment: based on a contribution by [wanghanzhen](https://github.com/wanghanzhen) in [PR #38](https://github.com/kubai087/lumno-extension/pull/38).
-- Bundled icon set: [Remix Icon](https://remixicon.com/) 4.9.1, under the [Remix Icon License v1.0](assets/remixicon/LICENSE.txt), not the GPL
+- Bundled icon sets: [Remix Icon](https://remixicon.com/) 4.9.1, under the [Remix Icon License v1.0](assets/remixicon/LICENSE.txt), not the GPL; [Kubai Icons](https://icons.kubai.design/) 0.31.1, by Lumno's author, under the [MIT License](assets/kubai-icons/LICENSE)
 - Bundled typefaces: Open Sans; [LXGW WenKai](https://github.com/lxgw/LxgwWenKai) (SIL OFL 1.1, subset for the daily quote)
 
 ## License

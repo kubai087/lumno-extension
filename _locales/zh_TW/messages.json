@@ -459,10 +459,16 @@
     "message": "圖示風格"
   },
   "settings_icon_style_remix": {
-    "message": "Remix"
+    "message": "Remix Icon"
+  },
+  "settings_icon_style_remix_tooltip": {
+    "message": "成熟的線性圖示庫，圓角較小"
   },
   "settings_icon_style_kubai_line": {
-    "message": "Kubai 線性"
+    "message": "Kubai Icons"
+  },
+  "settings_icon_style_kubai_line_tooltip": {
+    "message": "Lumno 作者的開源圖示庫，圓潤活潑，部分圖示帶動效"
   },
   "settings_motion_effects_title": {
     "message": "動態效果"

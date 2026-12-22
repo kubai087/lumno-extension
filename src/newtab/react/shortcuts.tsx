@@ -9,11 +9,13 @@ import {
 } from './shortcut-dialog-helpers';
 import type { ThemeVariant } from '../../shared/favicon/favicon-theme';
 import { FaviconFallback } from '../../shared/react/favicon-fallback';
+import type { SettingSource } from '../../shared/react/use-setting';
 import { useStore } from '../../shared/react/use-store';
 import { createStore } from '../../shared/state/store';
 import type { Store } from '../../shared/state/store';
 import { RemixIcon } from '../../shared/react/remix-icon';
 import { FolderIcon } from './folder-icon';
+import { HoverMotionIcon } from '../../shared/react/hover-motion-icon';
 import type { ShortcutFolderUnavailableReason, ShortcutGroup, ShortcutLink, VisibleShortcutItem } from '../../domain/shortcuts/types';
 import { getPagePortals } from '../app/portals';
 import * as ShortcutIconCache from '../../domain/favicon/shortcut-favicon/persisted';
@@ -51,6 +53,8 @@ export interface ShortcutTileElement extends HTMLButtonElement {
 }
 
 export interface ShortcutsViewOptions {
+  // The icon style and motion the add tile's icon follows.
+  settings?: SettingSource;
   tilesState?: Store<ShortcutTilesState>;
   // What a context menu is open for, as the shortcuts set it.
   contextMenuMark?: Store<{ mark: ShortcutContextMenuMark | null }>;
@@ -147,6 +151,7 @@ export interface ShortcutsViewController {
 }
 
 interface NormalizedOptions {
+  settings: SettingSource;
   tilesState: Store<ShortcutTilesState>;
   contextMenuMark: Store<{ mark: ShortcutContextMenuMark | null }>;
   initFolderIcon: (icon: HTMLElement) => void;
@@ -224,10 +229,11 @@ interface NormalizedOptions {
 function normalizeOptions(
   options: ShortcutsViewOptions = {}
 ): NormalizedOptions | null {
-  if (!options.grid) {
+  if (!options.grid || !options.settings) {
     return null;
   }
   return {
+    settings: options.settings,
     tilesState: options.tilesState || createStore<ShortcutTilesState>({ items: [], layout: {} }),
     contextMenuMark: options.contextMenuMark || createStore<{ mark: ShortcutContextMenuMark | null }>({ mark: null }),
     initFolderIcon: options.initFolderIcon || (() => {}),
@@ -736,7 +742,7 @@ function ShortcutsList({
                 <span
                   className="x-nt-shortcut-icon x-nt-shortcut-icon--add"
                 >
-                  <RemixIcon name="ri-add-line" />
+                  <HoverMotionIcon name="ri-add-line" settings={options.settings} />
                 </span>
               </button>
             ]
@@ -767,7 +773,7 @@ function ShortcutsList({
         <span
           className="x-nt-shortcut-icon x-nt-shortcut-icon--add"
         >
-          <RemixIcon name="ri-add-line" />
+          <HoverMotionIcon name="ri-add-line" settings={options.settings} />
         </span>
       </button>
     </>

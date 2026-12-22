@@ -283,7 +283,7 @@ npm run lint
 
 - 日文本地化：感谢 [Humi](https://github.com/Hum1Tab) 参与日文翻译与校对。
 - macOS `Ctrl+N` / `Ctrl+P` 结果导航实验功能：基于 [wanghanzhen](https://github.com/wanghanzhen) 在 [PR #38](https://github.com/kubai087/lumno-extension/pull/38) 中的贡献。
-- 内置图标集：[Remix Icon](https://remixicon.com/) 4.9.1，适用 [Remix Icon License v1.0](../assets/remixicon/LICENSE.txt)，不适用 GPL
+- 内置图标集：[Remix Icon](https://remixicon.com/) 4.9.1，适用 [Remix Icon License v1.0](../assets/remixicon/LICENSE.txt)，不适用 GPL；[Kubai Icons](https://icons.kubai.design/) 0.31.1，由 Lumno 作者开发，适用 [MIT 许可证](../assets/kubai-icons/LICENSE)
 - 内置字体：Open Sans；[霞鹜文楷](https://github.com/lxgw/LxgwWenKai)（SIL OFL 1.1，子集化后用于每日一言）
 
 ## 许可证

@@ -459,10 +459,16 @@
     "message": "Symbolstil"
   },
   "settings_icon_style_remix": {
-    "message": "Remix"
+    "message": "Remix Icon"
+  },
+  "settings_icon_style_remix_tooltip": {
+    "message": "Eine ausgereifte Bibliothek mit Linien-Icons und weniger runden Ecken"
   },
   "settings_icon_style_kubai_line": {
-    "message": "Kubai Linie"
+    "message": "Kubai Icons"
+  },
+  "settings_icon_style_kubai_line_tooltip": {
+    "message": "Open-Source-Icon-Bibliothek des Lumno-Entwicklers: rund und lebendig, einige Icons sind animiert"
   },
   "settings_motion_effects_title": {
     "message": "Animationen"

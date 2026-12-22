@@ -17,8 +17,8 @@ const themeMode = defineSetting({
   schema: oneOf(THEME_MODES, 'system')
 });
 
-// The icon set: Remix Icon, or the Kubai Icons line style with Remix
-// drawing what it has no counterpart for.
+// The icon set: the Kubai Icons line style, with Remix drawing what it has
+// no counterpart for, or Remix Icon alone.
 type IconStyle = 'remix' | 'kubai-line';
 
 const ICON_STYLES: readonly IconStyle[] = Object.freeze(['remix', 'kubai-line']);
@@ -30,7 +30,7 @@ const iconStyle = defineSetting({
   key: '_x_extension_icon_style_2026_unique_',
   area: 'preferences',
   sync: 'browser',
-  schema: oneOf(ICON_STYLES, 'remix')
+  schema: oneOf(ICON_STYLES, 'kubai-line')
 });
 
 const motionEffectsEnabled = defineSetting({

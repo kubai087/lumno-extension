@@ -1,6 +1,6 @@
 // The field's own buttons: the search icon (a scope action when the surface
 // makes it one), the settings icon at its end, and the clear button.
-import { useLayoutEffect, useState, type KeyboardEvent as ReactKeyboardEvent, type MouseEvent as ReactMouseEvent, type RefObject } from 'react';
+import { useLayoutEffect, useState, type KeyboardEvent as ReactKeyboardEvent, type MouseEvent as ReactMouseEvent, type ReactNode, type RefObject } from 'react';
 import { RemixIcon } from '../remix-icon';
 import type { RemixIconSpec } from '../../ui/remix-icon';
 import { CLASSES, noTranslateProps, useButtonTooltip, useHoverActive } from './chrome';
@@ -22,10 +22,12 @@ interface ClearActionConfig {
 }
 
 const CLEAR_ICON: RemixIconSpec = { name: 'ri-close-line', size: 16 };
+const SETTINGS_ICON: RemixIconSpec = { name: 'ri-settings-line', size: 16, className: '_x_extension_svg_2024_unique_' };
 
-function RightIcon({ id, label, tooltip }: {
+function RightIcon({ id, label, tooltip, renderIcon }: {
   id: string;
   label: string;
+  renderIcon(icon: RemixIconSpec): ReactNode;
   tooltip: SearchInputTooltip | null;
 }) {
   const hover = useHoverActive();
@@ -49,7 +51,7 @@ function RightIcon({ id, label, tooltip }: {
       ref={ref}
       type="button"
     >
-      <RemixIcon className="_x_extension_svg_2024_unique_" name="ri-settings-line" size={16} />
+      {renderIcon(SETTINGS_ICON)}
     </button>
   );
 }

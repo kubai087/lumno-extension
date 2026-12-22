@@ -8,6 +8,12 @@ import MoonStar from 'kubai-icons/line/icons/moon-star';
 import Search from 'kubai-icons/line/icons/search';
 import Ban from 'kubai-icons/line/icons/ban';
 import TestTube from 'kubai-icons/line/icons/test-tube';
+import MessageSquare from 'kubai-icons/line/icons/message-square';
+import Shirt from 'kubai-icons/line/icons/shirt';
+import SettingsHexagon from 'kubai-icons/line/icons/settings-hexagon';
+import Brush from 'kubai-icons/line/icons/brush';
+import Plus from 'kubai-icons/line/icons/plus';
+import Shuffle from 'kubai-icons/line/icons/shuffle';
 import type { KubaiLineMotionIcon } from './kubai-line-motion-icon';
 
 export const KUBAI_LINE_MOTION_ICONS = {
@@ -97,6 +103,106 @@ export const KUBAI_LINE_MOTION_ICONS = {
           ]],
           ['g', { 'data-l': 'liquid' }, [
             ['path', { d: 'M8 14L16 14', fill: 'none', stroke: 'currentColor', 'stroke-width': '2.198', 'stroke-linecap': 'round', 'stroke-linejoin': 'round', pathLength: '1' }]
+          ]]
+        ]]
+      ]]
+  },
+  'ri-message-3-line': {
+    icon: MessageSquare,
+    variant: 'outline',
+    node:
+      ['svg', { viewBox: '-1.043 -1.043 26.087 26.087', width: '1em', height: '1em', fill: 'none', overflow: 'visible', class: 'kubai-icon kubai-line kubai-icon-message-square', 'aria-hidden': 'true' }, [
+        ['g', { 'data-l': 'all' }, [
+          ['g', { 'data-l': 'bubble' }, [
+            ['path', { d: 'M2 11.2C2 8.228 2 6.343 3.172 5.172C4.343 4 6.228 4 9.2 4L14.8 4C17.772 4 19.657 4 20.828 5.172C22 6.343 22 8.228 22 11.2L22 12.8C22 15.772 22 17.657 20.828 18.828C19.657 20 17.772 20 14.8 20L2 20Z', fill: 'none', stroke: 'currentColor', 'stroke-width': '2.174', 'stroke-linecap': 'round', 'stroke-linejoin': 'round', pathLength: '1' }]
+          ]],
+          ['g', { 'data-l': 'd0', 'data-vc': '0' }, [
+            ['path', { d: 'M5.54 12A1.46 1.46 0 1 1 8.46 12A1.46 1.46 0 1 1 5.54 12Z', fill: 'currentColor' }]
+          ]],
+          ['g', { 'data-l': 'd1', 'data-vc': '1' }, [
+            ['path', { d: 'M10.54 12A1.46 1.46 0 1 1 13.46 12A1.46 1.46 0 1 1 10.54 12Z', fill: 'currentColor' }]
+          ]],
+          ['g', { 'data-l': 'd2', 'data-vc': '2' }, [
+            ['path', { d: 'M15.54 12A1.46 1.46 0 1 1 18.46 12A1.46 1.46 0 1 1 15.54 12Z', fill: 'currentColor' }]
+          ]]
+        ]]
+      ]]
+  },
+  'ri-t-shirt-2-line': {
+    icon: Shirt,
+    variant: 'outline',
+    node:
+      ['svg', { viewBox: '0 0 24 24', width: '1em', height: '1em', fill: 'none', overflow: 'visible', class: 'kubai-icon kubai-line kubai-icon-shirt', 'aria-hidden': 'true' }, [
+        ['g', { 'data-l': 'all' }, [
+          ['g', { 'data-l': 'shirt' }, [
+            ['path', { d: 'M3 6.637C3 6.167 3 5.842 3.154 5.598C3.309 5.353 3.603 5.213 4.026 5.011L6.817 3.682C6.874 3.655 7.456 3.378 7.967 3.614C8.478 3.849 8.644 4.472 8.661 4.533L8.661 4.533C8.664 4.547 8.71 4.717 8.789 4.854C8.868 4.991 8.993 5.115 9.003 5.125L9.852 5.975C9.965 6.087 10.048 6.17 10.139 6.223C10.23 6.276 10.344 6.306 10.498 6.347L11.627 6.65C11.781 6.691 11.895 6.722 12 6.722C12.105 6.722 12.219 6.691 12.373 6.65L13.502 6.347C13.656 6.306 13.77 6.276 13.861 6.223C13.952 6.17 14.035 6.087 14.148 5.975L14.997 5.125C15.087 5.035 15.17 4.952 15.223 4.861C15.276 4.77 15.306 4.656 15.339 4.533L15.339 4.533C15.487 3.981 15.598 3.566 15.939 3.409C16.279 3.252 16.667 3.437 17.183 3.682L20.179 5.109C20.518 5.27 20.753 5.382 20.876 5.578C21 5.774 21 6.034 21 6.409L21 8.56C21 9.154 21 9.531 20.766 9.766C20.531 10 20.154 10 19.56 10L19.44 10C18.846 10 18.469 10 18.234 10.234C18 10.469 18 10.846 18 11.44L18 19.56C18 20.154 18 20.531 17.766 20.766C17.531 21 17.154 21 16.56 21L7.44 21C6.846 21 6.469 21 6.234 20.766C6 20.531 6 20.154 6 19.56L6 11.333C6 10.846 6 10.469 5.766 10.234C5.531 10 5.154 10 4.667 10L4.667 10C4.057 10 3.586 10 3.293 9.707C3 9.414 3 8.943 3 8.333Z', fill: 'none', stroke: 'currentColor', 'stroke-width': '2', 'stroke-linecap': 'round', 'stroke-linejoin': 'round', pathLength: '1' }]
+          ]]
+        ]]
+      ]]
+  },
+  'ri-settings-line': {
+    icon: SettingsHexagon,
+    variant: 'outline',
+    node:
+      ['svg', { viewBox: '0 0 24 24', width: '1em', height: '1em', fill: 'none', overflow: 'visible', class: 'kubai-icon kubai-line kubai-icon-settings-hexagon', 'aria-hidden': 'true' }, [
+        ['g', { 'data-l': 'all' }, [
+          ['g', { 'data-l': 'nut' }, [
+            ['path', { d: 'M9.525 3.037C10.547 2.447 11.263 2.033 12 2.033C12.737 2.033 13.453 2.447 14.475 3.037L18.525 5.375C19.547 5.965 20.263 6.378 20.632 7.017C21 7.655 21 8.482 21 9.662L21 14.338C21 15.518 21 16.345 20.632 16.983C20.263 17.622 19.547 18.035 18.525 18.625L14.475 20.963C13.453 21.553 12.737 21.967 12 21.967C11.263 21.967 10.547 21.553 9.525 20.963L5.475 18.625C4.453 18.035 3.737 17.622 3.368 16.983C3 16.345 3 15.518 3 14.338L3 9.662C3 8.482 3 7.655 3.368 7.017C3.737 6.378 4.453 5.965 5.475 5.375Z', fill: 'none', stroke: 'currentColor', 'stroke-width': '2', 'stroke-linecap': 'round', 'stroke-linejoin': 'round', pathLength: '1' }]
+          ]],
+          ['g', { 'data-l': 'hole' }, [
+            ['path', { d: 'M8.25 12A3.75 3.75 0 1 1 15.75 12A3.75 3.75 0 1 1 8.25 12Z', fill: 'none', stroke: 'currentColor', 'stroke-width': '2', 'stroke-linecap': 'round', 'stroke-linejoin': 'round', pathLength: '1' }]
+          ]]
+        ]]
+      ]]
+  },
+  'ri-brush-2-line': {
+    icon: Brush,
+    variant: 'outline',
+    node:
+      ['svg', { viewBox: '-1.187 -1.187 26.374 26.374', width: '1em', height: '1em', fill: 'none', overflow: 'visible', class: 'kubai-icon kubai-line kubai-icon-brush', 'aria-hidden': 'true' }, [
+        ['g', { 'data-l': 'all' }, [
+          ['g', { 'data-l': 'body' }, [
+            ['path', { d: 'M3.196 15.175C2.461 14.44 1.994 13.973 1.994 13.393C1.994 12.813 2.461 12.347 3.196 11.611L9.178 5.629C9.914 4.894 10.38 4.427 10.96 4.427C11.54 4.427 12.007 4.894 12.742 5.629L13.965 6.853L17.869 2.949C18.447 2.372 18.813 2.005 19.269 2.005C19.724 2.005 20.091 2.372 20.669 2.949L21.051 3.331C21.628 3.909 21.995 4.276 21.995 4.731C21.995 5.187 21.628 5.553 21.051 6.131L17.147 10.035L18.371 11.258C19.106 11.993 19.573 12.46 19.573 13.04C19.573 13.62 19.106 14.086 18.371 14.822L12.389 20.804C11.653 21.539 11.187 22.006 10.607 22.006C10.027 22.006 9.56 21.539 8.825 20.804Z', fill: 'none', stroke: 'currentColor', 'stroke-width': '2.198', 'stroke-linecap': 'round', 'stroke-linejoin': 'round', pathLength: '1' }]
+          ]],
+          ['g', { 'data-l': 'band' }, [
+            ['path', { d: 'M8.485 6.322L17.678 15.515', fill: 'none', stroke: 'currentColor', 'stroke-width': '2.198', 'stroke-linecap': 'round', 'stroke-linejoin': 'round', pathLength: '1' }]
+          ]]
+        ]]
+      ]]
+  },
+  'ri-add-line': {
+    icon: Plus,
+    variant: 'outline',
+    node:
+      ['svg', { viewBox: '-3 -3 30 30', width: '1em', height: '1em', fill: 'none', overflow: 'visible', class: 'kubai-icon kubai-line kubai-icon-plus', 'aria-hidden': 'true' }, [
+        ['g', { 'data-l': 'all' }, [
+          ['g', { 'data-l': 'plus' }, [
+            ['path', { d: 'M12 3.25L12 20.75M3.25 12L20.75 12', fill: 'none', stroke: 'currentColor', 'stroke-width': '2.5', 'stroke-linecap': 'round', 'stroke-linejoin': 'round', pathLength: '1' }]
+          ]]
+        ]]
+      ]]
+  },
+  'ri-shuffle-line': {
+    icon: Shuffle,
+    variant: 'outline',
+    node:
+      ['svg', { viewBox: '0 0 24 24', width: '1em', height: '1em', fill: 'none', overflow: 'visible', class: 'kubai-icon kubai-line kubai-icon-shuffle', 'aria-hidden': 'true' }, [
+        ['defs', {  }, [
+          ['mask', { id: 'lumno-kubai-shuffle-m0', maskUnits: 'userSpaceOnUse', x: '-6', y: '-6', width: '36', height: '36' }, [
+            ['rect', { x: '-6', y: '-6', width: '36', height: '36', fill: '#fff' }],
+            ['g', { 'data-l': 'front' }, [
+              ['path', { d: 'M2.5 18L5.18 18A1.75 1.75 0 0 0 6.525 17.37L15.475 6.63A1.75 1.75 0 0 1 16.82 6L20.5 6M17.5 3L20.5 6L17.5 9', fill: 'none', stroke: '#000', 'stroke-width': '5.5', 'stroke-linecap': 'round', 'stroke-linejoin': 'round', pathLength: '1' }]
+            ]]
+          ]]
+        ]],
+        ['g', { 'data-l': 'all' }, [
+          ['g', { mask: 'url(#lumno-kubai-shuffle-m0)' }, [
+            ['g', { 'data-l': 'back' }, [
+              ['path', { d: 'M2.5 6L5.18 6A1.75 1.75 0 0 1 6.525 6.63L15.475 17.37A1.75 1.75 0 0 0 16.82 18L20.5 18M17.5 15L20.5 18L17.5 21', fill: 'none', stroke: 'currentColor', 'stroke-width': '2', 'stroke-linecap': 'round', 'stroke-linejoin': 'round', pathLength: '1' }]
+            ]]
+          ]],
+          ['g', { 'data-l': 'front' }, [
+            ['path', { d: 'M2.5 18L5.18 18A1.75 1.75 0 0 0 6.525 17.37L15.475 6.63A1.75 1.75 0 0 1 16.82 6L20.5 6M17.5 3L20.5 6L17.5 9', fill: 'none', stroke: 'currentColor', 'stroke-width': '2', 'stroke-linecap': 'round', 'stroke-linejoin': 'round', pathLength: '1' }]
           ]]
         ]]
       ]]

@@ -15,6 +15,7 @@ import type { Store } from '../../shared/state/store';
 import { expectElement, getElement, getTag, required } from '../../../tests/fakes/dom';
 import { queryHtmlTag } from '../../shared/dom-lookup';
 import type { ShortcutLink, VisibleShortcutFolder } from '../../domain/shortcuts/types';
+import { createMemorySettings } from '../../../tests/fakes/memory-settings';
 
 // A view with the stores the shortcuts set: the tiles and what a context
 // menu is open for.
@@ -40,6 +41,7 @@ function createOptions(
   document.body.appendChild(grid);
   return {
     grid,
+    settings: createMemorySettings().store,
     tiles: [],
     getShortcutTitle: (shortcut) => shortcut.title || ('host' in shortcut ? shortcut.host : ''),
     getHostFromUrl: () => 'example.com',

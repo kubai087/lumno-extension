@@ -8,6 +8,7 @@ import {
   type FeedbackControlModel
 } from './feedback';
 import { queryHtmlElement, queryHtmlTag } from '../../shared/dom-lookup';
+import { createMemorySettings } from '../../../tests/fakes/memory-settings';
 
 const baseModel: FeedbackControlModel = {
   buttonLabel: 'Send feedback',
@@ -40,6 +41,7 @@ function createController(
   const host = document.createElement('div');
   document.body.appendChild(host);
   const options = {
+    settings: createMemorySettings().store,
     onHideTooltip: vi.fn(),
     onOpen: vi.fn(),
     onOpenExternal: vi.fn(),

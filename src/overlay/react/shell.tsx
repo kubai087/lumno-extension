@@ -5,7 +5,7 @@ import { createOverlayHost, getElementInRoot, markHostEditableWhileFocused } fro
 import { appendOverlayStyleNodes } from '../dom/overlay-styles';
 import type { OverlayShellOptions } from '../dom/overlay-styles';
 import { PortalHost } from '../../shared/react/portal-host';
-import { ICON_STYLE_ATTRIBUTE, type IconStyle } from '../../domain/settings/appearance';
+import { ICON_STYLE_ATTRIBUTE, iconStyle, type IconStyle } from '../../domain/settings/appearance';
 
 export interface OverlayMount {
   host: HTMLElement;
@@ -125,7 +125,7 @@ function OverlayPanel({
   // root, so the host carries the icon style for the :host() rules too.
   const hostRef = useRef<Element | null>(null);
   useLayoutEffect(() => {
-    hostRef.current?.setAttribute(ICON_STYLE_ATTRIBUTE, model.icons || 'remix');
+    hostRef.current?.setAttribute(ICON_STYLE_ATTRIBUTE, model.icons || iconStyle.parse(undefined));
   }, [model.icons]);
   // Runs once: the static look goes on beside the theme's properties.
   const mountPanel = useCallback((panel: HTMLDivElement | null) => {

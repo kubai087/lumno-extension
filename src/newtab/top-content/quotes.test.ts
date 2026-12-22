@@ -30,7 +30,7 @@ const lines = vi.hoisted(() => {
 
 vi.mock(import('../react/quote-line'), async (importOriginal) => ({
   ...await importOriginal(),
-  createQuoteLineView(_host: HTMLElement, handlers: QuoteLineHandlers, store: Store<QuoteLineState>) {
+  createQuoteLineView(_host: HTMLElement, { handlers, store }: { handlers: QuoteLineHandlers; store: Store<QuoteLineState> }) {
     const record: LineRecord = { handlers, store, destroyed: false };
     lines.made.push(record);
     return { getTextElement: () => null, destroy() { record.destroyed = true; } };

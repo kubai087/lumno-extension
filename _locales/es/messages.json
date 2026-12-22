@@ -459,10 +459,16 @@
     "message": "Estilo de iconos"
   },
   "settings_icon_style_remix": {
-    "message": "Remix"
+    "message": "Remix Icon"
+  },
+  "settings_icon_style_remix_tooltip": {
+    "message": "Una biblioteca consolidada de iconos de línea, con esquinas menos redondeadas"
   },
   "settings_icon_style_kubai_line": {
-    "message": "Kubai Línea"
+    "message": "Kubai Icons"
+  },
+  "settings_icon_style_kubai_line_tooltip": {
+    "message": "Biblioteca de iconos de código abierto del autor de Lumno: redondeada y alegre, con algunos iconos animados"
   },
   "settings_motion_effects_title": {
     "message": "Efectos de movimiento"

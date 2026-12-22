@@ -3,7 +3,7 @@ import { useSegmentedIndicator } from '../../shared/react/segmented-indicator';
 import { queryHtmlElement } from '../../shared/dom-lookup';
 import type { RemixIconName } from '../../shared/ui/remix-icon';
 import { RemixIcon } from '../../shared/react/remix-icon';
-import { KubaiLineMotionIcon, findKubaiLineMotionIcon } from '../../shared/react/kubai-line-motion-icon';
+import { KubaiMovingIcon } from '../../shared/react/hover-motion-icon';
 
 export interface SettingsNavigationItemModel {
   iconName: RemixIconName;
@@ -21,10 +21,10 @@ export interface SettingsNavigationRenderModel {
 }
 
 function TabIcon({ name, model }: { name: RemixIconName; model: SettingsNavigationRenderModel }) {
-  const kubai = model.kubaiIcons ? findKubaiLineMotionIcon(name) : null;
-  return kubai
-    ? <KubaiLineMotionIcon className="_x_extension_tab_icon_2024_unique_ ri-icon" icon={kubai} motion={model.iconMotion !== false} />
-    : <RemixIcon className="_x_extension_tab_icon_2024_unique_" name={name} />;
+  const icon = { name, className: '_x_extension_tab_icon_2024_unique_' };
+  return model.kubaiIcons
+    ? <KubaiMovingIcon icon={icon} motion={model.iconMotion !== false} />
+    : <RemixIcon {...icon} />;
 }
 
 /**

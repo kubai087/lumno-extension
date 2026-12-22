@@ -459,10 +459,16 @@
     "message": "Style des icônes"
   },
   "settings_icon_style_remix": {
-    "message": "Remix"
+    "message": "Remix Icon"
+  },
+  "settings_icon_style_remix_tooltip": {
+    "message": "Une bibliothèque éprouvée d’icônes au trait, aux angles moins arrondis"
   },
   "settings_icon_style_kubai_line": {
-    "message": "Kubai Ligne"
+    "message": "Kubai Icons"
+  },
+  "settings_icon_style_kubai_line_tooltip": {
+    "message": "Bibliothèque d’icônes open source de l’auteur de Lumno : ronde et vivante, avec quelques icônes animées"
   },
   "settings_motion_effects_title": {
     "message": "Animations"

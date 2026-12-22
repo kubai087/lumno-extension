@@ -459,10 +459,16 @@
     "message": "아이콘 스타일"
   },
   "settings_icon_style_remix": {
-    "message": "Remix"
+    "message": "Remix Icon"
+  },
+  "settings_icon_style_remix_tooltip": {
+    "message": "완성도 높은 선형 아이콘 라이브러리로, 모서리가 덜 둥급니다"
   },
   "settings_icon_style_kubai_line": {
-    "message": "Kubai 라인"
+    "message": "Kubai Icons"
+  },
+  "settings_icon_style_kubai_line_tooltip": {
+    "message": "Lumno 제작자의 오픈 소스 아이콘 라이브러리로, 둥글고 경쾌하며 일부 아이콘은 움직입니다"
   },
   "settings_motion_effects_title": {
     "message": "모션 효과"

@@ -72,8 +72,20 @@ export function AppearanceGlobalSection() {
               activeValue: icons,
               dataAttribute: 'data-icon-style',
               items: ICON_STYLES.map((style) => style === 'kubai-line'
-                ? { value: style, labelKey: 'settings_icon_style_kubai_line', label: t('settings_icon_style_kubai_line', 'Kubai 线性') }
-                : { value: style, labelKey: 'settings_icon_style_remix', label: t('settings_icon_style_remix', 'Remix') })
+                ? {
+                    value: style,
+                    labelKey: 'settings_icon_style_kubai_line',
+                    label: t('settings_icon_style_kubai_line', 'Kubai Icons'),
+                    tooltipKey: 'settings_icon_style_kubai_line_tooltip',
+                    tooltip: t('settings_icon_style_kubai_line_tooltip', 'Lumno 作者的开源图标库，圆润活泼，部分图标带动效')
+                  }
+                : {
+                    value: style,
+                    labelKey: 'settings_icon_style_remix',
+                    label: t('settings_icon_style_remix', 'Remix Icon'),
+                    tooltipKey: 'settings_icon_style_remix_tooltip',
+                    tooltip: t('settings_icon_style_remix_tooltip', '成熟的图标库，圆角较小')
+                  })
             }
           },
           {

@@ -459,10 +459,16 @@
     "message": "アイコンのスタイル"
   },
   "settings_icon_style_remix": {
-    "message": "Remix"
+    "message": "Remix Icon"
+  },
+  "settings_icon_style_remix_tooltip": {
+    "message": "実績のある線画アイコンライブラリで、角の丸みは控えめ"
   },
   "settings_icon_style_kubai_line": {
-    "message": "Kubai ライン"
+    "message": "Kubai Icons"
+  },
+  "settings_icon_style_kubai_line_tooltip": {
+    "message": "Lumno 作者のオープンソースアイコンライブラリで、丸みがあって軽やか、一部のアイコンは動きます"
   },
   "settings_motion_effects_title": {
     "message": "アニメーション効果"

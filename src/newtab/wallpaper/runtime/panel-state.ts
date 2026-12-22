@@ -94,7 +94,7 @@ interface PanelStateDeps extends
   getGlobalThemeMode(): string;
   getThemeMode(): string;
   getRuntimeAssetUrl(path: unknown): string;
-  settings: Pick<SettingsStore, 'get' | 'subscribe'>;
+  settings: Pick<SettingsStore, 'get' | 'getStored' | 'include' | 'subscribe'>;
   // The clock's size and opacity as shown, a dragged slider's value included.
   preview: Pick<SettingPreview, 'get' | 'store'>;
   getSearchWidth(): unknown;
@@ -1095,6 +1095,7 @@ function createPanelState(deps: PanelStateDeps) {
     panelView.mount(createWallpaperViewController({
       documentObj: document,
       model: createWallpaperPanelModel(),
+      settings,
       state: panelStateStore
     }));
   }

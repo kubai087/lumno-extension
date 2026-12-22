@@ -24,6 +24,7 @@ import { createViewStore } from '../../shared/react/view-store';
 import { createStore, type Store } from '../../shared/state/store';
 import { expectElement, expectTag, getElement, getElements, getTag, getTags, required } from '../../../tests/fakes/dom';
 import { queryHtmlElement, queryHtmlTag } from '../../shared/dom-lookup';
+import { createMemorySettings } from '../../../tests/fakes/memory-settings';
 
 let controller: WallpaperViewController | null = null;
 
@@ -79,7 +80,7 @@ function mount(state: WallpaperPanelState, model: WallpaperPanelModel = MODEL) {
   const stateStore = createViewStore<WallpaperPanelStateSlot>({ state });
   panelState = stateStore;
   act(() => {
-    controller = createWallpaperViewController({ documentObj: document, model, state: stateStore });
+    controller = createWallpaperViewController({ documentObj: document, model, settings: createMemorySettings().store, state: stateStore });
   });
   if (!controller) {
     throw new Error('Expected wallpaper view controller');

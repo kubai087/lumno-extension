@@ -459,10 +459,16 @@
     "message": "Стиль значков"
   },
   "settings_icon_style_remix": {
-    "message": "Remix"
+    "message": "Remix Icon"
+  },
+  "settings_icon_style_remix_tooltip": {
+    "message": "Зрелая библиотека линейных значков с менее скруглёнными углами"
   },
   "settings_icon_style_kubai_line": {
-    "message": "Kubai Линия"
+    "message": "Kubai Icons"
+  },
+  "settings_icon_style_kubai_line_tooltip": {
+    "message": "Библиотека значков с открытым кодом от автора Lumno: округлые и живые, некоторые анимированы"
   },
   "settings_motion_effects_title": {
     "message": "Анимация"
