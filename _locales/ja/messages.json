@@ -455,6 +455,15 @@
   "settings_update_notice_desc": {
     "message": "新しいバージョンへの更新後に新機能のお知らせを表示します"
   },
+  "settings_icon_style_title": {
+    "message": "アイコンのスタイル"
+  },
+  "settings_icon_style_remix": {
+    "message": "Remix"
+  },
+  "settings_icon_style_kubai_line": {
+    "message": "Kubai ライン"
+  },
   "settings_motion_effects_title": {
     "message": "アニメーション効果"
   },

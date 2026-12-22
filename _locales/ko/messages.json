@@ -455,6 +455,15 @@
   "settings_update_notice_desc": {
     "message": "Lumno가 새 버전으로 업데이트되면 새로운 기능 표시"
   },
+  "settings_icon_style_title": {
+    "message": "아이콘 스타일"
+  },
+  "settings_icon_style_remix": {
+    "message": "Remix"
+  },
+  "settings_icon_style_kubai_line": {
+    "message": "Kubai 라인"
+  },
   "settings_motion_effects_title": {
     "message": "모션 효과"
   },

@@ -455,6 +455,15 @@
   "settings_update_notice_desc": {
     "message": "更新到新版本時顯示新功能元件"
   },
+  "settings_icon_style_title": {
+    "message": "圖示風格"
+  },
+  "settings_icon_style_remix": {
+    "message": "Remix"
+  },
+  "settings_icon_style_kubai_line": {
+    "message": "Kubai 線性"
+  },
   "settings_motion_effects_title": {
     "message": "動態效果"
   },

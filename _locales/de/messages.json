@@ -455,6 +455,15 @@
   "settings_update_notice_desc": {
     "message": "Nach einem Update von Lumno die Neuerungen anzeigen"
   },
+  "settings_icon_style_title": {
+    "message": "Symbolstil"
+  },
+  "settings_icon_style_remix": {
+    "message": "Remix"
+  },
+  "settings_icon_style_kubai_line": {
+    "message": "Kubai Linie"
+  },
   "settings_motion_effects_title": {
     "message": "Animationen"
   },

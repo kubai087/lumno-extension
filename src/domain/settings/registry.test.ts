@@ -124,6 +124,7 @@ describe('settings registry', () => {
     RELEASED_BROWSER_SYNC_KEYS.filter((key) => !BROWSER_SYNC_KEYS.includes(key))
       .forEach((key) => expect(REMOVED_KEYS).toContain(key));
     expect(BROWSER_SYNC_KEYS.filter((key) => !RELEASED_BROWSER_SYNC_KEYS.includes(key))).toEqual([
+      '_x_extension_icon_style_2026_unique_',
       '_x_extension_newtab_glass_adaptive_2026_unique_',
       '_x_extension_newtab_liquid_glass_tint_dark_2026_unique_',
       '_x_extension_newtab_liquid_glass_tint_light_2026_unique_',

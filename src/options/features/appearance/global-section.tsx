@@ -1,7 +1,7 @@
-// The Appearance tab's global section: the color mode gallery, motion
-// effects and simple mode.
+// The Appearance tab's global section: the color mode gallery, the icon
+// style, motion effects and simple mode.
 import { useMemo } from 'react';
-import { motionEffectsEnabled, simpleModeEnabled } from '../../../domain/settings';
+import { ICON_STYLES, iconStyle, motionEffectsEnabled, simpleModeEnabled } from '../../../domain/settings';
 import { useSetting } from '../../../shared/react/use-setting';
 import { useStore } from '../../../shared/react/use-store';
 import { useMessages, useOptionsPage } from '../../app/context';
@@ -24,6 +24,7 @@ export function AppearanceGlobalSection() {
   const { mode } = useStore(pageTheme.store);
   const motionEffects = useSetting(settingsStore, motionEffectsEnabled);
   const simpleMode = useSetting(settingsStore, simpleModeEnabled);
+  const icons = useSetting(settingsStore, iconStyle);
   const handlers = useMemo<AppearanceGlobalSectionHandlers>(() => ({
     onTheme(next, button) {
       playThemeOptionClickEffect(button, window);
@@ -36,7 +37,11 @@ export function AppearanceGlobalSection() {
           saveSetting(settingsStore, setting, checked);
         }
       },
-      onSelect() {}
+      onSelect(key, value) {
+        if (key === iconStyle.key) {
+          saveSetting(settingsStore, iconStyle, iconStyle.parse(value));
+        }
+      }
     }
   }), [settingsStore, pageTheme]);
   return (
@@ -56,6 +61,21 @@ export function AppearanceGlobalSection() {
           }
         },
         rows: [
+          {
+            type: 'segmented',
+            key: iconStyle.key,
+            compact: false,
+            title: { text: t('settings_icon_style_title', '图标风格') },
+            groupId: '_x_extension_icon_style_tabs_wrap_2026_unique_',
+            ariaLabel: t('settings_icon_style_title', '图标风格'),
+            segmented: {
+              activeValue: icons,
+              dataAttribute: 'data-icon-style',
+              items: ICON_STYLES.map((style) => style === 'kubai-line'
+                ? { value: style, labelKey: 'settings_icon_style_kubai_line', label: t('settings_icon_style_kubai_line', 'Kubai 线性') }
+                : { value: style, labelKey: 'settings_icon_style_remix', label: t('settings_icon_style_remix', 'Remix') })
+            }
+          },
           {
             type: 'toggle',
             key: motionEffectsEnabled.key,

@@ -2,7 +2,7 @@
 // content script world shares. What the session follows is released when it
 // closes, so a closed overlay leaves no storage listener behind.
 import type { Setting } from '../domain/settings/define';
-import { motionEffectsEnabled, simpleModeEnabled, themeMode } from '../domain/settings/appearance';
+import { iconStyle, motionEffectsEnabled, simpleModeEnabled, themeMode } from '../domain/settings/appearance';
 import { documentPipEnabled } from '../domain/settings/features';
 import { language } from '../domain/settings/locale';
 import {
@@ -41,6 +41,7 @@ import type { SettingsListener } from '../platform/setting-values';
 const OVERLAY_SETTINGS: readonly Setting<unknown>[] = Object.freeze([
   themeMode,
   language,
+  iconStyle,
   motionEffectsEnabled,
   simpleModeEnabled,
   documentPipEnabled,
