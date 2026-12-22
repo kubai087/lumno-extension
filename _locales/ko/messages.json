@@ -455,6 +455,21 @@
   "settings_update_notice_desc": {
     "message": "Lumno가 새 버전으로 업데이트되면 새로운 기능 표시"
   },
+  "settings_icon_style_title": {
+    "message": "아이콘 스타일"
+  },
+  "settings_icon_style_remix": {
+    "message": "Remix Icon"
+  },
+  "settings_icon_style_remix_tooltip": {
+    "message": "완성도 높은 선형 아이콘 라이브러리로, 모서리가 덜 둥급니다"
+  },
+  "settings_icon_style_kubai_line": {
+    "message": "Kubai Icons"
+  },
+  "settings_icon_style_kubai_line_tooltip": {
+    "message": "Lumno 제작자의 오픈 소스 아이콘 라이브러리로, 둥글고 경쾌하며 일부 아이콘은 움직입니다"
+  },
   "settings_motion_effects_title": {
     "message": "모션 효과"
   },
@@ -880,6 +895,12 @@
   },
   "settings_newtab_shortcut_gap_reset": {
     "message": "바로가기 간격 재설정"
+  },
+  "settings_newtab_shortcut_icon_scale_title": {
+    "message": "아이콘 크기"
+  },
+  "settings_newtab_shortcut_icon_scale_reset": {
+    "message": "아이콘 크기 재설정"
   },
   "settings_wallpaper_title": {
     "message": "새 탭 배경화면"

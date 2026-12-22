@@ -17,6 +17,7 @@ import { followOverflow, followTheme, syncOverflow } from './document-state';
 import { POPUP_READ_SETTINGS, mountPopup } from './root';
 import type { PopupTooltips } from './root';
 import { PortalHost } from '../../shared/react/portal-host';
+import '../../shared/icon-style-preload';
 
 // Lumno's tooltip for the controls, and the cursor tooltip that shows a
 // page title or address cut short in full beside the pointer.

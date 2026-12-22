@@ -1,6 +1,6 @@
 {
   "name": "lumno-extension",
-  "version": "1.4.8",
+  "version": "1.4.9",
   "private": true,
   "license": "GPL-3.0-only",
   "engines": {
@@ -38,6 +38,7 @@
   },
   "dependencies": {
     "@number-flow/react": "^0.6.2",
+    "kubai-icons": "0.31.1",
     "pinyin-pro": "3.29.5",
     "react": "^19.2.9",
     "react-colorful": "^5.9.0",

@@ -1,4 +1,4 @@
-import { useRef, type RefObject } from 'react';
+import { useRef, type ReactNode, type RefObject } from 'react';
 import { queryHtmlElement, queryHtmlTag, querySvgElement } from '../dom-lookup';
 import { createViewStore } from './view-store';
 import { useStore } from './use-store';
@@ -20,6 +20,8 @@ import { SecondaryAction } from './search-input-parts/secondary-action';
 import type { SecondaryActionConfig } from './search-input-parts/secondary-action';
 import { applyStyles, ensureStyles } from './search-input-parts/styles';
 import type { PortalHost } from './portal-host';
+import { RemixIcon } from './remix-icon';
+import type { RemixIconSpec } from '../ui/remix-icon';
 
 type StyleOverrides = Record<string, string>;
 
@@ -61,6 +63,8 @@ export interface SearchInputConfig {
     surface?: string;
     visible?: boolean;
   };
+  // Draws the settings and secondary actions' icons; Remix glyphs without it.
+  renderIcon?(icon: RemixIconSpec): ReactNode;
   onBlur?(event: FocusEvent): void;
   onFocus?(event: FocusEvent): void;
   onInput?(event: Event): void;
@@ -155,6 +159,10 @@ function ModeBadge({ badge, chrome }: { badge: NonNullable<SearchInputConfig['mo
   );
 }
 
+function drawRemixIcon(icon: RemixIconSpec): ReactNode {
+  return <RemixIcon {...icon} />;
+}
+
 // The buttons at the field's end.
 function TrailingActions({ config, chrome, value, inputRef }: {
   config: SearchInputConfig;
@@ -162,16 +170,17 @@ function TrailingActions({ config, chrome, value, inputRef }: {
   value: string;
   inputRef: RefObject<HTMLInputElement | null>;
 }) {
+  const renderIcon = config.renderIcon || drawRemixIcon;
   return (
     <>
       {config.showRightIcon === false ? null : (
-        <RightIcon id={config.rightIconId || '_x_extension_search_right_icon_2024_unique_'} label={chrome.rightIconLabel} tooltip={chrome.tooltip} />
+        <RightIcon id={config.rightIconId || '_x_extension_search_right_icon_2024_unique_'} label={chrome.rightIconLabel} renderIcon={renderIcon} tooltip={chrome.tooltip} />
       )}
       {config.clearAction ? (
         <ClearAction action={config.clearAction} inputRef={inputRef} label={chrome.clearLabel} tooltip={chrome.tooltip} visible={value !== ''} />
       ) : null}
       {config.secondaryAction ? (
-        <SecondaryAction action={config.secondaryAction} label={chrome.secondaryLabel} tooltip={chrome.tooltip} />
+        <SecondaryAction action={config.secondaryAction} label={chrome.secondaryLabel} renderIcon={renderIcon} tooltip={chrome.tooltip} />
       ) : null}
       {config.modeBadge ? <ModeBadge badge={config.modeBadge} chrome={chrome} /> : null}
     </>

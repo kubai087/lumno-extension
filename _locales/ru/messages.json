@@ -455,6 +455,21 @@
   "settings_update_notice_desc": {
     "message": "Показывать новые возможности после обновления Lumno"
   },
+  "settings_icon_style_title": {
+    "message": "Стиль значков"
+  },
+  "settings_icon_style_remix": {
+    "message": "Remix Icon"
+  },
+  "settings_icon_style_remix_tooltip": {
+    "message": "Зрелая библиотека линейных значков с менее скруглёнными углами"
+  },
+  "settings_icon_style_kubai_line": {
+    "message": "Kubai Icons"
+  },
+  "settings_icon_style_kubai_line_tooltip": {
+    "message": "Библиотека значков с открытым кодом от автора Lumno: округлые и живые, некоторые анимированы"
+  },
   "settings_motion_effects_title": {
     "message": "Анимация"
   },
@@ -880,6 +895,12 @@
   },
   "settings_newtab_shortcut_gap_reset": {
     "message": "Сбросить расстояние между ярлыками"
+  },
+  "settings_newtab_shortcut_icon_scale_title": {
+    "message": "Размер значков"
+  },
+  "settings_newtab_shortcut_icon_scale_reset": {
+    "message": "Сбросить размер значков"
   },
   "settings_wallpaper_title": {
     "message": "Обои новой вкладки"

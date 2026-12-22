@@ -455,6 +455,21 @@
   "settings_update_notice_desc": {
     "message": "新しいバージョンへの更新後に新機能のお知らせを表示します"
   },
+  "settings_icon_style_title": {
+    "message": "アイコンのスタイル"
+  },
+  "settings_icon_style_remix": {
+    "message": "Remix Icon"
+  },
+  "settings_icon_style_remix_tooltip": {
+    "message": "実績のある線画アイコンライブラリで、角の丸みは控えめ"
+  },
+  "settings_icon_style_kubai_line": {
+    "message": "Kubai Icons"
+  },
+  "settings_icon_style_kubai_line_tooltip": {
+    "message": "Lumno 作者のオープンソースアイコンライブラリで、丸みがあって軽やか、一部のアイコンは動きます"
+  },
   "settings_motion_effects_title": {
     "message": "アニメーション効果"
   },
@@ -880,6 +895,12 @@
   },
   "settings_newtab_shortcut_gap_reset": {
     "message": "ショートカットの間隔を初期値に戻す"
+  },
+  "settings_newtab_shortcut_icon_scale_title": {
+    "message": "アイコンのサイズ"
+  },
+  "settings_newtab_shortcut_icon_scale_reset": {
+    "message": "アイコンのサイズを初期値に戻す"
   },
   "settings_wallpaper_title": {
     "message": "新しいタブの壁紙"

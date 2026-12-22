@@ -259,11 +259,15 @@ function createRuntime(options: QuoteRuntimeOptions) {
   };
   const lineState = createViewStore<QuoteLineState>({ model: null });
   const lineView = createQuoteLineView(element, {
-    onShowOrigin: (target) => showTooltip(target, origin),
-    onShowShuffleLabel: (target) => showTooltip(target, shuffleLabel()),
-    onHideTooltip: hideTooltip,
-    onShuffle: () => { void shuffle(); }
-  }, lineState);
+    handlers: {
+      onShowOrigin: (target) => showTooltip(target, origin),
+      onShowShuffleLabel: (target) => showTooltip(target, shuffleLabel()),
+      onHideTooltip: hideTooltip,
+      onShuffle: () => { void shuffle(); }
+    },
+    store: lineState,
+    settings: store
+  });
 
   function getLineModel(current: DailyQuote): QuoteLineModel {
     const withoutTooltip = !config.getTooltipController;

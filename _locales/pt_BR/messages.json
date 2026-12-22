@@ -455,6 +455,21 @@
   "settings_update_notice_desc": {
     "message": "Mostrar as novidades depois que o Lumno for atualizado para uma nova versão"
   },
+  "settings_icon_style_title": {
+    "message": "Estilo dos ícones"
+  },
+  "settings_icon_style_remix": {
+    "message": "Remix Icon"
+  },
+  "settings_icon_style_remix_tooltip": {
+    "message": "Uma biblioteca consolidada de ícones de linha, com cantos menos arredondados"
+  },
+  "settings_icon_style_kubai_line": {
+    "message": "Kubai Icons"
+  },
+  "settings_icon_style_kubai_line_tooltip": {
+    "message": "Biblioteca de ícones de código aberto do autor do Lumno: arredondada e divertida, com alguns ícones animados"
+  },
   "settings_motion_effects_title": {
     "message": "Efeitos de movimento"
   },
@@ -880,6 +895,12 @@
   },
   "settings_newtab_shortcut_gap_reset": {
     "message": "Redefinir espaçamento dos atalhos"
+  },
+  "settings_newtab_shortcut_icon_scale_title": {
+    "message": "Tamanho dos ícones"
+  },
+  "settings_newtab_shortcut_icon_scale_reset": {
+    "message": "Redefinir tamanho dos ícones"
   },
   "settings_wallpaper_title": {
     "message": "Plano de fundo da Nova guia"

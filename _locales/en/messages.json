@@ -455,6 +455,21 @@
   "settings_update_notice_desc": {
     "message": "Show what's new after Lumno updates to a new version"
   },
+  "settings_icon_style_title": {
+    "message": "Icon style"
+  },
+  "settings_icon_style_remix": {
+    "message": "Remix Icon"
+  },
+  "settings_icon_style_remix_tooltip": {
+    "message": "A mature line icon library with tighter corners"
+  },
+  "settings_icon_style_kubai_line": {
+    "message": "Kubai Icons"
+  },
+  "settings_icon_style_kubai_line_tooltip": {
+    "message": "An open-source icon library by Lumno's author: round and lively, with some animated icons"
+  },
   "settings_motion_effects_title": {
     "message": "Motion effects"
   },
@@ -880,6 +895,12 @@
   },
   "settings_newtab_shortcut_gap_reset": {
     "message": "Reset shortcut spacing"
+  },
+  "settings_newtab_shortcut_icon_scale_title": {
+    "message": "Icon size"
+  },
+  "settings_newtab_shortcut_icon_scale_reset": {
+    "message": "Reset icon size"
   },
   "settings_wallpaper_title": {
     "message": "New Tab wallpaper"

@@ -1,5 +1,6 @@
 // The rows of the New Tab layout in the Appearance tab, from their values:
-// whether the search box takes focus, the shortcuts and their size, the
+// whether the search box takes focus, the shortcuts, their size and their
+// icons' size, the
 // bookmark rows, the recent site cards and the page buttons.
 import {
   newtabInputAutoFocusEnabled,
@@ -9,6 +10,7 @@ import {
   newtabShortcutColumns,
   newtabShortcutSize,
   newtabShortcutGap,
+  newtabShortcutIconScale,
   bookmarkCount,
   bookmarkColumns,
   bookmarkFolderIconsVisible,
@@ -21,7 +23,10 @@ import {
   NEWTAB_SHORTCUT_SIZE_DEFAULT,
   NEWTAB_SHORTCUT_GAP_MIN,
   NEWTAB_SHORTCUT_GAP_MAX,
-  NEWTAB_SHORTCUT_GAP_DEFAULT
+  NEWTAB_SHORTCUT_GAP_DEFAULT,
+  NEWTAB_SHORTCUT_ICON_SCALE_MIN,
+  NEWTAB_SHORTCUT_ICON_SCALE_MAX,
+  NEWTAB_SHORTCUT_ICON_SCALE_DEFAULT
 } from '../../../domain/settings';
 import type { GetMessage } from '../../options-types';
 import type { RecentSitesRowModel } from '../../react/appearance-newtab-layout-section';
@@ -35,6 +40,7 @@ interface NewtabLayoutValues {
   shortcutColumns: number;
   shortcutSize: number;
   shortcutGap: number;
+  shortcutIconScale: number;
   bookmarkCount: number;
   bookmarkColumns: number;
   folderIcons: boolean;
@@ -144,6 +150,37 @@ function getShortcutRows(t: GetMessage, values: NewtabLayoutValues): SettingsRow
         ],
         value: values.shortcutSize,
         valueSuffix: ' px'
+      }
+    },
+    {
+      type: 'slider',
+      key: newtabShortcutIconScale.key,
+      rowId: '_x_extension_newtab_shortcut_icon_scale_setting_row_2026_unique_',
+      subrow: true,
+      disabled,
+      title: { text: t('settings_newtab_shortcut_icon_scale_title', '图标大小') },
+      hostId: '_x_extension_newtab_shortcut_icon_scale_control_2026_unique_',
+      slider: {
+        ariaLabel: t('settings_newtab_shortcut_icon_scale_title', 'Icon size'),
+        defaultValue: NEWTAB_SHORTCUT_ICON_SCALE_DEFAULT,
+        disabled,
+        id: '_x_extension_newtab_shortcut_icon_scale_slider_2026_unique_',
+        min: NEWTAB_SHORTCUT_ICON_SCALE_MIN,
+        max: NEWTAB_SHORTCUT_ICON_SCALE_MAX,
+        resetAriaLabel: t('settings_newtab_shortcut_icon_scale_reset', 'Reset icon size'),
+        resetButtonId: '_x_extension_newtab_shortcut_icon_scale_reset_2026_unique_',
+        step: 1,
+        ticks: [
+          { align: 'start', label: `${NEWTAB_SHORTCUT_ICON_SCALE_MIN}%`, percent: 0 },
+          {
+            label: `${NEWTAB_SHORTCUT_ICON_SCALE_DEFAULT}%`,
+            percent: ((NEWTAB_SHORTCUT_ICON_SCALE_DEFAULT - NEWTAB_SHORTCUT_ICON_SCALE_MIN) /
+              (NEWTAB_SHORTCUT_ICON_SCALE_MAX - NEWTAB_SHORTCUT_ICON_SCALE_MIN)) * 100
+          },
+          { align: 'end', label: `${NEWTAB_SHORTCUT_ICON_SCALE_MAX}%`, percent: 100 }
+        ],
+        value: values.shortcutIconScale,
+        valueSuffix: '%'
       }
     },
     {

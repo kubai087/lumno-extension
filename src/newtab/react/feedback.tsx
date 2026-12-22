@@ -3,6 +3,8 @@ import { isNode } from '../../shared/dom-guards';
 import { RemixIcon } from '../../shared/react/remix-icon';
 import { getPagePortals } from '../app/portals';
 import { useStore } from '../../shared/react/use-store';
+import type { SettingSource } from '../../shared/react/use-setting';
+import { HoverMotionIcon } from '../../shared/react/hover-motion-icon';
 import type { Store } from '../../shared/state/store';
 
 export type FeedbackCommunityChannel = 'wechat' | 'x';
@@ -35,6 +37,8 @@ export interface FeedbackRefreshResult {
 }
 
 export interface FeedbackControlControllerOptions {
+  // The icon style and motion the button's icon follows.
+  settings: SettingSource;
   onOpen(): void | Promise<void>;
   onHideTooltip(): void;
   onOpenExternal(
@@ -68,9 +72,11 @@ function FeedbackControl({
   onHideTooltip,
   onRefreshQr,
   onShowTooltip,
-  registerControls
+  registerControls,
+  settings
 }: {
   host: HTMLElement;
+  settings: SettingSource;
   model: FeedbackControlModel;
   onOpenChange(open: boolean): void;
   onHideTooltip(): void;
@@ -215,7 +221,7 @@ function FeedbackControl({
         ref={buttonRef}
         type="button"
       >
-        <RemixIcon name="ri-message-3-line" size={20} />
+        <HoverMotionIcon name="ri-message-3-line" settings={settings} size={20} />
       </button>
       <div
         aria-label={model.menuAriaLabel}
@@ -458,6 +464,7 @@ export function createFeedbackControlController(
       onRefreshQr={options.onRefreshQr}
       onShowTooltip={options.onShowTooltip}
       registerControls={registerControls}
+      settings={options.settings}
       store={store}
     />
   ));

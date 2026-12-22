@@ -14,7 +14,7 @@ import {
   newtabShortcutColumns,
   newtabShortcutWidth
 } from './newtab-shortcuts';
-import { NEWTAB_SHORTCUT_WIDTH_DEFAULT, NEWTAB_SHORTCUT_WIDTH_MAX, NEWTAB_SHORTCUT_WIDTH_MIN, newtabShortcutAddVisible, newtabShortcutDockMagnificationEnabled, newtabShortcutGap, newtabShortcutSize, newtabShortcutsVisible } from './newtab-shortcuts';
+import { NEWTAB_SHORTCUT_WIDTH_DEFAULT, NEWTAB_SHORTCUT_WIDTH_MAX, NEWTAB_SHORTCUT_WIDTH_MIN, newtabShortcutAddVisible, newtabShortcutDockMagnificationEnabled, newtabShortcutGap, newtabShortcutIconScale, newtabShortcutSize, newtabShortcutsVisible } from './newtab-shortcuts';
 
 // How many shortcuts a New Tab row holds, and their size and spacing.
 describe('the shortcut grid settings', () => {
@@ -64,5 +64,9 @@ describe('the shortcut section settings', () => {
     expect(newtabShortcutColumns.parse(10.5)).toBe(11);
     expect([undefined, 47, 113].map((value) => newtabShortcutSize.parse(value))).toEqual([64, 48, 112]);
     expect([undefined, -1, 25].map((value) => newtabShortcutGap.parse(value))).toEqual([4, 0, 24]);
+  });
+
+  it('keeps the icon\'s share of its plate within 30 to 100 percent', () => {
+    expect([undefined, 29, 101, 72.4].map((value) => newtabShortcutIconScale.parse(value))).toEqual([58, 30, 100, 72]);
   });
 });

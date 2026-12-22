@@ -8,6 +8,7 @@ import type { SiteSearchProvider, SuggestionLike } from '../../domain/search/typ
 import * as LumnoMessaging from '../../platform/messaging';
 import { isHtmlTag } from '../../shared/dom-guards';
 import type { createSearchInput } from '../../shared/react/search-input';
+import { createHoverMotionIconRenderer } from '../../shared/react/hover-motion-icon';
 import type {
   OpenTabSuggestion,
   Suggestion,
@@ -51,7 +52,7 @@ interface SearchBoxDeps {
   searchAutocomplete: SearchAutocomplete;
   searchQuery: SearchQuery;
   locale: Pick<SurfaceLocale, 'store' | 't' | 'formatMessage'>;
-  settings: Pick<SettingsStore, 'get'>;
+  settings: Pick<SettingsStore, 'get' | 'getStored' | 'include' | 'subscribe'>;
   suggestionItems: ViewOption<'items'>;
   t: Translate;
   formatMessage: FormatMessage;
@@ -394,6 +395,7 @@ function createSearchBox(deps: SearchBoxDeps) {
         '--x-ext-input-icon-hover': 'var(--x-nt-settings-action-hover-color, #4B5563)'
       }
     },
+    renderIcon: createHoverMotionIconRenderer(settings),
     secondaryAction: {
       id: '_x_extension_newtab_close_other_tabs_2026_unique_',
       className: 'x-nt-close-other-tabs',

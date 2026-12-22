@@ -214,6 +214,7 @@ function createShortcutsController(deps: ShortcutsControllerDeps) {
     applyNewtabShortcutDockMagnification();
 
     const view = createShortcutsView({
+      settings,
       grid,
       tiles: shortcutTiles,
       tilesState,

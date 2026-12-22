@@ -32,6 +32,10 @@ const NEWTAB_SHORTCUT_SIZE_DEFAULT = 64;
 const NEWTAB_SHORTCUT_GAP_MIN = 0;
 const NEWTAB_SHORTCUT_GAP_MAX = 24;
 const NEWTAB_SHORTCUT_GAP_DEFAULT = 4;
+// The icon's share of its plate, in percent.
+const NEWTAB_SHORTCUT_ICON_SCALE_MIN = 30;
+const NEWTAB_SHORTCUT_ICON_SCALE_MAX = 100;
+const NEWTAB_SHORTCUT_ICON_SCALE_DEFAULT = 58;
 
 const newtabShortcutsVisible = defineSetting({
   key: '_x_extension_newtab_shortcuts_visible_2026_unique_',
@@ -91,6 +95,18 @@ const newtabShortcutGap = defineSetting({
   area: 'preferences',
   sync: 'browser',
   schema: integer({ min: NEWTAB_SHORTCUT_GAP_MIN, max: NEWTAB_SHORTCUT_GAP_MAX, fallback: NEWTAB_SHORTCUT_GAP_DEFAULT })
+});
+
+// How much of a shortcut's plate its icon fills, in percent.
+const newtabShortcutIconScale = defineSetting({
+  key: '_x_extension_newtab_shortcut_icon_scale_2026_unique_',
+  area: 'preferences',
+  sync: 'browser',
+  schema: integer({
+    min: NEWTAB_SHORTCUT_ICON_SCALE_MIN,
+    max: NEWTAB_SHORTCUT_ICON_SCALE_MAX,
+    fallback: NEWTAB_SHORTCUT_ICON_SCALE_DEFAULT
+  })
 });
 
 // The grouped shortcut list, spread over three browser sync items.
@@ -237,7 +253,8 @@ const NEWTAB_SHORTCUT_GRID_SETTINGS = [
   newtabShortcutDockMagnificationEnabled,
   newtabShortcutColumns,
   newtabShortcutSize,
-  newtabShortcutGap
+  newtabShortcutGap,
+  newtabShortcutIconScale
 ];
 
 export {
@@ -253,6 +270,9 @@ export {
   NEWTAB_SHORTCUT_GAP_DEFAULT,
   NEWTAB_SHORTCUT_GAP_MAX,
   NEWTAB_SHORTCUT_GAP_MIN,
+  NEWTAB_SHORTCUT_ICON_SCALE_DEFAULT,
+  NEWTAB_SHORTCUT_ICON_SCALE_MAX,
+  NEWTAB_SHORTCUT_ICON_SCALE_MIN,
   NEWTAB_SHORTCUT_SIZE_DEFAULT,
   NEWTAB_SHORTCUT_SIZE_MAX,
   NEWTAB_SHORTCUT_SIZE_MIN,
@@ -266,6 +286,7 @@ export {
   newtabShortcutDockMagnificationEnabled,
   newtabShortcutFaviconCache,
   newtabShortcutGap,
+  newtabShortcutIconScale,
   newtabShortcutIcons,
   newtabShortcutSize,
   newtabShortcutWidth,

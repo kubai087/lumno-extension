@@ -129,6 +129,7 @@
         "build/han-variants.js",
         "build/injected/*",
         "assets/remixicon/fonts/remixicon.css",
+        "assets/kubai-icons/line.css",
         "assets/remixicon/fonts/remixicon.woff2",
         "assets/remixicon/icons/*.svg",
         "assets/fonts/open-sans/open-sans.css",
@@ -172,5 +173,5 @@
     "declarativeNetRequestWithHostAccess",
     "webRequest"
   ],
-  "version": "1.4.8"
+  "version": "1.4.9"
 }

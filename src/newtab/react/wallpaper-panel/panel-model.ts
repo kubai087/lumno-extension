@@ -60,7 +60,7 @@ export interface WallpaperPanelModel {
   appearanceOptions?: Array<{ mode: string }>;
   favicons?: FaviconItem[];
   /** Notches (0-100) drawn on each slider's track. */
-  marks?: Partial<Record<'searchWidth' | 'shortcutColumns' | 'shortcutSize' | 'shortcutGap' | 'timeWeight' | 'timeSize', number[]>>;
+  marks?: Partial<Record<'searchWidth' | 'shortcutColumns' | 'shortcutSize' | 'shortcutGap' | 'shortcutIconScale' | 'timeWeight' | 'timeSize', number[]>>;
   wallpapers?: WallpaperItem[];
 }
 
@@ -221,6 +221,7 @@ export interface WallpaperPanelActions extends TooltipActions {
   refreshBing(): void;
   resetLiquidGlassTint(theme: LiquidGlassTintTheme): void;
   resetShortcutGap(): void;
+  resetShortcutIconScale(): void;
   resetShortcutSize(): void;
   resetTimeFontWeight(): void;
   resetTimeFontSize(): void;
@@ -255,6 +256,7 @@ export interface WallpaperPanelActions extends TooltipActions {
   setShortcutColumns(value: number, change: SliderChange): void;
   setShortcutDockMagnification(enabled: boolean): void;
   setShortcutGap(value: number, change: SliderChange): void;
+  setShortcutIconScale(value: number, change: SliderChange): void;
   setShortcutSize(value: number, change: SliderChange): void;
   setShortcutsVisible(visible: boolean): void;
   setTimeFontWeight(value: number, change: SliderChange): void;
@@ -325,6 +327,7 @@ export interface WallpaperPanelState {
     dock: { title: string; toggle: ToggleState };
     enabled: boolean;
     gap: SliderState & { resetLabel: string; resetVisible: boolean };
+    iconScale: SliderState & { resetLabel: string; resetVisible: boolean };
     size: SliderState & { resetLabel: string; resetVisible: boolean };
     title: string;
     toggle: ToggleState;
