@@ -34,7 +34,7 @@ function readImplForWrapper(utils: unknown): (wrapper: unknown) => unknown {
   return (wrapper) => Reflect.apply(implForWrapper, undefined, [wrapper]);
 }
 
-const implForWrapper = readImplForWrapper(require('jsdom/lib/generated/idl/utils.js'));
+const implForWrapper = readImplForWrapper(require('jsdom/lib/generated/idl/webidl2js-api.js'));
 
 // Dispatches `event` at `target` as trusted input and returns the event.
 export function dispatchTrusted<E extends Event>(target: EventTarget, event: E): E {
