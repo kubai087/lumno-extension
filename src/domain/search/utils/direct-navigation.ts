@@ -37,6 +37,7 @@ const DIRECT_NAVIGATION_SINGLE_COLON_PROTOCOLS = new Set([
   'ipns:',
   'magnet:',
   'mailto:',
+  'nano:',
   'sms:',
   'tel:',
   'urn:',

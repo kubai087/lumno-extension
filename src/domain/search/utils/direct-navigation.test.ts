@@ -10,6 +10,7 @@ describe('direct navigation', () => {
       'view-source:https://example.com/',
       'mailto:hello@example.com',
       'magnet:?xt=urn:btih:0123456789abcdef',
+      'nano:nano_3t6k35gi95xu6tergt6p69ck76ogmitsa8mnijtpxm9fkcm736xtoncuohr3?amount=1000000000000000000000000000000',
       'vscode://file/Users/kevinxu/github/Lumno',
       'about:blank'
     ].forEach((directUrl) => {
