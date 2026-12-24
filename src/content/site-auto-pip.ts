@@ -3,13 +3,12 @@
 // that only enter PiP from the page's own world.
 import { getContextSettingsStore } from '../platform/settings-store';
 import * as CORE from './auto-pip-core';
-import type { AutoPipState } from './auto-pip-core';
 import { isAutoPipBlacklistedHost } from './auto-pip-blacklist';
 import { claimContentScript } from '../platform/content-registry';
 import { getMatchedProfile } from './site-auto-pip-profiles';
 
 import { ENTER_SUPPRESS_AFTER_EXIT_MS, ENTER_SUPPRESS_AFTER_VISIBLE_MS, MAIN_WORLD_ENTER_TIMEOUT_MS, QUICK_REHIDE_BYPASS_MS, VISIBLE_RECOVERY_FAST_ATTEMPTS, VISIBLE_RECOVERY_FAST_DELAY_MS, VISIBLE_RECOVERY_MAX_ATTEMPTS, VISIBLE_RECOVERY_SLOW_DELAY_MS } from './site-auto-pip-context';
-import type { SitePipContext } from './site-auto-pip-context';
+import type { SitePipContext, SitePipState } from './site-auto-pip-context';
 import { getHiddenRetryDelayMs, getHiddenRetryLimit, isVideoCandidate, isVideoVisibleEnough, markPlaybackIntentFromActiveVideo, reloadJingxuanModalIfNeeded, requestMainWorldSetup, scoreVideo } from './site-auto-pip-video';
 
 // Enters PiP, lifting the site's disablePictureInPicture for the request
@@ -320,12 +319,25 @@ function onVideoEvent(ctx: SitePipContext, event: Event): void {
 }
 
 function onEnterPictureInPicture(ctx: SitePipContext, event: Event): void {
+  // Holding the ownership means auto PiP asked for this one, not the site.
+  if (ctx.matchedProfile && ctx.matchedProfile.hidesAutoPipEvents && ctx.core.hasOwnership()) {
+    ctx.state.hiddenFromSiteVideo = event.target;
+    event.stopPropagation();
+  }
   if (ctx.state.enteringPiP || document.visibilityState === "hidden") {
     ctx.state.managedPiP = true;
     return;
   }
   const target = event.target;
   ctx.state.managedPiP = Boolean(target && target === ctx.state.lastManagedVideo);
+}
+
+function onLeavePictureInPicture(ctx: SitePipContext, event: Event): void {
+  if (ctx.state.hiddenFromSiteVideo && ctx.state.hiddenFromSiteVideo === event.target) {
+    ctx.state.hiddenFromSiteVideo = null;
+    event.stopPropagation();
+  }
+  ctx.core.onLeavePictureInPicture();
 }
 
 function getPictureInPictureElement(): Element | null {
@@ -359,7 +371,7 @@ function init(ctx: SitePipContext): void {
   document.addEventListener("ended", ((event: Event) => onVideoEvent(ctx, event)), true);
   document.addEventListener("loadedmetadata", ((event: Event) => onVideoEvent(ctx, event)), true);
   document.addEventListener("enterpictureinpicture", ((event: Event) => onEnterPictureInPicture(ctx, event)), true);
-  document.addEventListener("leavepictureinpicture", ctx.core.onLeavePictureInPicture, true);
+  document.addEventListener("leavepictureinpicture", ((event: Event) => onLeavePictureInPicture(ctx, event)), true);
   ctx.core.bindPageReturnListeners();
 }
 
@@ -372,7 +384,7 @@ function startSiteAutoPip(): void {
     return;
   }
 
-  const state: AutoPipState & { lastVisibleAt: number; hadUserGesture: boolean; douyinModalReloadAt: number } = {
+  const state: SitePipState = {
     autoPipEnabled: false,
     activeVideo: null,
     lastManagedVideo: null,
@@ -386,7 +398,8 @@ function startSiteAutoPip(): void {
     hiddenRetryBudget: 0,
     shouldResumeInlinePlayback: false,
     wasPlayingBeforeHide: false,
-    douyinModalReloadAt: 0
+    douyinModalReloadAt: 0,
+    hiddenFromSiteVideo: null
   };
 
   const host = String(location.hostname || "").toLowerCase();

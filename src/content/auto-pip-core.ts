@@ -545,6 +545,14 @@ class AutoPipCore {
 
   onLeavePictureInPicture(): void {
     this.state.managedPiP = false;
+    if (this.state.exitingPiP) {
+      // maybeExitPiP gives the ownership back, and its caller recovers.
+      return;
+    }
+    if (!this.state.enteringPiP && !this.document.pictureInPictureElement) {
+      // Closed by the user or the site.
+      this.releasePiPOwnership().catch(warnUnexpected('PiP ownership release'));
+    }
     if (this.document.visibilityState === 'visible') {
       this.hooks.scheduleVisibleRecovery();
     }

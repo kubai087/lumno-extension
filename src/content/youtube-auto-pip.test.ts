@@ -77,6 +77,18 @@ describe('YouTube auto PiP', () => {
     expect(page.takeActions()).toEqual(['ytForceExitPiPInMainWorld', 'pipReleaseOwnership']);
   });
 
+  it('gives the ownership back when the user closes PiP', async () => {
+    const page = await loadYoutubeAutoPip('https://www.youtube.com/watch?v=abc');
+    page.setVisibility('hidden');
+    await page.waitFor(() => page.page.pipElement === page.video, 'YouTube to enter PiP');
+    page.takeActions();
+    page.setPaused(true);
+    page.video.dispatchEvent(new Event('pause'));
+    page.page.pipElement = null;
+    await vi.advanceTimersByTimeAsync(20);
+    expect(page.takeActions()).toEqual(['pipReleaseOwnership']);
+  });
+
   it('leaves YouTube Music alone when its video was already out of sight', async () => {
     const page = await loadYoutubeAutoPip('https://music.youtube.com/watch?v=abc', exitInMainWorld(() => page));
     // Song mode, or the player page closed: the video plays unseen.

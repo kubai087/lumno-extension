@@ -233,7 +233,7 @@ function init(ctx: YouTubePipContext): void {
   document.addEventListener("pause", ((event: Event) => onVideoEvent(ctx, event)), true);
   document.addEventListener("ended", ((event: Event) => onVideoEvent(ctx, event)), true);
   document.addEventListener("enterpictureinpicture", ((event: Event) => onEnterPictureInPicture(ctx, event)), true);
-  document.addEventListener("leavepictureinpicture", ctx.core.onLeavePictureInPicture, true);
+  document.addEventListener("leavepictureinpicture", (() => ctx.core.onLeavePictureInPicture()), true);
   document.addEventListener("pointerdown", (event) => {
     const target = event.target instanceof Element ? event.target : null;
     if (!target) {
