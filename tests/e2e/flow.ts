@@ -15,9 +15,9 @@ import { afterAll, beforeAll, it } from 'vitest';
 import { isRecord } from './driver/cdp';
 import { launchBrowser, type Browser, type PageSession } from './driver/browser';
 import { startFixtureServer, type FixtureServer } from './driver/fixtures';
-import type { ElementReader, Session } from './driver/session';
+import { delay, type ElementReader, type Session } from './driver/session';
 
-export { delay } from './driver/session';
+export { delay };
 export type { Browser, ElementReader, PageSession, Session };
 
 const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..');
@@ -129,16 +129,23 @@ export function activeTabUrl(browser: Browser): Promise<unknown> {
 }
 
 // Makes a tab the active one and gives it input focus. The tabs API learns
-// a page's address a moment after the page has it, so the tab is waited for.
+// a page's address a moment after the page has it, and a page may change its
+// address as it renders (the onboarding page adds its slide), so the address
+// is read again for each look at the tabs.
 export async function focusTab(browser: Browser, page: PageSession): Promise<void> {
-  const href = JSON.stringify(await page.evaluate('location.href'));
-  await browser.worker.waitFor(`chrome.tabs.query({}).then((tabs) => tabs.some((candidate) => candidate.url === ${href}))`,
-    { message: `no tab at ${href}` });
-  await browser.worker.evaluate(`(async () => {
-    const tab = (await chrome.tabs.query({})).find((candidate) => candidate.url === ${href});
-    if (!tab) throw new Error('no tab at ' + ${href});
-    await chrome.tabs.update(tab.id, { active: true });
-  })()`);
+  const deadline = Date.now() + 5000;
+  for (;;) {
+    const href = JSON.stringify(await page.evaluate('location.href'));
+    const activated = await browser.worker.evaluate(`(async () => {
+      const tab = (await chrome.tabs.query({})).find((candidate) => candidate.url === ${href});
+      if (!tab) return false;
+      await chrome.tabs.update(tab.id, { active: true });
+      return true;
+    })()`);
+    if (activated) break;
+    if (Date.now() >= deadline) throw new Error(`no tab at ${href}`);
+    await delay(100);
+  }
   await browser.cdp.send('Page.bringToFront', {}, page.sessionId);
 }
 
