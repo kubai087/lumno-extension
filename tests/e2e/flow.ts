@@ -153,16 +153,27 @@ export function dispatchCommand(browser: Browser, command: string): Promise<unkn
   return browser.worker.evaluate(`chrome.commands.onCommand.dispatch(${JSON.stringify(command)})`);
 }
 
-// Scrolls the element an expression finds into view, once it is visible,
-// and returns its center.
+// Scrolls the element an expression finds into view, once it is visible and
+// takes clicks, and returns its center. New Tab keeps its search box from
+// taking clicks until its first layout is done, while it already takes text.
 export async function elementCenter(page: Session, expression: string): Promise<Point> {
   return readPoint(await page.waitFor(`(() => {
     const element = ${expression};
-    if (!element || !element.checkVisibility()) return null;
+    if (!element || !element.checkVisibility() || getComputedStyle(element).pointerEvents === 'none') return null;
     element.scrollIntoView({ block: 'center', inline: 'center', behavior: 'instant' });
     const rect = element.getBoundingClientRect();
     return { x: rect.x + rect.width / 2, y: rect.y + rect.height / 2 };
-  })()`, { message: `${expression} is not visible` }));
+  })()`, { message: `${expression} is not visible or takes no clicks` }));
+}
+
+// Focuses New Tab's search box, so that typed text goes there. A page still
+// hidden while it loads takes no focus, so this tries until the box has it.
+export async function focusNewtabSearch(page: Session): Promise<void> {
+  await page.waitFor(`(() => {
+    const input = document.getElementById('${NEWTAB_INPUT_ID}');
+    input?.focus();
+    return Boolean(input) && document.activeElement === input;
+  })()`, { message: 'the New Tab search box was not focused' });
 }
 
 // Opens the overlay on a page with the search shortcut and waits until its
