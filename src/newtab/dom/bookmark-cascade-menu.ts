@@ -128,6 +128,7 @@ interface CascadeLevelEntry {
   folderTitle: string;
   levelIndex: number;
   rows: CascadeRowContent[];
+  rowsByKey: ReadonlyMap<string, CascadeRowContent>;
   // The folder row in the level above whose submenu this is; '' for the root.
   triggerKey: string;
   // The selected row, or ''.
@@ -332,7 +333,7 @@ function createBookmarkCascadeMenuRuntime(options?: BookmarkCascadeMenuOptions) 
   }
 
   function getRowContent(entry: CascadeLevelEntry, key: string): CascadeRowContent | null {
-    return entry.rows.find((row) => row.key === key) || null;
+    return entry.rowsByKey.get(key) || null;
   }
 
   // Rows draw one item button each, in the level's order.
@@ -404,8 +405,7 @@ function createBookmarkCascadeMenuRuntime(options?: BookmarkCascadeMenuOptions) 
         return;
       }
       entry.surfaceOpened = true;
-      lockBookmarkCascadeLevelWidth(entry.levelElement);
-      positionBookmarkCascadeLevel(entry);
+      positionBookmarkCascadeLevel(entry, { lockWidth: true });
       openBookmarkCascadeLevelSurface(entry.levelElement);
     });
   }
@@ -865,17 +865,6 @@ function createBookmarkCascadeMenuRuntime(options?: BookmarkCascadeMenuOptions) 
     return normalizeMeasuredRect(rect);
   }
 
-  function lockBookmarkCascadeLevelWidth(levelElement: HTMLElement): number {
-    const rect = levelElement.getBoundingClientRect();
-    const measuredWidth = Number(levelElement.offsetWidth) || Number(rect.width) || 0;
-    if (!Number.isFinite(measuredWidth) || measuredWidth <= 0) {
-      return 0;
-    }
-    const lockedWidth = Math.ceil(measuredWidth);
-    levelElement.style.setProperty('width', `${lockedWidth}px`);
-    return lockedWidth;
-  }
-
   function openBookmarkCascadeLevelSurface(levelElement: HTMLElement): void {
     if (!levelElement) {
       return;
@@ -931,7 +920,10 @@ function createBookmarkCascadeMenuRuntime(options?: BookmarkCascadeMenuOptions) 
     }
   }
 
-  function positionBookmarkCascadeLevel(entry: CascadeLevelEntry): void {
+  function positionBookmarkCascadeLevel(
+    entry: CascadeLevelEntry,
+    positionOptions?: { lockWidth?: boolean }
+  ): void {
     if (!entry || !entry.levelElement || !bookmarkCascadeMenu) {
       return;
     }
@@ -947,6 +939,12 @@ function createBookmarkCascadeMenuRuntime(options?: BookmarkCascadeMenuOptions) 
     const levelRect = getBookmarkCascadeElementRect(entry.levelElement);
     if (!levelRect) {
       return;
+    }
+    if (positionOptions?.lockWidth && levelRect.width > 0) {
+      const lockedWidth = Math.ceil(levelRect.width);
+      entry.levelElement.style.setProperty('width', `${lockedWidth}px`);
+      levelRect.width = lockedWidth;
+      levelRect.right = levelRect.left + lockedWidth;
     }
     if (entry.levelIndex <= 0) {
       if (!anchorRect || typeof positionUtils.placeRootCascadeMenu !== 'function') {
@@ -1144,9 +1142,12 @@ function createBookmarkCascadeMenuRuntime(options?: BookmarkCascadeMenuOptions) 
 
   // Selects a row (or none); `focus` also moves keyboard focus to it.
   function setActiveRow(entry: CascadeLevelEntry, key: string, options?: { focus?: boolean }): void {
+    const changed = entry.activeKey !== key || entry.suppressedKeys.size > 0;
     entry.activeKey = key;
     entry.suppressedKeys.clear();
-    invalidate();
+    if (changed) {
+      invalidate();
+    }
     if (!key || !options || !options.focus) {
       return;
     }
@@ -1356,12 +1357,14 @@ function createBookmarkCascadeMenuRuntime(options?: BookmarkCascadeMenuOptions) 
       return Boolean(item && (item.url || item.type === 'folder'));
     });
     levelSerial += 1;
+    const rows = items.map(createRowContent);
     const entry: CascadeLevelEntry = {
       key: `${safeLevelIndex}:${String(folderId || '')}:${levelSerial}`,
       folderId: String(folderId || ''),
       folderTitle: String(folderTitle || ''),
       levelIndex: safeLevelIndex,
-      rows: items.map(createRowContent),
+      rows,
+      rowsByKey: new Map(rows.map((row) => [row.key, row])),
       triggerKey: safeLevelIndex > 0 ? triggerKey : '',
       activeKey: '',
       suppressedKeys: new Set(),

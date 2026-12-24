@@ -602,4 +602,25 @@ describe('New Tab favicon load timeouts', () => {
 
     expect(browserImg.src).toBe(shown);
   });
+
+  it('skips getComputedStyle and inline fallback sizing when data-fallback-size-fixed is true', () => {
+    const owner = document.implementation.createHTMLDocument('');
+    const fallback = owner.createElement('span');
+    fallback.className = 'x-nt-favicon-fallback _x_extension_favicon_fallback_2024_unique_';
+    fallback.setAttribute('data-visible', 'false');
+    const img: ThemeFaviconImage = owner.createElement('img');
+    img.setAttribute('data-fallback-size-fixed', 'true');
+    owner.body.append(img, fallback);
+
+    const getComputedStyleSpy = vi.spyOn(window, 'getComputedStyle');
+    createRuntime({
+      document: owner,
+      shouldBlockFaviconForHost: () => true
+    }).attachFaviconWithFallbacks(img, 'https://blocked.example/', 'blocked.example');
+
+    expect(fallback.getAttribute('data-visible')).toBe('true');
+    expect(getComputedStyleSpy).not.toHaveBeenCalled();
+    expect(fallback.style.getPropertyValue('--x-nt-favicon-fallback-width')).toBe('');
+    expect(fallback.style.getPropertyValue('--x-nt-favicon-fallback-height')).toBe('');
+  });
 });
