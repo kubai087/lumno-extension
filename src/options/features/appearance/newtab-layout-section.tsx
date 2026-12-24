@@ -13,6 +13,7 @@ import {
   newtabShortcutColumns,
   newtabShortcutDockMagnificationEnabled,
   newtabShortcutGap,
+  newtabShortcutIconScale,
   newtabShortcutSize,
   newtabShortcutsVisible,
   newtabShortcutWidth,
@@ -54,6 +55,7 @@ export function NewtabLayoutSection() {
       : storedColumns,
     shortcutSize: useSetting(settingsStore, newtabShortcutSize),
     shortcutGap: useSetting(settingsStore, newtabShortcutGap),
+    shortcutIconScale: useSetting(settingsStore, newtabShortcutIconScale),
     bookmarkCount: useSetting(settingsStore, bookmarkCount),
     bookmarkColumns: useSetting(settingsStore, bookmarkColumns),
     folderIcons: useSetting(settingsStore, bookmarkFolderIconsVisible),
@@ -81,6 +83,9 @@ export function NewtabLayoutSection() {
             break;
           case newtabShortcutGap.key:
             saveSetting(settingsStore, newtabShortcutGap, newtabShortcutGap.parse(value));
+            break;
+          case newtabShortcutIconScale.key:
+            saveSetting(settingsStore, newtabShortcutIconScale, newtabShortcutIconScale.parse(value));
             break;
           case bookmarkCount.key:
             // The slider counts rows of four bookmarks.

@@ -64,11 +64,22 @@ function useRevealOnOpen(row: RefObject<HTMLDivElement | null>, open: boolean) {
 }
 
 function DynamicTimeRow({ onPreview, open, state }: {
-  onPreview(minute: number | null): void;
+  onPreview: DynamicPreviewActions['setDynamicPreviewMinute'];
   open: boolean;
   state: DynamicTimePreviewModel;
 }) {
   const row = useRef<HTMLDivElement>(null);
+  const slider = useRef<HTMLInputElement>(null);
+  const onPreviewRef = useRef(onPreview);
+  onPreviewRef.current = onPreview;
+  // React reports every input; the native change marks the end of a drag or key step: time to save.
+  useEffect(() => {
+    const input = slider.current;
+    if (!input) return undefined;
+    const commit = () => onPreviewRef.current(input.valueAsNumber, { final: true });
+    input.addEventListener('change', commit);
+    return () => input.removeEventListener('change', commit);
+  }, []);
   const clock = useSyncExternalStore(state.time.subscribe, state.time.getSnapshot);
   const hours = String(Math.floor(clock.minute / 60)).padStart(2, '0');
   const minutes = String(clock.minute % 60).padStart(2, '0');
@@ -108,6 +119,7 @@ function DynamicTimeRow({ onPreview, open, state }: {
               max={MINUTES_PER_DAY - 1}
               min={0}
               onChange={(event) => onPreview(event.currentTarget.valueAsNumber)}
+              ref={slider}
               style={{ '--x-range-slider-percent': `${clock.minute / (MINUTES_PER_DAY - 1) * 100}%` }}
               value={clock.minute}
             />
@@ -116,8 +128,8 @@ function DynamicTimeRow({ onPreview, open, state }: {
             <span aria-hidden="true">{state.autoLabel}</span>
             <Switch
               name="dynamicPreviewAuto"
-              // Turning it off holds the time on screen until the slider moves.
-              onChange={(checked) => onPreview(checked ? null : clock.minute)}
+              // Turning it off holds the time on screen until the slider moves; either way it saves at once.
+              onChange={(checked) => onPreview(checked ? null : clock.minute, { final: true })}
               toggle={{ checked: !clock.previewing, label: state.autoLabel }}
             />
           </span>

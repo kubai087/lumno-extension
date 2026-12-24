@@ -72,7 +72,7 @@ function createInputPart(ctx: OverlayContext, deps: InputPartDeps) {
     suggestionModifiers
   } = deps.core;
   const {
-    applyOverlayFontFamily,
+    applyOverlayPanelLook,
     attachKeyRouter,
     closeOverlayWithMotion,
     createOverlayWheelIsolationHandler,
@@ -455,7 +455,7 @@ function createInputPart(ctx: OverlayContext, deps: InputPartDeps) {
     requestTabsAndRender,
     clearDefaultOpenTabsSuggestions,
     documentPipSupported,
-    applyOverlayFontFamily
+    applyOverlayPanelLook
   });
 
   elements.mountModeController(SEARCH_INPUT_MODE.createInputModeController(inputParts, {

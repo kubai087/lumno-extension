@@ -2,11 +2,13 @@ import { act } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 import { newtabOpenInNewTab } from '../../../src/domain/settings/newtab-page';
 import {
+  NEWTAB_SHORTCUT_ICON_SCALE_DEFAULT,
   NEWTAB_SHORTCUT_SIZE_MAX,
   NEWTAB_SHORTCUT_SIZE_MIN,
   newtabShortcutAddVisible,
   newtabShortcutColumns,
   newtabShortcutDockMagnificationEnabled,
+  newtabShortcutIconScale,
   newtabShortcutSize,
   newtabShortcutWidth,
   newtabShortcutsVisible
@@ -219,7 +221,21 @@ describe('the shortcut grid layout', () => {
       expect((size - icon) % 2).toBe(0);
       expect((icon - favicon) % 2).toBe(0);
       expect(Math.abs(icon - size * 0.75)).toBeLessThanOrEqual(1);
-      expect(Math.abs(favicon - size * 0.4375)).toBeLessThanOrEqual(1);
+      expect(Math.abs(favicon - size * 0.75 * NEWTAB_SHORTCUT_ICON_SCALE_DEFAULT / 100)).toBeLessThanOrEqual(1);
     }
+  });
+
+  it('sizes the icon as a share of its plate, up to the whole plate', async () => {
+    const browser = createBrowserFake({ sync: { [newtabShortcutIconScale.key]: 80 } });
+    await bootReadyNewtab(browser);
+    expect(layout()).toEqual({ columns: '10', tile: 64, icon: 48, favicon: 38 });
+
+    await act(async () => browser.storage.sync.externalSet({ [newtabShortcutIconScale.key]: 100 }));
+    await settle(2);
+    expect(layout().favicon).toBe(48);
+
+    await act(async () => browser.storage.sync.externalSet({ [newtabShortcutIconScale.key]: 30 }));
+    await settle(2);
+    expect(layout().favicon).toBe(14);
   });
 });

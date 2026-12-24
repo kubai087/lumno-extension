@@ -241,6 +241,17 @@ describe('Shared search input React island', () => {
     expect(parts.divider.dataset.visible).toBe('false');
   });
 
+  it('draws the settings and secondary icons the way the surface asks', () => {
+    const secondaryAction = { icon: { name: 'ri-brush-2-line', size: 16 }, id: 'close-tabs' } as const;
+    const plain = create({ secondaryAction });
+    expect(plain.rightIcon.querySelector('i.ri-settings-line')).not.toBeNull();
+    expect(plain.secondaryAction?.querySelector('i.ri-brush-2-line')).not.toBeNull();
+
+    const drawn = create({ secondaryAction, renderIcon: (icon) => <b>{icon.name}</b> });
+    expect(drawn.rightIcon.querySelector('b')?.textContent).toBe('ri-settings-line');
+    expect(drawn.secondaryAction?.querySelector('b')?.textContent).toBe('ri-brush-2-line');
+  });
+
   it('shows the secondary action\'s hover look while the pointer is over it', () => {
     const parts = create({ secondaryAction: { ariaLabel: 'Close other tabs', icon: { name: 'ri-brush-2-line' }, id: 'close-tabs' } });
     const button = required(parts.secondaryAction, 'parts.secondaryAction');

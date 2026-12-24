@@ -455,6 +455,21 @@
   "settings_update_notice_desc": {
     "message": "Afficher les nouveautés après la mise à jour de Lumno"
   },
+  "settings_icon_style_title": {
+    "message": "Style des icônes"
+  },
+  "settings_icon_style_remix": {
+    "message": "Remix Icon"
+  },
+  "settings_icon_style_remix_tooltip": {
+    "message": "Une bibliothèque éprouvée d’icônes au trait, aux angles moins arrondis"
+  },
+  "settings_icon_style_kubai_line": {
+    "message": "Kubai Icons"
+  },
+  "settings_icon_style_kubai_line_tooltip": {
+    "message": "Bibliothèque d’icônes open source de l’auteur de Lumno : ronde et vivante, avec quelques icônes animées"
+  },
   "settings_motion_effects_title": {
     "message": "Animations"
   },
@@ -880,6 +895,12 @@
   },
   "settings_newtab_shortcut_gap_reset": {
     "message": "Réinitialiser l’espacement des raccourcis"
+  },
+  "settings_newtab_shortcut_icon_scale_title": {
+    "message": "Taille des icônes"
+  },
+  "settings_newtab_shortcut_icon_scale_reset": {
+    "message": "Réinitialiser la taille des icônes"
   },
   "settings_wallpaper_title": {
     "message": "Fond d’écran du Nouvel onglet"
@@ -3574,6 +3595,9 @@
   },
   "settings_progress_tracking_desc": {
     "message": "Épinglez une série ou un roman\u00a0: sa carte vous suit jusqu’à l’épisode ou au chapitre suivant, pour reprendre là où vous en étiez"
+  },
+  "settings_page_shortcut_menu_title": {
+    "message": "Afficher « Ajouter aux raccourcis » dans le menu contextuel des pages"
   },
   "settings_newtab_open_in_new_tab_title": {
     "message": "Ouvrir dans un nouvel onglet au clic"

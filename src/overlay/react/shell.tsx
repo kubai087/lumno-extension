@@ -1,10 +1,11 @@
-import { useCallback, useRef } from 'react';
+import { useCallback, useLayoutEffect, useRef } from 'react';
 import { createStore, type Store } from '../../shared/state/store';
 import { useStore } from '../../shared/react/use-store';
 import { createOverlayHost, getElementInRoot, markHostEditableWhileFocused } from '../dom/overlay-host';
 import { appendOverlayStyleNodes } from '../dom/overlay-styles';
 import type { OverlayShellOptions } from '../dom/overlay-styles';
 import { PortalHost } from '../../shared/react/portal-host';
+import { ICON_STYLE_ATTRIBUTE, iconStyle, type IconStyle } from '../../domain/settings/appearance';
 
 export interface OverlayMount {
   host: HTMLElement;
@@ -89,9 +90,11 @@ function getPanelDeclarations(options: OverlayShellOptions, supportsSuperellipse
   return declarations;
 }
 
-// The panel's theme: its scheme and the custom properties it draws with.
+// The panel's theme: its scheme, its icon style and the custom properties
+// it draws with.
 export interface OverlayPanelModel {
   theme: string;
+  icons?: IconStyle;
   vars: Readonly<Partial<Record<`--${string}`, string>>>;
 }
 
@@ -118,11 +121,19 @@ function OverlayPanel({
   const inputContainerRef = useRef<HTMLDivElement>(null);
   const suggestionsContainerRef = useRef<HTMLDivElement>(null);
   const model = useStore(store);
+  // Menus, tooltips and toasts draw beside the panel in the same shadow
+  // root, so the host carries the icon style for the :host() rules too.
+  const hostRef = useRef<Element | null>(null);
+  useLayoutEffect(() => {
+    hostRef.current?.setAttribute(ICON_STYLE_ATTRIBUTE, model.icons || iconStyle.parse(undefined));
+  }, [model.icons]);
   // Runs once: the static look goes on beside the theme's properties.
   const mountPanel = useCallback((panel: HTMLDivElement | null) => {
     if (!panel) {
       return;
     }
+    const root = panel.getRootNode();
+    hostRef.current = root instanceof ShadowRoot ? root.host : null;
     declarations.forEach(([property, value, priority]) => {
       panel.style.setProperty(property, value, priority || '');
     });

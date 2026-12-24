@@ -60,6 +60,9 @@ export async function launchBrowser({ extensionPath }: { extensionPath: string }
     '--no-default-browser-check',
     '--disable-search-engine-choice-screen',
     '--window-size=1400,900',
+    // On macOS each Chrome starts from a temporary clone of its app, which is
+    // now and then incomplete while others start and quit; Chrome then crashes.
+    '--disable-features=MacAppCodeSignClone',
     // CI runners do not allow Chrome's user-namespace sandbox.
     ...(process.env.CI ? ['--no-sandbox'] : [])
   ], { stdio: ['ignore', 'ignore', 'ignore', 'pipe', 'pipe'] });
@@ -167,6 +170,11 @@ export async function launchBrowser({ extensionPath }: { extensionPath: string }
     throw new Error('the service worker did not start');
   }
   const worker = await attach(workerTargetId, 'service_worker');
+  // The worker is listed before its script has run, and for a moment before
+  // it has the extension APIs.
+  await worker.waitFor(`self.serviceWorker.state === 'activated'`, {
+    timeout: 15000, interval: 20, message: 'the service worker did not activate'
+  });
 
   return {
     cdp,

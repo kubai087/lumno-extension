@@ -57,7 +57,7 @@ import { getAppearanceModeLabels } from './appearance-labels';
 import { getDynamicWallpaperArt, loadDynamicWallpaperArt } from '../dynamic-wallpaper-loader';
 import type { DynamicWallpaperClock } from './dynamic-wallpaper-clock';
 import { isLinkWallpaperId } from './wallpaper-library';
-import { NEWTAB_SHORTCUT_GRID_SETTINGS } from '../../../domain/settings/newtab-shortcuts';
+import { NEWTAB_SHORTCUT_GRID_SETTINGS, newtabShortcutIconScale } from '../../../domain/settings/newtab-shortcuts';
 import { newtabGlassAdaptive, newtabGlassStyle, newtabInputAutoFocusEnabled, newtabLiquidGlassTintDark, newtabLiquidGlassTintLight, newtabSearchWidth, newtabWidthMode } from '../../../domain/settings/newtab-page';
 
 // The CRT settings stored as physical values and shown as percentages.
@@ -94,7 +94,7 @@ interface PanelStateDeps extends
   getGlobalThemeMode(): string;
   getThemeMode(): string;
   getRuntimeAssetUrl(path: unknown): string;
-  settings: Pick<SettingsStore, 'get' | 'subscribe'>;
+  settings: Pick<SettingsStore, 'get' | 'getStored' | 'include' | 'subscribe'>;
   // The clock's size and opacity as shown, a dragged slider's value included.
   preview: Pick<SettingPreview, 'get' | 'store'>;
   getSearchWidth(): unknown;
@@ -298,6 +298,12 @@ function createPanelState(deps: PanelStateDeps) {
           uniqueSorted([0, 8, 16, 24].map((value) => normalizeShortcutGapValue(value))),
           (value) => getShortcutLayoutPercent(value, shortcutGapConfig, 0, 24, 4)
         ),
+        // The default share, which the reset button returns to.
+        shortcutIconScale: [getSliderMarkPercent(
+          SETTINGS.NEWTAB_SHORTCUT_ICON_SCALE_DEFAULT,
+          SETTINGS.NEWTAB_SHORTCUT_ICON_SCALE_MIN,
+          SETTINGS.NEWTAB_SHORTCUT_ICON_SCALE_MAX
+        )],
         timeWeight: [50],
         // The default size, which the reset button returns to.
         timeSize: [getSliderMarkPercent(
@@ -505,6 +511,7 @@ function createPanelState(deps: PanelStateDeps) {
     );
     const size = normalizeShortcutSizeValue(getShortcutSize());
     const gap = normalizeShortcutGapValue(getShortcutGap());
+    const iconScale = preview.get(newtabShortcutIconScale);
     return {
       enabled,
       title,
@@ -536,6 +543,16 @@ function createPanelState(deps: PanelStateDeps) {
         valueText: `${gap} px`,
         resetLabel: t('settings_newtab_shortcut_gap_reset', 'Reset shortcut spacing'),
         resetVisible: gap !== getShortcutLayoutDefault(shortcutGapConfig, 0, 24, 4)
+      },
+      iconScale: {
+        label: t('settings_newtab_shortcut_icon_scale_title', 'Icon size'),
+        value: iconScale,
+        min: SETTINGS.NEWTAB_SHORTCUT_ICON_SCALE_MIN,
+        max: SETTINGS.NEWTAB_SHORTCUT_ICON_SCALE_MAX,
+        suffix: '%',
+        valueText: `${iconScale}%`,
+        resetLabel: t('settings_newtab_shortcut_icon_scale_reset', 'Reset icon size'),
+        resetVisible: iconScale !== SETTINGS.NEWTAB_SHORTCUT_ICON_SCALE_DEFAULT
       }
     };
   }
@@ -1078,6 +1095,7 @@ function createPanelState(deps: PanelStateDeps) {
     panelView.mount(createWallpaperViewController({
       documentObj: document,
       model: createWallpaperPanelModel(),
+      settings,
       state: panelStateStore
     }));
   }

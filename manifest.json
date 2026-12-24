@@ -122,13 +122,22 @@
         "assets/images/lumno-wordmark.svg",
         "assets/images/lumno-wordmark-dark.svg",
         "assets/images/lumno-wordmark-mask.svg",
-        "assets/images/site-search/*.png",
+        "assets/images/site-search/*.png"
+      ],
+      "matches": [
+        "<all_urls>"
+      ],
+      "use_dynamic_url": true
+    },
+    {
+      "resources": [
         "assets/data/site-search.json",
         "assets/data/shortcut-rules.json",
         "build/pinyin.js",
         "build/han-variants.js",
         "build/injected/*",
         "assets/remixicon/fonts/remixicon.css",
+        "assets/kubai-icons/line.css",
         "assets/remixicon/fonts/remixicon.woff2",
         "assets/remixicon/icons/*.svg",
         "assets/fonts/open-sans/open-sans.css",
@@ -172,5 +181,5 @@
     "declarativeNetRequestWithHostAccess",
     "webRequest"
   ],
-  "version": "1.4.7"
+  "version": "1.4.10"
 }

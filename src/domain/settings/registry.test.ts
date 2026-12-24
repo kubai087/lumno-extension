@@ -124,10 +124,13 @@ describe('settings registry', () => {
     RELEASED_BROWSER_SYNC_KEYS.filter((key) => !BROWSER_SYNC_KEYS.includes(key))
       .forEach((key) => expect(REMOVED_KEYS).toContain(key));
     expect(BROWSER_SYNC_KEYS.filter((key) => !RELEASED_BROWSER_SYNC_KEYS.includes(key))).toEqual([
+      '_x_extension_icon_style_2026_unique_',
       '_x_extension_newtab_glass_adaptive_2026_unique_',
       '_x_extension_newtab_liquid_glass_tint_dark_2026_unique_',
       '_x_extension_newtab_liquid_glass_tint_light_2026_unique_',
       '_x_extension_newtab_presentation_mode_2026_unique_',
+      '_x_extension_newtab_shortcut_icon_scale_2026_unique_',
+      '_x_extension_page_shortcut_menu_enabled_2026_unique_',
       '_x_extension_newtab_dynamic_wallpaper_time_2026_unique_',
       '_x_extension_bookmark_topbar_layout_2026_unique_',
       '_x_extension_overlay_open_tabs_order_2026_unique_'

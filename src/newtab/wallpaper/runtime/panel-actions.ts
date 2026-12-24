@@ -56,7 +56,8 @@ interface PanelActionsDeps extends
     'persistTimeFontSizeFromSlider' | 'persistTimeOpacityFromSlider' | 'persistLiquidGlassTintFromSlider' |
     'persistTimeInk' | 'persistTimeFont' |
     'persistTimeSecondsVisible' | 'persistTime12Hour' | 'persistShortcutColumnsFromSlider' |
-    'persistShortcutSizeFromSlider' | 'persistShortcutGapFromSlider' | 'getShortcutLayoutDefault'>,
+    'persistShortcutSizeFromSlider' | 'persistShortcutGapFromSlider' | 'persistShortcutIconScaleFromSlider' |
+    'getShortcutLayoutDefault'>,
   Pick<CustomWallpapers, 'deleteCustomWallpaper' | 'importCustomWallpaperFile' | 
     'showLocalWallpaperLimitToast' | 'setCustomWallpaperUrlFormOpen' | 'openOnlineWallpaperMenu' | 'closeOnlineWallpaperMenu' |
     'submitCustomWallpaperUrl'>,
@@ -87,7 +88,7 @@ interface PanelActionsDeps extends
   chrome: FeatureHintChromeApi | null | undefined;
   featureHintVisibilityGate: PromiseLike<unknown> | null;
   t: Translate;
-  setDynamicPreviewMinute(minute: number | null): void;
+  setDynamicPreviewMinute: WallpaperPanelActions['setDynamicPreviewMinute'];
   panelUi: WallpaperPanelUi;
   library: Pick<WallpaperLibrary, 'isFull'>;
   choice: WallpaperChoice;
@@ -148,6 +149,7 @@ function createPanelActions(deps: PanelActionsDeps) {
     persistShortcutColumnsFromSlider,
     persistShortcutSizeFromSlider,
     persistShortcutGapFromSlider,
+    persistShortcutIconScaleFromSlider,
     getShortcutLayoutDefault,
     shortcutSizeConfig,
     shortcutGapConfig,
@@ -282,6 +284,8 @@ function createPanelActions(deps: PanelActionsDeps) {
         getShortcutLayoutDefault(shortcutGapConfig, 0, 24, 4),
         { final: true }
       ),
+      setShortcutIconScale: persistShortcutIconScaleFromSlider,
+      resetShortcutIconScale: () => persistShortcutIconScaleFromSlider(SETTINGS.NEWTAB_SHORTCUT_ICON_SCALE_DEFAULT, { final: true }),
       setWallpaperEnabled: persistWallpaperEnabled,
       setDynamicPreviewMinute,
       selectWallpaperMode(scope) {

@@ -3,6 +3,7 @@ import { useSegmentedIndicator } from '../../shared/react/segmented-indicator';
 import { queryHtmlElement } from '../../shared/dom-lookup';
 import type { RemixIconName } from '../../shared/ui/remix-icon';
 import { RemixIcon } from '../../shared/react/remix-icon';
+import { KubaiMovingIcon } from '../../shared/react/hover-motion-icon';
 
 export interface SettingsNavigationItemModel {
   iconName: RemixIconName;
@@ -14,6 +15,16 @@ export interface SettingsNavigationItemModel {
 export interface SettingsNavigationRenderModel {
   activeKey: string;
   items: SettingsNavigationItemModel[];
+  // Kubai line icons, which move on hover while iconMotion is on.
+  kubaiIcons?: boolean;
+  iconMotion?: boolean;
+}
+
+function TabIcon({ name, model }: { name: RemixIconName; model: SettingsNavigationRenderModel }) {
+  const icon = { name, className: '_x_extension_tab_icon_2024_unique_' };
+  return model.kubaiIcons
+    ? <KubaiMovingIcon icon={icon} motion={model.iconMotion !== false} />
+    : <RemixIcon {...icon} />;
 }
 
 /**
@@ -114,7 +125,7 @@ export function SettingsNavigation({
             onClick={() => onSelect(item.key)}
             type="button"
           >
-            <RemixIcon className="_x_extension_tab_icon_2024_unique_" name={item.iconName} />
+            <TabIcon model={model} name={item.iconName} />
             <span data-i18n={item.labelKey}>{item.label}</span>
           </button>
         );

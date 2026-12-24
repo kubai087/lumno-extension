@@ -25,6 +25,19 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
+// The picture-in-picture events the site's own player gets from its video.
+function recordSiteEvents(page: AutoPipPage): string[] {
+  const heard: string[] = [];
+  ['enterpictureinpicture', 'leavepictureinpicture'].forEach((type) => {
+    page.video.addEventListener(type, () => { heard.push(type); });
+  });
+  return heard;
+}
+
+function released(page: AutoPipPage): boolean {
+  return page.messages.some((message) => message.action === 'pipReleaseOwnership');
+}
+
 describe('site auto PiP', () => {
   it('sets up and enters PiP from the main world on iQIYI', async () => {
     const page = await loadSiteAutoPip('https://www.iqiyi.com/v_123.html', {
@@ -65,6 +78,56 @@ describe('site auto PiP', () => {
     expect(page.takeActions()).toEqual(['pipRequestOwnership', 'siteTryEnterPiPInMainWorld']);
     expect(page.page.requestedDisablePiP).toBe(false);
     expect(page.video.disablePictureInPicture).toBe(true);
+  });
+
+  it('keeps its own PiP from Douyin, which would close the video with it, but not the site\'s own', async () => {
+    const page = await loadSiteAutoPip('https://www.douyin.com/jingxuan?modal_id=1');
+    const heard = recordSiteEvents(page);
+    page.setVisibility('hidden');
+    await page.waitFor(() => page.page.pipElement === page.video, 'Douyin to enter PiP');
+    page.setVisibility('visible');
+    await page.waitFor(() => released(page), 'ownership release');
+    await vi.advanceTimersByTimeAsync(20);
+    expect(page.page.pipElement).toBeNull();
+    expect(page.video.paused).toBe(false);
+    expect(heard).toEqual([]);
+
+    // The user opens and closes one with Douyin's own button.
+    page.page.pipElement = page.video;
+    await vi.advanceTimersByTimeAsync(20);
+    page.page.pipElement = null;
+    await vi.advanceTimersByTimeAsync(20);
+    expect(heard).toEqual(['enterpictureinpicture', 'leavepictureinpicture']);
+  });
+
+  it('lets other sites hear its PiP', async () => {
+    const page = await loadSiteAutoPip('https://www.bilibili.com/video/BV1');
+    const heard = recordSiteEvents(page);
+    document.dispatchEvent(new Event('pointerdown'));
+    page.setVisibility('hidden');
+    await page.waitFor(() => page.page.pipElement === page.video, 'Bilibili to enter PiP');
+    page.setVisibility('visible');
+    await page.waitFor(() => released(page), 'ownership release');
+    await vi.advanceTimersByTimeAsync(20);
+    expect(heard).toEqual(['enterpictureinpicture', 'leavepictureinpicture']);
+  });
+
+  it('gives the ownership back when the user closes PiP, and has nothing left to leave on return', async () => {
+    const page = await loadSiteAutoPip('https://www.douyin.com/video/1');
+    page.setVisibility('hidden');
+    await page.waitFor(() => page.page.pipElement === page.video, 'Douyin to enter PiP');
+    page.takeActions();
+    // Closing the window pauses the video.
+    page.setPaused(true);
+    page.video.dispatchEvent(new Event('pause'));
+    page.page.pipElement = null;
+    await vi.advanceTimersByTimeAsync(20);
+    expect(page.takeActions()).toEqual(['pipReleaseOwnership']);
+
+    page.setVisibility('visible');
+    await vi.advanceTimersByTimeAsync(1000);
+    expect(page.takeActions()).toEqual([]);
+    expect(page.video.paused).toBe(true);
   });
 
   it('needs a user gesture on other sites and leaves PiP itself when turned off', async () => {

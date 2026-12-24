@@ -1,9 +1,9 @@
 import { describe, expect } from 'vitest';
 import {
-  NEWTAB_INPUT_ID,
   OVERLAY_HOST_ID,
   defineFlows,
   elementCenter,
+  focusNewtabSearch,
   focusTab,
   getText,
   openOverlay,
@@ -26,8 +26,7 @@ describe('search scope panel', () => {
   flow('opens on a double Tab on New Tab and in the overlay, tags the input with a clicked scope, and closes alone on Escape', async ({ browser, fixtures }) => {
     const newtab = await browser.openPage(browser.extensionUrl('newtab.html'));
     await focusTab(browser, newtab);
-    await newtab.waitFor(`Boolean(document.getElementById('${NEWTAB_INPUT_ID}'))`, { message: 'no search box' });
-    await newtab.evaluate(`document.getElementById('${NEWTAB_INPUT_ID}').focus()`);
+    await focusNewtabSearch(newtab);
     await newtab.press('Tab');
     await newtab.press('Tab');
     await newtab.waitFor(`(() => {

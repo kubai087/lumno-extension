@@ -8,6 +8,7 @@ export type OverlayShellOptions = Record<string, unknown> & {
   featureHintsCssUrl?: string;
   hostId?: string;
   id?: string;
+  kubaiLineIconCssUrl?: string;
   suggestionsContainerId?: string;
   maxHeightVh?: number;
   overlaySuggestionsCssUrl?: string;
@@ -118,6 +119,12 @@ function appendOverlayStyleNodes(
     styleRoot,
     '_x_extension_remixicon_shadow_css_2026_unique_',
     options.remixIconCssUrl
+  );
+  appendStylesheet(
+    doc,
+    styleRoot,
+    '_x_extension_kubai_line_icons_shadow_css_2026_unique_',
+    options.kubaiLineIconCssUrl
   );
   appendStylesheet(
     doc,
@@ -341,6 +348,22 @@ function appendOverlayStyleNodes(
       content: '';
       transform: translate(-50%, -50%);
       ${getRemixIconMaskCss(brush2IconUrl)}
+    }
+    /* With Kubai line icons, these controls draw their own icon element,
+       which the Kubai stylesheet replaces, instead of the Remix masks. */
+    :host([data-lumno-icons="kubai-line"]) :where(
+      .x-lumno-search-input__icon,
+      .x-lumno-search-input__right-icon,
+      .x-ov-close-other-tabs
+    )::before {
+      content: none;
+    }
+    :host([data-lumno-icons="kubai-line"]) :where(
+      .x-lumno-search-input__icon .ri-icon,
+      .x-lumno-search-input__right-icon .ri-icon,
+      .x-ov-close-other-tabs .ri-icon
+    ) {
+      visibility: visible;
     }
     :where(#_x_extension_overlay_2024_unique_[data-lumno-site-fix-style-fallback]) :where(
       .x-lumno-search-input-mode__prefix,

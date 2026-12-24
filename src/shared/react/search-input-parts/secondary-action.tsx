@@ -1,8 +1,7 @@
 // The field's secondary action button, which may ask in a popconfirm under
 // it before running.
-import { useEffect, useId, useRef, useState, type CSSProperties, type KeyboardEvent as ReactKeyboardEvent, type RefObject } from 'react';
+import { useEffect, useId, useRef, useState, type CSSProperties, type KeyboardEvent as ReactKeyboardEvent, type ReactNode, type RefObject } from 'react';
 import { PopconfirmContent, type PopconfirmClassNames, type PopconfirmCopy } from '../popconfirm-content';
-import { RemixIcon } from '../remix-icon';
 import type { RemixIconSpec } from '../../ui/remix-icon';
 import { noTranslateProps, useButtonTooltip, useHoverActive } from './chrome';
 import type { SearchInputTooltip } from './chrome';
@@ -89,9 +88,10 @@ function PopconfirmBubble({ id, open, copy, position, bubbleRef, onKeyDown, onCo
   );
 }
 
-function SecondaryAction({ action, label, tooltip }: {
+function SecondaryAction({ action, label, tooltip, renderIcon }: {
   action: SecondaryActionConfig;
   label: string;
+  renderIcon(icon: RemixIconSpec): ReactNode;
   tooltip: SearchInputTooltip | null;
 }) {
   const confirm = action.confirm;
@@ -164,7 +164,7 @@ function SecondaryAction({ action, label, tooltip }: {
         ref={triggerRef}
         type="button"
       >
-        <RemixIcon {...action.icon} />
+        {renderIcon(action.icon)}
       </button>
       {confirm ? (
         <PopconfirmBubble

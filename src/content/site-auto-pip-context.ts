@@ -23,8 +23,16 @@ const VISIBLE_RECOVERY_FAST_DELAY_MS = 120;
 const VISIBLE_RECOVERY_SLOW_DELAY_MS = 280;
 
 
+interface SitePipState extends AutoPipState {
+  lastVisibleAt: number;
+  hadUserGesture: boolean;
+  douyinModalReloadAt: number;
+  // The video whose entering was hidden from the site, until it leaves.
+  hiddenFromSiteVideo: EventTarget | null;
+}
+
 interface SitePipContext {
-  readonly state: AutoPipState & { lastVisibleAt: number; hadUserGesture: boolean; douyinModalReloadAt: number };
+  readonly state: SitePipState;
   readonly host: string;
   readonly core: AutoPipCore;
   readonly matchedProfile: SitePlayerProfile | null;
@@ -51,5 +59,6 @@ export {
   VISIBLE_RECOVERY_SLOW_DELAY_MS
 };
 export type {
-  SitePipContext
+  SitePipContext,
+  SitePipState
 };

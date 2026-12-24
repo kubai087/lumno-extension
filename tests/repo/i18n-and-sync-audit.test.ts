@@ -51,7 +51,8 @@ const LABEL_KEYS = [
   'settings_newtab_shortcut_add_title',
   'newtab_shortcuts_hide_add',
   'newtab_shortcuts_add_hidden',
-  'settings_newtab_shortcut_dock_magnification_title'
+  'settings_newtab_shortcut_dock_magnification_title',
+  'settings_page_shortcut_menu_title'
 ];
 
 describe('i18n audit', () => {
@@ -84,7 +85,8 @@ describe('the sync contract', () => {
     ['_x_extension_bookmark_topbar_layout_2026_unique_', settings.bookmarkTopbarLayout],
     ['_x_extension_newtab_shortcuts_2026_unique_', settings.newtabShortcutsLegacy],
     ['_x_extension_newtab_shortcut_add_visible_2026_unique_', settings.newtabShortcutAddVisible],
-    ['_x_extension_newtab_shortcut_dock_magnification_enabled_2026_unique_', settings.newtabShortcutDockMagnificationEnabled]
+    ['_x_extension_newtab_shortcut_dock_magnification_enabled_2026_unique_', settings.newtabShortcutDockMagnificationEnabled],
+    ['_x_extension_page_shortcut_menu_enabled_2026_unique_', settings.pageShortcutMenuEnabled]
   ])('syncs, exports and imports %s', (key, setting) => {
     expect(setting.key).toBe(key);
     expect(settings.BROWSER_SYNC_KEYS).toContain(key);

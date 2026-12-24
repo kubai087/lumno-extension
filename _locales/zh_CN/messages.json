@@ -455,6 +455,21 @@
   "settings_update_notice_desc": {
     "message": "更新到新版本时显示新功能组件"
   },
+  "settings_icon_style_title": {
+    "message": "图标风格"
+  },
+  "settings_icon_style_remix": {
+    "message": "Remix Icon"
+  },
+  "settings_icon_style_remix_tooltip": {
+    "message": "成熟的线性图标库，圆角较小"
+  },
+  "settings_icon_style_kubai_line": {
+    "message": "Kubai Icons"
+  },
+  "settings_icon_style_kubai_line_tooltip": {
+    "message": "Lumno 作者的开源图标库，圆润活泼，部分图标带动效"
+  },
   "settings_motion_effects_title": {
     "message": "动态效果"
   },
@@ -880,6 +895,12 @@
   },
   "settings_newtab_shortcut_gap_reset": {
     "message": "恢复默认间距"
+  },
+  "settings_newtab_shortcut_icon_scale_title": {
+    "message": "图标大小"
+  },
+  "settings_newtab_shortcut_icon_scale_reset": {
+    "message": "恢复默认图标大小"
   },
   "settings_wallpaper_title": {
     "message": "新标签页壁纸"
@@ -3574,6 +3595,9 @@
   },
   "settings_progress_tracking_desc": {
     "message": "置顶剧集或小说后，看到下一集、下一章时卡片会自动跟上，下次点开直接接着看"
+  },
+  "settings_page_shortcut_menu_title": {
+    "message": "在网页右键菜单中显示「添加到快捷方式」"
   },
   "settings_newtab_open_in_new_tab_title": {
     "message": "点击后在新标签页打开"

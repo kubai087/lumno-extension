@@ -10,7 +10,7 @@ import type { ShortcutDialogActions } from './shortcuts/shortcut-dialog-actions'
 import type { ShortcutData } from './shortcuts/shortcut-data';
 import { hidesNewtabPersonalSections, newtabZenMode } from '../domain/settings/newtab-page';
 import type { SettingsStore } from '../platform/settings-store';
-import { newtabShortcutAddVisible, newtabShortcutColumns, newtabShortcutGap, newtabShortcutSize, newtabShortcutsVisible } from '../domain/settings/newtab-shortcuts';
+import { newtabShortcutAddVisible, newtabShortcutColumns, newtabShortcutGap, newtabShortcutIconScale, newtabShortcutSize, newtabShortcutsVisible } from '../domain/settings/newtab-shortcuts';
 import type { SettingPreview } from './setting-preview';
 import { newtabSearchWidth, newtabWidthMode } from '../domain/settings/newtab-page';
 import { bookmarkColumns, bookmarkCount } from '../domain/settings/bookmarks';
@@ -257,8 +257,9 @@ function createPageLayout(deps: PageLayoutDeps) {
     const gap = preview.get(newtabShortcutGap);
     // Whole pixels with matching parity leave an even margin on each side, so
     // the icon sits centered in its tile and the favicon in its icon on 1x screens.
-    const iconSize = roundToParityOf(size * 0.75, size);
-    const faviconSize = roundToParityOf(size * 0.4375, iconSize);
+    const plateSize = size * 0.75;
+    const iconSize = roundToParityOf(plateSize, size);
+    const faviconSize = Math.min(iconSize, roundToParityOf(plateSize * preview.get(newtabShortcutIconScale) / 100, iconSize));
     rootStyle.setProperty('--x-nt-shortcut-user-tile-size', `${size}px`);
     rootStyle.setProperty('--x-nt-shortcut-user-icon-size', `${iconSize}px`);
     rootStyle.setProperty('--x-nt-shortcut-user-icon-radius', `${size * 0.25}px`);
@@ -431,7 +432,7 @@ function createPageLayout(deps: PageLayoutDeps) {
       applyNewtabShortcutLayoutPreferences();
       updateBookmarkSectionPosition({ preserveSearchEntryLayout: true, stabilizeDockDensity: true });
     };
-    settings.subscribe([newtabShortcutsVisible, newtabShortcutColumns, newtabShortcutSize, newtabShortcutGap], applyLayout);
+    settings.subscribe([newtabShortcutsVisible, newtabShortcutColumns, newtabShortcutSize, newtabShortcutGap, newtabShortcutIconScale], applyLayout);
     preview.store.subscribe(applyLayout);
   }
 

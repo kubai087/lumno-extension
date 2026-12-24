@@ -13,6 +13,7 @@ import {
   type WallpaperPanelState
 } from './panel-model';
 import type { SelectMenuControls } from '../../../shared/react/select-menu';
+import type { SettingSource } from '../../../shared/react/use-setting';
 
 export interface WallpaperPanelProps {
   documentObj: Document;
@@ -22,6 +23,8 @@ export interface WallpaperPanelProps {
   registerSelect(id: string, controls: SelectMenuControls): void;
   // Null until the bookmark and site card runtime hands it over.
   sectionSettings: SectionSettingsModel | null;
+  // The icon style and motion the button's icon follows.
+  settings: SettingSource;
   state: WallpaperPanelState;
 }
 

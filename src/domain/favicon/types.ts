@@ -34,6 +34,7 @@ interface FaviconChromeApi {
 interface EnhancedFetchPolicyOptions {
   chromeApi?: FaviconChromeApi | null;
   ownExtensionId?: string;
+  getRuntimeUrl?: RuntimeUrlGetter | null;
   // False when the site is excluded from icon services.
   allowThirdPartyFetch?: boolean;
   // A remote image the user configured explicitly.

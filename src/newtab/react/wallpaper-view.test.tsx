@@ -24,6 +24,7 @@ import { createViewStore } from '../../shared/react/view-store';
 import { createStore, type Store } from '../../shared/state/store';
 import { expectElement, expectTag, getElement, getElements, getTag, getTags, required } from '../../../tests/fakes/dom';
 import { queryHtmlElement, queryHtmlTag } from '../../shared/dom-lookup';
+import { createMemorySettings } from '../../../tests/fakes/memory-settings';
 
 let controller: WallpaperViewController | null = null;
 
@@ -79,7 +80,7 @@ function mount(state: WallpaperPanelState, model: WallpaperPanelModel = MODEL) {
   const stateStore = createViewStore<WallpaperPanelStateSlot>({ state });
   panelState = stateStore;
   act(() => {
-    controller = createWallpaperViewController({ documentObj: document, model, state: stateStore });
+    controller = createWallpaperViewController({ documentObj: document, model, settings: createMemorySettings().store, state: stateStore });
   });
   if (!controller) {
     throw new Error('Expected wallpaper view controller');
@@ -296,7 +297,7 @@ describe('New Tab React wallpaper view', () => {
     expect(refs().effectSelectHost.closest('.x-nt-appearance-setting-row'))
       .toBe(refs().effectLabel.parentElement);
     const sliderRows = getElements(view.control, '.x-nt-range-slider-row');
-    expect(sliderRows).toHaveLength(20);
+    expect(sliderRows).toHaveLength(21);
     sliderRows.forEach((row) => {
       const slider = queryHtmlTag(row, 'input[type="range"]', 'input');
       const valueInput = queryHtmlTag(row, 'input[type="number"]', 'input');
@@ -543,13 +544,25 @@ describe('New Tab React wallpaper view', () => {
     const auto = getTag(row, '[data-wallpaper-ref="dynamicPreviewAuto"]', 'input');
     expect([auto.checked, auto.getAttribute('aria-label')]).toEqual([true, 'Auto']);
 
-    // Off holds the time shown; on returns to the clock.
+    // Off holds the time shown; on returns to the clock. Both save at once.
     act(() => auto.click());
-    expect(actions.setDynamicPreviewMinute).toHaveBeenLastCalledWith(0);
+    expect(actions.setDynamicPreviewMinute).toHaveBeenLastCalledWith(0, { final: true });
     act(() => time.setState({ minute: 1336, previewing: true }));
     expect([auto.checked, getElement(row, '.x-nt-dynamic-time-clock').textContent]).toEqual([false, '22:16']);
     act(() => auto.click());
-    expect(actions.setDynamicPreviewMinute).toHaveBeenLastCalledWith(null);
+    expect(actions.setDynamicPreviewMinute).toHaveBeenLastCalledWith(null, { final: true });
+
+    // The slider previews while it moves and saves once it is released.
+    const slider = getTag(row, 'input[type="range"]', 'input');
+    act(() => {
+      Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')?.set?.call(slider, '540');
+      slider.dispatchEvent(new Event('input', { bubbles: true }));
+    });
+    expect(actions.setDynamicPreviewMinute).toHaveBeenLastCalledWith(540);
+    // The runtime moves the clock to the previewed time.
+    act(() => time.setState({ minute: 540, previewing: true }));
+    act(() => slider.dispatchEvent(new Event('change', { bubbles: true })));
+    expect(actions.setDynamicPreviewMinute).toHaveBeenLastCalledWith(540, { final: true });
 
     // The time is a setting: another dynamic wallpaper keeps it, and folding the row leaves it.
     act(() => time.setState({ minute: 1336, previewing: true }));
@@ -1091,6 +1104,21 @@ describe('New Tab React wallpaper view', () => {
     expect(closed).toBe(true);
     expect(refs().effectSelectHost.dataset.open).toBe('false');
     expect(document.activeElement).toBe(refs().effectSelectHost.querySelector('button'));
+  });
+
+  it('shows the icon size as a share of the plate and resets it to the default', () => {
+    const { actions, state } = createState((draft) => {
+      draft.shortcuts.iconScale = { ...draft.shortcuts.iconScale, value: 80, resetVisible: true };
+    });
+    mount(state);
+    act(() => expectTag(refs().shortcutsAccordionTrigger, 'button').click());
+    expect((expectTag(refs().shortcutIconScaleSlider, 'input')).value).toBe('80');
+    expect((expectTag(refs().shortcutIconScaleSlider, 'input')).min).toBe('30');
+    expect((expectTag(refs().shortcutIconScaleSlider, 'input')).max).toBe('100');
+    const reset = expectTag(refs().shortcutIconScaleResetButton, 'button');
+    expect(reset.disabled).toBe(false);
+    act(() => reset.click());
+    expect(actions.resetShortcutIconScale).toHaveBeenCalled();
   });
 
   it('preserves zero as an explicit shortcut spacing value', () => {
