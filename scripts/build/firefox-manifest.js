@@ -50,6 +50,11 @@ function toFirefoxManifest(chromeManifest, options) {
     throw new Error('Expected one content_scripts entry per auto picture-in-picture script.');
   }
 
+  // Chrome-only: Firefox already serves every extension from a random host.
+  ffManifest.web_accessible_resources.forEach((entry) => {
+    delete entry.use_dynamic_url;
+  });
+
   // Chrome-only: the _favicon service permission and the font list the
   // overlay font picker reads. Firefox lists neither.
   ffManifest.permissions = ffManifest.permissions.filter(

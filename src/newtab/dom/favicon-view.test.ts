@@ -204,6 +204,22 @@ describe('New Tab favicon candidates', () => {
     expect(img.getAttribute('data-fallback-icon')).toBe('true');
   });
 
+  // A command row passes the icon itself; its URL changes every session.
+  it('shows Lumno\'s own icon as it is and saves nothing for it', () => {
+    const ownIconUrl = 'chrome-extension://session/assets/images/lumno.png';
+    const setPersistedFaviconUrl = vi.fn();
+    const img = createImage();
+    createRuntime({
+      chromeApi: { runtime: { id: 'abc', getURL: () => ownIconUrl, sendMessage: vi.fn() } },
+      isOwnExtensionUrl: (url) => url.startsWith('chrome-extension://abc/'),
+      setPersistedFaviconUrl
+    }).attachFaviconWithFallbacks(img, ownIconUrl, '');
+    load(img);
+
+    expect(img.src).toBe(ownIconUrl);
+    expect(setPersistedFaviconUrl).not.toHaveBeenCalled();
+  });
+
   it('skips a stale origin-wide candidate for a nested page', () => {
     const nestedPageUrl = 'https://chrome.google.com/webstore/devconsole?hl=zh-CN';
     const rootBrowserUrl = 'chrome-extension://abc/_favicon/?pageUrl=https%3A%2F%2Fchrome.google.com%2F&size=128&fallbackToHost=0';

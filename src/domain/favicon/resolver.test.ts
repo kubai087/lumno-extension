@@ -3,7 +3,7 @@ import { getPageUrlFromFaviconProxyUrl } from './canonical';
 import { getFaviconIsUrl } from './candidate-urls';
 import { createFaviconUrlResolver } from './resolver';
 
-const getRuntimeUrl = (path: string) => `chrome-extension://abc${path}`;
+const getRuntimeUrl = (path: string) => `chrome-extension://abc/${path.replace(/^\//, '')}`;
 const BUNDLED_TILE = 'chrome-extension://abc/assets/images/site-search/tile-ddg.png';
 const PAGE = 'https://foo.example.com/account';
 const PAGE_ICON = 'https://foo.example.com/favicon.ico?unread=3';
@@ -230,6 +230,21 @@ describe('favicon resolver for pages and extension pages', () => {
     expect(resolver.getPageFaviconCandidateUrl('chrome-extension://other/src/options/options.html')).toBe('');
     expect(resolver.getPageFaviconRenderCandidates('chrome-extension://other/src/options/options.html',
       'chrome://favicon2/?pageUrl=chrome-extension%3A%2F%2Fother%2Fsrc%2Foptions%2Foptions.html')).toEqual({ primaryUrl: '', browserUrl: '' });
+  });
+
+  // Chrome serves these images from a host that changes every session, the
+  // only one a web page can load them from.
+  it('uses the runtime\'s own URL for the Lumno icon and bundled tiles when it is not on the extension\'s host', () => {
+    const dynamicResolver = createFaviconUrlResolver({
+      getRuntimeUrl: (path) => `chrome-extension://${/^\/?assets\/images\//.test(path) ? 'session' : 'abc'}/${path.replace(/^\//, '')}`
+    });
+    const icon = 'chrome-extension://session/assets/images/lumno.png';
+    const tile = 'chrome-extension://session/assets/images/site-search/tile-ddg.png';
+    expect(dynamicResolver.getPageFaviconCandidateUrl('chrome-extension://abc/newtab.html')).toBe(icon);
+    expect(dynamicResolver.getPageFaviconRenderCandidates('chrome-extension://abc/newtab.html', 'chrome-extension://abc/assets/images/lumno.png'))
+      .toEqual({ primaryUrl: icon, browserUrl: '' });
+    expect(dynamicResolver.getProviderFaviconUrl('https://duckduckgo.com/', tile)).toBe(tile);
+    expect(dynamicResolver.getPageFaviconCandidateUrl('chrome-extension://session/newtab.html')).toBe('');
   });
 
   it('blocks by the host a candidate asks about, not by a browser page\'s synthetic host', () => {

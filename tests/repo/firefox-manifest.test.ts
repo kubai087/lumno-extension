@@ -7,6 +7,7 @@ import manifest from '../../manifest.json';
 interface FirefoxManifest {
   permissions: string[];
   background: { scripts: string[] };
+  web_accessible_resources: Array<{ resources: string[] }>;
 }
 
 type ToFirefoxManifest = (chromeManifest: unknown, options: { lazyBackgroundDeps: string[]; importShim: string }) => FirefoxManifest;
@@ -32,6 +33,13 @@ describe('the Firefox manifest', () => {
   it('asks for browserSettings, which the Chromium package does not', () => {
     expect(manifest.permissions).not.toContain('browserSettings');
     expect(toFirefox([]).permissions).toContain('browserSettings');
+  });
+
+  // Firefox warns about the key; its extension hosts are random already.
+  it('lists the same web-accessible files without use_dynamic_url', () => {
+    const entries = toFirefox([]).web_accessible_resources;
+    expect(entries.map((entry) => entry.resources)).toEqual(manifest.web_accessible_resources.map((entry) => entry.resources));
+    entries.forEach((entry) => expect(entry).not.toHaveProperty('use_dynamic_url'));
   });
 
   // Firefox event pages have no importScripts: the shim, then the scripts the
