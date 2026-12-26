@@ -29,6 +29,7 @@
   --x-nt-bookmarks-topbar-wallpaper-border-fallback: rgba(15, 23, 42, 0.08);
   --x-nt-bookmarks-topbar-wallpaper-hover-fallback: rgba(15, 23, 42, 0.08);
   --x-nt-bookmarks-topbar-ink: var(--x-nt-bookmark-title, #111827);
+  --x-nt-bookmarks-topbar-icon-size: 17px;
   --x-nt-bookmarks-topbar-action-bg: transparent;
   --x-nt-bookmarks-topbar-action-hover: rgba(15, 23, 42, 0.065);
   --x-nt-bookmarks-topbar-item-hover: rgba(15, 23, 42, 0.065);
@@ -365,9 +366,13 @@ body:not([data-nt-ready="1"]) .x-nt-bookmarks-topbar {
   box-shadow: none;
 }
 .x-nt-bookmarks-topbar .x-nt-bookmark-icon {
-  width: 17px;
-  height: 17px;
+  width: var(--x-nt-bookmarks-topbar-icon-size, 17px);
+  height: var(--x-nt-bookmarks-topbar-icon-size, 17px);
   border-radius: var(--lumno-radius-xs);
+}
+.x-nt-bookmarks-topbar .x-nt-favicon-fallback {
+  --x-nt-favicon-fallback-width: var(--x-nt-bookmarks-topbar-icon-size, 17px);
+  --x-nt-favicon-fallback-height: var(--x-nt-bookmarks-topbar-icon-size, 17px);
 }
 .x-nt-bookmarks-topbar .x-nt-bookmark-icon--figma {
   width: 21px;
