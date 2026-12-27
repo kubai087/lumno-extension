@@ -5,15 +5,15 @@ import { defineFlows, delay } from './flow';
 const flow = defineFlows();
 
 // The start of the page's script: names what still plays towards an end. The
-// search box's answer to the press and the hints that open once the entry is
-// over are not part of it.
+// search box's answer to the press, the hints that open once the entry is
+// over and controls taking the wallpaper's colors are not part of it.
 const READ_ENTRY_MOTION = `const readEntryMotion = () => document.getAnimations()
   .filter((animation) => animation.playState === 'running' &&
     Number.isFinite(Number(animation.effect.getComputedTiming().endTime)))
   .filter((animation) => !animation.effect.target.closest('.x-lumno-feature-hint'))
   .map((animation) => (animation.animationName || animation.transitionProperty || 'script') +
     ' ' + (animation.effect.target.className || animation.effect.target.id))
-  .filter((name) => !/^_x_nt_search_focus_press|^box-shadow x-lumno-search-entry/.test(name));`;
+  .filter((name) => !/^_x_nt_search_focus_press|^box-shadow x-lumno-search-entry|^(background-|border-[a-z]+-)?color /.test(name));`;
 
 function readNames(value: unknown, key: string): string[] {
   const names = isRecord(value) ? value[key] : null;
