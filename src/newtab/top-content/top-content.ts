@@ -146,6 +146,7 @@ function createTopContentRuntime(deps: TopContentDeps) {
       body &&
       body.getAttribute('data-nt-ready') === '1' &&
       body.getAttribute('data-nt-enter') !== 'run' &&
+      body.getAttribute('data-nt-entry-interrupted') !== 'true' &&
       body.getAttribute('data-nt-suggestions-open') !== 'true' &&
       !prefersSystemReducedMotion()
     );

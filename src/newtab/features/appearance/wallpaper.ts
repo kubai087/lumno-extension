@@ -190,7 +190,7 @@ function createWallpaperPart(ctx: PageContext, deps: WallpaperPartDeps) {
 
 
   const {
-    finishNewtabEntryAnimation,
+    interruptNewtabEntry,
     markNewtabReady
   } = NEWTAB_ENTRY_MOTION.createEntryMotion({
     getWallpaperShownAt,
@@ -206,7 +206,7 @@ function createWallpaperPart(ctx: PageContext, deps: WallpaperPartDeps) {
   });
 
   return {
-    finishNewtabEntryAnimation,
+    interruptNewtabEntry,
     initialAppearanceReadyTask,
     markNewtabReady,
     wallpaperRuntime

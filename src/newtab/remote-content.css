@@ -56,6 +56,8 @@ body[data-nt-enter="run"] .x-nt-quote[data-position="bottom"] { --x-nt-quote-ent
 @media (prefers-reduced-motion: reduce) {
   body[data-nt-enter] .x-nt-quote { animation: none; }
 }
+/* A press during startup ends the entry, for a quote that comes later too. */
+body[data-nt-ready="1"][data-nt-entry-interrupted="true"] .x-nt-quote { animation: none; }
 html[data-lumno-motion-effects="off"] body[data-nt-enter] .x-nt-quote,
 html[data-lumno-motion-effects="off"] .x-nt-quote-line[data-swap="true"] { animation: none; }
 /* The row hugs the text and keeps room on both sides for the shuffle button,

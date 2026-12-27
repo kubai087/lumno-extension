@@ -657,6 +657,16 @@ img[data-favicon-load-state="loaded"] {
   filter: blur(0);
   opacity: 1;
 }
+/* A press during startup ends the entry, for icons that load later and
+   the plates that take their color. */
+body[data-nt-entry-interrupted="true"] img[data-favicon-load-state] {
+  transition: none;
+  filter: none;
+  opacity: 1;
+}
+body[data-nt-entry-interrupted="true"] .x-nt-shortcut-icon {
+  transition: none;
+}
 .x-nt-bookmark-title {
   min-width: 0;
   flex: 1 1 auto;

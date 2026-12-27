@@ -113,7 +113,7 @@ interface SearchBoxDeps {
   submitSearchQuery(query: string, event: KeyboardEvent): unknown;
   root: HTMLElement | null;
   dismissSearchSuggestionsFromBackground(): void;
-  finishNewtabEntryAnimation(): void;
+  interruptNewtabEntry(): void;
   handleGlobalTypingFocus(event: KeyboardEvent): void;
   refreshFallbackShortcut(force: boolean): void;
   restoreDismissedSearchSuggestions(): void;
@@ -211,7 +211,7 @@ function createSearchBox(deps: SearchBoxDeps) {
     submitSearchQuery,
     root,
     dismissSearchSuggestionsFromBackground,
-    finishNewtabEntryAnimation,
+    interruptNewtabEntry,
     handleGlobalTypingFocus,
     refreshFallbackShortcut,
     restoreDismissedSearchSuggestions,
@@ -610,8 +610,8 @@ function createSearchBox(deps: SearchBoxDeps) {
     }
   });
 
-  window.addEventListener('keydown', finishNewtabEntryAnimation, true);
-  window.addEventListener('pointerdown', finishNewtabEntryAnimation, true);
+  window.addEventListener('keydown', interruptNewtabEntry, true);
+  window.addEventListener('pointerdown', interruptNewtabEntry, true);
   window.addEventListener('keydown', handleGlobalTypingFocus, true);
   window.addEventListener('focus', () => refreshFallbackShortcut(true), true);
   document.addEventListener('visibilitychange', () => {

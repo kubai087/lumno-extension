@@ -181,7 +181,7 @@ function createSearchUiPart(ctx: PageContext, deps: SearchUiPartDeps) {
     updateSearchEntryLayout
   } = deps.layout;
   const { applyNewtabTopContentVisibility } = deps.topContent;
-  const { finishNewtabEntryAnimation, wallpaperRuntime } = deps.wallpaper;
+  const { interruptNewtabEntry, wallpaperRuntime } = deps.wallpaper;
   const {
     bottomDock,
     markRecentDataDirty,
@@ -485,7 +485,7 @@ function createSearchUiPart(ctx: PageContext, deps: SearchUiPartDeps) {
     submitSearchQuery,
     root,
     dismissSearchSuggestionsFromBackground,
-    finishNewtabEntryAnimation,
+    interruptNewtabEntry,
     handleGlobalTypingFocus,
     refreshFallbackShortcut,
     restoreDismissedSearchSuggestions,

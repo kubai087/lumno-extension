@@ -1,4 +1,5 @@
 // The New Tab entry animation and the ready signal once the viewport settles.
+import { finishAnimations, getEndingAnimations } from './dom/page-animations';
 import type { ViewportActivity } from './viewport-activity';
 
 
@@ -39,6 +40,8 @@ function createEntryMotion<S>(deps: EntryMotionDeps<S>) {
   // The wallpaper leads: the content starts entering at least this long after the wallpaper
   // showed (getWallpaperShownAt()), so the two never land in the same moment.
   const NEWTAB_WALLPAPER_LEAD_MS = 60;
+  // Content still arrives this long after the entry, such as a quote read late.
+  const NEWTAB_STARTUP_SETTLE_MS = 1000;
   // Compared at reveal time: a viewport that never changed while the page loaded has settled.
   const startupViewport = getSearchEntryViewportSnapshot();
   let newtabReadySettleTimer = 0;
@@ -47,11 +50,23 @@ function createEntryMotion<S>(deps: EntryMotionDeps<S>) {
   // Set once the page asked to be shown; it shows when the viewport settles.
   let readyRequested = false;
   let entryDone = false;
+  let startupOver = false;
+  // A press or a key came during startup: what is still to show does so
+  // without motion.
+  let interrupted = false;
 
   function finishEntry(): void {
     if (!entryDone) {
       entryDone = true;
+      window.setTimeout(endStartup, NEWTAB_STARTUP_SETTLE_MS);
       deps.onEntryDone();
+    }
+  }
+
+  function endStartup(): void {
+    startupOver = true;
+    if (document.body) {
+      document.body.removeAttribute('data-nt-entry-interrupted');
     }
   }
 
@@ -90,6 +105,27 @@ function createEntryMotion<S>(deps: EntryMotionDeps<S>) {
     }
   }
 
+  // The first press or key during startup ends the entry at once: whatever
+  // still moves or fades lands in place, and content that comes later takes
+  // its place without motion (data-nt-entry-interrupted). Before the page
+  // showed, it shows right away, or as soon as it is ready.
+  function interruptNewtabEntry(): void {
+    if (!document.body || interrupted || startupOver) {
+      return;
+    }
+    interrupted = true;
+    document.body.setAttribute('data-nt-entry-interrupted', 'true');
+    if (document.body.getAttribute('data-nt-ready') !== '1') {
+      if (readyRequested || newtabWallpaperLeadTimer) {
+        revealNewtabWithoutEntryMotion();
+      }
+      return;
+    }
+    finishNewtabEntryAnimation();
+    finishWordmarkEntryAnimation();
+    finishAnimations(getEndingAnimations());
+  }
+
   function startNewtabEntryAnimation(): void {
     if (!document.body) {
       return;
@@ -120,11 +156,18 @@ function createEntryMotion<S>(deps: EntryMotionDeps<S>) {
       window.clearTimeout(newtabReadySettleTimer);
       newtabReadySettleTimer = 0;
     }
+    if (newtabWallpaperLeadTimer) {
+      window.clearTimeout(newtabWallpaperLeadTimer);
+      newtabWallpaperLeadTimer = 0;
+    }
     updateBookmarkSectionPosition();
     document.body.setAttribute('data-nt-enter', 'done');
     root.setAttribute('data-lumno-search-entry', 'done');
     finishWordmarkEntryAnimation();
     document.body.setAttribute('data-nt-ready', '1');
+    if (interrupted) {
+      finishAnimations(getEndingAnimations());
+    }
     finishEntry();
     rememberSearchEntryViewport();
   }
@@ -135,7 +178,7 @@ function createEntryMotion<S>(deps: EntryMotionDeps<S>) {
         document.body.getAttribute('data-nt-ready') === '1') {
       return;
     }
-    if (shouldSkipNewtabEntryMotion()) {
+    if (interrupted || shouldSkipNewtabEntryMotion()) {
       revealNewtabWithoutEntryMotion();
       return;
     }
@@ -154,6 +197,10 @@ function createEntryMotion<S>(deps: EntryMotionDeps<S>) {
       }
       updateBookmarkSectionPosition();
       requestAnimationFrame(() => {
+        // A press showed the page meanwhile.
+        if (entryDone) {
+          return;
+        }
         if (viewportActivity.locked ||
             viewportRevision !== viewportActivity.revision ||
             hasSearchEntryViewportChanged(viewport)) {
@@ -180,7 +227,7 @@ function createEntryMotion<S>(deps: EntryMotionDeps<S>) {
     if (!document.body || newtabWallpaperLeadTimer) {
       return;
     }
-    const leadDelay = getWallpaperLeadDelay();
+    const leadDelay = interrupted ? 0 : getWallpaperLeadDelay();
     if (leadDelay > 0) {
       newtabWallpaperLeadTimer = window.setTimeout(() => {
         newtabWallpaperLeadTimer = 0;
@@ -194,7 +241,7 @@ function createEntryMotion<S>(deps: EntryMotionDeps<S>) {
   }
 
   return {
-    finishNewtabEntryAnimation,
+    interruptNewtabEntry,
     markNewtabReady
   };
 }
