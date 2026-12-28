@@ -9,6 +9,7 @@ import { overlayTabPriority } from '../../domain/settings/overlay-panel';
 import type { SettingsStore } from '../../platform/settings-store';
 import { QuickNavigation } from '../../shared/search-panel/quick-navigation';
 import type { SearchMode } from '../../shared/search-panel/search-mode';
+import { opensAddressUnderPrefill } from '../../shared/search-panel/search-prefill';
 import type { SearchBoxParts } from './search-box-parts';
 import type { OpenTabs } from '../../shared/search-panel/open-tabs';
 
@@ -62,12 +63,9 @@ function createSearchNavigation(deps: SearchNavigationDeps) {
     };
   }
 
-  // The address that opens under the tag the page came with, which the
-  // person did not choose: the one that would open without a tag. Text with
-  // a space in it is always searched. A tag chosen on the page searches
-  // addresses too.
+  // The address that opens under the tag the page came with.
   function getPrefilledDirectUrlSuggestion(input: string): Suggestion | null {
-    return searchMode.sitePrefilled && !/\s/.test(input.trim()) ? getDirectUrlSuggestion(input) : null;
+    return opensAddressUnderPrefill(searchMode, input) ? getDirectUrlSuggestion(input) : null;
   }
 
   function normalizeTabMatchUrl(url: unknown): string {

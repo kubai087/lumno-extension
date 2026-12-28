@@ -614,6 +614,15 @@ function createInputPart(ctx: OverlayContext, deps: InputPartDeps) {
   inputParts.container.addEventListener('select', handleOverlayLoadingSessionSelection, true);
   inputParts.container.addEventListener('focusin', handleOverlayLoadingSessionSelection, true);
   inputParts.container.addEventListener('pointerup', handleOverlayLoadingSessionSelection, true);
+  // Removing the tag the overlay came with fires no input event.
+  let sitePrefilled = searchMode.sitePrefilled;
+  addOverlaySessionCleanup(searchMode.store.subscribe(() => {
+    const removed = sitePrefilled && !searchMode.sitePrefilled;
+    sitePrefilled = searchMode.sitePrefilled;
+    if (removed) {
+      notifyOverlayLoadingSession(elements.searchInput);
+    }
+  }));
 
   // Add click outside to close functionality
   const clickOutsideHandler = function(event: MouseEvent): void {

@@ -3621,7 +3621,7 @@
     "message": "検索ボックスにあらかじめ設定する検索エンジン"
   },
   "settings_newtab_search_prefill_info": {
-    "message": "新しいタブでは既定でこのエンジンで検索します。Backspace で解除できます。"
+    "message": "新しいタブと検索バーでは既定でこのエンジンで検索します。Backspace で解除できます。"
   },
   "settings_newtab_search_prefill_off": {
     "message": "設定しない"

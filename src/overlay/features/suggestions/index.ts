@@ -211,6 +211,7 @@ function createSuggestionsFeature(ctx: OverlayContext, deps: SuggestionsFeatureD
   const {
     quickNavigation,
     getDirectUrlSuggestion,
+    getPrefilledDirectUrlSuggestion,
     updateSearchSuggestions,
     clearSearchSuggestions
   } = PANEL_SUGGESTION_SOURCES.createSuggestionSources({
@@ -362,6 +363,7 @@ function createSuggestionsFeature(ctx: OverlayContext, deps: SuggestionsFeatureD
     isSlashCommandInput,
     modeActions,
     modeMenu,
+    getPrefilledDirectUrlSuggestion,
     quickNavigation,
     renderCachedTabsOrRequest,
     renderTabSuggestions,

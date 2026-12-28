@@ -1,25 +1,29 @@
 // The General tab's search results section, shared by the webpage overlay
 // and the New Tab search box: where result tabs open, which result comes
 // first, whether Enter switches to a result's open tab, the browser content
-// types shown and their order, how many results show, fuzzy pinyin, and
-// which key enters a typed site search trigger.
+// types shown and their order, how many results show, fuzzy pinyin, and the
+// search engine the search box starts with.
 import { useMemo } from 'react';
+import { findPrefillProvider, getPrefillRef, listPrefillProviders } from '../../../domain/search/search-prefill';
 import type { SearchSourceType } from '../../../domain/search/types';
 import { overlayTabPriority } from '../../../domain/settings/overlay-panel';
 import {
   searchFuzzyPinyinEnabled,
+  searchPrefill,
   searchResultDisplayLimit,
   searchResultPriority,
   searchResultSourceTypes,
-  searchResultTabPosition,
-  siteSearchSpaceTriggerEnabled
+  searchResultTabPosition
 } from '../../../domain/settings/search';
 import { useSetting } from '../../../shared/react/use-setting';
 import { useStore } from '../../../shared/react/use-store';
 import { useMessages, useOptionsPage } from '../../app/context';
 import { saveSetting } from '../../app/save-setting';
 import type { GetMessage } from '../../options-types';
+import type { SelectControlItemModel } from '../../react/select-control';
 import { SettingsRows, type SettingsRowModel, type SettingsRowsHandlers } from '../../react/settings-rows-view';
+import { getProviderIconUrl, getProviderName } from '../search-sources/provider-display';
+import { getAggregateSearchProviders } from '../site-search/providers';
 
 // The browser content a search can show, by its type.
 const SOURCE_TYPES: ReadonlyArray<{ value: SearchSourceType; id: string; labelKey: string }> = [
@@ -28,17 +32,51 @@ const SOURCE_TYPES: ReadonlyArray<{ value: SearchSourceType; id: string; labelKe
   { value: 'history', id: '_x_extension_search_result_source_history_2026_unique_', labelKey: 'search_tag_history' }
 ];
 
+interface PrefillChoice {
+  items: SelectControlItemModel[];
+  value: string;
+}
+
 interface SearchValues {
   tabPosition: string;
   priority: string;
   quickSwitch: boolean;
   displayLimit: number;
   fuzzyPinyin: boolean;
-  spaceTrigger: boolean;
+  prefill: PrefillChoice;
   selected: ReadonlySet<string>;
   // The source types in their shown order.
   ordered: readonly string[];
   localOrderIsDefault: boolean;
+}
+
+const PREFILL_SELECT_ID = '_x_extension_search_prefill_select_2026_unique_';
+
+// The engines a search box can start with, in the order Search sources
+// lists them, and the chosen one: '' for none, or for one that was deleted
+// or turned off.
+function usePrefillChoice(t: GetMessage): PrefillChoice {
+  const { settingsStore, siteSearchProviders, sourceOrder } = useOptionsPage();
+  const chosen = useSetting(settingsStore, searchPrefill);
+  const providers = getAggregateSearchProviders(useStore(siteSearchProviders.store));
+  useStore(sourceOrder.store);
+  const available = listPrefillProviders(providers);
+  const ordered = [
+    ...sourceOrder.sortList(available.filter((provider) => !provider._xIsCustom), 'engine'),
+    ...sourceOrder.sortList(available.filter((provider) => provider._xIsCustom), 'custom')
+  ];
+  return {
+    items: [
+      { value: '', labelKey: 'settings_newtab_search_prefill_off', label: t('settings_newtab_search_prefill_off', '不预填') },
+      ...ordered.map((provider) => ({
+        value: getPrefillRef(provider),
+        labelKey: '',
+        label: getProviderName(t, provider),
+        iconUrl: getProviderIconUrl(provider)
+      }))
+    ],
+    value: getPrefillRef(findPrefillProvider(chosen, providers))
+  };
 }
 
 // The browser content types search shows, in their order, with what
@@ -161,18 +199,18 @@ function getSearchRows(t: GetMessage, values: SearchValues): SettingsRowModel[] 
       }
     },
     {
-      type: 'segmented',
-      key: siteSearchSpaceTriggerEnabled.key,
-      title: { text: t('settings_site_search_trigger_key_title', '站内搜索触发键') },
-      groupId: '_x_extension_site_search_trigger_key_tabs_wrap_2026_unique_',
-      ariaLabel: t('settings_site_search_trigger_key_title', '站内搜索触发键'),
-      segmented: {
-        activeValue: values.spaceTrigger ? 'space' : 'tab',
-        dataAttribute: 'data-site-search-trigger-key',
-        items: [
-          { value: 'tab', labelKey: 'site_search_tab_key', label: t('site_search_tab_key', 'Tab') },
-          { value: 'space', labelKey: 'site_search_space_key', label: t('site_search_space_key', '空格') }
-        ]
+      type: 'select',
+      key: searchPrefill.key,
+      title: {
+        text: t('settings_newtab_search_prefill_title', '搜索框预填搜索引擎'),
+        id: `${PREFILL_SELECT_ID}_title`,
+        info: t('settings_newtab_search_prefill_info', '打开新标签页和浮层时默认用它搜索，按退格可取消')
+      },
+      select: {
+        id: PREFILL_SELECT_ID,
+        labelledBy: `${PREFILL_SELECT_ID}_title`,
+        value: values.prefill.value,
+        items: values.prefill.items
       }
     }
   ];
@@ -186,7 +224,7 @@ export function GeneralSearchSection() {
   const quickSwitch = useSetting(settingsStore, overlayTabPriority);
   const displayLimit = useSetting(settingsStore, searchResultDisplayLimit);
   const fuzzyPinyin = useSetting(settingsStore, searchFuzzyPinyinEnabled);
-  const spaceTrigger = useSetting(settingsStore, siteSearchSpaceTriggerEnabled);
+  const prefill = usePrefillChoice(t);
   const sourceTypes = useSetting(settingsStore, searchResultSourceTypes);
   // The types in their shown order, which the search source order keeps.
   useStore(sourceOrder.store);
@@ -207,8 +245,8 @@ export function GeneralSearchSection() {
           saveSetting(settingsStore, searchResultTabPosition, searchResultTabPosition.parse(value));
         } else if (key === searchResultPriority.key) {
           saveSetting(settingsStore, searchResultPriority, searchResultPriority.parse(value));
-        } else if (key === siteSearchSpaceTriggerEnabled.key) {
-          saveSetting(settingsStore, siteSearchSpaceTriggerEnabled, value === 'space');
+        } else if (key === searchPrefill.key) {
+          saveSetting(settingsStore, searchPrefill, value);
         }
       },
       onSlide(key, value) {
@@ -246,7 +284,7 @@ export function GeneralSearchSection() {
     quickSwitch,
     displayLimit,
     fuzzyPinyin,
-    spaceTrigger,
+    prefill,
     selected: new Set<string>(sourceTypes),
     ordered,
     localOrderIsDefault: sourceOrder.isLocalDefault()

@@ -5,6 +5,7 @@ import {
   macosCtrlSuggestionNavigationEnabled,
   numberShortcutInstantEnabled,
   searchFuzzyPinyinEnabled,
+  searchPrefill,
   searchResultDisplayLimit,
   searchResultPriority,
   getShownSearchResultSourceTypes,
@@ -31,6 +32,10 @@ describe('search settings', () => {
       expect([true, false, undefined, 'true'].map((value) => setting.parse(value))).toEqual([true, false, false, false]);
     });
     expect(macosCtrlSuggestionNavigationEnabled.key).toBe('_x_extension_macos_ctrl_suggestion_navigation_enabled_2026_unique_');
+  });
+
+  it('opens the search box without an engine unless one is chosen', () => {
+    expect([undefined, 'builtin:bi', { key: 'bi' }, null].map((value) => searchPrefill.parse(value))).toEqual(['', 'builtin:bi', '', '']);
   });
 
   it('fetches favicons the enhanced way unless turned off', () => {

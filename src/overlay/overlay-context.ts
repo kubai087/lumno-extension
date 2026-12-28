@@ -58,7 +58,8 @@ function readLoadingSession(value: unknown): OverlayLoadingSession | null {
     selectionDirection: value.selectionDirection === 'backward' || value.selectionDirection === 'forward'
       ? value.selectionDirection
       : 'none',
-    focused: value.focused !== false
+    focused: value.focused !== false,
+    sitePrefilled: value.sitePrefilled === true
   };
 }
 

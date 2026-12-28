@@ -15,16 +15,18 @@ function deferred<T = unknown>() {
 
 const flush = () => new Promise((resolve) => setTimeout(resolve, 0));
 
-function createPlan(steps: string[], input: 'placed' | 'empty' | 'closed') {
+function createPlan(steps: string[], input: 'placed' | 'empty' | 'closed', holdPrefill = false) {
   const settings = deferred();
   const language = deferred();
   const styles = deferred<{ ok: boolean }>();
   const applied = deferred();
+  const prefill = deferred();
   const plan: OverlayStartupPlan = {
     settingsLoaded: settings.promise,
     languageReady: language.promise,
     styleGate: styles.promise,
     settingsApplied: applied.promise,
+    prefillSearchEngine: () => prefill.promise,
     placeInitialInput: () => {
       steps.push(`input:${input}`);
       return input;
@@ -32,7 +34,8 @@ function createPlan(steps: string[], input: 'placed' | 'empty' | 'closed') {
     showOpenTabs: () => steps.push('tabs'),
     reveal: (styleGate) => steps.push(`reveal:${styleGate ? styleGate.ok : 'failed'}`)
   };
-  return { plan, settings, language, styles, applied };
+  if (!holdPrefill) prefill.resolve(true);
+  return { plan, settings, language, styles, applied, prefill };
 }
 
 describe('runOverlayStartup', () => {
@@ -71,23 +74,38 @@ describe('runOverlayStartup', () => {
 
   it('reveals once both the stylesheets and the settings are applied', async () => {
     const steps: string[] = [];
-    const { plan, styles, applied } = createPlan(steps, 'placed');
+    const { plan, settings, styles, applied } = createPlan(steps, 'placed');
     void runOverlayStartup(plan);
     styles.resolve({ ok: true });
+    settings.resolve(true);
     await flush();
-    expect(steps).toEqual([]);
+    expect(steps).toEqual(['input:placed']);
     applied.reject(new Error('settings'));
     await flush();
-    expect(steps).toEqual(['reveal:true']);
+    expect(steps).toEqual(['input:placed', 'reveal:true']);
   });
 
   it('still reveals when the style gate fails', async () => {
     const steps: string[] = [];
-    const { plan, styles, applied } = createPlan(steps, 'placed');
+    const { plan, settings, styles, applied } = createPlan(steps, 'placed');
     void runOverlayStartup(plan);
     styles.reject(new Error('styles'));
+    settings.resolve(true);
     applied.resolve(true);
     await flush();
-    expect(steps).toEqual(['reveal:failed']);
+    expect(steps).toEqual(['input:placed', 'reveal:failed']);
+  });
+
+  it('puts the engine\'s tag in before the input and the reveal, and goes on without one that fails', async () => {
+    const steps: string[] = [];
+    const { plan, settings, language, styles, applied, prefill } = createPlan(steps, 'empty', true);
+    void runOverlayStartup(plan);
+    [settings, language, applied].forEach((step) => step.resolve(true));
+    styles.resolve({ ok: true });
+    await flush();
+    expect(steps).toEqual([]);
+    prefill.reject(new Error('providers'));
+    await flush();
+    expect(steps.slice().sort()).toEqual(['input:empty', 'reveal:true', 'tabs']);
   });
 });

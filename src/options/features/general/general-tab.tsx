@@ -3,7 +3,6 @@ import {
   autoPipEnabled,
   linkPreviewEnabled,
   newtabOpenInNewTab,
-  newtabSearchPrefill,
   overlayTabPriority,
   pageShortcutMenuEnabled,
   pinnedTabRecoveryEnabled,
@@ -20,6 +19,7 @@ import type { Setting } from '../../../domain/settings/define';
 import { overlayOpenInCurrentTab, overlayOpenTabsDefaultVisible, overlayOpenTabsOrder } from '../../../domain/settings/overlay-panel';
 import {
   searchFuzzyPinyinEnabled,
+  searchPrefill,
   searchResultDisplayLimit,
   searchResultPriority,
   searchResultSourceTypes,
@@ -49,6 +49,7 @@ export const GENERAL_TAB_SETTINGS: readonly Setting<unknown>[] = [
   searchResultPriority,
   searchResultDisplayLimit,
   searchFuzzyPinyinEnabled,
+  searchPrefill,
   siteSearchSpaceTriggerEnabled,
   searchResultSourceTypes,
   overlayOpenInCurrentTab,
@@ -56,7 +57,6 @@ export const GENERAL_TAB_SETTINGS: readonly Setting<unknown>[] = [
   overlayOpenTabsOrder,
   progressTrackingEnabled,
   pageShortcutMenuEnabled,
-  newtabSearchPrefill,
   newtabOpenInNewTab,
   restrictedAction,
   overlayTabPriority

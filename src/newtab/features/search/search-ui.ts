@@ -14,7 +14,7 @@ import { createSearchFocusPress } from '../../search/focus-press';
 import * as NEWTAB_SEARCH_INPUT_COMPOSITION from '../../search/search-input-composition';
 import * as NEWTAB_SEARCH_MODE_CONTROLLER from '../../search/search-mode-controller';
 import * as NEWTAB_SEARCH_NAVIGATION from '../../search/search-navigation';
-import { prefillSearchEngine } from '../../search/search-prefill';
+import { prefillSearchEngine } from '../../../shared/search-panel/search-prefill';
 import * as NEWTAB_SEARCH_SETTINGS_SYNC from '../../search/search-settings-sync';
 import * as NEWTAB_SITE_SEARCH_RUNTIME from '../../search/site-search-runtime';
 import * as NEWTAB_SUGGESTIONS_CONTROLLER from '../../search/suggestions-controller';
@@ -623,14 +623,18 @@ function createSearchUiPart(ctx: PageContext, deps: SearchUiPartDeps) {
   spaceKey.follow(inputParts.container);
   settings.subscribe(SearchSettings.siteSearchSpaceTriggerEnabled, spaceKey.syncHint);
 
-  const searchPrefillReady = prefillSearchEngine({
-    settings,
-    siteSearchCatalog,
-    searchMode,
-    modeActions,
-    imeKeyGuard,
-    searchBox
-  });
+  // The search shortcut's focus reload brings back the search as it was,
+  // with or without a tag.
+  const searchPrefillReady = document.documentElement.getAttribute('data-nt-focus-resume') === 'true'
+    ? Promise.resolve()
+    : prefillSearchEngine({
+      settings,
+      catalog: siteSearchCatalog,
+      mode: searchMode,
+      actions: modeActions,
+      imeKeyGuard,
+      getInput: () => (searchBox.inputParts ? searchBox.inputParts.input : null)
+    });
 
   NEWTAB_SEARCH_SETTINGS_SYNC.createSearchSettingsSync({
     suggestionsContainer,

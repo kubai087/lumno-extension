@@ -1,4 +1,4 @@
-// The search engine a New Tab opens with: which site searches can be
+// The search engine New Tab and the overlay open with: which site searches can be
 // chosen, and the chosen one looked up again. The choice is stored as a
 // source reference, as aggregate searches store theirs, so an edited
 // built-in or a renamed custom engine stays chosen.

@@ -3621,7 +3621,7 @@
     "message": "搜尋框預填搜尋引擎"
   },
   "settings_newtab_search_prefill_info": {
-    "message": "新分頁預設用它搜尋，按退格鍵可取消"
+    "message": "開啟新分頁和搜尋視窗時預設用它搜尋，按退格鍵可取消"
   },
   "settings_newtab_search_prefill_off": {
     "message": "不預填"

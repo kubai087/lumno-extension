@@ -6,7 +6,7 @@
 import { bookmarkColumns, bookmarkCount, bookmarkFolderIconsVisible, bookmarkViewMode, newtabShortcutColumns, newtabWidthMode, recentCount, recentMode } from '../domain/settings';
 import { newtabShortcutAddVisible, newtabShortcutDockMagnificationEnabled, newtabShortcutGap, newtabShortcutGroupAutoFill, newtabShortcutSize, newtabShortcutsVisible } from '../domain/settings/newtab-shortcuts';
 import { newtabTimeFont, newtabTimeFontWeight, newtabTimeSecondsVisible, newtabTopContentMode } from '../domain/settings/newtab-time';
-import { newtabAppearanceButtonVisible, newtabFeedbackButtonVisible, newtabSearchPrefill } from '../domain/settings/newtab-page';
+import { newtabAppearanceButtonVisible, newtabFeedbackButtonVisible } from '../domain/settings/newtab-page';
 import * as SearchSettings from '../domain/settings/search';
 import type { Setting } from '../domain/settings/define';
 import type { StorageAreaLike, StorageItems } from '../domain/storage-port';
@@ -69,7 +69,7 @@ const NEWTAB_SETTING_REPAIRS: RepairLists = {
   // A missing column count is worked out from the older width setting.
   invalidOnly: [
     newtabShortcutColumns,
-    newtabSearchPrefill,
+    SearchSettings.searchPrefill,
     SearchSettings.searchResultPriority,
     SearchSettings.searchResultDisplayLimit,
     SearchSettings.faviconEnhancedFetchEnabled,

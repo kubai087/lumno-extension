@@ -3621,7 +3621,7 @@
     "message": "Поисковая система, заданная в строке поиска"
   },
   "settings_newtab_search_prefill_info": {
-    "message": "Новые вкладки по умолчанию ищут через неё. Backspace убирает её."
+    "message": "Новые вкладки и панель команд по умолчанию ищут через неё. Backspace убирает её."
   },
   "settings_newtab_search_prefill_off": {
     "message": "Нет"

@@ -3621,7 +3621,7 @@
     "message": "Moteur présélectionné dans le champ de recherche"
   },
   "settings_newtab_search_prefill_info": {
-    "message": "Les nouveaux onglets l’utilisent par défaut. Retour arrière le retire."
+    "message": "Les nouveaux onglets et la barre de commandes l’utilisent par défaut. Retour arrière le retire."
   },
   "settings_newtab_search_prefill_off": {
     "message": "Aucun"

@@ -76,6 +76,7 @@ function createControlsFeature(ctx: OverlayContext, deps: ControlsFeatureDeps) {
     isSlashCommandInput,
     modeActions,
     modeMenu,
+    getPrefilledDirectUrlSuggestion,
     quickNavigation,
     renderCachedTabsOrRequest,
     requestOverlaySearchSuggestions,
@@ -156,7 +157,8 @@ function createControlsFeature(ctx: OverlayContext, deps: ControlsFeatureDeps) {
     resultActivation,
     isSlashCommandInput,
     updateSearchSuggestions,
-    quickNavigation
+    quickNavigation,
+    getPrefilledDirectUrlSuggestion
   });
 
   const {

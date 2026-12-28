@@ -4,6 +4,7 @@
 import { createFullscreenEscapeLock } from '../../../shared/ui/fullscreen-escape-lock';
 import * as LumnoOverlayLifecycle from '../../dom/lifecycle';
 import { isOverlayOpenState, setOverlayOpenState, takeOverlayTypeAhead } from '../../../platform/content-registry';
+import { prefillSearchEngine } from '../../../shared/search-panel/search-prefill';
 import type { OverlayContext } from '../../app/context';
 import type { StyleGateAnswer } from '../../app/startup';
 import type { CoreFeature } from '../core';
@@ -21,7 +22,7 @@ interface RevealFeatureDeps {
 }
 
 function createRevealFeature(ctx: OverlayContext, deps: RevealFeatureDeps) {
-  const { elements, openOptions } = ctx;
+  const { elements, openOptions, settings } = ctx;
   const addOverlaySessionCleanup = ctx.overlaySessionCleanups.add;
   const {
     applyNoTranslateDeep,
@@ -39,7 +40,7 @@ function createRevealFeature(ctx: OverlayContext, deps: RevealFeatureDeps) {
     shouldSkipOverlayEntryMotionForSlowStartup,
     startOverlayAntiTranslateObserver
   } = deps.core;
-  const { searchQuery } = deps.core;
+  const { imeKeyGuard, searchMode, searchQuery, siteSearchCatalog } = deps.core;
   const {
     applyOverlayThemeVariables,
     replayWithoutLoadingNotification,
@@ -47,6 +48,7 @@ function createRevealFeature(ctx: OverlayContext, deps: RevealFeatureDeps) {
   } = deps.panel;
   const {
     clearDefaultOpenTabsSuggestions,
+    modeActions,
     shouldShowOpenTabsForEmptyQuery,
     syncOpenTabsScrollbarGutter,
     updateModeBadge
@@ -140,6 +142,25 @@ function createRevealFeature(ctx: OverlayContext, deps: RevealFeatureDeps) {
   overlayNoticeLayer.startFrameSync(elements.overlay);
   startOverlayAntiTranslateObserver(overlayMount.panel);
 
+  // Puts the chosen search engine's tag in the field. An opening that brings
+  // the page's address goes without it, and one that brings back the input
+  // over a page that loaded has the tag only if it was still there.
+  async function prefillInitialEngine(): Promise<void> {
+    const { loadingSession, prefillQuery } = openOptions;
+    if (loadingSession ? !loadingSession.sitePrefilled : prefillQuery) {
+      return;
+    }
+    await prefillSearchEngine({
+      settings: settings.store,
+      catalog: siteSearchCatalog,
+      mode: searchMode,
+      actions: modeActions,
+      imeKeyGuard,
+      getInput: () => elements.searchInput,
+      preserveResults: true
+    });
+  }
+
   // Puts the input the opening carried back in the field.
   function placeInitialInput(): 'placed' | 'empty' | 'closed' {
     const searchInput = elements.searchInput;
@@ -228,6 +249,7 @@ function createRevealFeature(ctx: OverlayContext, deps: RevealFeatureDeps) {
 
   return {
     placeInitialInput,
+    prefillInitialEngine,
     revealPanel
   };
 }

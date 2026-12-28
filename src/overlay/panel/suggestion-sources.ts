@@ -27,6 +27,7 @@ import type { OverlayFaviconRuntime } from '../dom/favicon-view';
 import type { SurfaceLocale } from '../../shared/i18n/surface-locale';
 import type { SearchQuery } from '../../shared/search-panel/search-query';
 import type { SearchMode } from '../../shared/search-panel/search-mode';
+import { opensAddressUnderPrefill } from '../../shared/search-panel/search-prefill';
 import type { SearchResults } from '../../shared/search-panel/search-results';
 import { isAggregateSearchProvider } from '../../domain/search/aggregate-search-store';
 import { getLocalSearchScopeTabHintProvider, getSiteSearchActionTitle } from '../../shared/search-panel/labels';
@@ -170,6 +171,11 @@ function createSuggestionSources(deps: SuggestionSourcesDeps) {
       ...row,
       isLocalNetwork: isLocalNetworkInput(input) || isLocalNetworkHost(getHostFromUrl(row.url))
     };
+  }
+
+  // The address that opens under the tag the overlay came with.
+  function getPrefilledDirectUrlSuggestion(input: string): OverlaySuggestion | null {
+    return opensAddressUnderPrefill(searchMode, input) ? getDirectUrlSuggestion(input) : null;
   }
 
   function getSuggestionUpdateKind(
@@ -323,13 +329,21 @@ function createSuggestionSources(deps: SuggestionSourcesDeps) {
           })()
         : null;
 
+      const prefilledDirectUrlSuggestion = siteSearchQueryModeActive ? getPrefilledDirectUrlSuggestion(query) : null;
+      const siteSearchRows: OverlaySuggestion[] = [
+        ...(prefilledDirectUrlSuggestion ? [prefilledDirectUrlSuggestion] : []),
+        ...(siteSearchSuggestion
+          ? [siteSearchSuggestion, ...helpCenterRows.getRows(query, activeProvider, activeProvider ? getProviderIcon(activeProvider) : '')]
+          : [])
+      ];
+
       // Add New Tab, ChatGPT and Perplexity suggestions to the beginning
       const newTabRows: OverlaySuggestion[] = newTabSuggestion ? [newTabSuggestion] : [];
       const scope = searchMode.local;
       let allSuggestions: OverlaySuggestion[] = localSearchQueryModeActive
         ? suggestions.filter((item) => Boolean(item && scope && item.type === scope.sourceType))
         : (slashCommandModeActive ? [...preSuggestions] : (siteSearchQueryModeActive
-          ? (siteSearchSuggestion ? [siteSearchSuggestion, ...helpCenterRows.getRows(query, searchMode.site, searchMode.site ? getProviderIcon(searchMode.site) : '')] : [])
+          ? siteSearchRows
           : (modeCommandActive ? [...preSuggestions] : [...preSuggestions, ...newTabRows, ...suggestions])));
       allSuggestions.forEach((item) => {
         if (!item || !item.url) {
@@ -566,6 +580,7 @@ function createSuggestionSources(deps: SuggestionSourcesDeps) {
   return {
     quickNavigation,
     getDirectUrlSuggestion,
+    getPrefilledDirectUrlSuggestion,
     getHelpCenterLocale,
     updateSearchSuggestions,
     clearSearchSuggestions

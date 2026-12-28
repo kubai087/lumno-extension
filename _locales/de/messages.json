@@ -3621,7 +3621,7 @@
     "message": "Vorausgewählte Suchmaschine im Suchfeld"
   },
   "settings_newtab_search_prefill_info": {
-    "message": "Neue Tabs suchen standardmäßig damit. Rücktaste entfernt sie."
+    "message": "Neue Tabs und die Befehlsleiste suchen standardmäßig damit. Rücktaste entfernt sie."
   },
   "settings_newtab_search_prefill_off": {
     "message": "Keine"

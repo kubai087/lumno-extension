@@ -98,7 +98,7 @@ describe('the sync contract', () => {
     ['_x_extension_newtab_shortcut_add_visible_2026_unique_', settings.newtabShortcutAddVisible],
     ['_x_extension_newtab_shortcut_dock_magnification_enabled_2026_unique_', settings.newtabShortcutDockMagnificationEnabled],
     ['_x_extension_newtab_shortcut_group_auto_fill_2026_unique_', settings.newtabShortcutGroupAutoFill],
-    ['_x_extension_newtab_search_prefill_2026_unique_', settings.newtabSearchPrefill],
+    ['_x_extension_newtab_search_prefill_2026_unique_', settings.searchPrefill],
     ['_x_extension_page_shortcut_menu_enabled_2026_unique_', settings.pageShortcutMenuEnabled],
     ['_x_extension_site_search_space_trigger_enabled_2026_unique_', settings.siteSearchSpaceTriggerEnabled]
   ])('syncs, exports and imports %s', (key, setting) => {

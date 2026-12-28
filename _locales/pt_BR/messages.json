@@ -3621,7 +3621,7 @@
     "message": "Mecanismo pré-selecionado na caixa de pesquisa"
   },
   "settings_newtab_search_prefill_info": {
-    "message": "As novas guias pesquisam com ele por padrão. Backspace o remove."
+    "message": "As novas guias e a barra de comandos pesquisam com ele por padrão. Backspace o remove."
   },
   "settings_newtab_search_prefill_off": {
     "message": "Nenhum"

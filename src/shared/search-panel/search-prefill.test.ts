@@ -1,24 +1,22 @@
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { createModeParts } from '../../../tests/fakes/search-input-mode';
 import type { SiteSearchProvider } from '../../domain/search/types';
 import { getDefaultSiteSearchProviders } from '../../domain/search/utils/site-search-providers';
 import type { Setting } from '../../domain/settings/define';
-import { SearchModeActions } from '../../shared/search-panel/mode-actions';
-import { SearchMode } from '../../shared/search-panel/search-mode';
-import { SearchQuery } from '../../shared/search-panel/search-query';
-import { SearchBoxParts } from './search-box-parts';
-import { prefillSearchEngine } from './search-prefill';
+import { SearchModeActions } from './mode-actions';
+import { SearchMode } from './search-mode';
+import { opensAddressUnderPrefill, prefillSearchEngine } from './search-prefill';
+import { SearchQuery } from './search-query';
 
 // Typing that begins before the settings are read, on the real mode actions
-// and a real input. The page itself is in tests/pages/newtab.
+// and a real input. The surfaces themselves are in tests/pages/newtab and
+// tests/pages/overlay.
 function setUp(typed = '', composing = false) {
   const parts = createModeParts();
   parts.input.value = typed;
   const inputs: string[] = [];
   parts.input.addEventListener('input', () => inputs.push(parts.input.value));
   const setValue = vi.spyOn(parts.input, 'value', 'set');
-  const searchBox = new SearchBoxParts();
-  searchBox.mountInput(parts);
   const searchMode = new SearchMode<SiteSearchProvider>();
   const settings = {
     include: async () => {},
@@ -41,18 +39,14 @@ function setUp(typed = '', composing = false) {
   });
   const prefill = () => prefillSearchEngine({
     settings,
-    siteSearchCatalog: { readStoredProviders: async () => getDefaultSiteSearchProviders() },
-    searchMode,
-    modeActions,
+    catalog: { readStoredProviders: async () => getDefaultSiteSearchProviders() },
+    mode: searchMode,
+    actions: modeActions,
     imeKeyGuard: { isComposing: () => composing },
-    searchBox
+    getInput: () => parts.input
   });
   return { prefill, searchMode, modeActions, input: parts.input, inputs, setValue };
 }
-
-afterEach(() => {
-  document.documentElement.removeAttribute('data-nt-focus-resume');
-});
 
 describe('prefilling the search engine', () => {
   it('keeps early text and searches it again with the engine', async () => {
@@ -93,10 +87,9 @@ describe('prefilling the search engine', () => {
     expect([searchMode.site, searchMode.local?.sourceType]).toEqual([null, 'bookmark']);
   });
 
-  it('leaves the search shortcut\'s reload to bring back its own search', async () => {
-    document.documentElement.setAttribute('data-nt-focus-resume', 'true');
-    const { prefill, searchMode } = setUp();
-    await prefill();
-    expect(searchMode.site).toBeNull();
+  it('opens a typed address only under the tag the panel came with', () => {
+    expect(opensAddressUnderPrefill({ sitePrefilled: true }, ' example.com ')).toBe(true);
+    expect(opensAddressUnderPrefill({ sitePrefilled: true }, 'example.com docs')).toBe(false);
+    expect(opensAddressUnderPrefill({ sitePrefilled: false }, 'example.com')).toBe(false);
   });
 });

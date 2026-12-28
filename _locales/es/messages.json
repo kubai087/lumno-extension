@@ -3621,7 +3621,7 @@
     "message": "Buscador preseleccionado en el cuadro de búsqueda"
   },
   "settings_newtab_search_prefill_info": {
-    "message": "Las pestañas nuevas buscan con él por defecto. Retroceso lo quita."
+    "message": "Las pestañas nuevas y la barra de comandos buscan con él por defecto. Retroceso lo quita."
   },
   "settings_newtab_search_prefill_off": {
     "message": "Ninguno"

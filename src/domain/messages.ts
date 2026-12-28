@@ -86,6 +86,8 @@ interface OverlayLoadingSession {
   selectionEnd: number;
   selectionDirection: 'forward' | 'backward' | 'none';
   focused: boolean;
+  // The search engine's tag the overlay opened with is still there.
+  sitePrefilled: boolean;
 }
 
 interface ShortcutFaviconData {

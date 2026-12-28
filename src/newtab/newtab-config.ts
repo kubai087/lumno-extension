@@ -77,7 +77,7 @@ const NEWTAB_SEARCH_SETTINGS = [
   LumnoSettings.overlayTabPriority,
   LumnoSettings.simpleModeEnabled,
   LumnoSettings.newtabOpenInNewTab,
-  LumnoSettings.newtabSearchPrefill
+  SearchSettings.searchPrefill
 ];
 
 const SYNCED_PAGE_STORAGE_KEYS: readonly string[] = Object.freeze([
@@ -87,7 +87,7 @@ const SYNCED_PAGE_STORAGE_KEYS: readonly string[] = Object.freeze([
   LumnoSettings.recentCount.key,
   LumnoSettings.newtabWidthMode.key,
   LumnoSettings.newtabSearchWidth.key,
-  LumnoSettings.newtabSearchPrefill.key,
+  SearchSettings.searchPrefill.key,
   LumnoSettings.newtabInputAutoFocusEnabled.key,
   LumnoSettings.newtabQuotePrefs.key,
   LumnoSettings.newtabFeedbackButtonVisible.key,

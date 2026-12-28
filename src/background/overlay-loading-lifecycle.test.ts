@@ -21,7 +21,7 @@ import { required } from '../../tests/fakes/dom';
 // events is covered with the overlay open service.
 
 const LOADING_TAB = { id: 42, status: 'loading', url: 'https://before.example/', pendingUrl: 'https://after.example/' };
-const DRAFT = { inputValue: 'design inspiration', selectionStart: 7, selectionEnd: 18, selectionDirection: 'forward', focused: true };
+const DRAFT = { inputValue: 'design inspiration', selectionStart: 7, selectionEnd: 18, selectionDirection: 'forward', focused: true, sitePrefilled: true };
 
 // What the overlay probe answers in the tab's top frame.
 const probe = (documentId: string, runtimeReady: boolean, overlayOpenState: string, overlayConnected: boolean): InjectionResult[] => [
@@ -118,6 +118,13 @@ describe('Overlay loading record', () => {
     expect(opening.record?.documentId).toBe('doc-old');
     expect(typed.action).toBe('keep');
     expect(typed.record?.session).toEqual({ ...DRAFT, revision: 1, updatedAt: 1150 });
+  });
+
+  it('knows once the tag the overlay came with was removed, and keeps it through a report that leaves it out', () => {
+    const { typed } = openedWithDraft();
+    const report = (session: object) => applySessionUpdate(typed.record, session, { documentId: 'doc-old', now: 1160 }).record?.session;
+    expect(report({ ...DRAFT, sitePrefilled: false })).toMatchObject({ sitePrefilled: false });
+    expect(report({ inputValue: 'design' })).toMatchObject({ inputValue: 'design', sitePrefilled: true });
   });
 
   it('restores the overlay with its draft in the Document that replaced the loading one', () => {

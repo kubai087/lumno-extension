@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { BROWSER_SYNC_KEYS } from './registry';
 import { NEWTAB_GLASS_STYLES, newtabGlassAdaptive, newtabGlassStyle } from './newtab-page';
 import { NEWTAB_LIQUID_GLASS_TINT_DEFAULT, newtabLiquidGlassTintDark, newtabLiquidGlassTintLight } from './newtab-page';
-import { newtabAppearanceButtonVisible, newtabFeedbackButtonVisible, newtabInputAutoFocusEnabled, newtabOpenInNewTab, newtabSearchPrefill, newtabWidthMode, normalizeNewtabSearchWidth } from './newtab-page';
+import { newtabAppearanceButtonVisible, newtabFeedbackButtonVisible, newtabInputAutoFocusEnabled, newtabOpenInNewTab, newtabWidthMode, normalizeNewtabSearchWidth } from './newtab-page';
 
 // The New Tab glass material and whether it adapts to the wallpaper.
 describe('New Tab glass settings', () => {
@@ -42,10 +42,6 @@ describe('New Tab page settings', () => {
     expect(newtabOpenInNewTab.parse(undefined)).toEqual(none);
     expect(newtabOpenInNewTab.parse({ search: true, bookmarks: 'true', extra: true })).toEqual({ ...none, search: true });
     expect(newtabOpenInNewTab.parse(['search'])).toEqual(none);
-  });
-
-  it('opens the search box without an engine unless one is chosen', () => {
-    expect([undefined, 'builtin:bi', { key: 'bi' }, null].map((value) => newtabSearchPrefill.parse(value))).toEqual(['', 'builtin:bi', '', '']);
   });
 
   it('reads a standard or wide page, wide otherwise', () => {

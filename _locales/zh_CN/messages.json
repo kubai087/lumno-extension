@@ -3621,7 +3621,7 @@
     "message": "搜索框预填搜索引擎"
   },
   "settings_newtab_search_prefill_info": {
-    "message": "新标签页默认用它搜索，按退格可取消"
+    "message": "打开新标签页和浮层时默认用它搜索，按退格可取消"
   },
   "settings_newtab_search_prefill_off": {
     "message": "不预填"

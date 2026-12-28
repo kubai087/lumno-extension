@@ -432,7 +432,8 @@ function createSuggestionsRender(deps: SuggestionsRenderDeps) {
     if (searchMode.local && searchMode.local.sourceType) {
       return `local:${searchMode.local.sourceType}`;
     }
-    const provider = searchMode.site;
+    // The tag the overlay came with lists the same tabs as none.
+    const provider = searchMode.sitePrefilled ? null : searchMode.site;
     if (provider) {
       if (isAggregateSearchProvider(provider)) {
         return `aggregate:${String(provider.aggregateId || '')}`;

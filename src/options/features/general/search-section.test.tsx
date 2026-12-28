@@ -1,5 +1,6 @@
 import { act } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { getDefaultSiteSearchProviders } from '../../../domain/search/utils/site-search-providers';
 import * as Settings from '../../../domain/settings';
 import type { Setting } from '../../../domain/settings/define';
 import { getElement, getTag, getTags } from '../../../../tests/fakes/dom';
@@ -110,25 +111,6 @@ describe('Options General search results section', () => {
     ]);
   });
 
-  it('chooses between Tab and Space for entering a site search, with no tooltip', async () => {
-    const { host, writes, settings } = setUp({ [SOURCE_TYPES_KEY]: ['topSite', 'bookmark', 'history'] });
-    const wrap = getElement(host, '#_x_extension_site_search_trigger_key_tabs_wrap_2026_unique_');
-    const buttons = () => getTags(wrap, 'button', 'button');
-    const active = () => buttons().map((button) => button.dataset.active);
-    expect(buttons().map((button) => button.textContent)).toEqual(['Tab', '空格']);
-    expect(active()).toEqual(['true', 'false']);
-    expect(wrap.closest('._x_extension_setting_row_2024_unique_')?.querySelector('[data-tooltip]')).toBeNull();
-    act(() => buttons()[1]?.click());
-    await settings.settle();
-    expect(active()).toEqual(['false', 'true']);
-    act(() => buttons()[0]?.click());
-    await settings.settle();
-    expect(writes).toEqual([
-      { [Settings.siteSearchSpaceTriggerEnabled.key]: true },
-      { [Settings.siteSearchSpaceTriggerEnabled.key]: false }
-    ]);
-  });
-
   it('shows the quick tab switching switch, on by default, and saves it off', async () => {
     const { host, writes, settings, store } = setUp({ [SOURCE_TYPES_KEY]: ['topSite', 'bookmark', 'history'] });
     const toggle = () => getTag(host, '#_x_extension_overlay_tab_quick_switch_2024_unique_', 'input');
@@ -154,5 +136,53 @@ describe('Options General search results section', () => {
     await settings.change(Settings.language, 'ja');
     await vi.waitFor(() => expect(labels()).toEqual(expected(jaMessages)));
     stop();
+  });
+
+  describe('the search engine the search box starts with', () => {
+    const SELECT = '#_x_extension_search_prefill_select_2026_unique_';
+    const select = (host: HTMLElement) => getTag(host, SELECT, 'select');
+    const labels = (host: HTMLElement) => Array.from(select(host).options, (option) => option.textContent);
+    const choose = (value: string) => act(() => {
+      getElement(document, `${SELECT}_control_menu [role="option"][data-value="${value}"]`).click();
+    });
+    const providers = {
+      defaults: getDefaultSiteSearchProviders(),
+      custom: [{ id: 'source-1', key: 'in', name: 'Intranet', template: 'https://intranet.example.com/?q={query}' }],
+      disabledKeys: new Set(['yx']),
+      loaded: true,
+      customIdsReady: true
+    };
+
+    it('is none by default, and offers the engines that are on, then the custom ones', () => {
+      const { host, page } = setUp();
+      act(() => page.siteSearchProviders.store.setState(providers));
+      expect(select(host).value).toBe('');
+      const offered = labels(host);
+      expect(offered[0]).toBe('不预填');
+      expect(offered).toContain('Bing');
+      expect(offered.at(-1)).toBe('Intranet');
+      expect(offered).not.toContain('Yandex');
+      expect(offered).not.toContain('YouTube');
+    });
+
+    it('saves the choice, and none again', async () => {
+      const { page, writes, settings } = setUp();
+      act(() => page.siteSearchProviders.store.setState(providers));
+      choose('custom:source-1');
+      choose('builtin:bi');
+      choose('');
+      await settings.settle();
+      expect(writes).toEqual(['custom:source-1', 'builtin:bi', ''].map((value) => ({ [Settings.searchPrefill.key]: value })));
+    });
+
+    it('shows none once the chosen engine is turned off, and keeps what is stored', async () => {
+      const { host, page, writes, store } = setUp();
+      act(() => page.siteSearchProviders.store.setState(providers));
+      await store(Settings.searchPrefill, 'builtin:bi');
+      expect(select(host).value).toBe('builtin:bi');
+      act(() => page.siteSearchProviders.store.setState({ disabledKeys: new Set(['bi']) }));
+      expect(select(host).value).toBe('');
+      expect(writes).toEqual([]);
+    });
   });
 });

@@ -9,7 +9,7 @@ import { openSearchPage, pause } from './search-page';
 
 // The New Tab opens with the chosen search engine's tag in the search box,
 // the same tag that choosing the engine by hand gives.
-const PREFILL = settings.newtabSearchPrefill.key;
+const PREFILL = settings.searchPrefill.key;
 const INPUT = '#_x_extension_newtab_search_input_2024_unique_';
 const BING = { [PREFILL]: 'builtin:bi' };
 const INTRANET = { id: 'source-1', key: 'in', name: 'Intranet', template: 'https://intranet.example.com/?q={query}' };

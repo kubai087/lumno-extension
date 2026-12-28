@@ -218,7 +218,8 @@ function createResultsLayout(deps: ResultsLayoutDeps) {
   }
 
   function shouldShowOpenTabsForEmptyQuery(): boolean {
-    if (searchMode.site || searchMode.local) {
+    // The tag the overlay came with leaves the list as it is without one.
+    if ((searchMode.site && !searchMode.sitePrefilled) || searchMode.local) {
       return false;
     }
     return searchMode.openTabs ||

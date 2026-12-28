@@ -186,15 +186,6 @@ const newtabOpenInNewTab = defineSetting({
   })
 });
 
-// The search engine whose tag a New Tab opens with, as the source reference
-// domain/search/search-prefill.ts looks up; '' for none.
-const newtabSearchPrefill = defineSetting({
-  key: '_x_extension_newtab_search_prefill_2026_unique_',
-  area: 'preferences',
-  sync: 'browser',
-  schema: custom((value) => (typeof value === 'string' ? value : ''))
-});
-
 // The settings that decide the page's theme.
 const NEWTAB_THEME_SETTINGS = [themeMode, newtabThemeMode, newtabThemeScope];
 
@@ -216,7 +207,6 @@ export {
   newtabLiquidGlassTintDark,
   newtabLiquidGlassTintLight,
   newtabOpenInNewTab,
-  newtabSearchPrefill,
   newtabSearchWidth,
   newtabThemeMode,
   newtabThemeScope,

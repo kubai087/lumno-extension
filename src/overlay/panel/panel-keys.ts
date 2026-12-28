@@ -71,6 +71,7 @@ interface PanelKeysDeps {
   updateSearchSuggestions(rows: never[], query: string): void;
   // The address a query leads straight to, or '' to search it.
   quickNavigation: Pick<QuickNavigation, 'resolve'>;
+  getPrefilledDirectUrlSuggestion(input: string): OverlaySuggestion | null;
   settings: Pick<OverlaySettings, 'get'>;
   // The search suggestion the arrows show in the input.
   suggestionInputPreview: SuggestionInputPreview;
@@ -134,7 +135,8 @@ function createPanelKeys(deps: PanelKeysDeps) {
     resultActivation,
     isSlashCommandInput,
     updateSearchSuggestions,
-    quickNavigation
+    quickNavigation,
+    getPrefilledDirectUrlSuggestion
   } = deps;
 
   // Tab: the mode menu, a typed trigger's mode, or the shown completion;
@@ -228,8 +230,9 @@ function createPanelKeys(deps: PanelKeysDeps) {
       searchResults.select(-1);
       return;
     }
-    // Leaving a site search lists the query's ordinary results.
-    if (e.key === 'Escape' && searchMode.site) {
+    // Leaving a site search lists the query's ordinary results. The tag the
+    // overlay came with does not ask for an Escape of its own.
+    if (e.key === 'Escape' && searchMode.site && !searchMode.sitePrefilled) {
       e.preventDefault();
       e.stopPropagation();
       modeActions.clearSiteSearch();
@@ -580,6 +583,12 @@ function createPanelKeys(deps: PanelKeysDeps) {
         }
         const activeProvider = searchMode.site;
         if (activeProvider) {
+          const directUrl = getPrefilledDirectUrlSuggestion(query);
+          if (directUrl) {
+            resultActivation.openUrl(directUrl, query, e);
+            finishOverlayResultActivation(e, true);
+            return;
+          }
           const activeAggregateSearch = isAggregateSearchProvider(activeProvider);
           if (openSiteSearchProviderQuery(activeProvider, query, e)) {
             finishOverlayResultActivation(e, true);

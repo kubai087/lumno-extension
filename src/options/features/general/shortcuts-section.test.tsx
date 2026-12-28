@@ -56,6 +56,25 @@ describe('Options General shortcuts section', () => {
       .toContain('受限页');
   });
 
+  it('chooses between Tab and Space for entering a site search, with no tooltip', async () => {
+    const { host, writes, settings } = setUp();
+    const wrap = getElement(host, '#_x_extension_site_search_trigger_key_tabs_wrap_2026_unique_');
+    const buttons = () => getTags(wrap, 'button', 'button');
+    const active = () => buttons().map((button) => button.dataset.active);
+    expect(buttons().map((button) => button.textContent)).toEqual(['Tab', '空格']);
+    expect(active()).toEqual(['true', 'false']);
+    expect(wrap.closest('._x_extension_setting_row_2024_unique_')?.querySelector('[data-tooltip]')).toBeNull();
+    act(() => buttons()[1]?.click());
+    await settings.settle();
+    expect(active()).toEqual(['false', 'true']);
+    act(() => buttons()[0]?.click());
+    await settings.settle();
+    expect(writes).toEqual([
+      { [Settings.siteSearchSpaceTriggerEnabled.key]: true },
+      { [Settings.siteSearchSpaceTriggerEnabled.key]: false }
+    ]);
+  });
+
   it('lists the shortcuts once the browser answers', () => {
     const { host, page } = setUp();
     expect(getElement(host, '#_x_extension_shortcut_reference_list_2026_unique_').childElementCount).toBe(0);

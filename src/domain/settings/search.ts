@@ -123,6 +123,16 @@ const siteSearchSpaceTriggerEnabled = defineSetting({
   schema: flag(false)
 });
 
+// The search engine whose tag New Tab and the overlay open with, as the
+// source reference domain/search/search-prefill.ts looks up; '' for none. The
+// key is from when only New Tab had it.
+const searchPrefill = defineSetting({
+  key: '_x_extension_newtab_search_prefill_2026_unique_',
+  area: 'preferences',
+  sync: 'browser',
+  schema: custom((value) => (typeof value === 'string' ? value : ''))
+});
+
 // The default search engine's id; the engines belong to domain/search.
 const defaultSearchEngine = defineSetting({
   key: '_x_extension_default_search_engine_2024_unique_',
@@ -270,6 +280,7 @@ export {
   searchFuzzyPinyinEnabled,
   searchInputHistory,
   searchResultDisplayLimit,
+  searchPrefill,
   searchResultPriority,
   searchResultSourceTypes,
   searchResultTabPosition,

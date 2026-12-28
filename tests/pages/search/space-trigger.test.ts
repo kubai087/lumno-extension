@@ -1,7 +1,7 @@
 import { act } from 'react';
 import { describe, expect, it } from 'vitest';
 import { getElement } from '../../fakes/dom';
-import { newtabSearchPrefill, siteSearchSpaceTriggerEnabled } from '../../../src/domain/settings';
+import { searchPrefill, siteSearchSpaceTriggerEnabled } from '../../../src/domain/settings';
 import { SURFACES, openSearchSurface, type SearchSurface, type SurfaceName, type SurfaceOptions } from './surfaces';
 
 // With its setting on, Space right after a typed trigger enters its site
@@ -276,10 +276,10 @@ describe.each(SURFACES)('%s Space after a trigger', (name) => {
   });
 });
 
-describe('New Tab Space after a trigger', () => {
-  it('leaves Backspace on a prefilled tag as it was', async () => {
-    const surface = await open('newtab', { settings: { [newtabSearchPrefill.key]: 'builtin:bi' } });
-    await surface.waitFor(() => tagShown(surface), 'the New Tab was not prefilled');
+describe.each(SURFACES)('%s Backspace with Space as the trigger', (name) => {
+  it('removes a prefilled tag as it does without the setting', async () => {
+    const surface = await open(name, { settings: { [searchPrefill.key]: 'builtin:bi' } });
+    await surface.waitFor(() => tagShown(surface), 'the search box was not prefilled');
     expect(await backspace(surface)).toBe(false);
     expect([tagShown(surface), surface.input().value]).toEqual([false, '']);
   });
