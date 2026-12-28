@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
   getMoveDestination,
-  getUndoShortcutLabels,
   isExternalBookmarkDropAllowed,
   isMacContextClick,
   normalizeAnimationRect
@@ -88,12 +87,6 @@ describe('bookmark drag rules', () => {
     expect(isExternalBookmarkDropAllowed({ bookmarkId: 'folder', shortcutId: 's1' }, back, nodeMap)).toBe(true);
     expect(isExternalBookmarkDropAllowed({ bookmarkId: 'folder' }, back, nodeMap)).toBe(false);
     expect(isExternalBookmarkDropAllowed({ bookmarkId: 'folder', shortcutId: 's1' }, { ...back, folderId: '0' }, nodeMap)).toBe(false);
-  });
-
-  it('names the undo keys of the platform', () => {
-    expect(getUndoShortcutLabels({ platform: 'MacIntel' })).toEqual({ undo: '⌘Z', redo: '⇧⌘Z' });
-    expect(getUndoShortcutLabels({ platform: 'Win32' })).toEqual({ undo: 'Ctrl+Z', redo: 'Ctrl+Shift+Z' });
-    expect(getUndoShortcutLabels({ userAgent: 'Mozilla/5.0 (iPad; CPU OS 17_0)' })).toEqual({ undo: '⌘Z', redo: '⇧⌘Z' });
   });
 
   it('reads a Control-click as a right-click on macOS only', () => {

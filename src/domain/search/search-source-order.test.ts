@@ -170,14 +170,4 @@ describe('search source order', () => {
     expect(same(history.undo(c), b)).toBe(true);
     expect(history.canUndo()).toBe(false);
   });
-
-  it('reads undo and redo shortcuts', () => {
-    expect(order.getHistoryShortcut({ key: 'z', metaKey: true })).toBe('undo');
-    expect(order.getHistoryShortcut({ key: 'z', ctrlKey: true })).toBe('undo');
-    expect(order.getHistoryShortcut({ key: 'Z', metaKey: true, shiftKey: true })).toBe('redo');
-    expect(order.getHistoryShortcut({ key: 'y', ctrlKey: true })).toBe('redo');
-    expect(order.getHistoryShortcut({ key: 'y', metaKey: true })).toBe('');
-    expect(order.getHistoryShortcut({ key: 'z', ctrlKey: true, altKey: true })).toBe('');
-    expect(order.getHistoryShortcut({ key: 'z' })).toBe('');
-  });
 });

@@ -36,6 +36,19 @@
     top var(--lumno-duration-md, 180ms) ease;
 }
 
+/* In a small page a message may use the whole width; from the middle it would
+   get only half of it. */
+.x-lumno-toast[data-edge] {
+  width: max-content;
+}
+
+/* At the bottom of its page, rising into place from there. */
+.x-lumno-toast[data-edge="bottom"] {
+  top: auto;
+  bottom: var(--x-lumno-toast-bottom, 24px);
+  transform: translateX(-50%) translateY(10px);
+}
+
 .x-lumno-toast[data-show="true"] {
   opacity: 1;
   transform: translateX(-50%) translateY(0);
@@ -46,6 +59,14 @@
   background: var(--lumno-color-toast-error-bg, #991b1b);
   color: var(--lumno-color-toast-error-text, #ffffff);
   border-color: var(--lumno-color-toast-error-border, rgba(255, 255, 255, 0.16));
+}
+
+/* What goes with a message, such as the keys that undo it: quieter, and whole
+   on a line of its own where the message leaves too little room. */
+.x-lumno-toast__hint {
+  display: inline-block;
+  margin-inline-start: 4px;
+  opacity: 0.66;
 }
 
 /* A task in progress: a small ring before the copy, kept until the task settles. */

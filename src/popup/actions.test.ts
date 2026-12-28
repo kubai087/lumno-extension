@@ -66,7 +66,7 @@ describe('Popup actions', () => {
 
   it('opens the list within the click itself, as the browser asks for the side panel', async () => {
     const { ports, closePopup } = createPorts();
-    createActions(ports).actions.openReadLaterList();
+    void createActions(ports).actions.run('laterList');
     expect(ports.openReadLaterList).toHaveBeenCalledWith(3);
     await vi.waitFor(() => expect(closePopup).toHaveBeenCalledTimes(1));
   });

@@ -1,5 +1,5 @@
-// The Appearance tab: the global section, the webpage overlay section, and
-// New Tab's look, daily quote and layout under one section.
+// The Appearance tab: the global section, the webpage overlay section, New
+// Tab's look, daily quote and layout under one section, and the Read later list.
 import { Fragment } from 'react';
 import {
   bookmarkColumns,
@@ -37,7 +37,7 @@ import {
   simpleModeEnabled
 } from '../../../domain/settings';
 import type { Setting } from '../../../domain/settings/define';
-import { readLaterPages } from '../../../domain/settings/read-later';
+import { readLaterPages, readLaterRemovalEffect } from '../../../domain/settings/read-later';
 import { customQuotes } from '../../../domain/settings/newtab-quote';
 import {
   overlayEnterAnimation,
@@ -54,6 +54,7 @@ import { AppearanceGlobalSection } from './global-section';
 import { NewtabLayoutSection } from './newtab-layout-section';
 import { NewtabLookSection } from './newtab-look-section';
 import { AppearanceOverlaySection } from './overlay-section';
+import { ReadLaterSection } from './read-later-section';
 
 // Every setting the tab shows, read with the page's other startup reads.
 export const APPEARANCE_TAB_SETTINGS: readonly Setting<unknown>[] = [
@@ -97,6 +98,7 @@ export const APPEARANCE_TAB_SETTINGS: readonly Setting<unknown>[] = [
   recentCount,
   recentMode,
   readLaterPages,
+  readLaterRemovalEffect,
   newtabFeedbackButtonVisible,
   newtabAppearanceButtonVisible
 ];
@@ -111,7 +113,8 @@ export function AppearanceTab() {
           <NewtabLookSection />
           <DailyQuoteSection />
           <NewtabLayoutSection />
-        </Fragment>
+        </Fragment>,
+        <ReadLaterSection key="read-later" />
       ]}
     </SettingRows>
   );

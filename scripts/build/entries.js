@@ -50,7 +50,7 @@ const ENTRIES = [
   { name: 'popup', kind: 'page', source: 'src/popup/app/main.ts' },
 
   // Read later: the side panel's list, which also opens as a tab
-  { name: 'read-later-preload', kind: 'preload', source: 'src/shared/page-theme-preload.ts' },
+  { name: 'read-later-preload', kind: 'preload', source: 'src/read-later-page/read-later-preload-entry.ts' },
   { name: 'read-later', kind: 'page', source: 'src/read-later-page/app/main.ts' },
 
   // Shared by the pages

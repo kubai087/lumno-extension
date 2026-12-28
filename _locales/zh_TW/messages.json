@@ -1842,22 +1842,22 @@
     "message": "書籤操作"
   },
   "bookmarks_delete_undone": {
-    "message": "已復原刪除 · {shortcut} 再次刪除"
+    "message": "已復原刪除"
   },
   "bookmarks_delete_redone": {
-    "message": "已重做刪除 · {shortcut} 復原"
+    "message": "已重做刪除"
   },
   "bookmarks_delete_failed": {
     "message": "無法刪除書籤"
   },
   "bookmarks_move_success": {
-    "message": "已移動「{title}」 · {shortcut} 復原"
+    "message": "已移動「{title}」"
   },
   "bookmarks_move_undone": {
-    "message": "已復原移動 · {shortcut} 重做"
+    "message": "已復原移動"
   },
   "bookmarks_move_redone": {
-    "message": "已重做移動 · {shortcut} 復原"
+    "message": "已重做移動"
   },
   "bookmarks_move_failed": {
     "message": "無法移動書籤"
@@ -2886,19 +2886,19 @@
     "message": "已移除捷徑"
   },
   "newtab_shortcuts_removed_undo": {
-    "message": "已移除捷徑 · 按 {shortcut} 復原"
+    "message": "已移除捷徑"
   },
   "newtab_shortcuts_remove_undone": {
-    "message": "已還原捷徑 · 按 {shortcut} 重做"
+    "message": "已還原捷徑"
   },
   "newtab_shortcuts_remove_redone": {
-    "message": "已重新移除捷徑 · 按 {shortcut} 復原"
+    "message": "已重新移除捷徑"
   },
   "newtab_shortcuts_add_undone": {
-    "message": "已復原新增的捷徑 · 按 {shortcut} 重做"
+    "message": "已復原新增的捷徑"
   },
   "newtab_shortcuts_add_redone": {
-    "message": "已重新新增捷徑 · 按 {shortcut} 復原"
+    "message": "已重新新增捷徑"
   },
   "newtab_recent_added_to_folder": {
     "message": "已新增到「{folder}」"
@@ -2931,13 +2931,13 @@
     "message": "放開即建立資料夾，存入書籤列"
   },
   "newtab_shortcuts_stacked_undo": {
-    "message": "已建立資料夾 · 按 {shortcut} 復原"
+    "message": "已建立資料夾"
   },
   "newtab_shortcuts_stack_undone": {
-    "message": "已取消建立資料夾 · 按 {shortcut} 重做"
+    "message": "已取消建立資料夾"
   },
   "newtab_shortcuts_stack_redone": {
-    "message": "已重新建立資料夾 · 按 {shortcut} 復原"
+    "message": "已重新建立資料夾"
   },
   "newtab_shortcuts_stack_failed": {
     "message": "無法建立資料夾"
@@ -3726,13 +3726,13 @@
     "message": "刪除"
   },
   "newtab_shortcuts_group_deleted_undo": {
-    "message": "已刪除群組 · 按 {shortcut} 復原"
+    "message": "已刪除群組"
   },
   "newtab_shortcuts_group_delete_undone": {
-    "message": "已還原群組 · 按 {shortcut} 重做"
+    "message": "已還原群組"
   },
   "newtab_shortcuts_group_delete_redone": {
-    "message": "已重新刪除群組 · 按 {shortcut} 復原"
+    "message": "已重新刪除群組"
   },
   "newtab_shortcuts_group_limit_reached": {
     "message": "最多可建立 {count} 個群組。"
@@ -3977,6 +3977,12 @@
   "popup_action_unpin_recent_tooltip": {
     "message": "從新分頁的最近瀏覽取消釘選"
   },
+  "popup_action_read_later": {
+    "message": "加入稍後再讀"
+  },
+  "popup_action_read_later_list": {
+    "message": "開啟稍後再讀"
+  },
   "popup_recent_pinned": {
     "message": "已釘選到新分頁的最近瀏覽"
   },
@@ -4004,17 +4010,17 @@
   "read_later_group_today": {
     "message": "今天"
   },
+  "read_later_group_yesterday": {
+    "message": "昨天"
+  },
+  "read_later_group_week": {
+    "message": "過去 7 天"
+  },
+  "read_later_group_month": {
+    "message": "過去 30 天"
+  },
   "read_later_group_earlier": {
     "message": "更早"
-  },
-  "read_later_group_opened": {
-    "message": "已開啟"
-  },
-  "read_later_opened_hint": {
-    "message": "開啟 7 天後自動移除"
-  },
-  "read_later_clear_opened": {
-    "message": "全部移除"
   },
   "read_later_open_some": {
     "message": "開啟前 {count} 篇"
@@ -4022,23 +4028,26 @@
   "read_later_open_all": {
     "message": "全部開啟"
   },
-  "read_later_open_all_tooltip": {
-    "message": "在背景開啟，放進同一個分頁群組"
-  },
   "read_later_show_all": {
     "message": "全部"
   },
   "read_later_removed": {
     "message": "已從稍後再讀移除"
   },
-  "read_later_removed_one": {
-    "message": "已移除：{title}"
+  "read_later_removed_undo": {
+    "message": "已移除頁面"
   },
-  "read_later_removed_many": {
-    "message": "已移除 {count} 個頁面"
+  "read_later_remove_undone": {
+    "message": "已還原頁面"
   },
-  "read_later_undo": {
-    "message": "復原"
+  "read_later_remove_redone": {
+    "message": "已重新移除頁面"
+  },
+  "read_later_cleared_title": {
+    "message": "恭喜，全部清空了"
+  },
+  "read_later_cleared_text": {
+    "message": "「偷得浮生半日閒」"
   },
   "read_later_empty_title": {
     "message": "還沒有稍後再讀的頁面"
@@ -4049,20 +4058,14 @@
   "read_later_done": {
     "message": "讀完，移除"
   },
-  "read_later_done_next": {
-    "message": "讀完，下一篇"
-  },
   "read_later_more": {
     "message": "更多"
-  },
-  "read_later_reading": {
-    "message": "正在讀"
   },
   "read_later_save_current": {
     "message": "加入目前頁面"
   },
   "read_later_mark_unread": {
-    "message": "放回未讀"
+    "message": "標為未讀"
   },
   "read_later_open_background": {
     "message": "在背景開啟"
@@ -4088,6 +4091,21 @@
   "settings_read_later_menu_title": {
     "message": "在網頁右鍵選單中顯示「稍後再讀」"
   },
+  "settings_read_later_section_title": {
+    "message": "稍後閱讀列表"
+  },
+  "settings_read_later_removal_effect_title": {
+    "message": "移除頁面時的動畫"
+  },
+  "settings_read_later_removal_effect_desc": {
+    "message": "關閉「動態效果」後不播放"
+  },
+  "settings_read_later_removal_effect_burn": {
+    "message": "燃燒"
+  },
+  "settings_read_later_removal_effect_peel": {
+    "message": "掀掉"
+  },
   "command_read_later_remove_title": {
     "message": "從稍後再讀移除目前頁面"
   },
@@ -4108,5 +4126,11 @@
   },
   "read_later_bookmark_removed": {
     "message": "已從書籤移除"
+  },
+  "toast_undo_hint": {
+    "message": "按 {shortcut} 復原"
+  },
+  "toast_redo_hint": {
+    "message": "按 {shortcut} 重做"
   }
 }

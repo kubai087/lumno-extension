@@ -1,6 +1,6 @@
 // The Toast the in-page surfaces share, drawn straight into its element.
 import { NOOP_CONTROLLER, ToastScreen } from './toast-screen';
-import type { ToastController, ToastControllerOptions, ToastMessage, ToastSurface, ToastTone } from './toast-screen';
+import type { ToastController, ToastControllerOptions, ToastMessage, ToastSurface } from './toast-screen';
 import { createStore } from '../state/store';
 
 // The toast element, or a test double; the optional members may be missing.
@@ -13,13 +13,18 @@ interface ToastElement {
   ownerDocument?: Document | null;
 }
 
-function renderToast(element: ToastElement, text: string, tone: ToastTone): void {
+function renderToast(element: ToastElement, { text, hint, tone }: ToastMessage): void {
   const doc = element.ownerDocument;
   if (tone === 'loading' && doc && element.replaceChildren) {
     const spinner = doc.createElement('span');
     spinner.className = 'x-lumno-toast-spinner';
     spinner.setAttribute('aria-hidden', 'true');
     element.replaceChildren(spinner, doc.createTextNode(text));
+  } else if (hint && doc && element.replaceChildren) {
+    const hintElement = doc.createElement('span');
+    hintElement.className = 'x-lumno-toast__hint';
+    hintElement.textContent = hint;
+    element.replaceChildren(doc.createTextNode(`${text} `), hintElement);
   } else {
     element.textContent = text;
   }
@@ -34,11 +39,11 @@ function renderToast(element: ToastElement, text: string, tone: ToastTone): void
 }
 
 function createDomSurface(element: ToastElement): ToastSurface {
-  const message = createStore<ToastMessage>({ visible: false, text: '', tone: '' });
+  const message = createStore<ToastMessage>({ visible: false, text: '', hint: '', tone: '' });
   message.subscribe(() => {
-    const { visible, text, tone } = message.getSnapshot();
-    if (visible) {
-      renderToast(element, text, tone);
+    const shown = message.getSnapshot();
+    if (shown.visible) {
+      renderToast(element, shown);
     } else {
       element.setAttribute('data-show', 'false');
     }

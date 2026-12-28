@@ -1,4 +1,4 @@
-// The read later list among the site cards: its newest unread pages as
+// The read later list among the site cards: its newest pages as
 // cards, and what a card does. The worker owns the list; the side panel
 // shows all of it.
 import type { RecentSite } from '../../domain/recent-sites-store';
@@ -13,7 +13,7 @@ import type { SettingsStore } from '../../platform/settings-store';
 type Settings = Pick<SettingsStore, 'get'>;
 
 function listReadLaterCards(settings: Settings): RecentSite[] {
-  return listReadLaterPages(settings.get(readLaterPages), Date.now()).unread.map((page) => ({
+  return listReadLaterPages(settings.get(readLaterPages)).map((page) => ({
     title: page.title,
     url: page.url,
     host: '',
@@ -29,7 +29,7 @@ function hasReadLaterCards(settings: Settings): boolean {
   return listReadLaterCards(settings).length > 0;
 }
 
-// What the cards show: with nothing left to read, the recent visits take the
+// What the cards show: with an empty list, the recent visits take the
 // list's place until a page is saved again.
 function getShownRecentMode(settings: Settings): RecentMode {
   const mode = settings.get(recentMode);

@@ -2,25 +2,25 @@
 // the same page in a tab where there is no side panel. It reads the stored
 // list, the language and the tab in front together, then draws once.
 import { createElement } from 'react';
+import { getHistoryShortcutLabels } from '../../domain/history-keys';
 import { readLocaleMessages } from '../../domain/locale-messages';
 import * as AppearanceSettings from '../../domain/settings/appearance';
 import * as PageCacheSettings from '../../domain/settings/page-cache';
 import { localeToHtmlLang } from '../../domain/settings/locale';
-import { readLaterBookmarkFolder, readLaterPages, readLaterTabs } from '../../domain/settings/read-later';
+import { readLaterBookmarkFolder, readLaterPages, readLaterRemovalEffect, readLaterTabs } from '../../domain/settings/read-later';
 import { requestBackground } from '../../platform/messaging';
 import { getContextSettingsStore } from '../../platform/settings-store';
 import { isHtmlElement } from '../../shared/dom-guards';
-import { TopToast } from '../../shared/dom/top-toast';
+import { SmallPageToast } from '../../shared/dom/small-page-toast';
 import { SurfaceLocale } from '../../shared/i18n/surface-locale';
 import type { LocaleMessages } from '../../shared/i18n/surface-locale';
 import { followTheme } from '../../shared/page-theme';
 import { PortalHost } from '../../shared/react/portal-host';
-import { ensureEmptyStateArtStyles } from '../../shared/ui/empty-state-art';
-import * as LumnoTooltip from '../../shared/ui/tooltip';
 import '../../shared/icon-style-preload';
 import { ReadLaterActions } from '../actions';
 import { followActiveTab } from '../active-tab';
 import { BookmarkEditor } from '../bookmark-editor';
+import { RowExit } from '../dom/row-exit';
 import { ReadLaterApp } from './root';
 
 const TOAST_MS = 2200;
@@ -53,26 +53,18 @@ async function start(chromeApi: typeof chrome, host: HTMLElement): Promise<void>
   const [activeTab] = await Promise.all([
     followActiveTab(chromeApi),
     locale.ready,
-    settingsStore.include([readLaterPages, readLaterTabs, readLaterBookmarkFolder, AppearanceSettings.themeMode, PageCacheSettings.optionsThemePreload])
+    settingsStore.include([readLaterPages, readLaterTabs, readLaterBookmarkFolder, readLaterRemovalEffect, AppearanceSettings.iconStyle, AppearanceSettings.motionEffectsEnabled, AppearanceSettings.themeMode, PageCacheSettings.optionsThemePreload])
   ]);
   followTheme(settingsStore, document, window);
-  ensureEmptyStateArtStyles(host);
   const portals = new PortalHost(host);
-  const toast = new TopToast(document, window);
-  const tooltip = LumnoTooltip.createController({
-    portals,
-    documentObj: document,
-    windowObj: window,
-    id: 'x-lumno-read-later-tooltip',
-    appendTo: document.body,
-    maxWidth: 240
-  });
-  const showToast = (message: string, options?: { error?: boolean }): void => toast.show(message, TOAST_MS, options);
+  const toast = new SmallPageToast(document, window, 'bottom');
+  const showToast = (message: string, options?: { error?: boolean; hint?: string }): void => toast.show(message, TOAST_MS, options);
   const actions = new ReadLaterActions({
     sendMessage: (payload) => requestBackground(chromeApi.runtime, payload),
     getPages: () => settingsStore.get(readLaterPages),
     getWindowId: () => activeTab.getSnapshot().windowId,
-    showToast
+    showToast,
+    historyKeys: getHistoryShortcutLabels(navigator)
   }, locale.formatMessage);
   const bookmarks = new BookmarkEditor({
     find: (url) => chromeApi.bookmarks.search({ url }),
@@ -91,10 +83,7 @@ async function start(chromeApi: typeof chrome, host: HTMLElement): Promise<void>
     activeTab,
     actions,
     bookmarks,
-    tooltips: {
-      onShowTooltip: (target: HTMLElement, text: string) => tooltip.show(target, text, { placement: 'top' }),
-      onHideTooltip: () => tooltip.hide()
-    },
+    exit: new RowExit(window, () => settingsStore.get(readLaterRemovalEffect)),
     getIconUrl: createIconUrl(chromeApi)
   }));
 }

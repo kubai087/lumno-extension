@@ -15,7 +15,7 @@ import {
   type RefObject
 } from 'react';
 import * as LumnoSortableDrag from '../../ui/sortable-drag';
-import { followEmptyStateArtIn } from '../../ui/empty-state-art';
+import { followEmptyStateArtIn } from '../../ui/empty-state-art-theme';
 import { EmptyStateArt } from '../empty-state-art';
 import { className as MENU_SURFACE_CLASS } from '../../ui/menu-surface';
 import { HOST_CLASS as CURSOR_TOOLTIP_HOST_CLASS } from '../../ui/cursor-tooltip-model';

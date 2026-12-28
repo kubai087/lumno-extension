@@ -95,7 +95,7 @@ describe('Bookmark editor', () => {
     await editor.open(PAGE);
     editor.setTitle('Typed');
     await editor.save();
-    expect(draft()).toMatchObject({ title: 'Typed', busy: false, error: 'Action failed. Try again.' });
+    expect(draft()).toMatchObject({ title: 'Typed', busy: '', error: 'Action failed. Try again.' });
     expect(showToast).not.toHaveBeenCalled();
   });
 

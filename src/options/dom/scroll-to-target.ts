@@ -9,6 +9,7 @@ interface ScrollToTargetOptions {
 
 const TARGET_ELEMENT_IDS: Readonly<Record<string, string>> = Object.freeze({
   'document-pip': '_x_extension_document_pip_row_2026_unique_',
+  'read-later': '_x_extension_read_later_removal_effect_row_2026_unique_',
   'site-search-ai': '_x_extension_site_search_ai_group_2026_unique_'
 });
 

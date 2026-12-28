@@ -127,7 +127,6 @@ function PopupApp({ facts, locale, settingsStore, actions, tooltips, onRendered 
       if (expanded && settingsExpanded) void settingsStore.set(popupSettingsExpanded, false);
       tooltips.onHideTooltip();
     },
-    onOpenReadLater: () => actions.openReadLaterList(),
     onLink: (id) => actions.openLink(id)
   };
   return <PopupView handlers={handlers} model={model} />;

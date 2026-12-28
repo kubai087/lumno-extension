@@ -22,6 +22,8 @@ interface ToastControllerOptions {
 
 interface ToastShowOptions {
   error?: boolean;
+  // Said after the message, more quietly, such as the keys that undo it.
+  hint?: string;
   duration?: number;
 }
 
@@ -50,6 +52,7 @@ type ToastTone = 'loading' | 'error' | '';
 interface ToastMessage {
   visible: boolean;
   text: string;
+  hint: string;
   tone: ToastTone;
 }
 
@@ -107,7 +110,7 @@ class ToastScreen implements ToastController {
     const nextOptions: ToastShowOptions = showOptions || {};
     this.stopTimer();
     this.messageShowing = true;
-    this.surface.message.setState({ visible: true, text, tone: nextOptions.error ? 'error' : '' });
+    this.surface.message.setState({ visible: true, text, hint: nextOptions.hint || '', tone: nextOptions.error ? 'error' : '' });
     const duration = readDelay(nextOptions.duration, this.defaultDuration);
     if (duration > 0) {
       this.timer = this.win.setTimeout(() => {
@@ -126,7 +129,7 @@ class ToastScreen implements ToastController {
     }
     const task = this.visibleTask();
     if (task) {
-      this.surface.message.setState({ visible: true, text: task.text, tone: 'loading' });
+      this.surface.message.setState({ visible: true, text: task.text, hint: '', tone: 'loading' });
     } else {
       this.surface.message.setState({ visible: false });
     }
@@ -175,7 +178,7 @@ class ToastScreen implements ToastController {
 
   showLoading(task: PendingTask): void {
     if (this.isOnScreen(task)) {
-      this.surface.message.setState({ visible: true, text: task.text, tone: 'loading' });
+      this.surface.message.setState({ visible: true, text: task.text, hint: '', tone: 'loading' });
     }
   }
 

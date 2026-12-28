@@ -1,7 +1,6 @@
 // The read later list: pages saved to read once, kept by address. A page is
-// unread until it was shown to the person from the list; it then stays for a
-// week in case it was only glanced at, and goes by itself after that. An
-// unread page never goes by itself.
+// unread until it was shown to the person from the list, and then counts as
+// opened. Only the person takes a page out.
 
 interface ReadLaterPage {
   url: string;
@@ -17,7 +16,6 @@ type ReadLaterPages = Record<string, ReadLaterPage>;
 const MAX_READ_LATER_PAGES = 500;
 const MAX_URL_LENGTH = 4096;
 const MAX_TITLE_LENGTH = 300;
-const OPENED_PAGE_LIFETIME_MS = 7 * 24 * 60 * 60 * 1000;
 // How many tabs one "open all" may open.
 const READ_LATER_OPEN_LIMIT = 10;
 
@@ -67,17 +65,6 @@ function normalizeReadLaterPages(value: unknown): ReadLaterPages {
     : pages);
 }
 
-function isExpired(page: ReadLaterPage, now: number): boolean {
-  return page.openedAt > 0 && now - page.openedAt >= OPENED_PAGE_LIFETIME_MS;
-}
-
-// The list without the pages whose week is over; the same object when none is.
-function dropExpiredPages(pages: ReadLaterPages, now: number): ReadLaterPages {
-  const list = Object.values(pages);
-  const kept = list.filter((page) => !isExpired(page, now));
-  return kept.length === list.length ? pages : toRecord(kept);
-}
-
 // A page opened from the list, by the tab it was opened in.
 interface ReadLaterTab {
   // The saved address.
@@ -88,19 +75,9 @@ interface ReadLaterTab {
 
 type ReadLaterTabs = Record<string, ReadLaterTab>;
 
-interface ReadLaterList {
-  // The last saved first.
-  unread: ReadLaterPage[];
-  // The last opened first.
-  opened: ReadLaterPage[];
-}
-
-function listReadLaterPages(pages: ReadLaterPages, now: number): ReadLaterList {
-  const list = Object.values(pages).filter((page) => !isExpired(page, now));
-  return {
-    unread: list.filter((page) => !page.openedAt).sort((a, b) => b.addedAt - a.addedAt || a.url.localeCompare(b.url)),
-    opened: list.filter((page) => page.openedAt).sort((a, b) => b.openedAt - a.openedAt || a.url.localeCompare(b.url))
-  };
+// The last saved first. Opening a page leaves it where it is.
+function listReadLaterPages(pages: ReadLaterPages): ReadLaterPage[] {
+  return Object.values(pages).sort((a, b) => b.addedAt - a.addedAt || a.url.localeCompare(b.url));
 }
 
 // Saving a page again brings it back to the top, unread.
@@ -111,11 +88,10 @@ function addReadLaterPage(
 ): { status: 'added' | 'limit' | 'invalid'; pages: ReadLaterPages } {
   const url = getReadLaterUrl(page.url);
   if (!url) return { status: 'invalid', pages };
-  const current = dropExpiredPages(pages, now);
-  const saved = Object.hasOwn(current, url) ? current[url] : null;
-  if (!saved && Object.keys(current).length >= MAX_READ_LATER_PAGES) return { status: 'limit', pages };
+  const saved = Object.hasOwn(pages, url) ? pages[url] : null;
+  if (!saved && Object.keys(pages).length >= MAX_READ_LATER_PAGES) return { status: 'limit', pages };
   const title = String(page.title || '').trim() ? readTitle(page.title, url) : (saved ? saved.title : url);
-  return { status: 'added', pages: { ...current, [url]: { url, title, addedAt: now, openedAt: 0 } } };
+  return { status: 'added', pages: { ...pages, [url]: { url, title, addedAt: now, openedAt: 0 } } };
 }
 
 function removeReadLaterPages(pages: ReadLaterPages, urls: readonly string[]): ReadLaterPages {
@@ -126,14 +102,6 @@ function removeReadLaterPages(pages: ReadLaterPages, urls: readonly string[]): R
 // openedAt 0 puts a page back among the unread ones.
 function markReadLaterPage(pages: ReadLaterPages, url: string, openedAt: number): ReadLaterPages {
   return Object.hasOwn(pages, url) ? { ...pages, [url]: { ...pages[url], openedAt } } : pages;
-}
-
-// The unread page to go on with after `url`: the one below it in the list,
-// or the first one.
-function getNextReadLaterPage(pages: ReadLaterPages, url: string, now: number): ReadLaterPage | null {
-  const others = listReadLaterPages(pages, now).unread.filter((page) => page.url !== url);
-  const current = Object.hasOwn(pages, url) ? pages[url] : null;
-  return (current && others.find((page) => page.addedAt <= current.addedAt)) || others[0] || null;
 }
 
 function withoutHash(url: string): string {
@@ -160,9 +128,9 @@ function findReadLaterPageInTab(
 }
 
 // The unread pages no tab holds yet: what the next "open all" opens.
-function listUnopenedReadLaterPages(pages: ReadLaterPages, tabs: ReadLaterTabs, now: number): ReadLaterPage[] {
+function listUnopenedReadLaterPages(pages: ReadLaterPages, tabs: ReadLaterTabs): ReadLaterPage[] {
   const held = new Set(Object.values(tabs).map((entry) => entry.url));
-  return listReadLaterPages(pages, now).unread.filter((page) => !held.has(page.url));
+  return listReadLaterPages(pages).filter((page) => !page.openedAt && !held.has(page.url));
 }
 
 function samePage(a: ReadLaterPage | undefined, b: ReadLaterPage | undefined): boolean {
@@ -200,12 +168,9 @@ function mergeReadLaterPages(base: unknown, local: unknown, remote: unknown): Re
 
 export {
   MAX_READ_LATER_PAGES,
-  OPENED_PAGE_LIFETIME_MS,
   READ_LATER_OPEN_LIMIT,
   addReadLaterPage,
-  dropExpiredPages,
   findReadLaterPageInTab,
-  getNextReadLaterPage,
   getReadLaterUrl,
   isReadLaterTabOnPage,
   listReadLaterPages,
@@ -215,4 +180,4 @@ export {
   normalizeReadLaterPages,
   removeReadLaterPages
 };
-export type { ReadLaterList, ReadLaterPage, ReadLaterPages, ReadLaterTab, ReadLaterTabs };
+export type { ReadLaterPage, ReadLaterPages, ReadLaterTab, ReadLaterTabs };

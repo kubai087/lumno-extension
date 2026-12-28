@@ -40,12 +40,20 @@ function state(overrides: Partial<PopupState> = {}): PopupState {
   };
 }
 
+function allActions(model: PopupModel): PopupActionModel[] {
+  return model.actionGroups.flatMap((group) => group.actions);
+}
+
+function groupIds(model: PopupModel): Array<[string, PopupActionId[]]> {
+  return model.actionGroups.map((group) => [group.id, group.actions.map((each) => each.id)]);
+}
+
 function actions(model: PopupModel): Partial<Record<PopupActionId, PopupActionModel>> {
-  return Object.fromEntries(model.actions.map((action) => [action.id, action]));
+  return Object.fromEntries(allActions(model).map((action) => [action.id, action]));
 }
 
 function action(model: PopupModel, id: PopupActionId): PopupActionModel {
-  const found = model.actions.find((each) => each.id === id);
+  const found = allActions(model).find((each) => each.id === id);
   if (!found) {
     throw new Error(`The popup shows no ${id} action`);
   }
@@ -66,9 +74,13 @@ describe('Popup model on a web page', () => {
   it('shows the page and every page action, web clip left out while it is off in Labs', () => {
     const model = buildModel(state(), t);
     expect(model.page).toEqual({ title: 'Kyoto walk', host: 'www.bilibili.com', iconUrl: 'icon.png', iconName: 'ri-global-line' });
-    expect(model.actions.map((each) => each.id)).toEqual(['search', 'copy', 'shortcut', 'pin', 'later', 'pip']);
+    expect(groupIds(model)).toEqual([
+      ['search', ['search']],
+      ['save', ['shortcut', 'pin', 'later', 'laterList']],
+      ['tools', ['copy', 'pip']]
+    ]);
     // Only the video action, without a video, is off.
-    expect(model.actions.filter((each) => each.disabled).map((each) => each.id)).toEqual(['pip']);
+    expect(allActions(model).filter((each) => each.disabled).map((each) => each.id)).toEqual(['pip']);
     expect(model.notice).toBeNull();
   });
 
@@ -112,18 +124,18 @@ describe('Popup model on a web page', () => {
 describe('Popup actions by state', () => {
   it('adds web clip as its own action once Labs turns it on and the browser has it', () => {
     const model = buildModel(state({ documentPipEnabled: true }), t);
-    expect(model.actions.map((each) => each.id)).toEqual(['search', 'copy', 'shortcut', 'pin', 'later', 'clip', 'pip']);
+    expect(groupIds(model)[2]).toEqual(['tools', ['copy', 'clip', 'pip']]);
     expect([action(model, 'clip').label, action(model, 'clip').tooltip]).toEqual(['网页剪裁', '剪下网页局部，放进置顶小窗']);
     // Tooltips fit one or two lines of the popup.
-    model.actions.forEach((each) => expect(each.tooltip.length, each.id).toBeLessThanOrEqual(16));
+    allActions(model).forEach((each) => expect(each.tooltip.length, each.id).toBeLessThanOrEqual(16));
     expect(actions(buildModel(state({ documentPipEnabled: true, documentPipSupported: false }), t)).clip).toBeUndefined();
   });
 
-  it('offers to save the page for later, or to take a saved one out, and names the list apart', () => {
+  it('offers to save the page for later, or to take a saved one out, with the list beside it', () => {
     const model = buildModel(state(), t);
     const unsaved = action(model, 'later');
-    expect(model.readLaterLabel).toBe('打开稍后再读列表');
-    expect(unsaved).toMatchObject({ label: '稍后再读', disabled: false });
+    expect(unsaved).toMatchObject({ label: '添加到稍后再读', disabled: false });
+    expect(action(model, 'laterList')).toMatchObject({ label: '打开稍后再读', iconName: 'ri-book-shelf-line', disabled: false });
     expect(action(buildModel(state({ savedForLater: true }), t), 'later')).toMatchObject({ label: '读完，移除', iconName: 'ri-check-line' });
   });
 
@@ -173,9 +185,9 @@ describe('Popup actions by state', () => {
     expect([action(model, 'shortcut').disabled, action(model, 'pin').disabled, action(model, 'clip').disabled]).toEqual([false, false, true]);
   });
 
-  it('turns every action off without a tab, and the busy one while it runs', () => {
+  it('turns every page action off without a tab, and the busy one while it runs', () => {
     const noTab = buildModel(state({ tab: null }), t);
-    expect(noTab.actions.every((each) => each.disabled)).toBe(true);
+    expect(allActions(noTab).filter((each) => !each.disabled).map((each) => each.id)).toEqual(['laterList']);
     expect(noTab.page.title).toBe('Lumno');
     const busy = buildModel(state({ busyAction: 'shortcut' }), t);
     expect([action(busy, 'shortcut').disabled, action(busy, 'copy').disabled]).toEqual([true, false]);

@@ -4,17 +4,16 @@ import {
   EMPTY_STATE_ART_NAMES,
   createEmptyStateArt,
   describeEmptyStateArt,
-  ensureEmptyStateArtStyles,
-  followEmptyStateArtTheme,
-  resolveEmptyStateArtTheme
+  ensureEmptyStateArtStyles
 } from './empty-state-art';
+import { followEmptyStateArtTheme, resolveEmptyStateArtTheme } from './empty-state-art-theme';
 import { expectSvg, getElementById, required } from '../../../tests/fakes/dom';
 
 const nextTask = () => new Promise((resolve) => setTimeout(resolve, 0));
 
 describe('empty-state art drawings', () => {
   it('has every drawing the surfaces ask for', () => {
-    ['blockedPage', 'noResults', 'noCommands', 'noTabs', 'emptyFolder', 'emptyList', 'loadFailed', 'nothing']
+    ['blockedPage', 'noResults', 'noCommands', 'noTabs', 'emptyFolder', 'emptyList', 'loadFailed', 'nothing', 'readLater', 'allRead']
       .forEach((name) => expect(EMPTY_STATE_ART_NAMES).toContain(name));
   });
 

@@ -44,6 +44,10 @@ class PopupActions {
   }
 
   async run(id: PopupActionId): Promise<void> {
+    if (id === 'laterList') {
+      this.openReadLaterList();
+      return;
+    }
     const tab = this.facts.tab;
     if (!tab || this.store.getSnapshot().busyAction) return;
     this.store.setState({ busyAction: id, notice: null });
@@ -68,7 +72,7 @@ class PopupActions {
 
   // The browser opens the side panel only from the click itself, so nothing
   // is awaited before.
-  openReadLaterList(): void {
+  private openReadLaterList(): void {
     const tab = this.facts.tab;
     this.ports.openReadLaterList(tab ? tab.windowId : undefined).then(() => this.ports.closePopup());
   }

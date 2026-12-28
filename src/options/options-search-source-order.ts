@@ -4,6 +4,8 @@
 // synced record (search-source-order.ts); the page re-renders its chips and
 // lists by following its store.
 
+import { getHistoryShortcut } from '../domain/history-keys';
+import type { HistoryDirection } from '../domain/history-keys';
 import * as ORDER from '../domain/search/search-source-order';
 import type { SearchSourceOrder } from '../domain/search/search-source-order';
 import { isElementNode, isHtmlElement, isHtmlTag } from '../shared/dom-guards';
@@ -23,7 +25,6 @@ interface SearchSourceOrderConfig {
   document?: Document | null;
 }
 
-type HistoryDirection = 'undo' | 'redo';
 
 function createSearchSourceOrderController(options: SearchSourceOrderConfig) {
   const getMessage: GetMessage = options.getMessage || ((_key, fallback) => fallback);
@@ -100,7 +101,7 @@ function createSearchSourceOrderController(options: SearchSourceOrderConfig) {
   }
 
   function handleHistoryKeydown(event: KeyboardEvent): void {
-    const direction = ORDER.getHistoryShortcut(event);
+    const direction = getHistoryShortcut(event);
     if (!direction || event.defaultPrevented || isTextEditingTarget(event.target)) {
       return;
     }

@@ -49,8 +49,8 @@ async function setUp() {
     },
     refreshShortcutFolderReferences: () => Promise.resolve(),
     layoutAnimation: { queue() {}, drop() {} },
-    showToast: (message) => {
-      toasts.push(message);
+    showToast: (message, _isError, options) => {
+      toasts.push([message, options?.hint].filter(Boolean).join(' | '));
     },
     t: (_key, fallback) => fallback,
     formatMessage: (_key, fallback, params) => fallback.replace('{shortcut}', String(params ? params.shortcut : '')),
@@ -79,7 +79,6 @@ describe('bookmark move actions', () => {
 
   it('deletes a bookmark, puts it back where it was on undo, and deletes it again on redo', async () => {
     const { actions, history, toasts, bar, settle } = await setUp();
-    expect(actions.getBookmarkUndoShortcutLabel()).toBe('⌘Z');
     expect(actions.deleteBookmarkFromContextTarget({ bookmarkId: '10' })).toBe(true);
     await settle();
     expect(bar()).toEqual(['Beta', 'Folder']);
@@ -88,7 +87,7 @@ describe('bookmark move actions', () => {
     expect(actions.performBookmarkMoveHistoryAction('undo')).toBe(true);
     await settle();
     expect(bar()).toEqual(['Alpha', 'Beta', 'Folder']);
-    expect(toasts).toEqual(['Deletion undone · ⇧⌘Z to delete again']);
+    expect(toasts).toEqual(['Deletion undone | ⇧⌘Z to redo']);
 
     expect(actions.performBookmarkMoveHistoryAction('redo')).toBe(true);
     await settle();
@@ -125,7 +124,7 @@ describe('bookmark move actions', () => {
     actions.performBookmarkMoveHistoryAction('undo');
     await settle();
     expect(shortcutList.items).toEqual([]);
-    expect(toasts).toEqual(['Shortcut add undone · ⇧⌘Z to redo']);
+    expect(toasts).toEqual(['Shortcut add undone | ⇧⌘Z to redo']);
     actions.performBookmarkMoveHistoryAction('redo');
     await settle();
     expect(shortcutList.items.map((item) => item.id)).toEqual(['s1']);

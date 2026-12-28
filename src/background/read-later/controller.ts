@@ -155,7 +155,6 @@ function createReadLaterController(options: ReadLaterControllerOptions): ReadLat
         menuItems.start();
       }
       if (chromeApi.tabs) followTabs(chromeApi.tabs);
-      service.prune().catch(() => {});
     },
     saveTab: (tab, showsErrors) => save({ url: String((tab && tab.url) || ''), title: String((tab && tab.title) || '') }, tab, true, showsErrors),
     removeTab,

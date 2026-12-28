@@ -156,7 +156,7 @@ describe('a bookmark menu row\'s context menu', () => {
     expect(tree(newtab)).toEqual(original);
     if (!rootRows().length) await openFolderMenu(newtab);
     expect(rootTitles()).toEqual(['Link A', 'Folder B', 'Empty']);
-    expect(toast()).toMatch(/Deletion undone · ⇧⌘Z/);
+    expect(toast()).toMatch(/Deletion undone ⇧⌘Z/);
 
     await newtab.redo();
     expect(tree(newtab)).toEqual(['Link A', { Empty: [] }]);

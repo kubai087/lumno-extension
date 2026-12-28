@@ -1,6 +1,6 @@
 // The rules a bookmark drag follows, apart from the page: where a reordered
-// card lands among its folder's bookmarks, which drops from other surfaces
-// the bookmarks accept, and how the undo keys read on this platform.
+// card lands among its folder's bookmarks, and which drops from other
+// surfaces the bookmarks accept.
 import { getNavigatorPlatform } from '../../domain/shortcut-display';
 import type { NavigatorLike } from '../../domain/shortcut-display';
 import { isBookmarkFolderDropTarget } from '../cross-surface-drag';
@@ -16,11 +16,6 @@ interface AnimationRect {
   bottom: number;
   width: number;
   height: number;
-}
-
-interface UndoShortcutLabels {
-  undo: string;
-  redo: string;
 }
 
 // A finite box, or null; right and bottom follow from the size when missing.
@@ -108,13 +103,6 @@ function isMacPlatform(navigatorLike: NavigatorLike | null | undefined): boolean
   return getNavigatorPlatform(navigatorLike) === 'mac';
 }
 
-// The undo and redo keys, as the toasts name them.
-function getUndoShortcutLabels(navigatorLike: NavigatorLike | null | undefined): UndoShortcutLabels {
-  return isMacPlatform(navigatorLike)
-    ? { undo: '⌘Z', redo: '⇧⌘Z' }
-    : { undo: 'Ctrl+Z', redo: 'Ctrl+Shift+Z' };
-}
-
 // On macOS a Control-click is a right-click. Starting a drag on it would
 // make the context menu that follows ignore the press.
 function isMacContextClick(event: Pick<MouseEvent, 'ctrlKey'>, navigatorLike: NavigatorLike | null | undefined): boolean {
@@ -123,9 +111,8 @@ function isMacContextClick(event: Pick<MouseEvent, 'ctrlKey'>, navigatorLike: Na
 
 export {
   getMoveDestination,
-  getUndoShortcutLabels,
   isExternalBookmarkDropAllowed,
   isMacContextClick,
   normalizeAnimationRect
 };
-export type { AnimationRect, UndoShortcutLabels };
+export type { AnimationRect };

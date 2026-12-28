@@ -1,20 +1,42 @@
 import { act } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 import { createRoot } from 'react-dom/client';
-import { PopupView, type PopupHandlers, type PopupModel } from './popup-view';
+import { PopupView, type PopupActionGroupModel, type PopupActionModel, type PopupHandlers, type PopupModel } from './popup-view';
 import { getTags } from '../../../tests/fakes/dom';
 import { queryHtmlElement, queryHtmlTag } from '../../shared/dom-lookup';
+
+const TOOLS: PopupActionGroupModel = {
+  id: 'tools',
+  actions: [
+    { id: 'copy', label: 'Copy link', tooltip: '⇧⌘C', iconName: 'ri-link', disabled: false },
+    { id: 'clip', label: 'Web clip', tooltip: '', iconName: 'ri-screenshot-2-line', disabled: false }
+  ]
+};
+
+// The model with one more tool, such as picture-in-picture.
+function withTool(model: PopupModel, tool: PopupActionModel): PopupModel {
+  return {
+    ...model,
+    actionGroups: model.actionGroups.map((group) => (
+      group.id === 'tools' ? { ...group, actions: [...group.actions, tool] } : group
+    ))
+  };
+}
 
 function createModel(overrides: Partial<PopupModel> = {}): PopupModel {
   return {
     page: { title: 'Kyoto walk', host: 'www.bilibili.com', iconUrl: 'icon.png', iconName: 'ri-global-line' },
-    readLaterLabel: 'Open the Read later list',
     actionsLabel: 'Page actions',
-    actions: [
-      { id: 'search', label: 'Open command bar', tooltip: '⇧⌘K', iconName: 'ri-search-line', disabled: false },
-      { id: 'copy', label: 'Copy link', tooltip: '⇧⌘C', iconName: 'ri-link', disabled: false },
-      { id: 'shortcut', label: 'Add shortcut', tooltip: 'Add this page to your Lumno New Tab shortcuts', iconName: 'ri-apps-2-add-line', disabled: true },
-      { id: 'clip', label: 'Web clip', tooltip: '', iconName: 'ri-screenshot-2-line', disabled: false }
+    actionGroups: [
+      { id: 'search', actions: [{ id: 'search', label: 'Open command bar', tooltip: '⇧⌘K', iconName: 'ri-search-line', disabled: false }] },
+      {
+        id: 'save',
+        actions: [
+          { id: 'shortcut', label: 'Add shortcut', tooltip: 'Add this page to your Lumno New Tab shortcuts', iconName: 'ri-apps-2-add-line', disabled: true },
+          { id: 'laterList', label: 'Open Read later', tooltip: '', iconName: 'ri-book-shelf-line', disabled: false }
+        ]
+      },
+      TOOLS
     ],
     actionPanel: null,
     notice: null,
@@ -81,7 +103,6 @@ function mount(model: PopupModel) {
     onSelect: vi.fn<PopupHandlers['onSelect']>(),
     onSettingsToggle: vi.fn<PopupHandlers['onSettingsToggle']>(),
     onActionMenuToggle: vi.fn<PopupHandlers['onActionMenuToggle']>(),
-    onOpenReadLater: vi.fn<PopupHandlers['onOpenReadLater']>(),
     onLink: vi.fn<PopupHandlers['onLink']>(),
     onShowTooltip: vi.fn<PopupHandlers['onShowTooltip']>(),
     onHideTooltip: vi.fn<PopupHandlers['onHideTooltip']>(),
@@ -103,32 +124,28 @@ describe('Toolbar popup', () => {
     expect(host.querySelector('.x-lumno-popup__page-host')?.textContent).toBe('www.bilibili.com');
     expect(host.querySelector('.x-lumno-popup__page-icon img')?.getAttribute('src')).toBe('icon.png');
 
-    const group = queryHtmlElement(host, '.x-lumno-popup__actions');
-    expect(group?.dataset.count).toBe('4');
-    const buttons = Array.from(getTags(host, '.x-lumno-popup__action', 'button'));
-    expect(buttons.map((button) => button.dataset.action)).toEqual(['search', 'copy', 'shortcut', 'clip']);
-    expect(buttons[0].textContent).toBe('Open command bar');
-    expect(buttons[0].dataset.tooltip).toBe('⇧⌘K');
-    expect(buttons[1].textContent).toBe('Copy link');
-    expect(buttons[1].querySelector('.ri-link')).not.toBeNull();
-    expect(buttons[1].dataset.tooltip).toBe('⇧⌘C');
-    expect(buttons[2].dataset.tooltip).toBe('Add this page to your Lumno New Tab shortcuts');
-    expect(buttons[2].disabled).toBe(true);
-    expect(buttons[3].hasAttribute('data-tooltip')).toBe(false);
+    const groups = Array.from(getTags(host, '.x-lumno-popup__action-group', 'div'));
+    expect(groups.map((group) => [
+      group.dataset.group,
+      group.dataset.count,
+      getTags(group, '.x-lumno-popup__action', 'button').map((button) => button.dataset.action)
+    ])).toEqual([
+      ['search', '1', ['search']],
+      ['save', '2', ['shortcut', 'laterList']],
+      ['tools', '2', ['copy', 'clip']]
+    ]);
+    const button = (id: string) => queryHtmlTag(host, `[data-action="${id}"]`, 'button');
+    expect(button('search')?.textContent).toBe('Open command bar');
+    expect(button('search')?.dataset.tooltip).toBe('⇧⌘K');
+    expect(button('copy')?.textContent).toBe('Copy link');
+    expect(button('copy')?.querySelector('.ri-link')).not.toBeNull();
+    expect(button('copy')?.dataset.tooltip).toBe('⇧⌘C');
+    expect(button('shortcut')?.dataset.tooltip).toBe('Add this page to your Lumno New Tab shortcuts');
+    expect(button('shortcut')?.disabled).toBe(true);
+    expect(button('clip')?.hasAttribute('data-tooltip')).toBe(false);
 
-    act(() => buttons[0].click());
-    act(() => buttons[3].click());
-    act(() => buttons[2].click());
-    expect(handlers.onAction).toHaveBeenCalledTimes(2);
-    expect(handlers.onAction).toHaveBeenNthCalledWith(1, 'search');
-    expect(handlers.onAction).toHaveBeenNthCalledWith(2, 'clip');
-  });
-
-  it('opens the read later list from a button of its own, not from an action', () => {
-    const { host, handlers } = mount(createModel());
-    act(() => queryHtmlTag(host, '.x-lumno-popup__page-head button', 'button')?.click());
-    expect(handlers.onOpenReadLater).toHaveBeenCalledTimes(1);
-    expect(handlers.onAction).not.toHaveBeenCalled();
+    ['search', 'clip', 'shortcut', 'laterList'].forEach((id) => act(() => button(id)?.click()));
+    expect(handlers.onAction.mock.calls.map(([id]) => id)).toEqual(['search', 'clip', 'laterList']);
   });
 
   it('opens an action’s options from its chevron', () => {
@@ -141,8 +158,8 @@ describe('Toolbar popup', () => {
       menu: { label: 'Auto picture-in-picture', expanded: false }
     };
     const base = createModel();
-    const { host, handlers, controller } = mount({ ...base, actions: [...base.actions, pip] });
-    expect(queryHtmlElement(host, '.x-lumno-popup__actions')?.dataset.count).toBe('5');
+    const { host, handlers, controller } = mount(withTool(base, pip));
+    expect(queryHtmlElement(host, '[data-group="tools"]')?.dataset.count).toBe('3');
     const cell = queryHtmlElement(host, '[data-action="pip"]')?.parentElement;
     expect(cell?.dataset.hasMenu).toBe('true');
     expect(queryHtmlTag(host, '[data-action="pip"]', 'button')?.disabled).toBe(true);
@@ -155,8 +172,7 @@ describe('Toolbar popup', () => {
     expect(handlers.onAction).not.toHaveBeenCalled();
 
     act(() => controller.render({
-      ...base,
-      actions: [...base.actions, { ...pip, menu: { ...pip.menu, expanded: true } }],
+      ...withTool(base, { ...pip, menu: { ...pip.menu, expanded: true } }),
       actionPanel: {
         actionId: 'pip',
         expanded: true,
@@ -175,8 +191,7 @@ describe('Toolbar popup', () => {
 
     // Folding keeps the panel mounted so it can animate closed.
     act(() => controller.render({
-      ...base,
-      actions: [...base.actions, pip],
+      ...withTool(base, pip),
       actionPanel: {
         actionId: 'pip',
         expanded: false,
@@ -273,7 +288,8 @@ describe('Toolbar popup', () => {
 
   it('shows a control\'s tooltip on hover and focus, and binds the page lines for long text', () => {
     const { host, handlers } = mount(createModel());
-    const copy = getTags(host, '.x-lumno-popup__action', 'button')[1];
+    const copy = queryHtmlTag(host, '[data-action="copy"]', 'button');
+    if (!copy) throw new Error('Expected the copy action');
     act(() => {
       copy.dispatchEvent(new MouseEvent('mouseover', { bubbles: true, relatedTarget: document.body }));
     });

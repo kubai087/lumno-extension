@@ -1842,22 +1842,22 @@
     "message": "ブックマークの操作"
   },
   "bookmarks_delete_undone": {
-    "message": "削除を元に戻しました · {shortcut} でもう一度削除"
+    "message": "削除を元に戻しました"
   },
   "bookmarks_delete_redone": {
-    "message": "削除をやり直しました · {shortcut} で元に戻す"
+    "message": "削除をやり直しました"
   },
   "bookmarks_delete_failed": {
     "message": "ブックマークを削除できませんでした"
   },
   "bookmarks_move_success": {
-    "message": "「{title}」を移動しました · {shortcut} で元に戻す"
+    "message": "「{title}」を移動しました"
   },
   "bookmarks_move_undone": {
-    "message": "移動を元に戻しました · {shortcut} でやり直す"
+    "message": "移動を元に戻しました"
   },
   "bookmarks_move_redone": {
-    "message": "移動をやり直しました · {shortcut} で元に戻す"
+    "message": "移動をやり直しました"
   },
   "bookmarks_move_failed": {
     "message": "ブックマークを移動できませんでした"
@@ -2886,19 +2886,19 @@
     "message": "ショートカットを削除しました"
   },
   "newtab_shortcuts_removed_undo": {
-    "message": "ショートカットを削除しました · {shortcut} で元に戻す"
+    "message": "ショートカットを削除しました"
   },
   "newtab_shortcuts_remove_undone": {
-    "message": "ショートカットを復元しました · {shortcut} でやり直す"
+    "message": "ショートカットを復元しました"
   },
   "newtab_shortcuts_remove_redone": {
-    "message": "ショートカットを再び削除しました · {shortcut} で元に戻す"
+    "message": "ショートカットを再び削除しました"
   },
   "newtab_shortcuts_add_undone": {
-    "message": "ショートカットの追加を取り消しました · {shortcut} でやり直す"
+    "message": "ショートカットの追加を取り消しました"
   },
   "newtab_shortcuts_add_redone": {
-    "message": "ショートカットを再び追加しました · {shortcut} で元に戻す"
+    "message": "ショートカットを再び追加しました"
   },
   "newtab_recent_added_to_folder": {
     "message": "「{folder}」に追加しました"
@@ -2931,13 +2931,13 @@
     "message": "離すとブックマークバーにフォルダーを作成"
   },
   "newtab_shortcuts_stacked_undo": {
-    "message": "フォルダーを作成しました · {shortcut} で元に戻す"
+    "message": "フォルダーを作成しました"
   },
   "newtab_shortcuts_stack_undone": {
-    "message": "フォルダーの作成を取り消しました · {shortcut} でやり直す"
+    "message": "フォルダーの作成を取り消しました"
   },
   "newtab_shortcuts_stack_redone": {
-    "message": "フォルダーを再び作成しました · {shortcut} で元に戻す"
+    "message": "フォルダーを再び作成しました"
   },
   "newtab_shortcuts_stack_failed": {
     "message": "フォルダーを作成できませんでした"
@@ -3726,13 +3726,13 @@
     "message": "削除"
   },
   "newtab_shortcuts_group_deleted_undo": {
-    "message": "グループを削除しました · {shortcut} で元に戻す"
+    "message": "グループを削除しました"
   },
   "newtab_shortcuts_group_delete_undone": {
-    "message": "グループを復元しました · {shortcut} でやり直す"
+    "message": "グループを復元しました"
   },
   "newtab_shortcuts_group_delete_redone": {
-    "message": "グループを再び削除しました · {shortcut} で元に戻す"
+    "message": "グループを再び削除しました"
   },
   "newtab_shortcuts_group_limit_reached": {
     "message": "グループは最大 {count} 個まで作成できます。"
@@ -3977,6 +3977,12 @@
   "popup_action_unpin_recent_tooltip": {
     "message": "最近のアクセスの固定を解除"
   },
+  "popup_action_read_later": {
+    "message": "「あとで読む」に​追加"
+  },
+  "popup_action_read_later_list": {
+    "message": "「あとで読む」を​開く"
+  },
   "popup_recent_pinned": {
     "message": "新しいタブの最近のアクセスに固定しました"
   },
@@ -4004,17 +4010,17 @@
   "read_later_group_today": {
     "message": "今日"
   },
+  "read_later_group_yesterday": {
+    "message": "昨日"
+  },
+  "read_later_group_week": {
+    "message": "過去 7 日間"
+  },
+  "read_later_group_month": {
+    "message": "過去 30 日間"
+  },
   "read_later_group_earlier": {
     "message": "以前"
-  },
-  "read_later_group_opened": {
-    "message": "開いたページ"
-  },
-  "read_later_opened_hint": {
-    "message": "開いてから 7 日後に削除"
-  },
-  "read_later_clear_opened": {
-    "message": "すべて削除"
   },
   "read_later_open_some": {
     "message": "{count} 件を開く"
@@ -4022,23 +4028,26 @@
   "read_later_open_all": {
     "message": "すべて開く"
   },
-  "read_later_open_all_tooltip": {
-    "message": "バックグラウンドで開き、1 つのタブグループにまとめます"
-  },
   "read_later_show_all": {
     "message": "すべて表示"
   },
   "read_later_removed": {
     "message": "「あとで読む」から削除しました"
   },
-  "read_later_removed_one": {
-    "message": "削除しました：{title}"
+  "read_later_removed_undo": {
+    "message": "ページを削除しました"
   },
-  "read_later_removed_many": {
-    "message": "{count} ページを削除しました"
+  "read_later_remove_undone": {
+    "message": "ページを復元しました"
   },
-  "read_later_undo": {
-    "message": "元に戻す"
+  "read_later_remove_redone": {
+    "message": "ページを再び削除しました"
+  },
+  "read_later_cleared_title": {
+    "message": "すべて片付きました"
+  },
+  "read_later_cleared_text": {
+    "message": "「休みなさい、休ませた畑は豊かに実る」"
   },
   "read_later_empty_title": {
     "message": "あとで読むページはありません"
@@ -4049,17 +4058,11 @@
   "read_later_done": {
     "message": "読了して削除"
   },
-  "read_later_done_next": {
-    "message": "読了して次へ"
-  },
   "read_later_more": {
     "message": "その他"
   },
-  "read_later_reading": {
-    "message": "閲覧中"
-  },
   "read_later_save_current": {
-    "message": "このページを追加"
+    "message": "追加"
   },
   "read_later_mark_unread": {
     "message": "未読に戻す"
@@ -4088,6 +4091,21 @@
   "settings_read_later_menu_title": {
     "message": "ページの右クリックメニューに「あとで読む」を表示"
   },
+  "settings_read_later_section_title": {
+    "message": "「あとで読む」リスト"
+  },
+  "settings_read_later_removal_effect_title": {
+    "message": "ページを削除するときのアニメーション"
+  },
+  "settings_read_later_removal_effect_desc": {
+    "message": "「アニメーション効果」がオフのときは再生されません"
+  },
+  "settings_read_later_removal_effect_burn": {
+    "message": "燃やす"
+  },
+  "settings_read_later_removal_effect_peel": {
+    "message": "はがす"
+  },
   "command_read_later_remove_title": {
     "message": "このページを「あとで読む」から削除"
   },
@@ -4108,5 +4126,11 @@
   },
   "read_later_bookmark_removed": {
     "message": "ブックマークから削除しました"
+  },
+  "toast_undo_hint": {
+    "message": "{shortcut} で元に戻す"
+  },
+  "toast_redo_hint": {
+    "message": "{shortcut} でやり直す"
   }
 }

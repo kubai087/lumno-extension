@@ -32,6 +32,15 @@ describe('DOM toast', () => {
     expect(vi.getTimerCount()).toBe(0);
   });
 
+  it('sets a hint apart from its message, and drops it with the next one', () => {
+    const { element, controller } = createToast();
+    controller.show('Page removed', { hint: '⌘Z to undo' });
+    expect(element.textContent).toBe('Page removed ⌘Z to undo');
+    expect(element.querySelector('.x-lumno-toast__hint')?.textContent).toBe('⌘Z to undo');
+    controller.show('Saved');
+    expect(element.innerHTML).toBe('Saved');
+  });
+
   it('takes the error palette from its stylesheet and keeps a message without a duration', () => {
     const { element, controller } = createToast();
     controller.show('Failed', { error: true, duration: 0 });

@@ -76,7 +76,7 @@ describe('stacking shortcuts', () => {
     // The site dropped onto comes first.
     expect((created.children || []).map((node) => node.url)).toEqual(['https://two.example/', 'https://three.example/']);
     expect(newtab.shortcuts()).toEqual(['One', 'New folder']);
-    expect(newtab.toast()).toMatch(/^Folder created · ⌘Z to undo$/);
+    expect(newtab.toast()).toMatch(/^Folder created ⌘Z to undo$/);
   });
 
   it('undoes and redoes the stack, again and again', async () => {

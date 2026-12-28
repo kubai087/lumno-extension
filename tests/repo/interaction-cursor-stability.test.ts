@@ -17,7 +17,7 @@ const cursorTooltip = parseCss(readStylesheetSource('src/shared/ui/cursor-toolti
 const featureHints = parseCss(readStylesheetSource('src/shared/ui/feature-hints.css'));
 const overlaySuggestions = parseCss(readStylesheetSource('src/overlay/suggestions-view.css'));
 const searchInput = parseCss(readStylesheetSource('src/shared/search/search-input.css'));
-const shortcutDialog = parseCss(readStylesheetSource('src/newtab/shortcuts/shortcut-dialog.css'));
+const actionButton = parseCss(readStylesheetSource('src/shared/ui/action-button.css'));
 const infoButton = parseCss(readStylesheetSource('src/shared/ui/info-button.css'));
 
 // The overlay panel's own style rules, as its shell puts them in its shadow root.
@@ -182,7 +182,7 @@ describe('interaction cursors', () => {
     it('show not-allowed while unavailable and progress while loading', () => {
       expectDeclared(newtab, ['.x-nt-bookmarks-pager-btn:disabled', '.x-nt-bookmarks-pager-btn[aria-disabled="true"]'], 'cursor', 'not-allowed');
       expectDeclared(newtab, ['.x-nt-feedback-detail-action:disabled', '.x-nt-wallpaper-tile[data-loading="true"]'], 'cursor', 'progress');
-      expectDeclared(shortcutDialog, ['.x-lumno-action-button:disabled'], 'cursor', 'not-allowed');
+      expectDeclared(actionButton, ['.x-lumno-action-button:disabled'], 'cursor', 'not-allowed');
     });
 
     it('keep disabled pager buttons hit-testable so not-allowed can render', () => {

@@ -2727,6 +2727,10 @@ body[data-theme="dark"] ._x_extension_shortcut_secondary_2024_unique_ {
   gap: 0;
   padding: 1px;
 }
+
+._x_extension_inline_tabs_2024_unique_:has(> button:disabled) {
+  opacity: 0.5;
+}
 ._x_extension_top_content_tabs_2026_unique_ {
   flex: 0 0 auto;
   gap: 0;

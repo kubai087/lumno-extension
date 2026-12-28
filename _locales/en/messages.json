@@ -1842,22 +1842,22 @@
     "message": "Bookmark actions"
   },
   "bookmarks_delete_undone": {
-    "message": "Deletion undone · {shortcut} to delete again"
+    "message": "Deletion undone"
   },
   "bookmarks_delete_redone": {
-    "message": "Deletion restored · {shortcut} to undo"
+    "message": "Deletion restored"
   },
   "bookmarks_delete_failed": {
     "message": "Could not delete bookmark"
   },
   "bookmarks_move_success": {
-    "message": "Moved “{title}” · {shortcut} to undo"
+    "message": "Moved “{title}”"
   },
   "bookmarks_move_undone": {
-    "message": "Move undone · {shortcut} to redo"
+    "message": "Move undone"
   },
   "bookmarks_move_redone": {
-    "message": "Move restored · {shortcut} to undo"
+    "message": "Move restored"
   },
   "bookmarks_move_failed": {
     "message": "Could not move bookmark"
@@ -2886,19 +2886,19 @@
     "message": "Shortcut removed"
   },
   "newtab_shortcuts_removed_undo": {
-    "message": "Shortcut removed · {shortcut} to undo"
+    "message": "Shortcut removed"
   },
   "newtab_shortcuts_remove_undone": {
-    "message": "Shortcut restored · {shortcut} to redo"
+    "message": "Shortcut restored"
   },
   "newtab_shortcuts_remove_redone": {
-    "message": "Shortcut removed · {shortcut} to undo"
+    "message": "Shortcut removed"
   },
   "newtab_shortcuts_add_undone": {
-    "message": "Shortcut add undone · {shortcut} to redo"
+    "message": "Shortcut add undone"
   },
   "newtab_shortcuts_add_redone": {
-    "message": "Shortcut added again · {shortcut} to undo"
+    "message": "Shortcut added again"
   },
   "newtab_recent_added_to_folder": {
     "message": "Added to “{folder}”"
@@ -2931,13 +2931,13 @@
     "message": "Release to create a folder in the bookmarks bar"
   },
   "newtab_shortcuts_stacked_undo": {
-    "message": "Folder created · {shortcut} to undo"
+    "message": "Folder created"
   },
   "newtab_shortcuts_stack_undone": {
-    "message": "Folder creation undone · {shortcut} to redo"
+    "message": "Folder creation undone"
   },
   "newtab_shortcuts_stack_redone": {
-    "message": "Folder created again · {shortcut} to undo"
+    "message": "Folder created again"
   },
   "newtab_shortcuts_stack_failed": {
     "message": "Could not create the folder"
@@ -3726,13 +3726,13 @@
     "message": "Delete"
   },
   "newtab_shortcuts_group_deleted_undo": {
-    "message": "Group deleted · {shortcut} to undo"
+    "message": "Group deleted"
   },
   "newtab_shortcuts_group_delete_undone": {
-    "message": "Group restored · {shortcut} to redo"
+    "message": "Group restored"
   },
   "newtab_shortcuts_group_delete_redone": {
-    "message": "Group deleted · {shortcut} to undo"
+    "message": "Group deleted"
   },
   "newtab_shortcuts_group_limit_reached": {
     "message": "You can create up to {count} groups."
@@ -3977,6 +3977,12 @@
   "popup_action_unpin_recent_tooltip": {
     "message": "Unpin from Recent on New Tab"
   },
+  "popup_action_read_later": {
+    "message": "Add to Read later"
+  },
+  "popup_action_read_later_list": {
+    "message": "Open Read later"
+  },
   "popup_recent_pinned": {
     "message": "Pinned to Recent on your New Tab"
   },
@@ -4004,17 +4010,17 @@
   "read_later_group_today": {
     "message": "Today"
   },
+  "read_later_group_yesterday": {
+    "message": "Yesterday"
+  },
+  "read_later_group_week": {
+    "message": "Previous 7 days"
+  },
+  "read_later_group_month": {
+    "message": "Previous 30 days"
+  },
   "read_later_group_earlier": {
     "message": "Earlier"
-  },
-  "read_later_group_opened": {
-    "message": "Opened"
-  },
-  "read_later_opened_hint": {
-    "message": "Removed 7 days after opening"
-  },
-  "read_later_clear_opened": {
-    "message": "Remove all"
   },
   "read_later_open_some": {
     "message": "Open {count}"
@@ -4022,23 +4028,26 @@
   "read_later_open_all": {
     "message": "Open all"
   },
-  "read_later_open_all_tooltip": {
-    "message": "Opens in the background, in one tab group"
-  },
   "read_later_show_all": {
     "message": "Show all"
   },
   "read_later_removed": {
     "message": "Removed from Read later"
   },
-  "read_later_removed_one": {
-    "message": "Removed: {title}"
+  "read_later_removed_undo": {
+    "message": "Page removed"
   },
-  "read_later_removed_many": {
-    "message": "Removed {count} pages"
+  "read_later_remove_undone": {
+    "message": "Page restored"
   },
-  "read_later_undo": {
-    "message": "Undo"
+  "read_later_remove_redone": {
+    "message": "Page removed"
+  },
+  "read_later_cleared_title": {
+    "message": "All clear, nice work"
+  },
+  "read_later_cleared_text": {
+    "message": "“Take rest; a field that has rested gives a bountiful crop.”"
   },
   "read_later_empty_title": {
     "message": "Nothing to read later"
@@ -4049,14 +4058,8 @@
   "read_later_done": {
     "message": "Done, remove"
   },
-  "read_later_done_next": {
-    "message": "Done, next page"
-  },
   "read_later_more": {
     "message": "More"
-  },
-  "read_later_reading": {
-    "message": "Reading"
   },
   "read_later_save_current": {
     "message": "Add this page"
@@ -4088,6 +4091,21 @@
   "settings_read_later_menu_title": {
     "message": "Show “Read later” in the page context menu"
   },
+  "settings_read_later_section_title": {
+    "message": "Read later list"
+  },
+  "settings_read_later_removal_effect_title": {
+    "message": "Animation when removing a page"
+  },
+  "settings_read_later_removal_effect_desc": {
+    "message": "Not played while “Motion effects” is off"
+  },
+  "settings_read_later_removal_effect_burn": {
+    "message": "Burn"
+  },
+  "settings_read_later_removal_effect_peel": {
+    "message": "Peel"
+  },
   "command_read_later_remove_title": {
     "message": "Remove this page from Read later"
   },
@@ -4108,5 +4126,11 @@
   },
   "read_later_bookmark_removed": {
     "message": "Removed from bookmarks"
+  },
+  "toast_undo_hint": {
+    "message": "{shortcut} to undo"
+  },
+  "toast_redo_hint": {
+    "message": "{shortcut} to redo"
   }
 }

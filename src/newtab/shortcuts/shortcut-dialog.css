@@ -399,18 +399,6 @@
         border-color: var(--input-focus-color);
         background: var(--input-focus-bg);
       }
-      ._x_extension_shortcut_input_2024_unique_ {
-        padding: 6px 10px;
-        border-radius: var(--lumno-radius-md);
-        border: 1px solid var(--tab-border);
-        background: var(--control-bg);
-        color: var(--panel-text);
-        font-size: var(--lumno-font-size-md);
-        font-family: inherit;
-        box-sizing: border-box;
-        transition: border-color var(--lumno-duration-md) ease, background-color var(--lumno-duration-lg) ease;
-        outline: none;
-      }
       .x-nt-shortcut-dialog ._x_extension_shortcut_input_affix_2026_unique_ ._x_extension_shortcut_input_2024_unique_ {
         border: none;
         background: transparent;
@@ -426,14 +414,6 @@
       .x-nt-shortcut-dialog ._x_extension_shortcut_input_affix_2026_unique_ ._x_extension_shortcut_input_2024_unique_:hover {
         border: none;
         background: transparent;
-      }
-      ._x_extension_shortcut_input_2024_unique_::placeholder {
-        color: var(--input-placeholder);
-      }
-      ._x_extension_shortcut_input_2024_unique_:hover,
-      ._x_extension_shortcut_input_2024_unique_:focus {
-        border-color: var(--input-focus-color);
-        background: var(--input-focus-bg);
       }
       ._x_extension_shortcut_input_2024_unique_._x_extension_range_slider_value_input_2026_unique_ {
         appearance: textfield;
@@ -465,109 +445,10 @@
         justify-content: flex-end;
         gap: 10px;
       }
-      .x-lumno-action-button {
-        all: unset;
-        position: relative;
-        min-height: 36px;
-        padding: 0 16px;
-        border-radius: var(--lumno-radius-pill);
-        border: 1px solid var(--x-lumno-action-border-color, transparent);
-        background: var(--x-lumno-action-bg, transparent);
-        background-clip: padding-box;
-        color: var(--x-lumno-action-color, #1f2937);
-        box-shadow: var(--x-lumno-action-shadow, none);
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        gap: 6px;
-        box-sizing: border-box;
-        font-size: var(--lumno-font-size-md);
-        font-weight: 500;
-        line-height: 1;
-        white-space: nowrap;
-        cursor: pointer;
-        transition:
-          transform var(--lumno-duration-2xs) ease,
-          filter var(--lumno-duration-2xs) ease,
-          background var(--lumno-duration-sm) ease,
-          border-color var(--lumno-duration-sm) ease,
-          color var(--lumno-duration-sm) ease,
-          box-shadow var(--lumno-duration-sm) ease;
-      }
-      .x-lumno-action-button::before {
-        content: "";
-        position: absolute;
-        inset: 0;
-        border-radius: inherit;
-        pointer-events: none;
-        box-shadow: var(--x-lumno-action-before-shadow, none);
-      }
-      .x-lumno-action-button:hover {
-        background: var(--x-lumno-action-hover-bg, var(--x-lumno-action-bg, transparent));
-        border-color: var(--x-lumno-action-hover-border-color, var(--x-lumno-action-border-color, transparent));
-        color: var(--x-lumno-action-hover-color, var(--x-lumno-action-color, #1f2937));
-        box-shadow: var(--x-lumno-action-hover-shadow, var(--x-lumno-action-shadow, none));
-      }
-      .x-lumno-action-button:active {
-        transform: translateY(1px) scale(0.98);
-        filter: brightness(0.96);
-      }
-      .x-lumno-action-button:focus-visible {
-        outline: 2px solid rgba(75, 84, 95, 0.35);
-        outline-offset: 2px;
-      }
-      .x-lumno-action-button:disabled {
-        opacity: 0.62;
-        cursor: not-allowed;
-        transform: none;
-        filter: none;
-      }
-      .x-lumno-action-button--primary {
-        font-weight: 600;
-        --x-lumno-action-border-color: var(--lumno-color-primary-border);
-        --x-lumno-action-bg: var(--lumno-color-primary);
-        --x-lumno-action-color: var(--lumno-color-on-primary);
-        --x-lumno-action-shadow: var(--lumno-shadow-primary);
-        --x-lumno-action-before-shadow: var(--lumno-shadow-primary-sheen);
-        --x-lumno-action-hover-bg: var(--lumno-color-primary-hover);
-        --x-lumno-action-hover-shadow: var(--lumno-shadow-primary-hover);
-      }
-      /* Pressed: the face sinks, so the drop flattens and the sheen turns into an inner shadow. */
-      .x-lumno-action-button--primary:active {
-        --x-lumno-action-hover-bg: var(--lumno-color-primary);
-        --x-lumno-action-hover-shadow: var(--lumno-shadow-primary-pressed);
-        --x-lumno-action-before-shadow: var(--lumno-shadow-primary-sheen-pressed);
-      }
-      .x-lumno-action-button--secondary {
-        --x-lumno-action-border-color: rgba(15, 23, 42, 0.06);
-        --x-lumno-action-bg: #ffffff;
-        --x-lumno-action-color: #1f2937;
-        --x-lumno-action-shadow:
-          0 2px 2px rgba(15, 23, 42, 0.025),
-          0 1px 1px rgba(15, 23, 42, 0.035),
-          0 0 1px rgba(15, 23, 42, 0.06),
-          inset 0 1px 0 rgba(255, 255, 255, 0.75);
-        --x-lumno-action-hover-bg: #f8fafc;
-        --x-lumno-action-hover-border-color: rgba(15, 23, 42, 0.08);
-        --x-lumno-action-hover-shadow:
-          0 2px 3px rgba(15, 23, 42, 0.032),
-          0 1px 1px rgba(15, 23, 42, 0.045),
-          0 0 1px rgba(15, 23, 42, 0.07),
-          inset 0 1px 0 rgba(255, 255, 255, 0.8);
-      }
       .x-nt-shortcut-dialog-button {
         min-width: 72px;
         min-height: 32px;
         height: 32px;
-      }
-      body[data-theme="dark"] .x-lumno-action-button--secondary {
-        --x-lumno-action-border-color: rgba(148, 163, 184, 0.18);
-        --x-lumno-action-bg: color-mix(in srgb, rgb(20 20 20) 86%, #475569 14%);
-        --x-lumno-action-color: #f8fafc;
-        --x-lumno-action-shadow: 0 1px 1px rgba(0, 0, 0, 0.18);
-        --x-lumno-action-hover-bg: color-mix(in srgb, rgb(20 20 20) 78%, #5b6b84 22%);
-        --x-lumno-action-hover-border-color: rgba(164, 180, 207, 0.32);
-        --x-lumno-action-hover-shadow: 0 1px 2px rgba(0, 0, 0, 0.22);
       }
       @media (prefers-reduced-motion: reduce) {
         .x-nt-shortcut-dialog-backdrop {
@@ -579,16 +460,6 @@
           transition: opacity var(--lumno-duration-2xs) ease;
           will-change: auto;
         }
-        .x-lumno-action-button {
-          transition:
-            background var(--lumno-duration-sm) ease,
-            border-color var(--lumno-duration-sm) ease,
-            color var(--lumno-duration-sm) ease,
-            box-shadow var(--lumno-duration-sm) ease;
-        }
-        .x-lumno-action-button:active {
-          transform: none;
-        }
       }
 
       @supports (corner-shape: superellipse(1.25)) {
@@ -597,8 +468,7 @@
         .x-nt-shortcut-online-icon-preview img,
         .x-nt-shortcut-icon-upload-tile .x-nt-shortcut-icon-preview,
         .x-nt-shortcut-icon-upload-tile .x-nt-shortcut-icon-preview img,
-        .x-nt-shortcut-dialog ._x_extension_shortcut_input_affix_2026_unique_,
-        ._x_extension_shortcut_input_2024_unique_ {
+        .x-nt-shortcut-dialog ._x_extension_shortcut_input_affix_2026_unique_ {
           corner-shape: superellipse(1.25);
         }
       }

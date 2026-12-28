@@ -3,7 +3,7 @@
 // is (lumno-web src/components/home/UtilityArt.astro): a pale tile with dense
 // faint diagonal lines, and on it opaque Lumno surfaces (windows, cards, the
 // search pill) with hairline rings, soft drops, placeholder lines, Remix icons
-// and one Lumno-blue accent for the way forward.
+// and one Lumno-blue accent for the way forward. A few scenes do without the tile.
 //
 // Each illustration is one inline <svg> holding its own tile pattern, shadows
 // and gradient, so it works on an extension page and in a content script's
@@ -24,7 +24,9 @@ export type EmptyStateArtName =
   | 'emptyFolder'
   | 'emptyList'
   | 'loadFailed'
-  | 'nothing';
+  | 'nothing'
+  | 'readLater'
+  | 'allRead';
 
 export type EmptyStateArtTheme = 'light' | 'dark' | 'auto';
 
@@ -76,7 +78,8 @@ const LIGHT = {
   ink: '#6b7280',
   accent: '#3462ad',
   keyTop: '#404859',
-  keyBottom: '#273042'
+  keyBottom: '#273042',
+  cheer: '#e9a83c'
 };
 
 type PaletteKey = keyof typeof LIGHT;
@@ -99,7 +102,8 @@ const DARK: Palette = {
   ink: '#a1a1aa',
   accent: '#7ea6ea',
   keyTop: '#5a6375',
-  keyBottom: '#3b4354'
+  keyBottom: '#3b4354',
+  cheer: '#f0bd66'
 };
 // Palette entries a surface may re-point, light and dark.
 const OVERRIDABLE: Partial<Record<PaletteKey, readonly [light: string, dark: string]>> = {
@@ -194,6 +198,38 @@ function searchPill(lead: ArtNode[], caret: number): ArtNode[] {
   ];
 }
 
+// Saved pages in a pile, and a round badge stamped on the front one.
+function pagePile(mark: ArtNode): ArtNode {
+  const page = { x: 50, y: 22, width: 60, height: 76, rx: 10 };
+  return ['g', { class: 'hop' }, [
+    ['rect', { paint: 'behind', class: 'fan', ...page, transform: 'rotate(-10 80 98)' }],
+    ['rect', { paint: 'behind', class: 'fan', ...page, transform: 'rotate(9 80 98)' }],
+    surface(page.x, page.y, page.width, page.height, page.rx),
+    ['rect', { paint: 'slot', x: 59, y: 31, width: 14, height: 14, rx: 4 }],
+    line(78, 35.5, 22, true),
+    line(59, 54, 42),
+    line(59, 63, 42),
+    line(59, 72, 26),
+    ['g', { class: 'stamp' }, [['circle', { paint: 'key', shadow: 'lift', cx: 108, cy: 90, r: 13 }], mark]]
+  ]];
+}
+
+// A piece of confetti: a dot, or a strip turned by `angle`.
+function confetti(paint: PaintName, cx: number, cy: number, angle?: number): ArtNode {
+  return ['g', { class: 'burst' }, [angle === undefined
+    ? ['circle', { paint, cx, cy, r: 2.2 }]
+    : ['g', { transform: `rotate(${angle} ${cx} ${cy})` }, [
+        ['rect', { paint, class: 'spin', x: cx - 4, y: cy - 1.5, width: 8, height: 3, rx: 1.5 }]
+      ]]]];
+}
+
+// A small firework: rays in a ring, seen only while it goes off.
+function firework(paint: PaintName, cx: number, cy: number, r: number): ArtNode {
+  return ['g', { class: 'firework', opacity: 0 }, Array.from({ length: 8 }, (_, i): ArtNode => ['rect', {
+    paint, x: cx + r - 4, y: cy - 0.8, width: 4, height: 1.6, rx: 0.8, transform: `rotate(${i * 45} ${cx} ${cy})`
+  }])];
+}
+
 const ART: Record<EmptyStateArtName, () => ArtNode[]> = {
   // A page that refuses to be framed: the preview window shows only a
   // stop sign, and beside it the open-in-tab control is the way through.
@@ -269,8 +305,31 @@ const ART: Record<EmptyStateArtName, () => ArtNode[]> = {
     icon('inbox', 80, 54, 18),
     line(58, 70, 44, true),
     line(65, 80, 30)
+  ],
+
+  // No page saved for later yet: the pile, and the plus that adds to it.
+  readLater: () => [pagePile(icon('add', 108, 90, 15, 'onAccent'))],
+
+  // Every saved page is dealt with: the pile checked off, with confetti and
+  // two fireworks.
+  allRead: () => [
+    ['g', {}, [
+      confetti('cheer', 26, 40, -35),
+      confetti('accent', 40, 16),
+      confetti('strong', 22, 68),
+      confetti('accent', 66, 8, 20),
+      confetti('cheer', 100, 9),
+      confetti('strong', 122, 18, 50),
+      confetti('accent', 139, 42, -20),
+      confetti('cheer', 137, 68)
+    ]],
+    ['g', {}, [firework('cheer', 134, 22, 14), firework('accent', 24, 24, 12)]],
+    pagePile(['path', { paint: 'onAccentLine', class: 'draw', pathLength: 1, 'stroke-dasharray': 1, d: 'M102.4 90.3l3.9 3.9 7.4-7.8', 'stroke-width': 2.2, 'stroke-linejoin': 'round' }])
   ]
 };
+
+// Scenes that stand on the page itself, without the tile.
+const UNFRAMED: ReadonlySet<EmptyStateArtName> = new Set<EmptyStateArtName>(['readLater', 'allRead']);
 
 function isEmptyStateArtName(value: string): value is EmptyStateArtName {
   return hasOwn(ART, value);
@@ -298,6 +357,7 @@ const PAINTS = {
   icon: { fill: 'icon' },
   ink: { fill: 'ink' },
   accent: { fill: 'accent' },
+  cheer: { fill: 'cheer' },
   key: { fill: KEY_GRADIENT },
   onAccent: { fill: '#ffffff' },
   onAccentLine: { fill: 'none', stroke: '#ffffff', 'stroke-width': 1.6, 'stroke-linecap': 'round' },
@@ -341,15 +401,57 @@ ${SELF}[data-theme="dark"] { ${paletteVariables(DARK, 1)} }
 ${PAINT_RULES}
 @media (prefers-reduced-motion: no-preference) {
   ${SELF} .pop { transform-box: fill-box; transform-origin: center; animation: ${CLASS_PREFIX}-pop 460ms cubic-bezier(0.34, 1.4, 0.64, 1) 160ms both; }
+  ${SELF} .hop { transform-box: view-box; transform-origin: 50% 82%; animation: ${CLASS_PREFIX}-hop 960ms both; }
+  ${SELF} .fan { animation: ${CLASS_PREFIX}-fan 620ms cubic-bezier(0.3, 2.4, 0.5, 1) 190ms both; }
+  ${SELF} .stamp { transform-box: fill-box; transform-origin: center; animation: ${CLASS_PREFIX}-stamp 460ms 400ms both; }
+  ${SELF} .draw { animation: ${CLASS_PREFIX}-draw 240ms ease-out 580ms both; }
+  ${SELF} .burst { transform-box: view-box; transform-origin: 50% 52%; animation: ${CLASS_PREFIX}-burst 1100ms 570ms both; }
+  ${SELF} .burst:nth-child(3n + 2) { animation-duration: 1300ms; }
+  ${SELF} .burst:nth-child(3n) { animation-duration: 1200ms; animation-delay: 610ms; }
+  ${SELF} .spin { transform-box: fill-box; transform-origin: center; animation: ${CLASS_PREFIX}-spin 1200ms cubic-bezier(0.2, 0.7, 0.3, 1) 570ms both; }
+  ${SELF} .firework { transform-box: fill-box; transform-origin: center; animation: ${CLASS_PREFIX}-firework 760ms cubic-bezier(0.15, 0.8, 0.3, 1) 860ms; }
+  ${SELF} .firework + .firework { animation-delay: 1120ms; }
 }
 @keyframes ${CLASS_PREFIX}-pop { from { opacity: 0; transform: scale(0.4); } }
+@keyframes ${CLASS_PREFIX}-hop {
+  0% { opacity: 0; transform: translateY(34px) scale(0.6, 0.5) rotate(-10deg); animation-timing-function: cubic-bezier(0.2, 0.7, 0.4, 1); }
+  12% { opacity: 1; }
+  28% { transform: translateY(-14px) scale(0.95, 1.08) rotate(4deg); animation-timing-function: cubic-bezier(0.5, 0, 0.8, 0.5); }
+  43% { transform: scale(1.09, 0.9); animation-timing-function: ease-out; }
+  53% { transform: translateY(-3px) scale(0.98, 1.03); animation-timing-function: ease-in; }
+  60% { transform: none; }
+  66% { transform: translateY(1px) scale(1.04, 0.95) rotate(3deg); animation-timing-function: ease-in-out; }
+  82% { transform: scale(0.99, 1.02) rotate(-1.5deg); animation-timing-function: ease-in-out; }
+  100% { transform: none; }
+}
+@keyframes ${CLASS_PREFIX}-fan { from { transform: none; } }
+@keyframes ${CLASS_PREFIX}-stamp {
+  0% { opacity: 0; transform: scale(2.1) rotate(-35deg); animation-timing-function: cubic-bezier(0.5, 0, 0.9, 0.6); }
+  42% { opacity: 1; transform: scale(0.82); animation-timing-function: ease-out; }
+  70% { transform: scale(1.12); animation-timing-function: ease-in-out; }
+  100% { transform: none; }
+}
+@keyframes ${CLASS_PREFIX}-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@keyframes ${CLASS_PREFIX}-burst {
+  0% { opacity: 0; transform: scale(0.2); animation-timing-function: cubic-bezier(0.1, 0.8, 0.3, 1); }
+  10% { opacity: 1; }
+  42% { transform: translateY(-7px) scale(1.2); animation-timing-function: cubic-bezier(0.4, 0, 0.5, 1); }
+  80% { transform: translateY(1.5px) scale(1.01); animation-timing-function: ease-in-out; }
+  100% { transform: none; }
+}
+@keyframes ${CLASS_PREFIX}-spin { from { transform: rotate(-400deg); } }
+@keyframes ${CLASS_PREFIX}-firework {
+  0% { opacity: 1; transform: scale(0.1); }
+  60% { opacity: 1; }
+  100% { opacity: 0; transform: none; }
+}
 `;
 
 const STYLE_MARK = 'data-lumno-empty-art-style';
 
 // Places EMPTY_STATE_ART_CSS once in the document or shadow root that holds
 // `node`. Returns false while `node` is not connected to either.
-function isDocumentNode(node: Node): node is Document {
+export function isDocumentNode(node: Node): node is Document {
   return node.nodeType === 9;
 }
 
@@ -390,20 +492,23 @@ function shadowFilter(id: string, dy: number, blur: number, start: string, size:
   ]];
 }
 
-// The tile, its pattern and the shared shadows and gradient.
-function frame(id: string): ArtNode[] {
-  return [
-    ['defs', {}, [
-      ['pattern', { id: `${id}-hatch`, width: 7, height: 7, patternUnits: 'userSpaceOnUse', patternTransform: 'rotate(45)' }, [
-        ['line', { paint: 'hatch', x1: 0.5, y1: 0, x2: 0.5, y2: 7, 'stroke-width': 1 }]
-      ]],
-      shadowFilter(`${id}-drop`, 5, 4.5, '-30%', '160%'),
-      shadowFilter(`${id}-lift`, 2.5, 2.5, '-50%', '200%'),
-      ['linearGradient', { id: `${id}-key`, x1: 0, y1: 0, x2: 0, y2: 1 }, [
-        ['stop', { paint: 'keyTop', offset: 0 }],
-        ['stop', { paint: 'keyBottom', offset: 1 }]
-      ]]
+// The tile's pattern, and the shared shadows and gradient.
+function definitions(id: string): ArtNode {
+  return ['defs', {}, [
+    ['pattern', { id: `${id}-hatch`, width: 7, height: 7, patternUnits: 'userSpaceOnUse', patternTransform: 'rotate(45)' }, [
+      ['line', { paint: 'hatch', x1: 0.5, y1: 0, x2: 0.5, y2: 7, 'stroke-width': 1 }]
     ]],
+    shadowFilter(`${id}-drop`, 5, 4.5, '-30%', '160%'),
+    shadowFilter(`${id}-lift`, 2.5, 2.5, '-50%', '200%'),
+    ['linearGradient', { id: `${id}-key`, x1: 0, y1: 0, x2: 0, y2: 1 }, [
+      ['stop', { paint: 'keyTop', offset: 0 }],
+      ['stop', { paint: 'keyBottom', offset: 1 }]
+    ]]
+  ]];
+}
+
+function tile(id: string): ArtNode[] {
+  return [
     ['rect', { paint: 'tile', x: 0, y: 0, width: WIDTH, height: HEIGHT, rx: 18 }],
     ['rect', { x: 0, y: 0, width: WIDTH, height: HEIGHT, rx: 18, fill: `url(#${id}-hatch)` }],
     ['rect', { paint: 'edge', x: 0.5, y: 0.5, width: WIDTH - 1, height: HEIGHT - 1, rx: 17.5, fill: 'none', 'stroke-width': 1 }]
@@ -476,7 +581,7 @@ function describe(name: EmptyStateArtName, options?: EmptyStateArtOptions | null
   } else {
     attributes['aria-hidden'] = 'true';
   }
-  return { id, attributes, children: [...frame(id), ...getScene(name)] };
+  return { id, attributes, children: [definitions(id), ...(UNFRAMED.has(name) ? [] : tile(id)), ...getScene(name)] };
 }
 
 function resolveNode(id: string, [tag, attributes, children]: ArtNode): SvgNode {
@@ -501,71 +606,3 @@ export function createEmptyStateArt(
 ): SVGElement {
   return createSvgElement(doc || globalThis.document, describeEmptyStateArt(name, options));
 }
-
-// The theme an illustration should take where it is placed, from the nearest
-// of: a New Tab glass panel inked for a dark wallpaper, New Tab text laid
-// straight on a wallpaper (its sampled ink: dark ink means a light backdrop),
-// or a page's data-theme (New Tab, Options, the overlay). Else the system's.
-export function resolveEmptyStateArtTheme(element: Element | null | undefined): EmptyStateArtTheme {
-  if (!element) {
-    return 'auto';
-  }
-  const doc = element.ownerDocument;
-  const wallpaperActive = Boolean(doc && doc.body && doc.body.getAttribute('data-wallpaper-active') === 'true');
-  const scope = element.closest(wallpaperActive
-    ? '[data-glass-ink-theme], [data-wallpaper-ink], [data-theme]'
-    : '[data-glass-ink-theme], [data-theme]');
-  if (!scope) {
-    return 'auto';
-  }
-  if (scope.getAttribute('data-glass-ink-theme') === 'dark') {
-    return 'dark';
-  }
-  const ink = wallpaperActive ? scope.getAttribute('data-wallpaper-ink') : null;
-  if (ink === 'dark' || ink === 'light') {
-    return ink === 'dark' ? 'light' : 'dark';
-  }
-  const theme = scope.getAttribute('data-theme');
-  return theme === 'dark' || theme === 'light' ? theme : 'auto';
-}
-
-const THEME_ATTRIBUTES = ['data-theme', 'data-glass-ink-theme', 'data-wallpaper-ink', 'data-wallpaper-active'];
-
-// Follows the illustration placed in `container`, as followEmptyStateArtTheme.
-export function followEmptyStateArtIn(container: Element | null | undefined): () => void {
-  return followEmptyStateArtTheme(container ? container.querySelector('svg') : null);
-}
-
-// Keeps a placed illustration's theme in step with where it sits (a theme
-// switch, a new wallpaper sampled to another ink), and makes sure its root
-// has the shared stylesheet. Returns a stop function.
-export function followEmptyStateArtTheme(svg: Element | null | undefined): () => void {
-  if (!svg) {
-    return () => {};
-  }
-  const art = svg;
-  ensureEmptyStateArtStyles(art);
-  const view = art.ownerDocument.defaultView;
-  // Writes only a change: the svg's own data-theme is among the attributes
-  // watched, and rewriting the same value would notify again, forever.
-  const update = (): void => {
-    const theme = resolveEmptyStateArtTheme(art.parentElement || art);
-    if (art.getAttribute('data-theme') !== theme) {
-      art.setAttribute('data-theme', theme);
-    }
-  };
-  if (!view || typeof view.MutationObserver !== 'function') {
-    update();
-    return () => {};
-  }
-  update();
-  const observer = new view.MutationObserver(update);
-  const root = art.getRootNode();
-  observer.observe(isDocumentNode(root) ? root.documentElement : root, {
-    subtree: true,
-    attributes: true,
-    attributeFilter: THEME_ATTRIBUTES
-  });
-  return () => observer.disconnect();
-}
-

@@ -9,7 +9,7 @@ import { shortcutEvents } from './shortcut-events';
 import { getShortcutInsertionSlotAt, getShortcutReorderTiles, getShortcutTileById, getShortcutTileFromNode, getShortcutTileGroupId, getShortcutTileId, getShortcutTileLayoutRect, placeShortcutDragTile, readShortcutTiles } from '../dom/shortcut-tiles';
 import type { BookmarkShortcutTransfer } from '../bookmarks/bookmark-shortcut-transfer';
 import type { BookmarkLayoutAnimation } from '../dom/bookmark-layout-animation';
-import { getUndoShortcutLabels } from '../bookmarks/bookmark-drag-rules';
+import { formatHistoryHint, getHistoryShortcutLabels } from '../../domain/history-keys';
 import type { BookmarkDragController } from '../bookmarks/bookmark-drag-controller';
 import type { BookmarkMoveHistory } from '../bookmarks/bookmark-move-history';
 import type { BookmarksRuntime } from '../bookmarks/bookmarks-runtime';
@@ -865,11 +865,9 @@ function createShortcutDrag(deps: ShortcutDragDeps) {
     return applyShortcutStack(record, false).then((stacked) => {
       if (!stacked) return restoreShortcut();
       bookmarkMoveHistory.push({ ...record, bookmarkId: record.runtime.currentBookmarkId });
-      showToast(formatMessage(
-        'newtab_shortcuts_stacked_undo',
-        'Folder created · {shortcut} to undo',
-        { shortcut: getUndoShortcutLabels(navigator).undo }
-      ));
+      showToast(t('newtab_shortcuts_stacked_undo', 'Folder created'), false, {
+        hint: formatHistoryHint('undo', getHistoryShortcutLabels(navigator), formatMessage)
+      });
       return true;
     }).finally(() => {
       historyLock.release();

@@ -8,7 +8,7 @@ import { getPopupTargetTab } from './toolbar-popup';
 
 type ReadLaterAction =
   | 'readLaterSavePage' | 'readLaterGetPageState' | 'readLaterRemovePage' | 'readLaterOpen' | 'readLaterOpenAll' | 'readLaterRemove' | 'readLaterRestore'
-  | 'readLaterMarkUnread' | 'readLaterNext' | 'readLaterAddShortcut' | 'openReadLaterList';
+  | 'readLaterMarkUnread' | 'readLaterAddShortcut' | 'openReadLaterList';
 
 // The window a list action works in: the one asked for, or the sender's.
 function readWindowId(windowId: unknown, sender: chrome.runtime.MessageSender): number | undefined {
@@ -69,14 +69,6 @@ const READ_LATER_MESSAGE_HANDLERS: HandlersFor<ReadLaterAction> = Object.freeze(
   },
   readLaterMarkUnread(request, sender, sendResponse) {
     return answer(readLaterService.markUnread(String(request.url || '')), sendResponse);
-  },
-  readLaterNext(request, sender, sendResponse) {
-    readLaterService.finishAndOpenNext(String(request.url || ''), Number(request.tabId)).then((nextUrl) => {
-      sendResponse({ ok: true, nextUrl });
-    }, (error: unknown) => {
-      sendResponse({ ok: false, reason: getErrorMessage(error, 'read-later-failed') });
-    });
-    return true;
   },
   readLaterAddShortcut(request, sender, sendResponse) {
     const failed = { status: 'failed' as const, message: '', error: true };

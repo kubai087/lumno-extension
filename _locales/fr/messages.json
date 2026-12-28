@@ -1842,22 +1842,22 @@
     "message": "Actions sur le favori"
   },
   "bookmarks_delete_undone": {
-    "message": "Suppression annulée · {shortcut} pour supprimer à nouveau"
+    "message": "Suppression annulée"
   },
   "bookmarks_delete_redone": {
-    "message": "Suppression rétablie · {shortcut} pour annuler"
+    "message": "Suppression rétablie"
   },
   "bookmarks_delete_failed": {
     "message": "Impossible de supprimer le favori"
   },
   "bookmarks_move_success": {
-    "message": "«\u00a0{title}\u00a0» déplacé · {shortcut} pour annuler"
+    "message": "«\u00a0{title}\u00a0» déplacé"
   },
   "bookmarks_move_undone": {
-    "message": "Déplacement annulé · {shortcut} pour rétablir"
+    "message": "Déplacement annulé"
   },
   "bookmarks_move_redone": {
-    "message": "Déplacement rétabli · {shortcut} pour annuler"
+    "message": "Déplacement rétabli"
   },
   "bookmarks_move_failed": {
     "message": "Impossible de déplacer le favori"
@@ -2886,19 +2886,19 @@
     "message": "Raccourci supprimé"
   },
   "newtab_shortcuts_removed_undo": {
-    "message": "Raccourci supprimé · {shortcut} pour annuler"
+    "message": "Raccourci supprimé"
   },
   "newtab_shortcuts_remove_undone": {
-    "message": "Raccourci rétabli · {shortcut} pour rétablir la suppression"
+    "message": "Raccourci rétabli"
   },
   "newtab_shortcuts_remove_redone": {
-    "message": "Raccourci supprimé · {shortcut} pour annuler"
+    "message": "Raccourci supprimé"
   },
   "newtab_shortcuts_add_undone": {
-    "message": "Ajout du raccourci annulé · {shortcut} pour rétablir"
+    "message": "Ajout du raccourci annulé"
   },
   "newtab_shortcuts_add_redone": {
-    "message": "Raccourci ajouté à nouveau · {shortcut} pour annuler"
+    "message": "Raccourci ajouté à nouveau"
   },
   "newtab_recent_added_to_folder": {
     "message": "Ajouté à «\u00a0{folder}\u00a0»"
@@ -2931,13 +2931,13 @@
     "message": "Relâchez pour créer un dossier dans la barre de favoris"
   },
   "newtab_shortcuts_stacked_undo": {
-    "message": "Dossier créé · {shortcut} pour annuler"
+    "message": "Dossier créé"
   },
   "newtab_shortcuts_stack_undone": {
-    "message": "Création du dossier annulée · {shortcut} pour rétablir"
+    "message": "Création du dossier annulée"
   },
   "newtab_shortcuts_stack_redone": {
-    "message": "Dossier recréé · {shortcut} pour annuler"
+    "message": "Dossier recréé"
   },
   "newtab_shortcuts_stack_failed": {
     "message": "Impossible de créer le dossier"
@@ -3726,13 +3726,13 @@
     "message": "Supprimer"
   },
   "newtab_shortcuts_group_deleted_undo": {
-    "message": "Groupe supprimé · {shortcut} pour annuler"
+    "message": "Groupe supprimé"
   },
   "newtab_shortcuts_group_delete_undone": {
-    "message": "Groupe rétabli · {shortcut} pour rétablir la suppression"
+    "message": "Groupe rétabli"
   },
   "newtab_shortcuts_group_delete_redone": {
-    "message": "Groupe supprimé · {shortcut} pour annuler"
+    "message": "Groupe supprimé"
   },
   "newtab_shortcuts_group_limit_reached": {
     "message": "Vous pouvez créer jusqu’à {count} groupes."
@@ -3977,6 +3977,12 @@
   "popup_action_unpin_recent_tooltip": {
     "message": "Retirer l’épingle des récents du Nouvel onglet"
   },
+  "popup_action_read_later": {
+    "message": "Ajouter à « À lire plus tard »"
+  },
+  "popup_action_read_later_list": {
+    "message": "Ouvrir « À lire plus tard »"
+  },
   "popup_recent_pinned": {
     "message": "Épinglé aux récents de votre Nouvel onglet"
   },
@@ -4004,26 +4010,23 @@
   "read_later_group_today": {
     "message": "Aujourd’hui"
   },
+  "read_later_group_yesterday": {
+    "message": "Hier"
+  },
+  "read_later_group_week": {
+    "message": "7 derniers jours"
+  },
+  "read_later_group_month": {
+    "message": "30 derniers jours"
+  },
   "read_later_group_earlier": {
     "message": "Plus tôt"
   },
-  "read_later_group_opened": {
-    "message": "Ouvertes"
-  },
-  "read_later_opened_hint": {
-    "message": "Retirées 7 jours après l’ouverture"
-  },
-  "read_later_clear_opened": {
-    "message": "Tout retirer"
-  },
   "read_later_open_some": {
-    "message": "Ouvrir {count} pages"
+    "message": "Ouvrir {count}"
   },
   "read_later_open_all": {
     "message": "Tout ouvrir"
-  },
-  "read_later_open_all_tooltip": {
-    "message": "Ouvre en arrière-plan, dans un même groupe d’onglets"
   },
   "read_later_show_all": {
     "message": "Tout afficher"
@@ -4031,14 +4034,20 @@
   "read_later_removed": {
     "message": "Retirée de « À lire plus tard »"
   },
-  "read_later_removed_one": {
-    "message": "Retirée : {title}"
+  "read_later_removed_undo": {
+    "message": "Page retirée"
   },
-  "read_later_removed_many": {
-    "message": "{count} pages retirées"
+  "read_later_remove_undone": {
+    "message": "Page rétablie"
   },
-  "read_later_undo": {
-    "message": "Annuler"
+  "read_later_remove_redone": {
+    "message": "Page retirée"
+  },
+  "read_later_cleared_title": {
+    "message": "Tout est lu, bravo !"
+  },
+  "read_later_cleared_text": {
+    "message": "« Repose-toi : un champ reposé donne une belle récolte. »"
   },
   "read_later_empty_title": {
     "message": "Aucune page à lire plus tard"
@@ -4049,17 +4058,11 @@
   "read_later_done": {
     "message": "Lue, retirer"
   },
-  "read_later_done_next": {
-    "message": "Lue, suivante"
-  },
   "read_later_more": {
     "message": "Plus"
   },
-  "read_later_reading": {
-    "message": "En cours de lecture"
-  },
   "read_later_save_current": {
-    "message": "Ajouter cette page"
+    "message": "Ajouter"
   },
   "read_later_mark_unread": {
     "message": "Marquer comme non lue"
@@ -4088,6 +4091,21 @@
   "settings_read_later_menu_title": {
     "message": "Afficher « À lire plus tard » dans le menu contextuel des pages"
   },
+  "settings_read_later_section_title": {
+    "message": "Liste « À lire plus tard »"
+  },
+  "settings_read_later_removal_effect_title": {
+    "message": "Animation au retrait d’une page"
+  },
+  "settings_read_later_removal_effect_desc": {
+    "message": "Non jouée si « Animations » est désactivé"
+  },
+  "settings_read_later_removal_effect_burn": {
+    "message": "Brûler"
+  },
+  "settings_read_later_removal_effect_peel": {
+    "message": "Décoller"
+  },
   "command_read_later_remove_title": {
     "message": "Retirer cette page de « À lire plus tard »"
   },
@@ -4108,5 +4126,11 @@
   },
   "read_later_bookmark_removed": {
     "message": "Retirée des favoris"
+  },
+  "toast_undo_hint": {
+    "message": "{shortcut} pour annuler"
+  },
+  "toast_redo_hint": {
+    "message": "{shortcut} pour rétablir"
   }
 }

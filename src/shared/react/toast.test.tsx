@@ -30,6 +30,16 @@ afterEach(() => {
 });
 
 describe('Toast React island', () => {
+  it('sets a hint apart from its message, and drops it with the next one', () => {
+    const { controller, element } = createController();
+    act(() => controller.show('Shortcut removed', { hint: '⌘Z to undo', duration: 0 }));
+    expect(element.textContent).toBe('Shortcut removed ⌘Z to undo');
+    expect(element.querySelector('.x-lumno-toast__hint')?.textContent).toBe('⌘Z to undo');
+    act(() => controller.show('Saved', { duration: 0 }));
+    expect(element.textContent).toBe('Saved');
+    expect(element.querySelector('.x-lumno-toast__hint')).toBeNull();
+  });
+
   it('preserves the synchronous show and error palette contract', () => {
     const { controller, element } = createController();
 

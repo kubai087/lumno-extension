@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { MAX_READ_LATER_PAGES, OPENED_PAGE_LIFETIME_MS, addReadLaterPage, dropExpiredPages, getNextReadLaterPage, getReadLaterUrl, listReadLaterPages,
+import { MAX_READ_LATER_PAGES, addReadLaterPage, getReadLaterUrl, listReadLaterPages, listUnopenedReadLaterPages,
   markReadLaterPage, mergeReadLaterPages, normalizeReadLaterPages, removeReadLaterPages } from './read-later';
 import type { ReadLaterPages } from './read-later';
 
@@ -8,7 +8,7 @@ const B = 'https://a.example/two';
 const C = 'https://c.example/';
 const page = (url: string, addedAt: number, openedAt = 0) => ({ url, title: url, addedAt, openedAt });
 const list = (...pages: Array<ReturnType<typeof page>>): ReadLaterPages => Object.fromEntries(pages.map((item) => [item.url, item]));
-const urls = (pages: ReadLaterPages) => listReadLaterPages(pages, 0).unread.map((item) => item.url);
+const urls = (pages: ReadLaterPages) => listReadLaterPages(pages).map((item) => item.url);
 
 describe('the read later list', () => {
   it('saves web pages only, and keeps several pages of one site', () => {
@@ -37,22 +37,20 @@ describe('the read later list', () => {
     expect(addReadLaterPage(full, { url: 'https://a.example/3' }, 9999).status).toBe('added');
   });
 
-  it('drops an opened page after a week and never an unread one', () => {
-    const pages = list(page(A, 1), page(B, 1, 1000));
+  it('keeps opened pages in their place, however long ago, when another page is saved', () => {
+    const saved = addReadLaterPage(list(page(A, 1), page(B, 1, 2)), { url: C }, Date.now()).pages;
 
-    expect(dropExpiredPages(pages, 1000 + OPENED_PAGE_LIFETIME_MS - 1)).toBe(pages);
-    expect(Object.keys(dropExpiredPages(pages, 1000 + OPENED_PAGE_LIFETIME_MS))).toEqual([A]);
+    expect(urls(saved)).toEqual([C, A, B]);
+    expect(listUnopenedReadLaterPages(saved, {}).map((item) => item.url)).toEqual([C, A]);
   });
 
-  it('marks, unmarks and removes pages, and goes on with the one below', () => {
+  it('marks, unmarks and removes pages', () => {
     const pages = list(page(A, 3), page(B, 2), page(C, 1));
     const opened = markReadLaterPage(pages, B, 50);
 
-    expect(listReadLaterPages(opened, 60)).toMatchObject({ unread: [{ url: A }, { url: C }], opened: [{ url: B }] });
+    expect(urls(opened)).toEqual([A, B, C]);
+    expect(listUnopenedReadLaterPages(opened, {}).map((item) => item.url)).toEqual([A, C]);
     expect(markReadLaterPage(opened, B, 0)).toEqual(pages);
-    expect(getNextReadLaterPage(opened, B, 60)?.url).toBe(C);
-    expect(getNextReadLaterPage(pages, C, 60)?.url).toBe(A);
-    expect(getNextReadLaterPage(list(page(A, 3)), A, 60)).toBeNull();
     expect(urls(removeReadLaterPages(pages, [A, C]))).toEqual([B]);
   });
 

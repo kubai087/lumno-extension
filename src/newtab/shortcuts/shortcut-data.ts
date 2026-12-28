@@ -1,7 +1,7 @@
 // The shortcuts and their groups: read from storage and kept in step with
 // other pages, saved within the browser's sync space, and the changes the
 // page makes to them, which tell the tiles through `shortcutEvents`.
-import { getUndoShortcutLabels } from '../bookmarks/bookmark-drag-rules';
+import { formatHistoryHint, getHistoryShortcutLabels } from '../../domain/history-keys';
 import * as LumnoShortcutStorage from '../../platform/shortcut-storage';
 import { isRecord, isThenable } from '../../platform/storage-call';
 import * as ShortcutConstants from '../../domain/shortcuts/constants';
@@ -743,11 +743,9 @@ function createShortcutData(deps: ShortcutDataDeps) {
     return persistShortcuts(plan.items, '', undefined, { groups: plan.groups, animateLayout: true }).then((saved) => {
       if (saved && record) {
         bookmarkMoveHistory.push(record);
-        showToast(formatMessage(
-          'newtab_shortcuts_group_deleted_undo',
-          'Group deleted · {shortcut} to undo',
-          { shortcut: getUndoShortcutLabels(navigator).undo }
-        ));
+        showToast(t('newtab_shortcuts_group_deleted_undo', 'Group deleted'), false, {
+          hint: formatHistoryHint('undo', getHistoryShortcutLabels(navigator), formatMessage)
+        });
       }
       return saved;
     }).finally(() => { historyLock.release(); });
@@ -848,11 +846,9 @@ function createShortcutData(deps: ShortcutDataDeps) {
       { animateLayout: true }).then((saved) => {
       if (saved && record) {
         bookmarkMoveHistory.push(record);
-        showToast(formatMessage(
-          'newtab_shortcuts_removed_undo',
-          'Shortcut removed · {shortcut} to undo',
-          { shortcut: getUndoShortcutLabels(navigator).undo }
-        ));
+        showToast(t('newtab_shortcuts_removed_undo', 'Shortcut removed'), false, {
+          hint: formatHistoryHint('undo', getHistoryShortcutLabels(navigator), formatMessage)
+        });
       }
       return saved;
     }).finally(() => { historyLock.release(); });

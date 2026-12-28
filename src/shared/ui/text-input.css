@@ -1,0 +1,28 @@
+/* Shared text field. The page or dialog around it sets the colors: --tab-border,
+   --control-bg, --panel-text, --input-placeholder, --input-focus-color and
+   --input-focus-bg. */
+._x_extension_shortcut_input_2024_unique_ {
+  padding: 6px 10px;
+  border-radius: var(--lumno-radius-md);
+  border: 1px solid var(--tab-border);
+  background: var(--control-bg);
+  color: var(--panel-text);
+  font-size: var(--lumno-font-size-md);
+  font-family: inherit;
+  box-sizing: border-box;
+  transition: border-color var(--lumno-duration-md) ease, background-color var(--lumno-duration-lg) ease;
+  outline: none;
+}
+._x_extension_shortcut_input_2024_unique_::placeholder {
+  color: var(--input-placeholder);
+}
+._x_extension_shortcut_input_2024_unique_:hover,
+._x_extension_shortcut_input_2024_unique_:focus {
+  border-color: var(--input-focus-color);
+  background: var(--input-focus-bg);
+}
+@supports (corner-shape: superellipse(1.25)) {
+  ._x_extension_shortcut_input_2024_unique_ {
+    corner-shape: superellipse(1.25);
+  }
+}

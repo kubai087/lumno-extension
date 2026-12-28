@@ -1,7 +1,7 @@
 import { Fragment, useLayoutEffect, useMemo, useRef, useState, type FocusEvent as ReactFocusEvent, type KeyboardEvent as ReactKeyboardEvent, type MouseEvent as ReactMouseEvent, type PointerEvent as ReactPointerEvent } from 'react';
 import { flushSync } from 'react-dom';
 import { isElementTextTruncated } from '../../shared/react/text-overflow';
-import { followEmptyStateArtIn } from '../../shared/ui/empty-state-art';
+import { followEmptyStateArtIn } from '../../shared/ui/empty-state-art-theme';
 import type { CursorTooltipOptions } from '../../shared/ui/cursor-tooltip-model';
 import type { ThemeVariant } from '../../shared/favicon/favicon-theme';
 import { EmptyStateArt } from '../../shared/react/empty-state-art';

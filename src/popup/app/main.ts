@@ -10,7 +10,7 @@ import { isElementTextTruncated } from '../../shared/react/text-overflow';
 import * as LumnoCursorTooltip from '../../shared/ui/cursor-tooltip';
 import * as LumnoTooltip from '../../shared/ui/tooltip';
 import { isHtmlElement } from '../../shared/dom-guards';
-import { TopToast } from '../../shared/dom/top-toast';
+import { SmallPageToast } from '../../shared/dom/small-page-toast';
 import { followTheme } from '../../shared/page-theme';
 import { PopupActions } from '../actions';
 import { createPopupPorts } from '../browser';
@@ -73,7 +73,7 @@ async function start(chromeApi: typeof chrome, host: HTMLElement): Promise<void>
     facts,
     locale,
     settingsStore,
-    actions: new PopupActions(createPopupPorts(chromeApi, window), facts, locale.t, new TopToast(doc, window), () => {
+    actions: new PopupActions(createPopupPorts(chromeApi, window), facts, locale.t, new SmallPageToast(doc, window, 'top'), () => {
       const page = findReadLaterPageInTab(settingsStore.get(readLaterPages), settingsStore.get(readLaterTabs), facts.tab);
       return page ? page.url : '';
     }),

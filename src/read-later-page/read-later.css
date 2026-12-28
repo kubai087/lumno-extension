@@ -5,16 +5,30 @@ body {
   height: 100%;
 }
 
+/* The names without a prefix are the ones the shared select and text field
+   read; their menus sit in the body, outside the list. */
 body {
   --read-later-bg: #ffffff;
-  --read-later-divider: var(--lumno-color-border);
   --read-later-icon-bg: rgba(15, 23, 42, 0.05);
   --read-later-current-bg: rgba(59, 130, 246, 0.1);
-  --read-later-button-bg: #ffffff;
-  --read-later-button-border: rgba(15, 23, 42, 0.12);
-  --read-later-error-text: #b42318;
-  --read-later-menu-bg: #ffffff;
-  --read-later-menu-shadow: 0 10px 30px rgba(15, 23, 42, 0.16), 0 0 0 1px rgba(15, 23, 42, 0.07);
+  --read-later-button-hover-bg: rgba(15, 23, 42, 0.14);
+  --read-later-dialog-bg: rgb(255 255 255 / 0.98);
+  --read-later-error-text: #dc2626;
+  --panel-text: var(--lumno-color-text);
+  --panel-subtext: var(--lumno-color-text-muted);
+  --tab-border: rgba(15, 23, 42, 0.05);
+  --control-bg: rgba(15, 23, 42, 0.04);
+  --control-hover-bg: rgba(0, 0, 0, 0.05);
+  --control-open-bg: rgba(0, 0, 0, 0.08);
+  --input-focus-color: var(--lumno-color-focus-ring);
+  --input-focus-bg: rgba(59, 130, 246, 0.08);
+  --input-placeholder: rgba(100, 116, 139, 0.7);
+  --menu-bg: #ffffff;
+  --select-hover-bg: var(--lumno-color-hover);
+  --select-selected-bg: var(--lumno-color-selected);
+  --select-selected-text: var(--lumno-color-selected-text);
+  /* Above the settings button. */
+  --x-lumno-toast-bottom: 60px;
   margin: 0;
   background: var(--read-later-bg);
   color: var(--lumno-color-text);
@@ -31,11 +45,38 @@ body[data-theme="dark"] {
   --read-later-bg: rgb(25, 25, 25);
   --read-later-icon-bg: rgba(255, 255, 255, 0.08);
   --read-later-current-bg: rgba(96, 165, 250, 0.16);
-  --read-later-button-bg: rgba(255, 255, 255, 0.06);
-  --read-later-button-border: rgba(255, 255, 255, 0.12);
-  --read-later-error-text: #fda29b;
-  --read-later-menu-bg: #2a2a2c;
-  --read-later-menu-shadow: 0 10px 30px rgba(0, 0, 0, 0.45), 0 0 0 1px rgba(255, 255, 255, 0.1);
+  --read-later-button-hover-bg: rgba(255, 255, 255, 0.18);
+  --read-later-dialog-bg: rgb(20 20 20 / 0.98);
+  --read-later-error-text: #fca5a5;
+  --tab-border: rgba(255, 255, 255, 0.12);
+  --control-bg: #2f2f2f;
+  --control-hover-bg: #363636;
+  --control-open-bg: #404040;
+  --input-focus-color: rgba(191, 219, 254, 0.7);
+  --input-focus-bg: #383838;
+  --input-placeholder: rgba(148, 163, 184, 0.7);
+  --menu-bg: #252525;
+  --select-hover-bg: #363636;
+}
+
+@media (prefers-color-scheme: dark) {
+  body:not([data-theme]) {
+    --read-later-bg: rgb(25, 25, 25);
+    --read-later-icon-bg: rgba(255, 255, 255, 0.08);
+    --read-later-current-bg: rgba(96, 165, 250, 0.16);
+    --read-later-button-hover-bg: rgba(255, 255, 255, 0.18);
+    --read-later-dialog-bg: rgb(20 20 20 / 0.98);
+    --read-later-error-text: #fca5a5;
+    --tab-border: rgba(255, 255, 255, 0.12);
+    --control-bg: #2f2f2f;
+    --control-hover-bg: #363636;
+    --control-open-bg: #404040;
+    --input-focus-color: rgba(191, 219, 254, 0.7);
+    --input-focus-bg: #383838;
+    --input-placeholder: rgba(148, 163, 184, 0.7);
+    --menu-bg: #252525;
+    --select-hover-bg: #363636;
+  }
 }
 
 #x-lumno-read-later-root {
@@ -43,6 +84,7 @@ body[data-theme="dark"] {
 }
 
 .x-lumno-read-later {
+  position: relative;
   display: flex;
   flex-direction: column;
   max-width: 640px;
@@ -50,15 +92,12 @@ body[data-theme="dark"] {
   margin: 0 auto;
 }
 
-.x-lumno-read-later :where(button) {
-  font: inherit;
+:where(.x-lumno-read-later) button {
+  font-family: inherit;
+  font-size: inherit;
+  line-height: inherit;
   color: inherit;
   cursor: pointer;
-}
-
-.x-lumno-read-later button:focus-visible {
-  outline: 2px solid var(--lumno-color-focus-ring);
-  outline-offset: 1px;
 }
 
 .x-lumno-read-later .ri-icon {
@@ -74,6 +113,7 @@ body[data-theme="dark"] {
 .x-lumno-read-later__head {
   display: flex;
   flex: 0 0 auto;
+  flex-wrap: wrap;
   align-items: center;
   gap: 8px;
   min-height: 30px;
@@ -85,65 +125,132 @@ body[data-theme="dark"] {
   font-weight: 600;
 }
 
-.x-lumno-read-later__count,
-.x-lumno-read-later__hint,
-.x-lumno-read-later__host {
+.x-lumno-read-later__meta {
+  display: flex;
+  gap: 10px;
   color: var(--lumno-color-text-muted);
   font-size: var(--lumno-font-size-xs);
 }
 
-.x-lumno-read-later__head > .x-lumno-read-later__button {
+.x-lumno-read-later__saved {
+  flex: 0 0 auto;
+  font-variant-numeric: tabular-nums;
+}
+
+/* A round tag for one digit, a pill for more. */
+.x-lumno-read-later__count {
+  box-sizing: border-box;
+  min-width: 20px;
+  padding: 0 6px;
+  border-radius: var(--lumno-radius-pill);
+  background: var(--read-later-icon-bg);
+  color: var(--lumno-color-text-muted);
+  font-size: var(--lumno-font-size-sm);
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  line-height: 20px;
+  text-align: center;
+}
+
+/* Side by side at the end of the header; together on a row of their own where
+   the title leaves too little room. */
+.x-lumno-read-later__head-actions {
+  display: flex;
+  gap: 6px;
   margin-left: auto;
 }
 
+/* Sizes the shared button for the panel. */
 .x-lumno-read-later__button {
-  display: inline-flex;
   min-width: 0;
   min-height: 30px;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  padding: 4px 12px;
-  border: 1px solid var(--read-later-button-border);
-  border-radius: var(--lumno-radius-md);
-  background: var(--read-later-button-bg);
+  padding: 0 12px;
   font-size: var(--lumno-font-size-sm);
 }
 
-.x-lumno-read-later__button:hover {
-  background: var(--lumno-color-hover);
+.x-lumno-read-later__head-actions > .x-lumno-read-later__button {
+  padding: 0 10px;
 }
 
-.x-lumno-read-later__button[data-primary="true"] {
-  border-color: var(--lumno-color-primary-border);
-  background: var(--lumno-color-primary);
-  color: var(--lumno-color-on-primary);
+.x-lumno-read-later__button .ri-icon {
+  flex: 0 0 auto;
+  font-size: 14px;
 }
 
-.x-lumno-read-later__button[data-primary="true"]:hover {
-  background: var(--lumno-color-primary-hover);
+/* Longer labels need the icon's room there to stay beside the title. */
+@media (max-width: 351px) {
+  :root:not(:lang(zh), :lang(ja)) .x-lumno-read-later__button .ri-icon {
+    display: none;
+  }
 }
 
 .x-lumno-read-later__list {
   flex: 1 1 auto;
   min-height: 0;
   overflow-y: auto;
-  padding: 0 8px 12px;
+  /* The last page can be scrolled clear of the settings button. */
+  padding: 0 8px 60px;
+}
+
+/* Floats over the list's lower corner. */
+.x-lumno-read-later > .x-lumno-read-later__settings {
+  position: absolute;
+  z-index: var(--lumno-z-overlay);
+  right: 14px;
+  bottom: 14px;
+  width: 36px;
+  min-width: 0;
+  height: 36px;
+  min-height: 0;
+  padding: 0;
+  font-size: 18px;
+
+  --x-lumno-action-shadow: 0 6px 16px rgba(15, 23, 42, 0.12), 0 1px 3px rgba(15, 23, 42, 0.1);
+  --x-lumno-action-hover-shadow: 0 8px 20px rgba(15, 23, 42, 0.16), 0 1px 3px rgba(15, 23, 42, 0.12);
+}
+
+/* No line box around the drawing, which would push it off the centre. */
+.x-lumno-read-later__settings .ri-icon {
+  display: flex;
+}
+
+/* The thin bar Lumno's other scroll boxes draw where the system has no
+   overlay one. */
+@supports not selector(::-webkit-scrollbar) {
+  .x-lumno-read-later__list {
+    scrollbar-width: thin;
+    scrollbar-color: rgba(148, 163, 184, 0.68) transparent;
+  }
+}
+:root:not([data-lumno-scrollbars="overlay"]) .x-lumno-read-later__list::-webkit-scrollbar {
+  width: 8px;
+}
+:root:not([data-lumno-scrollbars="overlay"]) .x-lumno-read-later__list::-webkit-scrollbar-track {
+  background: transparent;
+}
+:root:not([data-lumno-scrollbars="overlay"]) .x-lumno-read-later__list::-webkit-scrollbar-thumb {
+  min-height: 34px;
+  border: 2px solid transparent;
+  border-radius: var(--lumno-radius-pill);
+  background-color: rgba(148, 163, 184, 0.68);
+  background-clip: padding-box;
+}
+:root:not([data-lumno-scrollbars="overlay"]) .x-lumno-read-later__list::-webkit-scrollbar-thumb:hover {
+  background-color: rgba(100, 116, 139, 0.82);
+}
+:root:not([data-lumno-scrollbars="overlay"]) body[data-theme="dark"] .x-lumno-read-later__list::-webkit-scrollbar-thumb {
+  background-color: rgba(148, 163, 184, 0.58);
+}
+:root:not([data-lumno-scrollbars="overlay"]) body[data-theme="dark"] .x-lumno-read-later__list::-webkit-scrollbar-thumb:hover {
+  background-color: rgba(203, 213, 225, 0.7);
 }
 
 .x-lumno-read-later__group + .x-lumno-read-later__group {
   margin-top: 12px;
 }
 
-.x-lumno-read-later__group-head {
-  display: flex;
-  align-items: baseline;
-  gap: 8px;
+.x-lumno-read-later .x-lumno-read-later__group-label {
   padding: 4px 6px;
-}
-
-.x-lumno-read-later__group-head h2 {
-  flex: 0 0 auto;
   color: var(--lumno-color-text-muted);
   font-size: var(--lumno-font-size-sm);
   font-weight: 500;
@@ -155,27 +262,15 @@ body[data-theme="dark"] {
   gap: 4px;
 }
 
-.x-lumno-read-later__link {
-  flex: 0 0 auto;
-  margin-left: auto;
-  padding: 2px 4px;
-  border: 0;
-  border-radius: var(--lumno-radius-xs);
-  background: transparent;
-  font-size: var(--lumno-font-size-sm);
-}
-
-.x-lumno-read-later__link:hover {
-  background: var(--lumno-color-hover);
-}
-
 .x-lumno-read-later__row {
   position: relative;
+  display: grid;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
   border-radius: var(--lumno-radius-md);
+  transition: background-color var(--lumno-duration-sm) ease;
 }
 
-.x-lumno-read-later__row:hover,
-.x-lumno-read-later__row:focus-within {
+.x-lumno-read-later__row:is(:hover, :has(:focus-visible), [data-menu-open="true"], [data-leaving="true"]) {
   background: var(--lumno-color-hover);
 }
 
@@ -186,8 +281,10 @@ body[data-theme="dark"] {
 .x-lumno-read-later__page {
   display: flex;
   width: 100%;
+  min-height: 0;
   align-items: center;
   gap: 10px;
+  overflow: hidden;
   padding: 7px 6px;
   border: 0;
   border-radius: inherit;
@@ -197,8 +294,8 @@ body[data-theme="dark"] {
 
 /* The buttons sit over the row's end, so a title keeps its full width until
    the pointer or the focus is on the row. */
-.x-lumno-read-later__row:is(:hover, :focus-within) .x-lumno-read-later__page {
-  padding-right: 68px;
+.x-lumno-read-later__row:is(:hover, :has(:focus-visible), [data-menu-open="true"], [data-leaving="true"]) .x-lumno-read-later__page {
+  padding-right: 77px;
 }
 
 .x-lumno-read-later__icon {
@@ -212,14 +309,19 @@ body[data-theme="dark"] {
   background: var(--read-later-icon-bg);
   color: var(--lumno-color-text-muted);
   font-size: 15px;
+  transition: background-color var(--lumno-duration-sm) ease;
+}
+
+/* The row has a background of its own then, so the icon drops its tile. */
+.x-lumno-read-later__row:is([data-current="true"], :hover, :has(:focus-visible), [data-menu-open="true"], [data-leaving="true"]) .x-lumno-read-later__icon {
+  background: transparent;
 }
 
 .x-lumno-read-later__icon img {
   border-radius: 3px;
 }
 
-.x-lumno-read-later__text,
-.x-lumno-read-later__bar-text {
+.x-lumno-read-later__text {
   display: flex;
   min-width: 0;
   flex-direction: column;
@@ -232,6 +334,7 @@ body[data-theme="dark"] {
   white-space: nowrap;
 }
 
+/* A page looked at already stays in its place, only quieter. */
 .x-lumno-read-later__row[data-opened="true"] .x-lumno-read-later__title {
   color: var(--lumno-color-text-muted);
 }
@@ -239,14 +342,15 @@ body[data-theme="dark"] {
 .x-lumno-read-later__row-actions {
   position: absolute;
   top: 50%;
-  right: 6px;
+  right: 9px;
   display: flex;
-  gap: 2px;
+  gap: 4px;
   opacity: 0;
   transform: translateY(-50%);
+  transition: opacity var(--lumno-duration-sm) ease;
 }
 
-.x-lumno-read-later__row:is(:hover, :focus-within) .x-lumno-read-later__row-actions {
+.x-lumno-read-later__row:is(:hover, :has(:focus-visible), [data-menu-open="true"], [data-leaving="true"]) .x-lumno-read-later__row-actions {
   opacity: 1;
 }
 
@@ -260,20 +364,235 @@ body[data-theme="dark"] {
   border: 0;
   border-radius: var(--lumno-radius-sm);
   background: transparent;
+  color: var(--lumno-color-text-muted);
   font-size: 16px;
+  transition: background-color var(--lumno-duration-sm) ease, color var(--lumno-duration-sm) ease;
 }
 
-.x-lumno-read-later__icon-button:hover {
-  background: var(--lumno-color-hover);
+.x-lumno-read-later__icon-button:is(:hover, [aria-expanded="true"]),
+.x-lumno-read-later__row[data-leaving="true"] .x-lumno-read-later__icon-button[data-action="done"] {
+  background: var(--read-later-button-hover-bg);
+  color: var(--lumno-color-text);
+}
+
+.x-lumno-read-later__icon-button .ri-icon {
+  transition: transform var(--lumno-duration-2xs) ease;
+}
+
+.x-lumno-read-later__icon-button:active .ri-icon {
+  transform: scale(0.82);
+}
+
+/* A page that joins the list, added or brought back, unfolds in its place and
+   pushes the ones below down; its icon pops in last. A new group's label
+   unfolds with it. */
+@media (prefers-reduced-motion: no-preference) {
+  .x-lumno-read-later__list[data-entrances="true"] {
+    --read-later-unfold: 280ms var(--lumno-ease-spring);
+  }
+
+  .x-lumno-read-later__list[data-entrances="true"] .x-lumno-read-later__row {
+    transition:
+      grid-template-rows var(--read-later-unfold),
+      margin-bottom var(--read-later-unfold),
+      background-color var(--lumno-duration-sm) ease;
+  }
+
+  .x-lumno-read-later__list[data-entrances="true"] .x-lumno-read-later__page {
+    transition:
+      padding-top var(--read-later-unfold),
+      padding-bottom var(--read-later-unfold),
+      opacity var(--lumno-duration-2xl) ease 60ms;
+  }
+
+  .x-lumno-read-later__list[data-entrances="true"] .x-lumno-read-later__icon {
+    transition:
+      transform 360ms var(--lumno-ease-overshoot) 100ms,
+      background-color var(--lumno-duration-sm) ease;
+  }
+
+  .x-lumno-read-later__list[data-entrances="true"] .x-lumno-read-later__group-label {
+    max-height: 28px;
+    overflow: hidden;
+    transition:
+      max-height var(--read-later-unfold),
+      padding-top var(--read-later-unfold),
+      padding-bottom var(--read-later-unfold),
+      opacity var(--lumno-duration-2xl) ease;
+  }
+
+  .x-lumno-read-later__list[data-entrances="true"] .x-lumno-read-later__group {
+    transition: margin-top var(--read-later-unfold);
+  }
+
+  @starting-style {
+    .x-lumno-read-later__list[data-entrances="true"] .x-lumno-read-later__row {
+      grid-template-rows: minmax(0, 0fr);
+      margin-bottom: -4px;
+      background-color: transparent;
+    }
+
+    .x-lumno-read-later__list[data-entrances="true"] .x-lumno-read-later__page {
+      padding-block: 0;
+      opacity: 0;
+    }
+
+    .x-lumno-read-later__list[data-entrances="true"] .x-lumno-read-later__icon {
+      transform: scale(0.4);
+    }
+
+    .x-lumno-read-later__list[data-entrances="true"] .x-lumno-read-later__group-label {
+      max-height: 0;
+      padding-block: 0;
+      opacity: 0;
+    }
+
+    .x-lumno-read-later__list[data-entrances="true"] .x-lumno-read-later__group + .x-lumno-read-later__group {
+      margin-top: 0;
+    }
+  }
+}
+
+/* A removed page's row vanishes and then folds away: it burns or is peeled
+   off, or fades where neither can be drawn. The times are the ones in
+   dom/burn-renderer.ts and dom/peel-renderer.ts; LEAVE_MS in actions.ts covers
+   them all. */
+.x-lumno-read-later__list {
+  --read-later-vanish: 120ms linear 0ms both;
+  --read-later-fold: 240ms var(--lumno-ease-spring) 120ms both;
+}
+
+.x-lumno-read-later__list :is(.x-lumno-read-later__row, .x-lumno-read-later__group):has(.x-lumno-read-later__exit[data-effect="burn"]),
+.x-lumno-read-later__group:has(.x-lumno-read-later__exit[data-effect="burn"]) + .x-lumno-read-later__group {
+  --read-later-vanish: 1ms linear 432ms both;
+  --read-later-fold: 210ms var(--lumno-ease-spring) 465ms both;
+}
+
+.x-lumno-read-later__list :is(.x-lumno-read-later__row, .x-lumno-read-later__group):has(.x-lumno-read-later__exit[data-effect="peel"]),
+.x-lumno-read-later__group:has(.x-lumno-read-later__exit[data-effect="peel"]) + .x-lumno-read-later__group {
+  --read-later-vanish: 1ms linear 412ms both;
+  --read-later-fold: 220ms var(--lumno-ease-spring) 445ms both;
+}
+
+.x-lumno-read-later__row[data-leaving="true"] {
+  animation: x-lumno-read-later-bare var(--read-later-vanish), x-lumno-read-later-fold var(--read-later-fold);
+}
+
+.x-lumno-read-later__row[data-leaving="true"] .x-lumno-read-later__page {
+  animation: x-lumno-read-later-fade var(--read-later-vanish), x-lumno-read-later-fold-page var(--read-later-fold);
+}
+
+.x-lumno-read-later__row[data-leaving="true"] .x-lumno-read-later__row-actions {
+  animation: x-lumno-read-later-fade var(--read-later-vanish);
+}
+
+/* The fire, over the row and 40px above it. It keeps to the row's bottom, so
+   it moves up with the fold and never covers the next page. */
+.x-lumno-read-later__exit {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: 0;
+  pointer-events: none;
+}
+
+/* The peeled sheet leaves the row, so its canvas lies over the whole page;
+   dom/peel-renderer.ts places it. */
+.x-lumno-read-later__exit[data-effect="peel"] {
+  position: fixed;
+  z-index: 1;
+  bottom: auto;
+  width: 100vw;
+}
+
+/* The rows beside it are pulled along a little, until it lets go. */
+.x-lumno-read-later__row[data-leaving="false"]:has(+ .x-lumno-read-later__row .x-lumno-read-later__exit[data-effect="peel"]) {
+  --read-later-tug: 2.5px;
+
+  animation: x-lumno-read-later-tug 660ms linear;
+}
+
+.x-lumno-read-later__row:has(.x-lumno-read-later__exit[data-effect="peel"]) + .x-lumno-read-later__row[data-leaving="false"] {
+  --read-later-tug: -2.5px;
+
+  animation: x-lumno-read-later-tug 660ms linear;
+}
+
+@keyframes x-lumno-read-later-tug {
+  0% { transform: none; animation-timing-function: ease-in-out; }
+  61% { transform: translateY(var(--read-later-tug)); animation-timing-function: ease-out; }
+  78% { transform: translateY(calc(var(--read-later-tug) * -0.4)); animation-timing-function: ease-in-out; }
+  100% { transform: none; }
+}
+
+/* The last pages of a group take its label along. */
+.x-lumno-read-later__group:not(:has([data-leaving="false"])) .x-lumno-read-later__group-label {
+  overflow: hidden;
+  animation: x-lumno-read-later-fold-label var(--read-later-fold);
+}
+
+.x-lumno-read-later__group:not(:has([data-leaving="false"])) + .x-lumno-read-later__group {
+  animation: x-lumno-read-later-close-gap var(--read-later-fold);
+}
+
+@keyframes x-lumno-read-later-bare {
+  to { background-color: transparent; }
+}
+
+@keyframes x-lumno-read-later-fade {
+  to { opacity: 0; }
+}
+
+@keyframes x-lumno-read-later-fold {
+  to { grid-template-rows: minmax(0, 0fr); margin-bottom: -4px; }
+}
+
+@keyframes x-lumno-read-later-fold-page {
+  to { padding-block: 0; }
+}
+
+@keyframes x-lumno-read-later-fold-label {
+  from { max-height: 28px; }
+  to { max-height: 0; padding-block: 0; opacity: 0; }
+}
+
+@keyframes x-lumno-read-later-close-gap {
+  to { margin-top: 0; }
 }
 
 .x-lumno-read-later__empty {
   display: flex;
+  min-height: 100%;
   flex-direction: column;
   align-items: center;
+  justify-content: center;
   gap: 6px;
-  padding: 48px 24px;
+  padding: 0 24px;
   text-align: center;
+}
+
+/* The confetti flies past the drawing's edge. */
+.x-lumno-read-later__empty svg.lumno-empty-art {
+  overflow: visible;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .x-lumno-read-later__empty[data-motion="true"] > :is(h2, p) {
+    animation: x-lumno-read-later-rise 420ms var(--lumno-ease-overshoot) 420ms both;
+  }
+
+  .x-lumno-read-later__empty[data-motion="true"] > p {
+    animation-delay: 500ms;
+  }
+}
+
+@keyframes x-lumno-read-later-rise {
+  from { opacity: 0; transform: translateY(10px); }
+}
+
+.x-lumno-read-later__empty[data-motion="false"] svg.lumno-empty-art * {
+  animation: none;
 }
 
 .x-lumno-read-later__empty h2 {
@@ -283,161 +602,154 @@ body[data-theme="dark"] {
 }
 
 .x-lumno-read-later__empty p {
+  text-wrap: balance;
   max-width: 260px;
   color: var(--lumno-color-text-muted);
   font-size: var(--lumno-font-size-sm);
 }
 
-.x-lumno-read-later__foot {
-  flex: 0 0 auto;
-}
-
-.x-lumno-read-later__bar,
-.x-lumno-read-later__undo {
-  display: flex;
-  gap: 8px;
-  padding: 10px 14px;
-  border-top: 1px solid var(--read-later-divider);
-}
-
-.x-lumno-read-later__undo {
-  align-items: center;
-  padding-block: 6px;
-  font-size: var(--lumno-font-size-sm);
-}
-
-.x-lumno-read-later__bar {
-  flex-direction: column;
-}
-
-.x-lumno-read-later__bar-actions {
-  display: flex;
-  gap: 8px;
-}
-
-.x-lumno-read-later__bar-actions > .x-lumno-read-later__button {
-  flex: 1 1 0;
-}
-
-.x-lumno-read-later__menu {
+/* What the page menu is placed against: a point at the pointer, or the More
+   button, which it covers so that a second click closes the menu. */
+.x-lumno-read-later__menu-anchor {
   position: fixed;
   z-index: var(--lumno-z-context-menu);
-  display: flex;
-  min-width: 180px;
-  max-width: calc(100vw - 16px);
-  flex-direction: column;
-  padding: 6px;
-  border-radius: var(--lumno-radius-xl);
-  background: var(--read-later-menu-bg);
-  box-shadow: var(--read-later-menu-shadow);
+  pointer-events: none;
 }
 
-.x-lumno-read-later__menu button {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  min-height: 32px;
-  padding: 4px 10px;
-  border: 0;
-  border-radius: var(--lumno-radius-sm);
-  background: transparent;
-  text-align: left;
+.x-lumno-read-later__menu-anchor[data-anchor="button"][data-open="true"] {
+  pointer-events: auto;
 }
 
-.x-lumno-read-later__menu button:is(:hover, :focus-visible) {
-  background: var(--lumno-color-hover);
-  outline: none;
-}
-
-.x-lumno-read-later__menu .ri-icon {
-  color: var(--lumno-color-text-muted);
-  font-size: 16px;
-}
-
-/* Keeping a page as a bookmark. The colours are the ones the shared select
-   reads. */
-.x-lumno-read-later__dialog {
-  --panel-text: var(--lumno-color-text);
-  --panel-subtext: var(--lumno-color-text-muted);
-  --tab-border: var(--read-later-button-border);
-  --control-bg: var(--read-later-button-bg);
-  --control-hover-bg: var(--lumno-color-hover);
-  --control-open-bg: var(--read-later-button-bg);
-  --menu-bg: var(--read-later-menu-bg);
-  box-sizing: border-box;
-  width: min(340px, calc(100vw - 24px));
-  overflow: visible;
+.x-lumno-read-later__menu-anchor ._x_extension_select_trigger_2024_unique_ {
+  width: 100%;
+  min-width: 0;
+  height: 100%;
+  min-height: 0;
   padding: 0;
   border: 0;
-  border-radius: var(--lumno-radius-dialog);
-  background: var(--read-later-menu-bg);
-  box-shadow: var(--read-later-menu-shadow);
-  color: inherit;
+  opacity: 0;
 }
 
-.x-lumno-read-later__dialog::backdrop {
-  background: rgba(15, 23, 42, 0.32);
+/* Keeping a page as a bookmark, as New Tab's dialogs look and move. */
+.x-lumno-read-later__backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: var(--lumno-z-dialog);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 12px;
+  background: rgba(15, 23, 42, 0.4);
+  backdrop-filter: blur(2px);
+  opacity: 0;
+  transition: opacity var(--lumno-duration-sm) ease;
+}
+
+.x-lumno-read-later__backdrop[data-open="true"] {
+  opacity: 1;
+}
+
+.x-lumno-read-later__dialog {
+  box-sizing: border-box;
+  width: min(340px, 100%);
+  max-height: 100%;
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+  border-radius: var(--lumno-radius-dialog);
+  background: var(--read-later-dialog-bg);
+  box-shadow: 0 18px 44px rgba(0, 0, 0, 0.1);
+  outline: none;
+  opacity: 0;
+  filter: blur(6px);
+  transform: scale(0.98);
+  transition:
+    opacity var(--lumno-duration-sm) ease,
+    transform var(--lumno-duration-xl) cubic-bezier(0.22, 1, 0.36, 1),
+    filter var(--lumno-duration-md) cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.x-lumno-read-later__backdrop[data-open="true"] .x-lumno-read-later__dialog {
+  opacity: 1;
+  filter: blur(0);
+  transform: scale(1);
 }
 
 .x-lumno-read-later__dialog form {
   display: flex;
   flex-direction: column;
-  padding: 16px;
+  gap: 14px;
+  padding: 20px;
 }
 
 .x-lumno-read-later__dialog h2 {
-  font-size: var(--lumno-font-size-md);
+  margin-bottom: 4px;
+  font-size: var(--lumno-font-size-xl);
   font-weight: 600;
+  line-height: 1.25;
 }
 
-.x-lumno-read-later__field-label {
-  margin: 12px 0 4px;
-  color: var(--lumno-color-text-muted);
-  font-size: var(--lumno-font-size-sm);
+.x-lumno-read-later__field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-weight: 600;
+  line-height: 1;
 }
 
 .x-lumno-read-later__input {
-  box-sizing: border-box;
   width: 100%;
   height: 32px;
-  padding: 0 10px;
-  border: 1px solid var(--read-later-button-border);
-  border-radius: var(--lumno-radius-md);
-  background: var(--read-later-button-bg);
-  color: inherit;
-  font: inherit;
   -webkit-user-select: text;
   user-select: text;
 }
 
-.x-lumno-read-later__input:focus-visible {
-  outline: 2px solid var(--lumno-color-focus-ring);
-  outline-offset: -1px;
-}
-
-.x-lumno-read-later__select {
+.x-lumno-read-later__select,
+.x-lumno-read-later__select ._x_extension_select_trigger_2024_unique_ {
   width: 100%;
+  min-width: 0;
+  font-weight: 400;
 }
 
 .x-lumno-read-later__error {
-  margin-top: 10px;
   color: var(--read-later-error-text);
   font-size: var(--lumno-font-size-sm);
+  font-weight: 600;
+  line-height: 16px;
 }
 
 .x-lumno-read-later__dialog-actions {
   display: flex;
+  flex-wrap: wrap;
   justify-content: flex-end;
-  gap: 8px;
-  margin-top: 16px;
+  gap: 10px;
+}
+
+.x-lumno-read-later__dialog-actions > button {
+  min-width: 72px;
+  min-height: 32px;
 }
 
 .x-lumno-read-later__dialog-actions > [data-remove="true"] {
   margin-right: auto;
-  margin-left: -4px;
 }
 
-.x-lumno-read-later__dialog-actions button:disabled {
-  cursor: default;
-  opacity: 0.55;
+@supports (corner-shape: superellipse(1.25)) {
+  .x-lumno-read-later__dialog {
+    corner-shape: superellipse(1.25);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .x-lumno-read-later__list {
+    --read-later-fold: 1ms linear 120ms both;
+  }
+  .x-lumno-read-later__backdrop,
+  .x-lumno-read-later__dialog {
+    transition: opacity var(--lumno-duration-2xs) ease;
+  }
+  .x-lumno-read-later__dialog {
+    filter: none;
+    transform: none;
+  }
 }

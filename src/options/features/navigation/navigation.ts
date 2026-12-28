@@ -36,13 +36,14 @@ class OptionsNavigation {
     this.store = createStore<NavigationState>({ activeTab: normalizeSettingsTabKey(readRoute(deps.win).tabKey) });
   }
 
-  // Opens the linked tab: a Labs row scrolls into view and flashes at once;
+  // Opens the linked tab: an Appearance or Labs row scrolls into view and flashes
+  // at once;
   // a Search sources row waits for its list.
   start(): void {
     const { tabKey, targetKey } = readRoute(this.deps.win);
     const tab = normalizeSettingsTabKey(tabKey);
     this.show(tab);
-    if (tab === 'labs') {
+    if (tab === 'appearance' || tab === 'labs') {
       scrollToTarget(this.deps.doc, this.deps.win, targetKey, { behavior: 'auto', block: 'center', flash: true });
     }
     if (tab === 'shortcuts') {

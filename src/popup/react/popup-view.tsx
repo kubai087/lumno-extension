@@ -4,7 +4,8 @@ import { queryHtmlTags } from '../../shared/dom-lookup';
 import { RemixIcon } from '../../shared/react/remix-icon';
 import type { RemixIconName } from '../../shared/ui/remix-icon';
 
-export type PopupActionId = 'clip' | 'shortcut' | 'copy' | 'search' | 'pin' | 'pip' | 'later';
+export type PopupActionId = 'clip' | 'shortcut' | 'copy' | 'search' | 'pin' | 'pip' | 'later' | 'laterList';
+export type PopupActionGroupId = 'search' | 'save' | 'tools';
 export type PopupLinkId = 'settings' | 'shortcuts' | 'feedback' | 'release' | 'sync';
 
 export interface PopupPageModel {
@@ -25,6 +26,12 @@ export interface PopupActionModel {
   disabled: boolean;
   /** A chevron in the corner that opens this action's options below the actions. */
   menu?: { label: string; expanded: boolean };
+}
+
+/** Actions that belong together, drawn as one card. */
+export interface PopupActionGroupModel {
+  id: PopupActionGroupId;
+  actions: PopupActionModel[];
 }
 
 /** The options a chevron opens, such as the auto picture-in-picture switch. */
@@ -80,10 +87,8 @@ export interface PopupSyncModel {
 
 export interface PopupModel {
   page: PopupPageModel;
-  /** Names the button beside the page that opens the read later list. */
-  readLaterLabel: string;
   actionsLabel: string;
-  actions: PopupActionModel[];
+  actionGroups: PopupActionGroupModel[];
   actionPanel: PopupActionPanelModel | null;
   notice: PopupNoticeModel | null;
   /** The settings sit behind one disclosure; they are rarely changed. */
@@ -99,7 +104,6 @@ export interface PopupHandlers {
   onSelect(id: string, value: string): void;
   onSettingsToggle(expanded: boolean): void;
   onActionMenuToggle(id: PopupActionId, expanded: boolean): void;
-  onOpenReadLater(): void;
   onLink(id: PopupLinkId): void;
   onShowTooltip(target: HTMLElement, text: string): void;
   onHideTooltip(): void;
@@ -176,7 +180,7 @@ function PageCard({
   model: PopupModel;
   handlers: PopupHandlers;
 }) {
-  const { page, notice, actions, actionPanel } = model;
+  const { page, notice, actionGroups, actionPanel } = model;
   return (
     <section className="x-lumno-popup__page">
       <header className="x-lumno-popup__page-head">
@@ -191,15 +195,6 @@ function PageCard({
           <span className="x-lumno-popup__page-title" ref={handlers.bindTruncationTooltip}>{page.title}</span>
           {page.host ? <span className="x-lumno-popup__page-host" ref={handlers.bindTruncationTooltip}>{page.host}</span> : null}
         </span>
-        <button
-          aria-label={model.readLaterLabel}
-          className={`x-lumno-popup__icon-button x-lumno-popup__read-later ${TOOLTIP_HOST_CLASS}`}
-          {...tooltipProps(model.readLaterLabel, handlers)}
-          onClick={handlers.onOpenReadLater}
-          type="button"
-        >
-          <RemixIcon name="ri-book-shelf-line" />
-        </button>
       </header>
       {notice ? (
         <p className="x-lumno-popup__notice" data-tone={notice.tone} role="status">
@@ -209,11 +204,19 @@ function PageCard({
       <div
         aria-label={model.actionsLabel}
         className="x-lumno-popup__actions"
-        data-count={actions.length}
         role="group"
       >
-        {actions.map((action) => (
-          <ActionCell action={action} handlers={handlers} key={action.id} />
+        {actionGroups.map((group) => (
+          <div
+            className="x-lumno-popup__action-group"
+            data-count={group.actions.length}
+            data-group={group.id}
+            key={group.id}
+          >
+            {group.actions.map((action) => (
+              <ActionCell action={action} handlers={handlers} key={action.id} />
+            ))}
+          </div>
         ))}
       </div>
       {actionPanel ? (

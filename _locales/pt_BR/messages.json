@@ -1842,22 +1842,22 @@
     "message": "Ações do favorito"
   },
   "bookmarks_delete_undone": {
-    "message": "Exclusão desfeita · {shortcut} para excluir de novo"
+    "message": "Exclusão desfeita"
   },
   "bookmarks_delete_redone": {
-    "message": "Exclusão refeita · {shortcut} para desfazer"
+    "message": "Exclusão refeita"
   },
   "bookmarks_delete_failed": {
     "message": "Não foi possível excluir o favorito"
   },
   "bookmarks_move_success": {
-    "message": "“{title}” movido · {shortcut} para desfazer"
+    "message": "“{title}” movido"
   },
   "bookmarks_move_undone": {
-    "message": "Movimentação desfeita · {shortcut} para refazer"
+    "message": "Movimentação desfeita"
   },
   "bookmarks_move_redone": {
-    "message": "Movimentação refeita · {shortcut} para desfazer"
+    "message": "Movimentação refeita"
   },
   "bookmarks_move_failed": {
     "message": "Não foi possível mover o favorito"
@@ -2886,19 +2886,19 @@
     "message": "Atalho removido"
   },
   "newtab_shortcuts_removed_undo": {
-    "message": "Atalho removido · {shortcut} para desfazer"
+    "message": "Atalho removido"
   },
   "newtab_shortcuts_remove_undone": {
-    "message": "Atalho restaurado · {shortcut} para refazer"
+    "message": "Atalho restaurado"
   },
   "newtab_shortcuts_remove_redone": {
-    "message": "Atalho removido · {shortcut} para desfazer"
+    "message": "Atalho removido"
   },
   "newtab_shortcuts_add_undone": {
-    "message": "Adição do atalho desfeita · {shortcut} para refazer"
+    "message": "Adição do atalho desfeita"
   },
   "newtab_shortcuts_add_redone": {
-    "message": "Atalho adicionado de novo · {shortcut} para desfazer"
+    "message": "Atalho adicionado de novo"
   },
   "newtab_recent_added_to_folder": {
     "message": "Adicionado a “{folder}”"
@@ -2931,13 +2931,13 @@
     "message": "Solte para criar uma pasta na barra de favoritos"
   },
   "newtab_shortcuts_stacked_undo": {
-    "message": "Pasta criada · {shortcut} para desfazer"
+    "message": "Pasta criada"
   },
   "newtab_shortcuts_stack_undone": {
-    "message": "Criação da pasta desfeita · {shortcut} para refazer"
+    "message": "Criação da pasta desfeita"
   },
   "newtab_shortcuts_stack_redone": {
-    "message": "Pasta criada de novo · {shortcut} para desfazer"
+    "message": "Pasta criada de novo"
   },
   "newtab_shortcuts_stack_failed": {
     "message": "Não foi possível criar a pasta"
@@ -3726,13 +3726,13 @@
     "message": "Excluir"
   },
   "newtab_shortcuts_group_deleted_undo": {
-    "message": "Grupo excluído · {shortcut} para desfazer"
+    "message": "Grupo excluído"
   },
   "newtab_shortcuts_group_delete_undone": {
-    "message": "Grupo restaurado · {shortcut} para refazer"
+    "message": "Grupo restaurado"
   },
   "newtab_shortcuts_group_delete_redone": {
-    "message": "Grupo excluído · {shortcut} para desfazer"
+    "message": "Grupo excluído"
   },
   "newtab_shortcuts_group_limit_reached": {
     "message": "Você pode criar até {count} grupos."
@@ -3977,6 +3977,12 @@
   "popup_action_unpin_recent_tooltip": {
     "message": "Liberar de Recentes na Nova guia"
   },
+  "popup_action_read_later": {
+    "message": "Adicionar a Ler mais tarde"
+  },
+  "popup_action_read_later_list": {
+    "message": "Abrir Ler mais tarde"
+  },
   "popup_recent_pinned": {
     "message": "Fixado em Recentes na sua Nova guia"
   },
@@ -4004,17 +4010,17 @@
   "read_later_group_today": {
     "message": "Hoje"
   },
+  "read_later_group_yesterday": {
+    "message": "Ontem"
+  },
+  "read_later_group_week": {
+    "message": "Últimos 7 dias"
+  },
+  "read_later_group_month": {
+    "message": "Últimos 30 dias"
+  },
   "read_later_group_earlier": {
     "message": "Antes"
-  },
-  "read_later_group_opened": {
-    "message": "Abertas"
-  },
-  "read_later_opened_hint": {
-    "message": "Removidas 7 dias após abrir"
-  },
-  "read_later_clear_opened": {
-    "message": "Remover todas"
   },
   "read_later_open_some": {
     "message": "Abrir {count}"
@@ -4022,23 +4028,26 @@
   "read_later_open_all": {
     "message": "Abrir todas"
   },
-  "read_later_open_all_tooltip": {
-    "message": "Abre em segundo plano, em um grupo de guias"
-  },
   "read_later_show_all": {
     "message": "Ver todas"
   },
   "read_later_removed": {
     "message": "Removida de Ler mais tarde"
   },
-  "read_later_removed_one": {
-    "message": "Removida: {title}"
+  "read_later_removed_undo": {
+    "message": "Página removida"
   },
-  "read_later_removed_many": {
-    "message": "{count} páginas removidas"
+  "read_later_remove_undone": {
+    "message": "Página restaurada"
   },
-  "read_later_undo": {
-    "message": "Desfazer"
+  "read_later_remove_redone": {
+    "message": "Página removida"
+  },
+  "read_later_cleared_title": {
+    "message": "Tudo em dia, parabéns!"
+  },
+  "read_later_cleared_text": {
+    "message": "“Descanse: o campo que repousou dá uma colheita farta.”"
   },
   "read_later_empty_title": {
     "message": "Nenhuma página para ler mais tarde"
@@ -4049,17 +4058,11 @@
   "read_later_done": {
     "message": "Lida, remover"
   },
-  "read_later_done_next": {
-    "message": "Lida, próxima"
-  },
   "read_later_more": {
     "message": "Mais"
   },
-  "read_later_reading": {
-    "message": "Lendo"
-  },
   "read_later_save_current": {
-    "message": "Adicionar esta página"
+    "message": "Adicionar"
   },
   "read_later_mark_unread": {
     "message": "Marcar como não lida"
@@ -4088,6 +4091,21 @@
   "settings_read_later_menu_title": {
     "message": "Mostrar “Ler mais tarde” no menu de contexto da página"
   },
+  "settings_read_later_section_title": {
+    "message": "Lista “Ler mais tarde”"
+  },
+  "settings_read_later_removal_effect_title": {
+    "message": "Animação ao remover uma página"
+  },
+  "settings_read_later_removal_effect_desc": {
+    "message": "Não é exibida com “Efeitos de movimento” desativado"
+  },
+  "settings_read_later_removal_effect_burn": {
+    "message": "Queimar"
+  },
+  "settings_read_later_removal_effect_peel": {
+    "message": "Descolar"
+  },
   "command_read_later_remove_title": {
     "message": "Remover esta página de Ler mais tarde"
   },
@@ -4108,5 +4126,11 @@
   },
   "read_later_bookmark_removed": {
     "message": "Removida dos favoritos"
+  },
+  "toast_undo_hint": {
+    "message": "{shortcut} para desfazer"
+  },
+  "toast_redo_hint": {
+    "message": "{shortcut} para refazer"
   }
 }

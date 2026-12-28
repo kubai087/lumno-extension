@@ -4,9 +4,7 @@
 import {
   READ_LATER_OPEN_LIMIT,
   addReadLaterPage,
-  dropExpiredPages,
   findReadLaterPageInTab,
-  getNextReadLaterPage,
   getReadLaterUrl,
   isReadLaterTabOnPage,
   listUnopenedReadLaterPages,
@@ -61,10 +59,6 @@ interface ReadLaterService {
   remove(urls: readonly string[]): Promise<void>;
   restore(pages: unknown): Promise<void>;
   markUnread(url: string): Promise<void>;
-  // Resolves to the next page's address, or '' at the end of the list.
-  finishAndOpenNext(url: string, tabId: number): Promise<string>;
-  // Removes the opened pages whose week is over.
-  prune(): Promise<void>;
   // A tab came to the front or finished loading.
   settleTab(tabId: number): Promise<void>;
   forgetTab(tabId: number): Promise<void>;
@@ -98,14 +92,7 @@ function enqueue<T>(ctx: ReadLaterContext, change: () => Promise<T>): Promise<T>
 // A list that could not be read must not be replaced by an empty one.
 async function setPages(ctx: ReadLaterContext, pages: ReadLaterPages): Promise<void> {
   if (!ctx.settingsStore.isRead(readLaterPages)) throw new Error('read-later-unavailable');
-  await ctx.settingsStore.set(readLaterPages, dropExpiredPages(pages, ctx.now()));
-}
-
-// Writes only when a page's week is over: the worker prunes as it starts,
-// when another part of Lumno may be writing the list.
-async function prunePages(ctx: ReadLaterContext): Promise<void> {
-  const pages = getPages(ctx);
-  if (dropExpiredPages(pages, ctx.now()) !== pages) await setPages(ctx, pages);
+  await ctx.settingsStore.set(readLaterPages, pages);
 }
 
 function setTabs(ctx: ReadLaterContext, tabs: ReadLaterTabs): Promise<void> {
@@ -213,14 +200,11 @@ async function openPage(ctx: ReadLaterContext, url: string, options: ReadLaterOp
   const page = getPages(ctx)[url];
   if (!page) return false;
   if (options.background) return openNewTab(ctx, url, await ctx.tabs.getActive(options.windowId), false);
-  const opened = await openInFront(ctx, url, options);
-  // Coming back to an opened page starts its week again.
-  if (opened && page.openedAt) await setPages(ctx, markReadLaterPage(getPages(ctx), url, ctx.now()));
-  return opened;
+  return openInFront(ctx, url, options);
 }
 
 async function openNextPages(ctx: ReadLaterContext, windowId: number | undefined): Promise<number> {
-  const pages = listUnopenedReadLaterPages(getPages(ctx), getTabs(ctx), ctx.now()).slice(0, READ_LATER_OPEN_LIMIT);
+  const pages = listUnopenedReadLaterPages(getPages(ctx), getTabs(ctx)).slice(0, READ_LATER_OPEN_LIMIT);
   if (!pages.length) return 0;
   const tabIds = await ctx.tabs.createGroup(pages.map((page) => page.url), windowId);
   const opened: ReadLaterTabs = {};
@@ -235,14 +219,6 @@ async function openNextPages(ctx: ReadLaterContext, windowId: number | undefined
 async function removePages(ctx: ReadLaterContext, urls: readonly string[]): Promise<void> {
   await setPages(ctx, removeReadLaterPages(getPages(ctx), urls));
   await forgetPages(ctx, urls);
-}
-
-async function finishAndOpenNext(ctx: ReadLaterContext, url: string, tabId: number): Promise<string> {
-  const next = getNextReadLaterPage(getPages(ctx), url, ctx.now());
-  // The page goes only once the next one is on its way.
-  if (next && !await navigateTab(ctx, tabId, next.url)) throw new Error('tab-missing');
-  await removePages(ctx, [url]);
-  return next ? next.url : '';
 }
 
 // A page saved again since stays as it is now.
@@ -279,8 +255,6 @@ function createReadLaterService(options: ReadLaterServiceOptions): ReadLaterServ
       // Its tab is let go, or looking at it again would undo this.
       await forgetPages(ctx, [url]);
     }),
-    finishAndOpenNext: (url, tabId) => enqueue(ctx, () => finishAndOpenNext(ctx, url, tabId)),
-    prune: () => enqueue(ctx, () => prunePages(ctx)),
     settleTab: (tabId) => enqueue(ctx, () => settle(ctx, tabId)),
     forgetTab: (tabId) => enqueue(ctx, () => moveTab(ctx, tabId)),
     replaceTab: (addedTabId, removedTabId) => enqueue(ctx, () => moveTab(ctx, removedTabId, addedTabId))

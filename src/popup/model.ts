@@ -4,6 +4,7 @@ import type { ThemeMode } from '../domain/settings/appearance';
 import type { OverlaySizeMode } from '../domain/settings/overlay-panel';
 import type { RemixIconName } from '../shared/ui/remix-icon';
 import type {
+  PopupActionGroupModel,
   PopupActionId,
   PopupActionModel,
   PopupActionPanelModel,
@@ -246,14 +247,17 @@ function buildPinAction(state: PopupState, t: Translate, canSaveToNewTab: boolea
 // Saves the page for later, or takes it out once read.
 function buildLaterAction(state: PopupState, t: Translate, canSave: boolean, unavailable: string): Omit<PopupActionModel, 'id'> {
   return {
-    label: state.savedForLater ? t('read_later_done', 'Done, remove') : t('read_later_title', 'Read later'),
+    label: state.savedForLater ? t('read_later_done', 'Done, remove') : t('popup_action_read_later', 'Add to Read later'),
     tooltip: canSave ? '' : unavailable,
     iconName: state.savedForLater ? 'ri-check-line' : 'ri-book-open-line',
     disabled: !canSave
   };
 }
 
-function buildActions(state: PopupState, t: Translate): PopupActionModel[] {
+// The actions by what they are for: Lumno's search, keeping the page (on New
+// Tab or in the read later list, with the list beside it), and tools that use
+// the page as it is.
+function buildActionGroups(state: PopupState, t: Translate): PopupActionGroupModel[] {
   const tab = state.tab;
   const url = tab ? String(tab.url || '') : '';
   const restricted = !tab || state.restricted === true;
@@ -267,19 +271,7 @@ function buildActions(state: PopupState, t: Translate): PopupActionModel[] {
     id,
     disabled: base.disabled || state.busyAction === id
   });
-  const actions: PopupActionModel[] = [
-    action('search', {
-      label: t('popup_open_command_bar', 'Open command bar'),
-      tooltip: state.shortcuts.search,
-      iconName: 'ri-search-line',
-      disabled: !tab
-    }),
-    action('copy', {
-      label: t('popup_action_copy', 'Copy link'),
-      tooltip: state.shortcuts.copy,
-      iconName: 'ri-link',
-      disabled: !url
-    }),
+  const save: PopupActionModel[] = [
     action('shortcut', {
       label: t('popup_action_shortcut', 'Add shortcut'),
       tooltip: canSaveToNewTab ? t('popup_action_shortcut_tooltip', 'Add to your New Tab shortcuts') : unavailable,
@@ -287,11 +279,26 @@ function buildActions(state: PopupState, t: Translate): PopupActionModel[] {
       disabled: !canSaveToNewTab
     }),
     action('pin', buildPinAction(state, t, canSaveToNewTab, unavailable)),
-    action('later', buildLaterAction(state, t, canSaveToNewTab, unavailable))
+    action('later', buildLaterAction(state, t, canSaveToNewTab, unavailable)),
+    // The list is not about this page, so it opens from any page.
+    action('laterList', {
+      label: t('popup_action_read_later_list', 'Open Read later'),
+      tooltip: '',
+      iconName: 'ri-book-shelf-line',
+      disabled: false
+    })
+  ];
+  const tools: PopupActionModel[] = [
+    action('copy', {
+      label: t('popup_action_copy', 'Copy link'),
+      tooltip: state.shortcuts.copy,
+      iconName: 'ri-link',
+      disabled: !url
+    })
   ];
   // Web clip is a Labs feature: it only shows once it is turned on.
   if (state.documentPipSupported === true && state.documentPipEnabled === true) {
-    actions.push(action('clip', {
+    tools.push(action('clip', {
       label: t('settings_document_pip_title', 'Web clip'),
       tooltip: restricted ? unavailable : t('popup_action_clip_tooltip', 'Clip part of the page into a floating window'),
       iconName: 'ri-screenshot-2-line',
@@ -299,9 +306,21 @@ function buildActions(state: PopupState, t: Translate): PopupActionModel[] {
     }));
   }
   if (showsPip(state)) {
-    actions.push(action('pip', buildPipAction(state, t)));
+    tools.push(action('pip', buildPipAction(state, t)));
   }
-  return actions;
+  return [
+    {
+      id: 'search',
+      actions: [action('search', {
+        label: t('popup_open_command_bar', 'Open command bar'),
+        tooltip: state.shortcuts.search,
+        iconName: 'ri-search-line',
+        disabled: !tab
+      })]
+    },
+    { id: 'save', actions: save },
+    { id: 'tools', actions: tools }
+  ];
 }
 
 function buildActionPanel(state: PopupState, t: Translate): PopupActionPanelModel | null {
@@ -397,9 +416,8 @@ function buildModel(state: PopupState, t: Translate): PopupModel {
       iconUrl: tab ? String(tab.iconUrl || '') : '',
       iconName: (tab && tab.iconName) || 'ri-global-line'
     },
-    readLaterLabel: t('command_read_later_list_title', 'Open the Read later list'),
     actionsLabel: t('popup_actions_label', 'Page actions'),
-    actions: buildActions(state, t),
+    actionGroups: buildActionGroups(state, t),
     actionPanel: buildActionPanel(state, t),
     notice: state.notice || null,
     settings: {

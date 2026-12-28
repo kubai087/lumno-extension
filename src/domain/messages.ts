@@ -335,7 +335,6 @@ interface BackgroundMessages {
   readLaterRestore: { request: { pages: ReadLaterPage[] }; reply: OkReply };
   readLaterMarkUnread: { request: { url: string }; reply: OkReply };
   // Removes the page and shows the next unread one in the tab.
-  readLaterNext: { request: { url: string; tabId: number }; reply: OkReply & { nextUrl?: string } };
   // Keeps a saved page among the New Tab shortcuts.
   readLaterAddShortcut: { request: { url: string; title: string }; reply: PageShortcutResult };
   openReadLaterList: { request: NoFields; reply: OkReply };

@@ -1842,22 +1842,22 @@
     "message": "Действия с закладкой"
   },
   "bookmarks_delete_undone": {
-    "message": "Удаление отменено · {shortcut} — удалить снова"
+    "message": "Удаление отменено"
   },
   "bookmarks_delete_redone": {
-    "message": "Удаление повторено · {shortcut} — отменить"
+    "message": "Удаление повторено"
   },
   "bookmarks_delete_failed": {
     "message": "Не удалось удалить закладку"
   },
   "bookmarks_move_success": {
-    "message": "«{title}» перемещено · {shortcut} — отменить"
+    "message": "«{title}» перемещено"
   },
   "bookmarks_move_undone": {
-    "message": "Перемещение отменено · {shortcut} — повторить"
+    "message": "Перемещение отменено"
   },
   "bookmarks_move_redone": {
-    "message": "Перемещение повторено · {shortcut} — отменить"
+    "message": "Перемещение повторено"
   },
   "bookmarks_move_failed": {
     "message": "Не удалось переместить закладку"
@@ -2886,19 +2886,19 @@
     "message": "Ярлык удален"
   },
   "newtab_shortcuts_removed_undo": {
-    "message": "Ярлык удален · {shortcut} — отменить"
+    "message": "Ярлык удален"
   },
   "newtab_shortcuts_remove_undone": {
-    "message": "Ярлык восстановлен · {shortcut} — повторить"
+    "message": "Ярлык восстановлен"
   },
   "newtab_shortcuts_remove_redone": {
-    "message": "Ярлык удален · {shortcut} — отменить"
+    "message": "Ярлык удален"
   },
   "newtab_shortcuts_add_undone": {
-    "message": "Добавление ярлыка отменено · {shortcut} — повторить"
+    "message": "Добавление ярлыка отменено"
   },
   "newtab_shortcuts_add_redone": {
-    "message": "Ярлык добавлен снова · {shortcut} — отменить"
+    "message": "Ярлык добавлен снова"
   },
   "newtab_recent_added_to_folder": {
     "message": "Добавлено в «{folder}»"
@@ -2931,13 +2931,13 @@
     "message": "Отпустите, чтобы создать папку на панели закладок"
   },
   "newtab_shortcuts_stacked_undo": {
-    "message": "Папка создана · {shortcut} — отменить"
+    "message": "Папка создана"
   },
   "newtab_shortcuts_stack_undone": {
-    "message": "Создание папки отменено · {shortcut} — повторить"
+    "message": "Создание папки отменено"
   },
   "newtab_shortcuts_stack_redone": {
-    "message": "Папка создана снова · {shortcut} — отменить"
+    "message": "Папка создана снова"
   },
   "newtab_shortcuts_stack_failed": {
     "message": "Не удалось создать папку"
@@ -3726,13 +3726,13 @@
     "message": "Удалить"
   },
   "newtab_shortcuts_group_deleted_undo": {
-    "message": "Группа удалена · {shortcut} — отменить"
+    "message": "Группа удалена"
   },
   "newtab_shortcuts_group_delete_undone": {
-    "message": "Группа восстановлена · {shortcut} — повторить"
+    "message": "Группа восстановлена"
   },
   "newtab_shortcuts_group_delete_redone": {
-    "message": "Группа удалена · {shortcut} — отменить"
+    "message": "Группа удалена"
   },
   "newtab_shortcuts_group_limit_reached": {
     "message": "Можно создать не более {count} групп."
@@ -3977,6 +3977,12 @@
   "popup_action_unpin_recent_tooltip": {
     "message": "Открепить из недавних на новой вкладке"
   },
+  "popup_action_read_later": {
+    "message": "Добавить в «Прочитать позже»"
+  },
+  "popup_action_read_later_list": {
+    "message": "Открыть «Прочитать позже»"
+  },
   "popup_recent_pinned": {
     "message": "Закреплено в недавних на новой вкладке"
   },
@@ -4004,17 +4010,17 @@
   "read_later_group_today": {
     "message": "Сегодня"
   },
+  "read_later_group_yesterday": {
+    "message": "Вчера"
+  },
+  "read_later_group_week": {
+    "message": "Последние 7 дней"
+  },
+  "read_later_group_month": {
+    "message": "Последние 30 дней"
+  },
   "read_later_group_earlier": {
     "message": "Ранее"
-  },
-  "read_later_group_opened": {
-    "message": "Открытые"
-  },
-  "read_later_opened_hint": {
-    "message": "Удаляются через 7 дней"
-  },
-  "read_later_clear_opened": {
-    "message": "Удалить все"
   },
   "read_later_open_some": {
     "message": "Открыть {count}"
@@ -4022,23 +4028,26 @@
   "read_later_open_all": {
     "message": "Открыть все"
   },
-  "read_later_open_all_tooltip": {
-    "message": "Открываются в фоне, в одной группе вкладок"
-  },
   "read_later_show_all": {
     "message": "Показать все"
   },
   "read_later_removed": {
     "message": "Удалено из «Прочитать позже»"
   },
-  "read_later_removed_one": {
-    "message": "Удалено: {title}"
+  "read_later_removed_undo": {
+    "message": "Страница удалена"
   },
-  "read_later_removed_many": {
-    "message": "Удалено страниц: {count}"
+  "read_later_remove_undone": {
+    "message": "Страница восстановлена"
   },
-  "read_later_undo": {
-    "message": "Отменить"
+  "read_later_remove_redone": {
+    "message": "Страница удалена"
+  },
+  "read_later_cleared_title": {
+    "message": "Всё разобрано, отлично!"
+  },
+  "read_later_cleared_text": {
+    "message": "«Отдыхай: отдохнувшее поле даёт щедрый урожай»."
   },
   "read_later_empty_title": {
     "message": "Здесь пока нет страниц"
@@ -4049,17 +4058,11 @@
   "read_later_done": {
     "message": "Прочитано, удалить"
   },
-  "read_later_done_next": {
-    "message": "Прочитано, дальше"
-  },
   "read_later_more": {
     "message": "Ещё"
   },
-  "read_later_reading": {
-    "message": "Сейчас открыто"
-  },
   "read_later_save_current": {
-    "message": "Добавить эту страницу"
+    "message": "Добавить"
   },
   "read_later_mark_unread": {
     "message": "Пометить непрочитанной"
@@ -4088,6 +4091,21 @@
   "settings_read_later_menu_title": {
     "message": "Показывать «Прочитать позже» в контекстном меню страницы"
   },
+  "settings_read_later_section_title": {
+    "message": "Список «Прочитать позже»"
+  },
+  "settings_read_later_removal_effect_title": {
+    "message": "Анимация при удалении страницы"
+  },
+  "settings_read_later_removal_effect_desc": {
+    "message": "Не воспроизводится, если «Анимация» выключена"
+  },
+  "settings_read_later_removal_effect_burn": {
+    "message": "Сжечь"
+  },
+  "settings_read_later_removal_effect_peel": {
+    "message": "Отклеить"
+  },
   "command_read_later_remove_title": {
     "message": "Удалить эту страницу из «Прочитать позже»"
   },
@@ -4108,5 +4126,11 @@
   },
   "read_later_bookmark_removed": {
     "message": "Удалено из закладок"
+  },
+  "toast_undo_hint": {
+    "message": "{shortcut} — отменить"
+  },
+  "toast_redo_hint": {
+    "message": "{shortcut} — повторить"
   }
 }

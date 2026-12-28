@@ -9,7 +9,7 @@ import type { Store } from '../state/store';
 
 // The message the Toast sets, with its tone and visibility on the host.
 function ToastContent({ host, message }: { host: HTMLElement; message: Store<ToastMessage> }) {
-  const { visible, text, tone } = useStore(message);
+  const { visible, text, hint, tone } = useStore(message);
   useLayoutEffect(() => {
     if (tone) {
       host.setAttribute('data-tone', tone);
@@ -23,12 +23,17 @@ function ToastContent({ host, message }: { host: HTMLElement; message: Store<Toa
       <span aria-hidden="true" className="x-lumno-toast-spinner" />
       {text}
     </>
-  ) : text;
+  ) : (
+    <>
+      {text}
+      {hint ? <>{' '}<span className="x-lumno-toast__hint">{hint}</span></> : null}
+    </>
+  );
 }
 
 function createReactSurface(host: HTMLElement, portals: PortalHost): ToastSurface {
   host.setAttribute('data-react-island', 'toast');
-  const message = createViewStore<ToastMessage>({ visible: false, text: '', tone: '' });
+  const message = createViewStore<ToastMessage>({ visible: false, text: '', hint: '', tone: '' });
   portals.show(host, <ToastContent host={host} message={message} />);
   return {
     message,

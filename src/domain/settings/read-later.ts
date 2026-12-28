@@ -1,9 +1,9 @@
-// The read later list, the tabs its pages are read in, and its item in the
-// page context menu.
+// The read later list, the tabs its pages are read in, how a removed page
+// leaves it, and its item in the page context menu.
 import { getReadLaterUrl, normalizeReadLaterPages } from '../read-later';
 import type { ReadLaterTabs } from '../read-later';
 import { defineSetting } from './define';
-import { custom, flag, isRecord } from './schema';
+import { custom, flag, isRecord, oneOf } from './schema';
 
 const readLaterPages = defineSetting({
   key: '_x_extension_read_later_pages_2026_unique_',
@@ -18,6 +18,16 @@ const readLaterMenuEnabled = defineSetting({
   area: 'preferences',
   sync: 'browser',
   schema: flag(true)
+});
+
+const READ_LATER_REMOVAL_EFFECTS = ['peel', 'burn'] as const;
+type ReadLaterRemovalEffect = typeof READ_LATER_REMOVAL_EFFECTS[number];
+
+const readLaterRemovalEffect = defineSetting({
+  key: '_x_extension_read_later_removal_effect_2026_unique_',
+  area: 'preferences',
+  sync: 'browser',
+  schema: oneOf(READ_LATER_REMOVAL_EFFECTS, 'peel')
 });
 
 // The tabs the list's pages were opened in.
@@ -40,4 +50,12 @@ const readLaterBookmarkFolder = defineSetting({
   schema: custom((value) => (typeof value === 'string' ? value : ''))
 });
 
-export { readLaterBookmarkFolder, readLaterMenuEnabled, readLaterPages, readLaterTabs };
+export {
+  READ_LATER_REMOVAL_EFFECTS,
+  readLaterBookmarkFolder,
+  readLaterMenuEnabled,
+  readLaterPages,
+  readLaterRemovalEffect,
+  readLaterTabs
+};
+export type { ReadLaterRemovalEffect };

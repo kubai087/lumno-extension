@@ -6,7 +6,9 @@ import type { DragDropTarget } from '../cross-surface-drag';
 import type { FormatMessage, ShowToast, Translate } from '../newtab-types';
 import type { PersistShortcuts, ShortcutIconChange } from '../shortcuts/shortcut-types';
 import type { BookmarkDragSession } from '../dom/bookmark-drag';
-import { getMoveDestination, getUndoShortcutLabels } from './bookmark-drag-rules';
+import { formatHistoryHint, getHistoryShortcutLabels } from '../../domain/history-keys';
+import type { HistoryDirection } from '../../domain/history-keys';
+import { getMoveDestination } from './bookmark-drag-rules';
 import type { BookmarkLocation, BookmarkMoveHistory, ShortcutGroupDeleteRecord } from './bookmark-move-history';
 import type { BookmarkShortcutTransfer } from './bookmark-shortcut-transfer';
 import type { BookmarkNode } from './bookmarks-store';
@@ -151,12 +153,10 @@ function createBookmarkMoveActions(deps: BookmarkMoveActionsDeps) {
     });
   }
 
-  function getBookmarkUndoShortcutLabel(): string {
-    return getUndoShortcutLabels(navigator).undo;
-  }
-
-  function getBookmarkRedoShortcutLabel(): string {
-    return getUndoShortcutLabels(navigator).redo;
+  // Says that a change was undone or redone, and which keys take that back.
+  function showHistoryToast(message: string, direction: HistoryDirection): void {
+    const hint = formatHistoryHint(direction === 'undo' ? 'redo' : 'undo', getHistoryShortcutLabels(navigator), formatMessage);
+    showToast(message, false, { hint });
   }
 
   function finishPersistedBookmarkMove(
@@ -233,7 +233,7 @@ function createBookmarkMoveActions(deps: BookmarkMoveActionsDeps) {
     });
   }
 
-  function performBookmarkMoveHistoryAction(direction: 'undo' | 'redo'): boolean {
+  function performBookmarkMoveHistoryAction(direction: HistoryDirection): boolean {
     if (historyLock.busy) {
       return false;
     }
@@ -270,11 +270,10 @@ function createBookmarkMoveActions(deps: BookmarkMoveActionsDeps) {
         if (isUndo) bookmarkMoveHistory.commitUndo();
         else bookmarkMoveHistory.commitRedo();
         if (!record.snapshot.url) {
-          showToast(formatMessage(
+          showHistoryToast(t(
             isUndo ? 'bookmarks_move_undone' : 'bookmarks_move_redone',
-            isUndo ? 'Move undone · {shortcut} to redo' : 'Move restored · {shortcut} to undo',
-            { shortcut: isUndo ? getBookmarkRedoShortcutLabel() : getBookmarkUndoShortcutLabel() }
-          ));
+            isUndo ? 'Move undone' : 'Move restored'
+          ), direction);
         }
       }).finally(() => {
         historyLock.release();
@@ -289,11 +288,10 @@ function createBookmarkMoveActions(deps: BookmarkMoveActionsDeps) {
         if (!saved) return;
         if (isUndo) bookmarkMoveHistory.commitUndo();
         else bookmarkMoveHistory.commitRedo();
-        showToast(formatMessage(
+        showHistoryToast(t(
           isUndo ? 'newtab_shortcuts_stack_undone' : 'newtab_shortcuts_stack_redone',
-          isUndo ? 'Folder creation undone · {shortcut} to redo' : 'Folder created again · {shortcut} to undo',
-          { shortcut: isUndo ? getBookmarkRedoShortcutLabel() : getBookmarkUndoShortcutLabel() }
-        ));
+          isUndo ? 'Folder creation undone' : 'Folder created again'
+        ), direction);
       }).finally(() => {
         historyLock.release();
         if (shortcutList.items.some((item) => isShortcutFolder(item))) return refreshShortcutFolderReferences();
@@ -309,11 +307,10 @@ function createBookmarkMoveActions(deps: BookmarkMoveActionsDeps) {
         }
         if (isUndo) bookmarkMoveHistory.commitUndo();
         else bookmarkMoveHistory.commitRedo();
-        showToast(formatMessage(
+        showHistoryToast(t(
           isUndo ? 'newtab_shortcuts_group_delete_undone' : 'newtab_shortcuts_group_delete_redone',
-          isUndo ? 'Group restored · {shortcut} to redo' : 'Group deleted · {shortcut} to undo',
-          { shortcut: isUndo ? getBookmarkRedoShortcutLabel() : getBookmarkUndoShortcutLabel() }
-        ));
+          isUndo ? 'Group restored' : 'Group deleted'
+        ), direction);
       }).finally(() => { historyLock.release(); });
       return true;
     }
@@ -342,18 +339,16 @@ function createBookmarkMoveActions(deps: BookmarkMoveActionsDeps) {
         : undefined;
       const messages = record.kind === 'shortcut-add'
         ? (isUndo
-          ? ['newtab_shortcuts_add_undone', 'Shortcut add undone · {shortcut} to redo']
-          : ['newtab_shortcuts_add_redone', 'Shortcut added again · {shortcut} to undo'])
+          ? ['newtab_shortcuts_add_undone', 'Shortcut add undone']
+          : ['newtab_shortcuts_add_redone', 'Shortcut added again'])
         : (isUndo
-          ? ['newtab_shortcuts_remove_undone', 'Shortcut restored · {shortcut} to redo']
-          : ['newtab_shortcuts_remove_redone', 'Shortcut removed · {shortcut} to undo']);
+          ? ['newtab_shortcuts_remove_undone', 'Shortcut restored']
+          : ['newtab_shortcuts_remove_redone', 'Shortcut removed']);
       persistShortcuts(next, '', iconChange, { animateLayout: true }).then((saved) => {
         if (!saved) return;
         if (isUndo) bookmarkMoveHistory.commitUndo();
         else bookmarkMoveHistory.commitRedo();
-        showToast(formatMessage(messages[0], messages[1], {
-          shortcut: isUndo ? getBookmarkRedoShortcutLabel() : getBookmarkUndoShortcutLabel()
-        }));
+        showHistoryToast(t(messages[0], messages[1]), direction);
       }).finally(() => { historyLock.release(); });
       return true;
     }
@@ -390,18 +385,10 @@ function createBookmarkMoveActions(deps: BookmarkMoveActionsDeps) {
       deleteAction.then(() => {
         if (isUndo) {
           bookmarkMoveHistory.commitUndo();
-          showToast(formatMessage(
-            'bookmarks_delete_undone',
-            'Deletion undone · {shortcut} to delete again',
-            { shortcut: getBookmarkRedoShortcutLabel() }
-          ));
+          showHistoryToast(t('bookmarks_delete_undone', 'Deletion undone'), direction);
         } else {
           bookmarkMoveHistory.commitRedo();
-          showToast(formatMessage(
-            'bookmarks_delete_redone',
-            'Deletion restored · {shortcut} to undo',
-            { shortcut: getBookmarkUndoShortcutLabel() }
-          ));
+          showHistoryToast(t('bookmarks_delete_redone', 'Deletion restored'), direction);
         }
         bookmarkSectionEvents.emit('changed', { keepCascadeOpen: keepCascadeOpen });
       }).catch((error) => {
@@ -429,18 +416,10 @@ function createBookmarkMoveActions(deps: BookmarkMoveActionsDeps) {
     }).then(() => {
       if (isUndo) {
         bookmarkMoveHistory.commitUndo();
-        showToast(formatMessage(
-          'bookmarks_move_undone',
-          'Move undone · {shortcut} to redo',
-          { shortcut: getBookmarkRedoShortcutLabel() }
-        ));
+        showHistoryToast(t('bookmarks_move_undone', 'Move undone'), direction);
       } else {
         bookmarkMoveHistory.commitRedo();
-        showToast(formatMessage(
-          'bookmarks_move_redone',
-          'Move restored · {shortcut} to undo',
-          { shortcut: getBookmarkUndoShortcutLabel() }
-        ));
+        showHistoryToast(t('bookmarks_move_redone', 'Move restored'), direction);
       }
       bookmarkSectionEvents.emit('changed', { keepCascadeOpen: keepCascadeOpen });
     }).catch((error) => {
@@ -455,7 +434,6 @@ function createBookmarkMoveActions(deps: BookmarkMoveActionsDeps) {
 
   return {
     deleteBookmarkFromContextTarget,
-    getBookmarkUndoShortcutLabel,
     persistBookmarkDragOrder,
     persistBookmarkCrossLevelMove,
     performBookmarkMoveHistoryAction

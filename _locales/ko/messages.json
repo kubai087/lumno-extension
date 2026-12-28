@@ -1842,22 +1842,22 @@
     "message": "북마크 작업"
   },
   "bookmarks_delete_undone": {
-    "message": "삭제 실행 취소됨 · {shortcut} 키로 다시 삭제"
+    "message": "삭제 실행 취소됨"
   },
   "bookmarks_delete_redone": {
-    "message": "다시 삭제됨 · {shortcut} 키로 실행 취소"
+    "message": "다시 삭제됨"
   },
   "bookmarks_delete_failed": {
     "message": "북마크를 삭제할 수 없습니다"
   },
   "bookmarks_move_success": {
-    "message": "'{title}' 이동됨 · {shortcut} 키로 실행 취소"
+    "message": "'{title}' 이동됨"
   },
   "bookmarks_move_undone": {
-    "message": "이동 실행 취소됨 · {shortcut} 키로 다시 실행"
+    "message": "이동 실행 취소됨"
   },
   "bookmarks_move_redone": {
-    "message": "다시 이동됨 · {shortcut} 키로 실행 취소"
+    "message": "다시 이동됨"
   },
   "bookmarks_move_failed": {
     "message": "북마크를 이동할 수 없습니다"
@@ -2886,19 +2886,19 @@
     "message": "바로가기가 삭제되었습니다"
   },
   "newtab_shortcuts_removed_undo": {
-    "message": "바로가기 삭제됨 · {shortcut} 키로 실행 취소"
+    "message": "바로가기 삭제됨"
   },
   "newtab_shortcuts_remove_undone": {
-    "message": "바로가기 복원됨 · {shortcut} 키로 다시 실행"
+    "message": "바로가기 복원됨"
   },
   "newtab_shortcuts_remove_redone": {
-    "message": "바로가기 삭제됨 · {shortcut} 키로 실행 취소"
+    "message": "바로가기 삭제됨"
   },
   "newtab_shortcuts_add_undone": {
-    "message": "바로가기 추가 취소됨 · {shortcut} 키로 다시 실행"
+    "message": "바로가기 추가 취소됨"
   },
   "newtab_shortcuts_add_redone": {
-    "message": "바로가기 다시 추가됨 · {shortcut} 키로 실행 취소"
+    "message": "바로가기 다시 추가됨"
   },
   "newtab_recent_added_to_folder": {
     "message": "'{folder}'에 추가됨"
@@ -2931,13 +2931,13 @@
     "message": "놓으면 북마크바에 폴더가 만들어집니다"
   },
   "newtab_shortcuts_stacked_undo": {
-    "message": "폴더 생성됨 · {shortcut} 키로 실행 취소"
+    "message": "폴더 생성됨"
   },
   "newtab_shortcuts_stack_undone": {
-    "message": "폴더 생성 취소됨 · {shortcut} 키로 다시 실행"
+    "message": "폴더 생성 취소됨"
   },
   "newtab_shortcuts_stack_redone": {
-    "message": "폴더 다시 생성됨 · {shortcut} 키로 실행 취소"
+    "message": "폴더 다시 생성됨"
   },
   "newtab_shortcuts_stack_failed": {
     "message": "폴더를 만들 수 없습니다"
@@ -3726,13 +3726,13 @@
     "message": "삭제"
   },
   "newtab_shortcuts_group_deleted_undo": {
-    "message": "그룹 삭제됨 · {shortcut} 키로 실행 취소"
+    "message": "그룹 삭제됨"
   },
   "newtab_shortcuts_group_delete_undone": {
-    "message": "그룹 복원됨 · {shortcut} 키로 다시 실행"
+    "message": "그룹 복원됨"
   },
   "newtab_shortcuts_group_delete_redone": {
-    "message": "그룹 삭제됨 · {shortcut} 키로 실행 취소"
+    "message": "그룹 삭제됨"
   },
   "newtab_shortcuts_group_limit_reached": {
     "message": "그룹은 최대 {count}개까지 만들 수 있습니다."
@@ -3977,6 +3977,12 @@
   "popup_action_unpin_recent_tooltip": {
     "message": "새 탭의 최근 방문에서 고정 해제"
   },
+  "popup_action_read_later": {
+    "message": "나중에 읽기에 추가"
+  },
+  "popup_action_read_later_list": {
+    "message": "나중에 읽기 열기"
+  },
   "popup_recent_pinned": {
     "message": "새 탭의 최근 방문에 고정됨"
   },
@@ -4004,17 +4010,17 @@
   "read_later_group_today": {
     "message": "오늘"
   },
+  "read_later_group_yesterday": {
+    "message": "어제"
+  },
+  "read_later_group_week": {
+    "message": "지난 7일"
+  },
+  "read_later_group_month": {
+    "message": "지난 30일"
+  },
   "read_later_group_earlier": {
     "message": "이전"
-  },
-  "read_later_group_opened": {
-    "message": "열어본 페이지"
-  },
-  "read_later_opened_hint": {
-    "message": "열고 7일 후 제거됨"
-  },
-  "read_later_clear_opened": {
-    "message": "모두 제거"
   },
   "read_later_open_some": {
     "message": "{count}개 열기"
@@ -4022,23 +4028,26 @@
   "read_later_open_all": {
     "message": "모두 열기"
   },
-  "read_later_open_all_tooltip": {
-    "message": "백그라운드에서 하나의 탭 그룹으로 엽니다"
-  },
   "read_later_show_all": {
     "message": "모두 보기"
   },
   "read_later_removed": {
     "message": "나중에 읽기에서 제거했습니다"
   },
-  "read_later_removed_one": {
-    "message": "제거됨: {title}"
+  "read_later_removed_undo": {
+    "message": "페이지 제거됨"
   },
-  "read_later_removed_many": {
-    "message": "{count}개 페이지 제거됨"
+  "read_later_remove_undone": {
+    "message": "페이지 복원됨"
   },
-  "read_later_undo": {
-    "message": "실행 취소"
+  "read_later_remove_redone": {
+    "message": "페이지 제거됨"
+  },
+  "read_later_cleared_title": {
+    "message": "모두 비웠습니다. 수고하셨어요!"
+  },
+  "read_later_cleared_text": {
+    "message": "“쉬어라, 쉬게 한 밭이 풍성한 수확을 준다.”"
   },
   "read_later_empty_title": {
     "message": "나중에 읽을 페이지가 없습니다"
@@ -4049,14 +4058,8 @@
   "read_later_done": {
     "message": "다 읽음, 제거"
   },
-  "read_later_done_next": {
-    "message": "다 읽음, 다음"
-  },
   "read_later_more": {
     "message": "더보기"
-  },
-  "read_later_reading": {
-    "message": "읽는 중"
   },
   "read_later_save_current": {
     "message": "현재 페이지 추가"
@@ -4088,6 +4091,21 @@
   "settings_read_later_menu_title": {
     "message": "페이지 우클릭 메뉴에 ‘나중에 읽기’ 표시"
   },
+  "settings_read_later_section_title": {
+    "message": "‘나중에 읽기’ 목록"
+  },
+  "settings_read_later_removal_effect_title": {
+    "message": "페이지를 삭제할 때의 애니메이션"
+  },
+  "settings_read_later_removal_effect_desc": {
+    "message": "‘모션 효과’가 꺼져 있으면 재생되지 않습니다"
+  },
+  "settings_read_later_removal_effect_burn": {
+    "message": "태우기"
+  },
+  "settings_read_later_removal_effect_peel": {
+    "message": "떼어내기"
+  },
   "command_read_later_remove_title": {
     "message": "나중에 읽기에서 현재 페이지 제거"
   },
@@ -4108,5 +4126,11 @@
   },
   "read_later_bookmark_removed": {
     "message": "북마크에서 제거했습니다"
+  },
+  "toast_undo_hint": {
+    "message": "{shortcut} 키로 실행 취소"
+  },
+  "toast_redo_hint": {
+    "message": "{shortcut} 키로 다시 실행"
   }
 }

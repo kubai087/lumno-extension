@@ -109,7 +109,7 @@ describe('the sender policy', () => {
 // keep reaching a background handler.
 const EXPECTED_BACKGROUND_ACTIONS = [
   'readLaterSavePage', 'readLaterGetPageState', 'readLaterRemovePage', 'readLaterOpen', 'readLaterOpenAll', 'readLaterRemove', 'readLaterRestore',
-  'readLaterMarkUnread', 'readLaterNext', 'readLaterAddShortcut', 'openReadLaterList',
+  'readLaterMarkUnread', 'readLaterAddShortcut', 'openReadLaterList',
   'webdav',
   'switchToTab', 'closeTabFromTabSwitcher', 'notifyTopFrameDocumentStarted', 'notifyOverlayClosed',
   'updateOverlayLoadingSession', 'getTabsForOverlay', 'trackSearchTab', 'closeOtherTabsForOverlay',
@@ -178,7 +178,7 @@ describe("the worker's message routes", () => {
     'webdav', 'openBookmarkManager', 'getShortcutFaviconData', 'resolveFaviconCandidates', 'openExtensionDetailsPage',
     'swapNewtabForFocus', 'trackSearchTab', 'getFileSchemeAccessStatus', 'popupOpenDocumentPipPicker', 'popupShowSearch',
     'popupAddPageShortcut', 'popupShowPageToast', 'popupGetRecentPin', 'popupToggleRecentPin',
-    'readLaterOpen', 'readLaterOpenAll', 'readLaterRemove', 'readLaterRestore', 'readLaterMarkUnread', 'readLaterNext',
+    'readLaterOpen', 'readLaterOpenAll', 'readLaterRemove', 'readLaterRestore', 'readLaterMarkUnread',
     'readLaterAddShortcut'
   ])('refuses %s from a web page', async (action) => {
     const fake = await bootRoutes();

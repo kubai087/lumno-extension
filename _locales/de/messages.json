@@ -1842,22 +1842,22 @@
     "message": "Lesezeichenaktionen"
   },
   "bookmarks_delete_undone": {
-    "message": "Löschen rückgängig gemacht · {shortcut} zum erneuten Löschen"
+    "message": "Löschen rückgängig gemacht"
   },
   "bookmarks_delete_redone": {
-    "message": "Erneut gelöscht · {shortcut} zum Rückgängigmachen"
+    "message": "Erneut gelöscht"
   },
   "bookmarks_delete_failed": {
     "message": "Lesezeichen konnte nicht gelöscht werden"
   },
   "bookmarks_move_success": {
-    "message": "„{title}“ verschoben · {shortcut} zum Rückgängigmachen"
+    "message": "„{title}“ verschoben"
   },
   "bookmarks_move_undone": {
-    "message": "Verschieben rückgängig gemacht · {shortcut} zum Wiederholen"
+    "message": "Verschieben rückgängig gemacht"
   },
   "bookmarks_move_redone": {
-    "message": "Erneut verschoben · {shortcut} zum Rückgängigmachen"
+    "message": "Erneut verschoben"
   },
   "bookmarks_move_failed": {
     "message": "Lesezeichen konnte nicht verschoben werden"
@@ -2886,19 +2886,19 @@
     "message": "Verknüpfung entfernt"
   },
   "newtab_shortcuts_removed_undo": {
-    "message": "Verknüpfung entfernt · {shortcut} zum Rückgängigmachen"
+    "message": "Verknüpfung entfernt"
   },
   "newtab_shortcuts_remove_undone": {
-    "message": "Verknüpfung wiederhergestellt · {shortcut} zum Wiederholen"
+    "message": "Verknüpfung wiederhergestellt"
   },
   "newtab_shortcuts_remove_redone": {
-    "message": "Verknüpfung entfernt · {shortcut} zum Rückgängigmachen"
+    "message": "Verknüpfung entfernt"
   },
   "newtab_shortcuts_add_undone": {
-    "message": "Hinzufügen rückgängig gemacht · {shortcut} zum Wiederholen"
+    "message": "Hinzufügen rückgängig gemacht"
   },
   "newtab_shortcuts_add_redone": {
-    "message": "Verknüpfung erneut hinzugefügt · {shortcut} zum Rückgängigmachen"
+    "message": "Verknüpfung erneut hinzugefügt"
   },
   "newtab_recent_added_to_folder": {
     "message": "Zu „{folder}“ hinzugefügt"
@@ -2931,13 +2931,13 @@
     "message": "Loslassen, um einen Ordner in der Lesezeichenleiste zu erstellen"
   },
   "newtab_shortcuts_stacked_undo": {
-    "message": "Ordner erstellt · {shortcut} zum Rückgängigmachen"
+    "message": "Ordner erstellt"
   },
   "newtab_shortcuts_stack_undone": {
-    "message": "Erstellen rückgängig gemacht · {shortcut} zum Wiederholen"
+    "message": "Erstellen rückgängig gemacht"
   },
   "newtab_shortcuts_stack_redone": {
-    "message": "Ordner erneut erstellt · {shortcut} zum Rückgängigmachen"
+    "message": "Ordner erneut erstellt"
   },
   "newtab_shortcuts_stack_failed": {
     "message": "Der Ordner konnte nicht erstellt werden"
@@ -3726,13 +3726,13 @@
     "message": "Löschen"
   },
   "newtab_shortcuts_group_deleted_undo": {
-    "message": "Gruppe gelöscht · {shortcut} zum Rückgängigmachen"
+    "message": "Gruppe gelöscht"
   },
   "newtab_shortcuts_group_delete_undone": {
-    "message": "Gruppe wiederhergestellt · {shortcut} zum Wiederholen"
+    "message": "Gruppe wiederhergestellt"
   },
   "newtab_shortcuts_group_delete_redone": {
-    "message": "Gruppe gelöscht · {shortcut} zum Rückgängigmachen"
+    "message": "Gruppe gelöscht"
   },
   "newtab_shortcuts_group_limit_reached": {
     "message": "Sie können bis zu {count} Gruppen erstellen."
@@ -3977,6 +3977,12 @@
   "popup_action_unpin_recent_tooltip": {
     "message": "Im neuen Tab von „Zuletzt besucht“ loslösen"
   },
+  "popup_action_read_later": {
+    "message": "Zu „Später lesen“ hinzufügen"
+  },
+  "popup_action_read_later_list": {
+    "message": "„Später lesen“ öffnen"
+  },
   "popup_recent_pinned": {
     "message": "Im neuen Tab unter „Zuletzt besucht“ angepinnt"
   },
@@ -4004,17 +4010,17 @@
   "read_later_group_today": {
     "message": "Heute"
   },
+  "read_later_group_yesterday": {
+    "message": "Gestern"
+  },
+  "read_later_group_week": {
+    "message": "Letzte 7 Tage"
+  },
+  "read_later_group_month": {
+    "message": "Letzte 30 Tage"
+  },
   "read_later_group_earlier": {
     "message": "Früher"
-  },
-  "read_later_group_opened": {
-    "message": "Geöffnet"
-  },
-  "read_later_opened_hint": {
-    "message": "Nach 7 Tagen entfernt"
-  },
-  "read_later_clear_opened": {
-    "message": "Alle entfernen"
   },
   "read_later_open_some": {
     "message": "{count} öffnen"
@@ -4022,23 +4028,26 @@
   "read_later_open_all": {
     "message": "Alle öffnen"
   },
-  "read_later_open_all_tooltip": {
-    "message": "Öffnet im Hintergrund in einer Tabgruppe"
-  },
   "read_later_show_all": {
     "message": "Alle anzeigen"
   },
   "read_later_removed": {
     "message": "Aus „Später lesen“ entfernt"
   },
-  "read_later_removed_one": {
-    "message": "Entfernt: {title}"
+  "read_later_removed_undo": {
+    "message": "Seite entfernt"
   },
-  "read_later_removed_many": {
-    "message": "{count} Seiten entfernt"
+  "read_later_remove_undone": {
+    "message": "Seite wiederhergestellt"
   },
-  "read_later_undo": {
-    "message": "Rückgängig"
+  "read_later_remove_redone": {
+    "message": "Seite entfernt"
+  },
+  "read_later_cleared_title": {
+    "message": "Alles erledigt, gut gemacht"
+  },
+  "read_later_cleared_text": {
+    "message": "„Gönne dir Ruhe: Ein ausgeruhtes Feld trägt reiche Frucht.“"
   },
   "read_later_empty_title": {
     "message": "Noch keine Seiten zum späteren Lesen"
@@ -4049,17 +4058,11 @@
   "read_later_done": {
     "message": "Gelesen, entfernen"
   },
-  "read_later_done_next": {
-    "message": "Gelesen, nächste"
-  },
   "read_later_more": {
     "message": "Mehr"
   },
-  "read_later_reading": {
-    "message": "Aktuelle Seite"
-  },
   "read_later_save_current": {
-    "message": "Diese Seite hinzufügen"
+    "message": "Hinzufügen"
   },
   "read_later_mark_unread": {
     "message": "Als ungelesen markieren"
@@ -4088,6 +4091,21 @@
   "settings_read_later_menu_title": {
     "message": "„Später lesen“ im Kontextmenü von Seiten anzeigen"
   },
+  "settings_read_later_section_title": {
+    "message": "Liste „Später lesen“"
+  },
+  "settings_read_later_removal_effect_title": {
+    "message": "Animation beim Entfernen einer Seite"
+  },
+  "settings_read_later_removal_effect_desc": {
+    "message": "Wird bei ausgeschalteten „Animationen“ nicht abgespielt"
+  },
+  "settings_read_later_removal_effect_burn": {
+    "message": "Verbrennen"
+  },
+  "settings_read_later_removal_effect_peel": {
+    "message": "Abziehen"
+  },
   "command_read_later_remove_title": {
     "message": "Diese Seite aus „Später lesen“ entfernen"
   },
@@ -4108,5 +4126,11 @@
   },
   "read_later_bookmark_removed": {
     "message": "Aus Lesezeichen entfernt"
+  },
+  "toast_undo_hint": {
+    "message": "{shortcut} zum Rückgängigmachen"
+  },
+  "toast_redo_hint": {
+    "message": "{shortcut} zum Wiederholen"
   }
 }

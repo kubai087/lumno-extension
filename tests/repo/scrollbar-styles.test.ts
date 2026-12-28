@@ -21,6 +21,7 @@ const STYLESHEETS = [
   'src/newtab/remote-content.css',
   'src/options/options.css',
   'src/onboarding/onboarding.css',
+  'src/read-later-page/read-later.css',
   'src/overlay/suggestions-view.css',
   'src/shared/search/search-input.css',
   'src/shared/ui/menu-surface.css',

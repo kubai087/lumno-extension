@@ -1,5 +1,4 @@
 import { describe, expect, it } from 'vitest';
-import { OPENED_PAGE_LIFETIME_MS } from '../../domain/read-later';
 import type { ReadLaterPage } from '../../domain/read-later';
 import { language } from '../../domain/settings/locale';
 import { readLaterMenuEnabled, readLaterPages, readLaterTabs } from '../../domain/settings/read-later';
@@ -131,17 +130,6 @@ describe('reading the saved pages', () => {
     expect(await send({ action: 'readLaterOpenAll', windowId: 1 })).toEqual({ ok: false, openedCount: 0 });
   });
 
-  it('finishes a page and goes on with the next in the same tab', async () => {
-    const { fake, saved, send } = await boot({
-      pages: [page(ONE, 3), page(TWO, 2), page(THREE, 1)],
-      tabs: [{ id: 5, url: ONE, active: true }]
-    });
-
-    expect(await send({ action: 'readLaterNext', url: ONE, tabId: 5 })).toEqual({ ok: true, nextUrl: TWO });
-    expect(fake.chrome.tabs.update).toHaveBeenCalledWith(5, { url: TWO, active: true });
-    expect(Object.keys(saved()).sort()).toEqual([TWO, THREE].sort());
-  });
-
   it('removes, restores and puts back to unread', async () => {
     const { fake, saved, send } = await boot({
       pages: [page(ONE, 3, Date.now())],
@@ -161,16 +149,11 @@ describe('reading the saved pages', () => {
     expect(saved()[ONE].openedAt).toBe(0);
   });
 
-  it('does not write the list as the worker starts when nothing expired', async () => {
-    const { fake } = await boot({ pages: [page(ONE, 1)] });
+  it('leaves the list alone as the worker starts, pages opened long ago included', async () => {
+    const { fake, saved } = await boot({ pages: [page(ONE, 1), page(TWO, 1, 2)] });
 
     const written = fake.chrome.storage.local.set.mock.calls.flatMap(([items]) => Object.keys(items));
     expect(written).not.toContain(readLaterPages.key);
-  });
-
-  it('drops pages opened a week ago as the worker starts, and keeps unread ones', async () => {
-    const { saved } = await boot({ pages: [page(ONE, 1), page(TWO, 1, Date.now() - OPENED_PAGE_LIFETIME_MS - 1000)] });
-
-    expect(Object.keys(saved())).toEqual([ONE]);
+    expect(Object.keys(saved()).sort()).toEqual([ONE, TWO].sort());
   });
 });

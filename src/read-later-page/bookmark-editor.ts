@@ -48,7 +48,8 @@ interface BookmarkDraft {
   folders: readonly BookmarkFolder[];
   // The bookmark the page already has, or null for a new one.
   existing: { id: string; title: string; folderId: string } | null;
-  busy: boolean;
+  // The change being made, '' when none is.
+  busy: '' | 'save' | 'remove';
   // Why the last try failed.
   error: string;
 }
@@ -114,7 +115,7 @@ class BookmarkEditor {
           folderId: existing ? existing.folderId : this.pickFolder(folders),
           folders,
           existing,
-          busy: false,
+          busy: '',
           error: ''
         }
       });
@@ -138,7 +139,7 @@ class BookmarkEditor {
   }
 
   save(): Promise<void> {
-    return this.finish(async ({ existing, url, title, folderId }) => {
+    return this.finish('save', async ({ existing, url, title, folderId }) => {
       const name = title.trim() || url;
       if (!existing) {
         await this.ports.create({ parentId: folderId, title: name, url });
@@ -155,7 +156,7 @@ class BookmarkEditor {
   }
 
   remove(): Promise<void> {
-    return this.finish(async ({ existing }) => {
+    return this.finish('remove', async ({ existing }) => {
       if (existing) await this.ports.remove(existing.id);
       return this.t('read_later_bookmark_removed', 'Removed from bookmarks');
     });
@@ -175,17 +176,17 @@ class BookmarkEditor {
 
   // Runs the change and closes; a failure stays in the dialog, with what was
   // typed.
-  private async finish(run: (draft: BookmarkDraft) => Promise<string>): Promise<void> {
+  private async finish(change: 'save' | 'remove', run: (draft: BookmarkDraft) => Promise<string>): Promise<void> {
     const { draft } = this.store.getSnapshot();
     if (!draft || draft.busy) return;
-    this.change({ busy: true, error: '' });
+    this.change({ busy: change, error: '' });
     try {
       const message = await run(draft);
       this.close();
       this.ports.showToast(message);
     } catch (error) {
       console.warn('[Lumno] Could not change the bookmark.', getErrorName(error));
-      this.change({ busy: false, error: this.failure() });
+      this.change({ busy: '', error: this.failure() });
     }
   }
 

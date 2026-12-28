@@ -1,8 +1,12 @@
 // The list's one React root: it reads the stored pages, the tab in front and
 // the actions' state, and builds its model from them on every render.
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
+import { getHistoryShortcut } from '../../domain/history-keys';
+import { motionEffectsEnabled } from '../../domain/settings/appearance';
+import { localeToHtmlLang } from '../../domain/settings/locale';
 import { readLaterPages, readLaterTabs } from '../../domain/settings/read-later';
 import type { SettingsStore } from '../../platform/settings-store';
+import { isEditableElement } from '../../shared/dom-guards';
 import type { SurfaceLocale } from '../../shared/i18n/surface-locale';
 import { useSetting } from '../../shared/react/use-setting';
 import { useStore } from '../../shared/react/use-store';
@@ -12,7 +16,7 @@ import type { BookmarkEditor } from '../bookmark-editor';
 import type { ActiveTabState } from '../active-tab';
 import { buildModel } from '../model';
 import { ReadLaterView } from '../react/read-later-view';
-import type { ReadLaterHandlers } from '../react/read-later-view';
+import type { ReadLaterHandlers, RowExitEffect } from '../react/read-later-view';
 
 interface ReadLaterAppProps {
   settingsStore: SettingsStore;
@@ -20,7 +24,7 @@ interface ReadLaterAppProps {
   activeTab: Store<ActiveTabState>;
   actions: ReadLaterActions;
   bookmarks: BookmarkEditor;
-  tooltips: Pick<ReadLaterHandlers, 'onShowTooltip' | 'onHideTooltip'>;
+  exit: RowExitEffect;
   getIconUrl(url: string): string;
 }
 
@@ -36,33 +40,49 @@ function useNow(): number {
   return now;
 }
 
-function ReadLaterApp({ settingsStore, locale, activeTab, actions, bookmarks, tooltips, getIconUrl }: ReadLaterAppProps) {
+// The undo and redo keys step through the removals, except while typing.
+function useHistoryKeys(enabled: boolean, step: ReadLaterActions['step']): void {
+  useEffect(() => {
+    if (!enabled) return undefined;
+    const onKeyDown = (event: KeyboardEvent): void => {
+      if (event.defaultPrevented || isEditableElement(event.target)) return;
+      const direction = getHistoryShortcut(event);
+      if (direction && step(direction)) event.preventDefault();
+    };
+    document.addEventListener('keydown', onKeyDown);
+    return () => document.removeEventListener('keydown', onKeyDown);
+  }, [enabled, step]);
+}
+
+function ReadLaterApp({ settingsStore, locale, activeTab, actions, bookmarks, exit, getIconUrl }: ReadLaterAppProps) {
   const pages = useSetting(settingsStore, readLaterPages);
   const tabs = useSetting(settingsStore, readLaterTabs);
+  const motion = useSetting(settingsStore, motionEffectsEnabled);
   const { tab } = useStore(activeTab);
-  const { removed } = useStore(actions.store);
+  const { leaving } = useStore(actions.store);
   const { draft } = useStore(bookmarks.store);
   const { messages, locale: localeName } = useStore(locale.store);
   const now = useNow();
   const t = locale.formatMessage;
-  const model = buildModel({ pages, tabs, activeTab: tab, removed, now }, t);
+  const used = settingsStore.getStored(readLaterPages) !== undefined;
+  const model = buildModel({ pages, used, tabs, activeTab: tab, leaving, now, lang: localeToHtmlLang(localeName) }, t);
 
   useEffect(() => {
     document.title = `${model.title} - Lumno`;
   }, [model.title, messages, localeName]);
 
+  const step = useCallback<ReadLaterActions['step']>((direction) => actions.step(direction), [actions]);
+  useHistoryKeys(!draft, step);
+
   const handlers: ReadLaterHandlers = {
-    ...tooltips,
     onOpen: (url, inBackground) => void actions.open(url, inBackground),
     onOpenAll: () => void actions.openAll(),
-    onFinish: (url) => void actions.finish([url]),
-    onFinishAndNext: (url, tabId) => void actions.finishAndOpenNext(url, tabId),
+    onFinish: (url) => void actions.finish(url),
     onMarkUnread: (url) => void actions.markUnread(url),
-    onClearOpened: () => void actions.clearOpened(),
-    onUndo: () => void actions.undo(),
     onSaveTab: (tabId) => void actions.saveTab(tabId),
     onAddBookmark: (url) => void bookmarks.open({ url, title: Object.hasOwn(pages, url) ? pages[url].title : url }),
     onAddShortcut: (url) => void actions.addShortcut(url),
+    onOpenSettings: () => void actions.openSettings(),
     bookmark: {
       onTitleChange: (title) => bookmarks.setTitle(title),
       onFolderChange: (folderId) => bookmarks.setFolder(folderId),
@@ -71,7 +91,17 @@ function ReadLaterApp({ settingsStore, locale, activeTab, actions, bookmarks, to
       onClose: () => bookmarks.close()
     }
   };
-  return <ReadLaterView bookmark={draft} getIconUrl={getIconUrl} handlers={handlers} model={model} t={t} />;
+  return (
+    <ReadLaterView
+      bookmark={draft}
+      exit={motion ? exit : null}
+      getIconUrl={getIconUrl}
+      handlers={handlers}
+      model={model}
+      settings={settingsStore}
+      t={t}
+    />
+  );
 }
 
 export { ReadLaterApp };

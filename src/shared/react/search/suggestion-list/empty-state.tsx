@@ -2,10 +2,8 @@
 import { useLayoutEffect, useRef } from 'react';
 import type { NormalizedOptions, Suggestion } from './types';
 import { surfaceClass } from './surface-options';
-import {
-  followEmptyStateArtIn,
-  type EmptyStateArtName
-} from '../../../ui/empty-state-art';
+import type { EmptyStateArtName } from '../../../ui/empty-state-art';
+import { followEmptyStateArtIn } from '../../../ui/empty-state-art-theme';
 import { EmptyStateArt } from '../../empty-state-art';
 
 const EMPTY_ART_SIZE = 120;

@@ -31,8 +31,6 @@ interface RankScopeOptions<T> {
   getKey?: (item: T) => unknown;
 }
 
-type HistoryShortcut = 'undo' | 'redo' | '';
-
 const GROUP_IDS: readonly string[] = Object.freeze(['aggregate', 'engine', 'site', 'ai', 'local']);
 // The order the search scope panel has always used.
 const DEFAULT_GROUP_ORDER = GROUP_IDS;
@@ -360,24 +358,6 @@ function createHistory(options?: { limit?: number } | null) {
   });
 }
 
-// Ctrl or Cmd with Z undoes; adding Shift, or Ctrl+Y, redoes. Alt is left
-// alone so other shortcuts keep working.
-function getHistoryShortcut(
-  event: { altKey?: boolean; metaKey?: boolean; ctrlKey?: boolean; shiftKey?: boolean; key?: string } | null | undefined
-): HistoryShortcut {
-  if (!event || event.altKey || !(event.metaKey || event.ctrlKey)) {
-    return '';
-  }
-  const key = String(event.key || '').toLowerCase();
-  if (key === 'z') {
-    return event.shiftKey ? 'redo' : 'undo';
-  }
-  if (key === 'y' && event.ctrlKey && !event.metaKey && !event.shiftKey) {
-    return 'redo';
-  }
-  return '';
-}
-
 // Orders the search scope panel: group blocks in the chosen order, then
 // pinned and custom entries ahead of built-in ones (as they always were),
 // then the chosen position inside each list, then the surface's own order.
@@ -447,7 +427,6 @@ export {
   applyScopeMenuMove,
   applySubsetOrder,
   createHistory,
-  getHistoryShortcut,
   getListKeys,
   isSameOrder,
   moveIndex,

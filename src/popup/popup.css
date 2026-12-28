@@ -5,6 +5,7 @@ html {
 }
 
 body {
+  --x-lumno-toast-top: 12px;
   --popup-bg: #ffffff;
   --popup-text: var(--lumno-color-text);
   --popup-subtext: var(--lumno-color-text-muted);
@@ -101,7 +102,7 @@ body[data-theme="dark"] {
 
 /* The meadow from the Settings page, with its Lumno script, fading into the popup. */
 .x-lumno-popup__hero {
-  height: 68px;
+  height: 56px;
   margin: 0 -14px;
   background: var(--popup-hero) center -62px / 460px auto no-repeat;
   opacity: var(--popup-hero-opacity);
@@ -174,45 +175,76 @@ body[data-theme="dark"] {
 }
 
 .x-lumno-popup__actions {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  display: flex;
+  flex-direction: column;
   gap: 8px;
   margin-top: 12px;
 }
 
-/* Three actions sit in one row; four make two rows of two. */
-.x-lumno-popup__actions[data-count="3"] {
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-}
-
-.x-lumno-popup__action {
-  display: flex;
-  min-width: 0;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  min-height: 58px;
-  padding: 8px 2px;
+/* Each group is one card in rows of two, its actions split by hairlines, so the
+   space between cards is what tells the groups apart. */
+.x-lumno-popup__action-group {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  overflow: hidden;
   border: 1px solid var(--popup-action-border);
   border-radius: var(--lumno-radius-sm);
   background: var(--popup-action-bg);
   box-shadow: var(--popup-action-shadow);
+}
+
+.x-lumno-popup__action-group[data-count="1"] {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.x-lumno-popup__action-group[data-count="3"] {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+/* An action with options: the cell holds the action and a chevron. */
+.x-lumno-popup__action-cell {
+  position: relative;
+  display: flex;
+  min-width: 0;
+}
+
+.x-lumno-popup__action-group:is([data-count="2"], [data-count="4"]) > :nth-child(even),
+.x-lumno-popup__action-group[data-count="3"] > * + * {
+  border-left: 1px solid var(--popup-action-border);
+}
+
+.x-lumno-popup__action-group[data-count="4"] > :nth-child(n + 3) {
+  border-top: 1px solid var(--popup-action-border);
+}
+
+.x-lumno-popup__action {
+  display: flex;
+  flex: 1 1 auto;
+  min-width: 0;
+  align-items: center;
+  gap: 8px;
+  min-height: 34px;
+  padding: 4px 10px;
+  border: 0;
+  background: transparent;
   font-size: var(--lumno-font-size-sm);
-  text-align: center;
+  text-align: left;
   cursor: pointer;
-  transition:
-    background-color var(--lumno-duration-sm) ease,
-    transform var(--lumno-duration-2xs) ease;
+  transition: background-color var(--lumno-duration-sm) ease;
 }
 
 .x-lumno-popup__action:hover:not(:disabled) {
-  border-color: var(--popup-action-hover-border);
   background: var(--popup-action-hover-bg);
 }
 
 .x-lumno-popup__action:active:not(:disabled) {
-  transform: scale(0.97);
+  background: var(--popup-tile-hover-bg);
+}
+
+/* The card clips what reaches past it, so the focus ring sits inside. */
+.x-lumno-popup .x-lumno-popup__action:focus-visible {
+  outline-offset: -2px;
+  border-radius: var(--lumno-radius-sm);
 }
 
 .x-lumno-popup__action:disabled {
@@ -222,55 +254,22 @@ body[data-theme="dark"] {
 }
 
 .x-lumno-popup__action > .ri-icon {
-  font-size: 17px;
-}
-
-
-/* Four to seven actions make rows of two, with the icon beside the label so
-   the popup stays inside the browser's 600px height limit; an odd last one takes
-   the whole row. */
-.x-lumno-popup__actions:is([data-count="5"], [data-count="7"]) > :last-child {
-  grid-column: 1 / -1;
-}
-
-.x-lumno-popup__actions:is([data-count="4"], [data-count="5"], [data-count="6"], [data-count="7"]) .x-lumno-popup__action {
-  flex-direction: row;
-  justify-content: flex-start;
-  gap: 8px;
-  min-height: 40px;
-  padding: 6px 10px;
-  text-align: left;
-}
-
-.x-lumno-popup__actions:is([data-count="4"], [data-count="5"], [data-count="6"], [data-count="7"]) .x-lumno-popup__action > .ri-icon {
   flex: 0 0 auto;
   font-size: 16px;
 }
 
-/* Four rows leave less room for the quick settings below. */
-.x-lumno-popup__actions[data-count="7"] {
-  gap: 6px;
-}
-
-.x-lumno-popup__actions[data-count="7"] .x-lumno-popup__action {
-  min-height: 34px;
-  padding-block: 4px;
-}
-
-/* An action with options: the cell holds the action and a corner chevron. */
-.x-lumno-popup__action-cell {
-  position: relative;
-  display: flex;
-  min-width: 0;
-}
-
-.x-lumno-popup__action-cell > .x-lumno-popup__action {
-  flex: 1 1 auto;
-  min-width: 0;
-}
-
 .x-lumno-popup__action-cell[data-has-menu="true"] > .x-lumno-popup__action {
   padding-right: 30px;
+}
+
+/* Three in a row are too narrow for a label beside its icon. */
+.x-lumno-popup__action-group[data-count="3"] .x-lumno-popup__action {
+  flex-direction: column;
+  justify-content: center;
+  gap: 4px;
+  min-height: 50px;
+  padding: 6px 4px;
+  text-align: center;
 }
 
 .x-lumno-popup__action-menu {
@@ -289,6 +288,12 @@ body[data-theme="dark"] {
   color: var(--popup-subtext);
   font-size: 16px;
   cursor: pointer;
+}
+
+.x-lumno-popup__action-group[data-count="3"] .x-lumno-popup__action-menu {
+  top: 2px;
+  right: 2px;
+  margin-top: 0;
 }
 
 .x-lumno-popup__action-menu:hover {
@@ -316,7 +321,7 @@ body[data-theme="dark"] {
 .x-lumno-popup__settings {
   position: relative;
   isolation: isolate;
-  margin-top: 10px;
+  margin-top: 8px;
   padding: 0 12px;
   border-radius: var(--lumno-radius-md);
 }
@@ -426,17 +431,18 @@ body[data-theme="dark"] {
     transform var(--lumno-duration-xl) ease;
 }
 
-/* Inside the folding box, so the gap folds with it. */
+/* Inside the folding box, so the gap folds with it. Its sides line up with the
+   quick settings' rows below. */
 .x-lumno-popup__action-panel-body {
-  padding-top: 8px;
+  padding: 8px 12px 0;
 }
 
 .x-lumno-popup__section:last-child {
-  padding-bottom: 10px;
+  padding-bottom: 6px;
 }
 
 .x-lumno-popup__section + .x-lumno-popup__section {
-  margin-top: 16px;
+  margin-top: 8px;
 }
 
 .x-lumno-popup__section-title {
@@ -530,7 +536,7 @@ label.x-lumno-popup__row-label {
   align-items: center;
   gap: 2px;
   margin-top: 8px;
-  padding-top: 10px;
+  padding-top: 8px;
   border-top: 1px solid var(--popup-divider);
 }
 
@@ -566,11 +572,6 @@ label.x-lumno-popup__row-label {
 .x-lumno-popup__icon-button:hover {
   background: var(--lumno-color-hover);
   color: var(--popup-text);
-}
-
-.x-lumno-popup__read-later {
-  flex: 0 0 auto;
-  margin-left: auto;
 }
 
 .x-lumno-popup__sync[data-tone="error"] {

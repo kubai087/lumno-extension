@@ -66,7 +66,7 @@ export function NewtabLayoutSection() {
     folderIcons: useSetting(settingsStore, bookmarkFolderIconsVisible),
     recentCount: useSetting(settingsStore, recentCount),
     recentMode: useSetting(settingsStore, recentMode),
-    hasReadLater: listReadLaterPages(useSetting(settingsStore, readLaterPages), Date.now()).unread.length > 0,
+    hasReadLater: listReadLaterPages(useSetting(settingsStore, readLaterPages)).length > 0,
     feedbackButton: useSetting(settingsStore, newtabFeedbackButtonVisible),
     appearanceButton: useSetting(settingsStore, newtabAppearanceButtonVisible)
   };
