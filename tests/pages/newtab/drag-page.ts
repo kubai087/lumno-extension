@@ -36,6 +36,8 @@ interface DragPageOptions {
   shortcuts?: object[];
   bookmarks?: BookmarkInput[];
   otherBookmarks?: BookmarkInput[];
+  // The signed-in account's own bookmarks bar, beside the device's.
+  accountBookmarks?: BookmarkInput[];
   sync?: Record<string, unknown>;
   local?: Record<string, unknown>;
   // A WebDAV backup covers the shortcuts, so bookmarks move instead of being copied.
@@ -187,7 +189,9 @@ async function openDragPage(options: DragPageOptions = {}) {
     history: options.recent,
     tabs: [{ id: 1, windowId: 1, index: 0, url: 'chrome://newtab/', title: 'New Tab', active: true, pinned: false }]
   });
-  const bookmarks: BookmarksFake = createBookmarksFake({ bar: options.bookmarks, other: options.otherBookmarks, runtime: base.runtime });
+  const bookmarks: BookmarksFake = createBookmarksFake({
+    bar: options.bookmarks, other: options.otherBookmarks, accountBar: options.accountBookmarks, runtime: base.runtime
+  });
   const browser: BrowserFake = { ...base, bookmarks: bookmarks.api };
   const layout = createLayout();
   if (options.viewport) layout.viewport(options.viewport);

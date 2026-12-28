@@ -76,6 +76,7 @@ function createControlsFeature(ctx: OverlayContext, deps: ControlsFeatureDeps) {
     isSlashCommandInput,
     modeActions,
     modeMenu,
+    getPrefilledDirectUrlSuggestion,
     quickNavigation,
     renderCachedTabsOrRequest,
     requestOverlaySearchSuggestions,
@@ -83,6 +84,8 @@ function createControlsFeature(ctx: OverlayContext, deps: ControlsFeatureDeps) {
     scrollSelectedSuggestionIntoView,
     setSiteSearchTabHint,
     setWebAppearanceState,
+    isPageSavedForLater,
+    setPageSavedForLater,
     updateModeBadge,
     updatePendingSearchSuggestions,
     updateSearchSuggestions
@@ -91,6 +94,7 @@ function createControlsFeature(ctx: OverlayContext, deps: ControlsFeatureDeps) {
   const {
     openOverlayCommunityQrDialog,
     openDocumentPipPickerFromOverlay,
+    runReadLaterCommand,
     applyThemeModeChange,
     applyWebAppearanceMode,
     applyNextWebAppearanceMode
@@ -102,6 +106,8 @@ function createControlsFeature(ctx: OverlayContext, deps: ControlsFeatureDeps) {
     updateModeBadge,
     getWebAppearanceMode,
     setWebAppearanceState,
+    isPageSavedForLater,
+    setPageSavedForLater,
     getNextWebAppearanceMode,
     settings,
     overlayThemeChoice,
@@ -116,7 +122,8 @@ function createControlsFeature(ctx: OverlayContext, deps: ControlsFeatureDeps) {
     getSuggestionNavigationKey,
     handleOverlayKeydown,
     handleOverlayKeyup,
-    isSearchInputActive
+    isSearchInputActive,
+    spaceKey
   } = PANEL_PANEL_KEYS.createPanelKeys({
     shouldSwitchMatchedTabSuggestion,
     overlayThemeChoice,
@@ -148,6 +155,7 @@ function createControlsFeature(ctx: OverlayContext, deps: ControlsFeatureDeps) {
     applyWebAppearanceMode,
     applyNextWebAppearanceMode,
     openDocumentPipPickerFromOverlay,
+    runReadLaterCommand,
     isModeCommand,
     openOverlayCommunityQrDialog,
     openSiteSearchProviderQuery,
@@ -155,7 +163,8 @@ function createControlsFeature(ctx: OverlayContext, deps: ControlsFeatureDeps) {
     resultActivation,
     isSlashCommandInput,
     updateSearchSuggestions,
-    quickNavigation
+    quickNavigation,
+    getPrefilledDirectUrlSuggestion
   });
 
   const {
@@ -292,7 +301,9 @@ function createControlsFeature(ctx: OverlayContext, deps: ControlsFeatureDeps) {
     handleTabKey,
     isSearchInputActive,
     openDocumentPipPickerFromOverlay,
+    runReadLaterCommand,
     openOverlayCommunityQrDialog,
+    spaceKey,
     startOverlayViewportSizeSync,
     syncLiveSearchInputFromEvent,
     syncSearchTriggerHintFromInput

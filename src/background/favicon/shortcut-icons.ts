@@ -7,6 +7,7 @@ import { workerSettings } from '../worker-context';
 import * as BoundedCache from '../../domain/bounded-cache';
 import * as FaviconBrowserIconIndex from '../../domain/favicon/browser-icon-index';
 import * as FaviconCanonical from '../../domain/favicon/canonical';
+import * as FaviconUrlKinds from '../../domain/favicon/url-kinds';
 import type { ShortcutFetchCandidate } from '../../domain/favicon/types';
 
 import { arrayBufferToBase64, getBackgroundFaviconUrlResolver, getFaviconTargetPolicy, isAllowedFaviconProxyRequestUrl } from './candidates';
@@ -49,7 +50,7 @@ function getShortcutFaviconPreferredTheme(value: unknown): 'dark' | 'light' | ''
 // request and again for the URL that answered.
 function allowsShortcutSource(url: string, pageUrl: string, phase: string, candidate: ShortcutResourceCandidate): boolean {
   const resolver = getBackgroundFaviconUrlResolver();
-  return isAllowedFaviconProxyRequestUrl(url) && Boolean(resolver) &&
+  return FaviconUrlKinds.isFetchableFaviconSourceUrl(url) && isAllowedFaviconProxyRequestUrl(url) && Boolean(resolver) &&
     Boolean(resolver.getSafeFaviconCandidateUrl(url, pageUrl, phase, { allowDomainProxy: candidate.kind === 'favicon-is' }));
 }
 

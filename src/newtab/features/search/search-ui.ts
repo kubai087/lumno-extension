@@ -14,6 +14,7 @@ import { createSearchFocusPress } from '../../search/focus-press';
 import * as NEWTAB_SEARCH_INPUT_COMPOSITION from '../../search/search-input-composition';
 import * as NEWTAB_SEARCH_MODE_CONTROLLER from '../../search/search-mode-controller';
 import * as NEWTAB_SEARCH_NAVIGATION from '../../search/search-navigation';
+import { prefillSearchEngine } from '../../../shared/search-panel/search-prefill';
 import * as NEWTAB_SEARCH_SETTINGS_SYNC from '../../search/search-settings-sync';
 import * as NEWTAB_SITE_SEARCH_RUNTIME from '../../search/site-search-runtime';
 import * as NEWTAB_SUGGESTIONS_CONTROLLER from '../../search/suggestions-controller';
@@ -26,6 +27,7 @@ import { createSearchInput } from '../../../shared/react/search-input';
 import { createSettingPort } from '../../../platform/settings-store';
 import * as SearchSettings from '../../../domain/settings/search';
 import * as BundledIcons from '../../../domain/favicon/shortcut-favicon/bundled-icons';
+import { SearchSpaceKey } from '../../../shared/search-panel/space-key';
 import { SearchTabKey } from '../../../shared/search-panel/tab-key';
 import { createSearchSubmit } from '../../search/search-submit';
 import type { PageContext } from '../../app/context';
@@ -181,7 +183,7 @@ function createSearchUiPart(ctx: PageContext, deps: SearchUiPartDeps) {
     updateSearchEntryLayout
   } = deps.layout;
   const { applyNewtabTopContentVisibility } = deps.topContent;
-  const { finishNewtabEntryAnimation, wallpaperRuntime } = deps.wallpaper;
+  const { interruptNewtabEntry, wallpaperRuntime } = deps.wallpaper;
   const {
     bottomDock,
     markRecentDataDirty,
@@ -221,6 +223,7 @@ function createSearchUiPart(ctx: PageContext, deps: SearchUiPartDeps) {
     BundledIcons.createSiteSearchProviderIconHydrator(attachFaviconData);
 
   const tabKey = new SearchTabKey({
+    settings,
     query: searchQuery,
     mode: searchMode,
     results: searchResults,
@@ -236,16 +239,34 @@ function createSearchUiPart(ctx: PageContext, deps: SearchUiPartDeps) {
       getSelectedRow: () => (searchResults.selectedIndex >= 0 ? searchResults.rows[searchResults.selectedIndex] || null : null)
     }
   });
+  const spaceKey = new SearchSpaceKey({
+    settings,
+    mode: searchMode,
+    results: searchResults,
+    autocomplete: searchAutocomplete,
+    preview: suggestionInputPreview,
+    catalog: siteSearchCatalog,
+    actions: modeActions,
+    tabKey,
+    surface: {
+      getInput: () => (searchBox.inputParts ? searchBox.inputParts.input : null),
+      getModeController: () => searchBox.modeController,
+      isComposing: imeKeyGuard.isComposing,
+      isImeSpace: imeKeyGuard.shouldIgnoreSpace
+    }
+  });
 
   const { getNextSuggestionIndex } = NEWTAB_SEARCH_NAVIGATION;
   const {
     quickNavigation,
     getDirectUrlSuggestion,
+    getPrefilledDirectUrlSuggestion,
     getMatchedOpenTabIdForSuggestion,
     shouldSwitchMatchedTabSuggestion,
     refreshTabsForSearchContext
   } = NEWTAB_SEARCH_NAVIGATION.createSearchNavigation({
     openTabs,
+    searchMode,
     searchBox,
     settings,
     formatMessage,
@@ -300,6 +321,7 @@ function createSearchUiPart(ctx: PageContext, deps: SearchUiPartDeps) {
     buildPageModeSuggestion,
     buildCommandSuggestion,
     getDirectUrlSuggestion,
+    getPrefilledDirectUrlSuggestion,
     quickNavigation,
     siteSearchCatalog,
     searchEngine,
@@ -316,6 +338,7 @@ function createSearchUiPart(ctx: PageContext, deps: SearchUiPartDeps) {
   });
 
   const { submitSearchQuery } = createSearchSubmit({
+    getPrefilledDirectUrlSuggestion,
     quickNavigation,
     shouldSwitchMatchedTabSuggestion,
     siteSearchRunner,
@@ -485,12 +508,13 @@ function createSearchUiPart(ctx: PageContext, deps: SearchUiPartDeps) {
     submitSearchQuery,
     root,
     dismissSearchSuggestionsFromBackground,
-    finishNewtabEntryAnimation,
+    interruptNewtabEntry,
     handleGlobalTypingFocus,
     refreshFallbackShortcut,
     restoreDismissedSearchSuggestions,
     forgetSuggestionsDismissal,
     handleSearchTabKey: tabKey.handle,
+    spaceKey,
     hideSearchInputCursorTooltip,
     modeMenu,
     bindSearchInputCursorTooltip
@@ -510,6 +534,7 @@ function createSearchUiPart(ctx: PageContext, deps: SearchUiPartDeps) {
     searchBox,
     modeActions,
     locale,
+    settings,
     pageSearchParams,
     bottomDock,
     t,
@@ -595,6 +620,22 @@ function createSearchUiPart(ctx: PageContext, deps: SearchUiPartDeps) {
     requestSuggestions
   });
 
+  spaceKey.follow(inputParts.container);
+  settings.subscribe(SearchSettings.siteSearchSpaceTriggerEnabled, spaceKey.syncHint);
+
+  // The search shortcut's focus reload brings back the search as it was,
+  // with or without a tag.
+  const searchPrefillReady = document.documentElement.getAttribute('data-nt-focus-resume') === 'true'
+    ? Promise.resolve()
+    : prefillSearchEngine({
+      settings,
+      catalog: siteSearchCatalog,
+      mode: searchMode,
+      actions: modeActions,
+      imeKeyGuard,
+      getInput: () => (searchBox.inputParts ? searchBox.inputParts.input : null)
+    });
+
   NEWTAB_SEARCH_SETTINGS_SYNC.createSearchSettingsSync({
     suggestionsContainer,
     searchBox,
@@ -621,6 +662,7 @@ function createSearchUiPart(ctx: PageContext, deps: SearchUiPartDeps) {
     inputParts,
     maybeShowFileAccessNotice,
     numberShortcutOptions,
+    searchPrefillReady,
     suggestionItems,
     tabKey
   };

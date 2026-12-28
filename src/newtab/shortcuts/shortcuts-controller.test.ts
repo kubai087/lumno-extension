@@ -21,7 +21,7 @@ vi.mock('../react/shortcuts', () => ({
     tilesState.subscribe(() => {
       view.renders += 1;
     });
-    return { getAddButton: () => null };
+    return { getAddButton: () => null, layOutGroupRows: () => {} };
   }
 }));
 
@@ -30,8 +30,8 @@ function createShortcutData(shortcutList: ShortcutList): ShortcutData {
     getShortcutById: vi.fn(),
     getShortcutFolderId: vi.fn(),
     getVisibleShortcuts: () => [],
+    getUnavailableFolderMessage: vi.fn(),
     getShortcutTitle: vi.fn(),
-    getShortcutIconDataUrl: vi.fn(),
     getShortcutStoreOptions: () => ({}),
     refreshShortcutFolderReferences: vi.fn(),
     followStoredShortcutData: vi.fn(),
@@ -65,11 +65,7 @@ function createShortcutFavicons(): ShortcutFavicons {
     resolveShortcutFaviconDataUrl: async () => '',
     loadShortcutFavicons: vi.fn(),
     pruneShortcutFavicons: vi.fn(),
-    getFolderItemIconUrl: vi.fn(),
-    getFolderItemIcon: vi.fn(),
     getFolderItemIconForShortcut: vi.fn(),
-    updateFolderItemIcons: vi.fn(),
-    getNextFolderItemIcon: vi.fn(),
     getShortcutDialogOnlineIconUrl: vi.fn(),
     getShortcutDialogBuiltinIconUrl: vi.fn(),
     getShortcutDialogOnlineIconSource: vi.fn(),
@@ -127,6 +123,7 @@ function createController() {
     },
     locale: { store: createStore<SurfaceLocaleState>({ mode: 'system', locale: 'en', messages: null }) },
     shortcutFavicons: createShortcutFavicons(),
+    siteIcons: { getShortcutIconDataUrl: () => '' },
     shortcutData: createShortcutData(shortcutList),
     openShortcutUrl: vi.fn()
   });

@@ -36,6 +36,15 @@ describe('enhanced favicon fetch policy', () => {
     expect(isAllowed('chrome-extension://abc/assets/images/site-search/tile-ddg.png', false, OWN)).toBe(true);
   });
 
+  // Chrome serves these images from a host that changes every session.
+  it('keeps artwork at the URL the runtime names it by now, and drops one from an earlier session', () => {
+    const chromeApi = { runtime: { id: 'abc', getURL: (path: string) => `chrome-extension://${path.startsWith('assets/images/') ? 'session-2' : 'abc'}/${path}` } };
+    expect(isAllowed('chrome-extension://session-2/assets/images/lumno.png', false, { chromeApi })).toBe(true);
+    expect(isAllowed('chrome-extension://session-2/assets/images/site-search/tile-gg.png', false, { chromeApi })).toBe(true);
+    expect(isAllowed('chrome-extension://session-1/assets/images/lumno.png', false, { chromeApi })).toBe(false);
+    expect(isAllowed('chrome-extension://session-2/src/options/options.html', false, { chromeApi })).toBe(false);
+  });
+
   it('rejects other extensions\' assets and own pages outside the approved artwork', () => {
     expect(isAllowed('chrome-extension://other/assets/images/site-search/tile-ddg.png', true, OWN)).toBe(false);
     expect(isAllowed('chrome-extension://abc/assets/images/site-search/duckduckgo.html', true, OWN)).toBe(false);

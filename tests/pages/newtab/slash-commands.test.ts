@@ -30,12 +30,24 @@ describe('New Tab slash commands', () => {
   it('lists every command for a bare slash and filters as the user types', async () => {
     const search = await openSearchPage(createBrowserFake());
 
-    expect(await rowsFor(search, '/')).toEqual(['commandNewTab', 'commandSettings', 'modeSwitch', 'zenSwitch', 'presentationSwitch']);
+    expect(await rowsFor(search, '/')).toEqual(['commandNewTab', 'commandSettings', 'modeSwitch', 'commandReadLaterList', 'zenSwitch', 'presentationSwitch']);
+    expect(await rowsFor(search, '/l')).toEqual(['commandReadLaterList']);
     expect(await rowsFor(search, '/m')).toEqual(['modeSwitch']);
     expect(await rowsFor(search, '/set')).toEqual(['commandSettings']);
     expect(await rowsFor(search, '/z')).toEqual(['zenSwitch']);
     expect(await rowsFor(search, '/p')).toEqual(['presentationSwitch']);
     expect(await rowsFor(search, '/c')).toEqual([]);
+  });
+
+  it('opens the read later list with /list', async () => {
+    const browser = createBrowserFake();
+    const search = await openSearchPage(browser);
+    await rowsFor(search, '/list');
+    browser.runtime.sendMessage.mockClear();
+
+    await search.press('Enter');
+    await pause(100);
+    expect(browser.runtime.sendMessage.mock.calls.map(([message]) => message)).toContainEqual({ action: 'openReadLaterList' });
   });
 
   it('says no command matches, and Enter then neither searches nor navigates', async () => {

@@ -123,6 +123,7 @@ function createFaviconSourcePolicy(deps: Readonly<FaviconResolverDependencies>):
     return isFaviconSourceAllowedByEnhancedFetchPolicy(url, deps.isEnhancedFaviconFetchEnabled(policyPageUrl), {
       chromeApi: deps.config.chromeApi,
       ownExtensionId: deps.ownExtensionRuntime.id,
+      getRuntimeUrl: deps.getRuntimeUrl,
       allowThirdPartyFetch: deps.getStrictFaviconReason(policyPageUrl) !== 'exclusion',
       allowRemoteImage: Boolean(sourceOptions && sourceOptions.allowRemoteImage === true)
     });

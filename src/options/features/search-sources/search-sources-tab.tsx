@@ -3,7 +3,11 @@
 // the providers, the aggregate searches and the reader's order; their rows
 // edit through the actions, which tell the outcome in a toast or a form.
 import { useEffect, useLayoutEffect, useMemo, useRef } from 'react';
-import { aggregateSearchAutoGroupEnabled, aggregateSearches as aggregateSearchesSetting } from '../../../domain/settings';
+import {
+  aggregateSearchAutoGroupEnabled,
+  aggregateSearches as aggregateSearchesSetting,
+  siteSearchSpaceTriggerEnabled
+} from '../../../domain/settings';
 import type { Setting } from '../../../domain/settings/define';
 import { useSetting } from '../../../shared/react/use-setting';
 import { useStore } from '../../../shared/react/use-store';
@@ -21,7 +25,7 @@ import { hasSearchKeyConflict } from './key-conflicts';
 import { getSearchSourcesModel } from './search-sources-model';
 import { getSiteSearchListModels } from './site-search-list-models';
 
-export const SEARCH_SOURCES_TAB_SETTINGS: readonly Setting<unknown>[] = [aggregateSearchAutoGroupEnabled];
+export const SEARCH_SOURCES_TAB_SETTINGS: readonly Setting<unknown>[] = [aggregateSearchAutoGroupEnabled, siteSearchSpaceTriggerEnabled];
 
 const aggregateSearchModel = createAggregateSearchModel();
 
@@ -108,6 +112,7 @@ export function SearchSourcesTab() {
   const aggregates = useStore(aggregateSearches.store);
   const { order } = useStore(sourceOrder.store);
   const autoGroup = useSetting(settingsStore, aggregateSearchAutoGroupEnabled);
+  const spaceEntersSiteSearch = useSetting(settingsStore, siteSearchSpaceTriggerEnabled);
   useLegacyAutoGroup();
   const siteLists = getSiteSearchListModels(t, providers, sourceOrder.sortList);
   const aggregateList = getAggregateListModel(t, aggregates.items, providers, sourceOrder.sortList, aggregateSearches.limits);
@@ -127,7 +132,8 @@ export function SearchSourcesTab() {
         lists: siteLists.lists,
         aggregateList: aggregateList.list,
         form: getSiteSearchFormModel(t),
-        autoGroup
+        autoGroup,
+        spaceEntersSiteSearch
       })}
     />
   );

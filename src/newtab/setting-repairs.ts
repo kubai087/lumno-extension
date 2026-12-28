@@ -4,7 +4,7 @@
 // waiting to move into sync. Some settings are only repaired when invalid,
 // so a missing one keeps following the default.
 import { bookmarkColumns, bookmarkCount, bookmarkFolderIconsVisible, bookmarkViewMode, newtabShortcutColumns, newtabWidthMode, recentCount, recentMode } from '../domain/settings';
-import { newtabShortcutAddVisible, newtabShortcutDockMagnificationEnabled, newtabShortcutGap, newtabShortcutSize, newtabShortcutsVisible } from '../domain/settings/newtab-shortcuts';
+import { newtabShortcutAddVisible, newtabShortcutDockMagnificationEnabled, newtabShortcutGap, newtabShortcutGroupAutoFill, newtabShortcutSize, newtabShortcutsVisible } from '../domain/settings/newtab-shortcuts';
 import { newtabTimeFont, newtabTimeFontWeight, newtabTimeSecondsVisible, newtabTopContentMode } from '../domain/settings/newtab-time';
 import { newtabAppearanceButtonVisible, newtabFeedbackButtonVisible } from '../domain/settings/newtab-page';
 import * as SearchSettings from '../domain/settings/search';
@@ -56,6 +56,7 @@ const NEWTAB_SETTING_REPAIRS: RepairLists = {
     newtabShortcutsVisible,
     newtabShortcutAddVisible,
     newtabShortcutDockMagnificationEnabled,
+    newtabShortcutGroupAutoFill,
     newtabShortcutSize,
     newtabShortcutGap,
     newtabWidthMode,
@@ -68,6 +69,7 @@ const NEWTAB_SETTING_REPAIRS: RepairLists = {
   // A missing column count is worked out from the older width setting.
   invalidOnly: [
     newtabShortcutColumns,
+    SearchSettings.searchPrefill,
     SearchSettings.searchResultPriority,
     SearchSettings.searchResultDisplayLimit,
     SearchSettings.faviconEnhancedFetchEnabled,

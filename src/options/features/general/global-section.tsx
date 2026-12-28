@@ -4,7 +4,7 @@
 // the remote copy once it loads.
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import type { CommunityLinks } from '../../../domain/community-links';
-import { UI_LOCALES, isMachineTranslatedLocale, updateNoticeEnabled } from '../../../domain/settings';
+import { UI_LOCALES, isMachineTranslatedLocale, siteSearchSpaceTriggerEnabled, updateNoticeEnabled } from '../../../domain/settings';
 import * as COMMUNITY_LINKS from '../../../platform/community-links';
 import * as LumnoMessaging from '../../../platform/messaging';
 import { useSetting } from '../../../shared/react/use-setting';
@@ -44,6 +44,7 @@ export function GeneralGlobalSection() {
   const { mode, locale: pageLocale } = useStore(locale.store);
   const updateNotice = useSetting(settingsStore, updateNoticeEnabled);
   const helpCenterSearch = isHelpCenterSearchEnabled(useStore(siteSearchProviders.store)) === true;
+  const spaceEntersSiteSearch = useSetting(settingsStore, siteSearchSpaceTriggerEnabled);
   const links = useCommunityLinks();
 
   const download = useCallback(() => downloadTranslationSheet({
@@ -84,6 +85,7 @@ export function GeneralGlobalSection() {
           helpCenterSearchEnabled: helpCenterSearch,
           helpIconUrl: chrome.runtime.getURL('assets/images/site-search/glyph-lm.png'),
           links,
+          spaceEntersSiteSearch,
           webLocale: getFeedbackSupportWebLocale(pageLocale)
         }),
         title: t('settings_global_section_title', '全局设置'),

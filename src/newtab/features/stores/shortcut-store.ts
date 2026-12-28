@@ -4,13 +4,15 @@
 import * as FOLDER_BINDINGS from '../../../platform/bookmark-folder-bindings';
 import * as LumnoShortcutFaviconStore from '../../../platform/shortcut-favicon-store';
 import * as LumnoNewtabFolderItemIcons from '../../bookmarks/folder-item-icons';
+import { createBookmarkIcons } from '../../bookmarks/bookmark-icons';
 import * as NEWTAB_SHORTCUT_ICON_STORE from '../../shortcuts/shortcut-icon-store';
 import { normalizeHost } from '../../../domain/favicon/brand-accents';
 import type { ShortcutTileElement } from '../../react/shortcuts';
 import { shortcutFolderBindings } from '../../../domain/settings/newtab-shortcuts';
 import { createSettingsStore } from '../../../platform/settings-store';
 import { ShortcutList } from '../../shortcuts/shortcut-list';
-import { createShortcutFavicons } from '../../shortcuts/shortcut-favicons';
+import { createShortcutFavicons, getShortcutDialogBuiltinIconUrl } from '../../shortcuts/shortcut-favicons';
+import { createSiteIcons } from '../../shortcuts/site-icons';
 import { createShortcutData } from '../../shortcuts/shortcut-data';
 import { createShortcutDialogActions } from '../../shortcuts/shortcut-dialog-actions';
 import { ShortcutLayoutAnimation } from '../../dom/shortcut-layout-animation';
@@ -31,6 +33,8 @@ function createShortcutStorePart(ctx: PageContext, deps: ShortcutStorePartDeps) 
     bindShortcutDialogTooltip,
     dragSessions,
     faviconCacheRuntime,
+    faviconParts,
+    getBrowserPageFaviconUrl,
     getPageFaviconUrlResolver,
     getPersistedFaviconDataEntry,
     hideShortcutDialogTooltip,
@@ -61,25 +65,40 @@ function createShortcutStorePart(ctx: PageContext, deps: ShortcutStorePartDeps) 
     lockManager: window.navigator && window.navigator.locks
   });
 
-  // Shortcut icon snapshots and the icons of websites in shortcut folders.
+  // The icons kept by address, for bookmarks and shortcuts.
+  const bookmarkIcons = createBookmarkIcons({
+    settings,
+    bookmarksRuntime,
+    shortcutList,
+    fitImage: shortcutIconStore.fitImage,
+    getBuiltinIconUrl: getShortcutDialogBuiltinIconUrl
+  });
+
+  // Shortcut icon snapshots.
   const shortcutFavicons = createShortcutFavicons({
     settings,
     shortcutList,
-    bookmarksRuntime,
-    folderItemIconStore,
+    getBookmarkIcon: bookmarkIcons.getIcon,
     shortcutFaviconStore,
     faviconCacheRuntime,
     getPersistedFaviconDataEntry,
     getPageFaviconUrlResolver
   });
   const {
-    getFolderItemIconUrl,
-    getFolderItemIcon,
     getFolderItemIconForShortcut,
-    updateFolderItemIcons,
     getShortcutFaviconDataUrl,
     getShortcutFaviconCandidateUrl
   } = shortcutFavicons;
+
+  // The one icon each address shows, as a shortcut and as a bookmark.
+  const siteIcons = createSiteIcons({
+    shortcutList,
+    shortcutFavicons,
+    bookmarkIcons,
+    folderItemIconStore,
+    bookmarksRuntime
+  });
+  const { getFolderItemIcon, getShortcutIconDataUrl, updateFolderItemIcons } = siteIcons;
 
   const shortcutFolderRuntime = FOLDER_BINDINGS.createRuntime({
     settingsStore: createSettingsStore({ chromeApi: chrome, settings: [shortcutFolderBindings] })
@@ -95,6 +114,7 @@ function createShortcutStorePart(ctx: PageContext, deps: ShortcutStorePartDeps) 
     shortcutList,
     shortcutIconStore,
     shortcutFavicons,
+    siteIcons,
     shortcutFolderRuntime,
     bookmarksRuntime,
     bookmarkMoveHistory,
@@ -110,7 +130,6 @@ function createShortcutStorePart(ctx: PageContext, deps: ShortcutStorePartDeps) 
     getShortcutFolderId,
     getVisibleShortcuts,
     getShortcutTitle,
-    getShortcutIconDataUrl,
     getShortcutStoreOptions,
     refreshShortcutFolderReferences,
     followStoredShortcutData,
@@ -149,6 +168,9 @@ function createShortcutStorePart(ctx: PageContext, deps: ShortcutStorePartDeps) 
     shortcutIconStore,
     shortcutData,
     shortcutFavicons,
+    siteIcons,
+    faviconParts,
+    getBrowserPageFaviconUrl,
     bookmarksRuntime,
     bookmarkParts
   });
@@ -160,12 +182,12 @@ function createShortcutStorePart(ctx: PageContext, deps: ShortcutStorePartDeps) 
   return {
     addSiteToShortcuts,
     applyShortcutGroupDeleteRecord,
+    bookmarkIcons,
     closeShortcutDialog,
     confirmDeleteShortcutGroupWithSites,
     deleteShortcutGroup,
     getFolderItemIcon,
     getFolderItemIconForShortcut,
-    getFolderItemIconUrl,
     getShortcutById,
     getShortcutFaviconCandidateUrl,
     getShortcutFaviconDataUrl,
@@ -194,6 +216,7 @@ function createShortcutStorePart(ctx: PageContext, deps: ShortcutStorePartDeps) 
     shortcutLayoutAnimation,
     shortcutList,
     shortcutTiles,
+    siteIcons,
     updateFolderItemIcons
   };
 }

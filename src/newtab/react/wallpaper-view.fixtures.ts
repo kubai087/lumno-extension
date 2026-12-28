@@ -9,6 +9,7 @@ import type {
   WallpaperPanelState
 } from './wallpaper-view';
 import type { SliderState, ToggleState } from './wallpaper-panel/panel-primitives';
+import { createStore } from '../../shared/state/store';
 
 // A complete panel state with English labels, for tests to edit; the runtime builds
 // the real one (src/newtab/wallpaper/wallpaper.ts).
@@ -25,6 +26,7 @@ export function createPanelActions<F extends () => void>(make: () => F): Record<
     refreshBing: make(),
     resetLiquidGlassTint: make(),
     resetShortcutGap: make(),
+    resetShortcutIconScale: make(),
     resetShortcutSize: make(),
     resetTimeFontSize: make(),
     resetTimeFontWeight: make(),
@@ -51,13 +53,15 @@ export function createPanelActions<F extends () => void>(make: () => F): Record<
     setInputAutoFocus: make(),
     setGlassAdaptive: make(),
     setLiquidGlassTint: make(),
-    setModeSync: make(),
     setOverlay: make(),
     setSearchWidth: make(),
+    setDynamicPreviewMinute: make(),
     setShortcutAddVisible: make(),
     setShortcutColumns: make(),
     setShortcutDockMagnification: make(),
+    setShortcutGroupAutoFill: make(),
     setShortcutGap: make(),
+    setShortcutIconScale: make(),
     setShortcutSize: make(),
     setShortcutsVisible: make(),
     setTime12Hour: make(),
@@ -206,8 +210,10 @@ export function createDefaultPanelState(): WallpaperPanelState {
       add: { title: 'Show “+”', toggle: toggle('Show “+”', true) },
       columns: slider('Shortcuts per row', 10, 4, 16),
       dock: { title: '', toggle: toggle('', true) },
+      groupAutoFill: { title: 'Auto-fill rows with groups', toggle: toggle('Auto-fill rows with groups', false) },
       enabled: true,
       gap: { ...slider('Shortcut spacing', 4, 0, 24, { suffix: ' px' }), resetLabel: '', resetVisible: false },
+      iconScale: { ...slider('Icon size', 58, 30, 100, { suffix: '%' }), resetLabel: '', resetVisible: false },
       size: { ...slider('Shortcut size', 64, 48, 112, { suffix: ' px' }), resetLabel: '', resetVisible: false },
       title: 'Shortcuts',
       toggle: toggle('Shortcuts', true)
@@ -239,6 +245,24 @@ export function createDefaultPanelState(): WallpaperPanelState {
         tiles: []
       },
       builtIn: { label: 'Built-in', tiles: [] },
+      dynamic: {
+        label: 'Dynamic',
+        tiles: [{
+          id: 'solar-gradients',
+          name: 'Solar Gradients',
+          label: 'Select Solar Gradients',
+          thumbnailUrl: '/solar-gradients.png',
+          selected: false
+        }],
+        preview: {
+          time: createStore({ minute: 0, previewing: false }),
+          panelLabel: 'Time preview',
+          localLabel: 'Local time',
+          previewLabel: 'Preview time',
+          autoLabel: 'Auto',
+          periods: [[1440, 'Night']]
+        }
+      },
       curated: {
         category: { label: 'Category', tabs: { active: '', options: [] } },
         daily: daily('Auto-update daily'),
@@ -292,22 +316,23 @@ export function createDefaultPanelState(): WallpaperPanelState {
       mode: {
         label: 'Mode',
         tabs: {
-          active: 'light',
+          active: 'shared',
+          label: 'Wallpaper color mode',
           options: [
+            { label: 'Shared', value: 'shared' },
             { label: 'Light', value: 'light' },
             { label: 'Dark', value: 'dark' }
           ]
-        },
-        visible: false
+        }
       },
-      modeSync: { title: '', toggle: toggle('', true) },
       overlay: slider('Mask effect', 50, 0, 100),
       source: {
-        label: 'Source',
         tabs: {
           active: 'built-in',
+          label: 'Source',
           options: [
             { label: 'Built-in', value: 'built-in' },
+            { label: 'Dynamic', value: 'dynamic' },
             { label: 'Local', value: 'local' },
             { label: 'Bing', value: 'bing' },
             { label: 'Curated', value: 'curated' }

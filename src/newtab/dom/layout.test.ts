@@ -28,6 +28,7 @@ interface FixtureOptions {
 }
 
 afterEach(() => {
+  document.body.replaceChildren();
   document.body.removeAttribute('style');
   document.body.removeAttribute('class');
   Array.from(document.body.attributes).forEach((attribute) => document.body.removeAttribute(attribute.name));
@@ -70,6 +71,8 @@ function createFixture(layout: Layout, options: FixtureOptions = {}) {
   const suggestionsContainer = layout.place(element({ 'padding-top': '8px', 'padding-bottom': '12px' }), box(180, 255, 720, 0));
   const suggestionsSurface = element();
   const suggestionsOutline = element();
+  // Computed styles exist only for connected elements, as in a browser.
+  document.body.append(root, searchLayer, suggestionsContainer);
   const controller = createLayoutController({
     documentObj: document,
     windowObj: window,
@@ -457,6 +460,19 @@ describe('a tall shortcut area', () => {
     controller.updateBottomDockLayout();
     expect(shortcutSection.getAttribute('data-shortcuts-scrollable')).toBeNull();
     expect(shortcutSection.style.getPropertyValue('--x-nt-shortcuts-max-height')).toBe('');
+  });
+
+  it('scrolls above the bottom of the window when there is no dock (#156)', () => {
+    const layout = createLayout();
+    const { bottomDock, shortcutSection, controller } = createFixture(layout, { shortcutBox: { top: 378, height: 764 }, shortcutVisible: true });
+    attachShortcutGrid(layout, shortcutSection, 764);
+    bottomDock.style.setProperty('display', 'none', 'important');
+
+    controller.updateSearchEntryLayout();
+
+    expect(shortcutSection.getAttribute('data-shortcuts-scrollable')).toBe('true');
+    // 900px window, 20px bottom margin.
+    expect(shortcutSection.style.getPropertyValue('--x-nt-shortcuts-max-height')).toBe('502px');
   });
 
   it('leaves the dock its minimum room on short screens', () => {

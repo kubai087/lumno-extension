@@ -6,7 +6,7 @@ import type { PopupActionId } from './react/popup-view';
 import { missingMessages } from '../../tests/fakes/locale-messages';
 
 const t = (_key: string, fallback: string) => fallback;
-const tab = { id: 7, url: 'https://example.com/a', title: 'A' };
+const tab = { id: 7, windowId: 3, url: 'https://example.com/a', title: 'A' };
 
 // Each action's reply as the worker sends it.
 type ReplyTable = { [A in BackgroundAction]?: BackgroundReply<A> };
@@ -23,18 +23,19 @@ function createPorts(replies: ReplyTable = {}) {
     },
     executeInTab: vi.fn(() => Promise.resolve(null)),
     writeClipboard: vi.fn(() => Promise.resolve()),
+    openReadLaterList: vi.fn(() => Promise.resolve(true)),
     closePopup
   };
   return { ports, sent, closePopup };
 }
 
-function createActions(ports: PopupPorts) {
+function createActions(ports: PopupPorts, savedPageUrl = '') {
   const toast = { show: vi.fn() };
   const actions = new PopupActions(ports, {
     tab,
     pip: { supported: true, hasVideo: true, active: false },
     recentPin: { pinned: false, full: false }
-  }, t, toast);
+  }, t, toast, () => savedPageUrl);
   return { actions, toast };
 }
 
@@ -43,6 +44,33 @@ afterEach(() => {
 });
 
 describe('Popup actions', () => {
+  it('saves the page for later, and takes a saved one out under its saved address', async () => {
+    const added = createPorts({ readLaterSavePage: { status: 'added', message: 'Added', error: false, toastShown: true } });
+    await createActions(added.ports).actions.run('later');
+    expect(added.sent).toEqual(['readLaterSavePage']);
+    expect(added.closePopup).toHaveBeenCalledTimes(1);
+
+    const removed = createPorts({ readLaterRemove: { ok: true }, popupShowPageToast: { ok: true } });
+    await createActions(removed.ports, 'https://short.example/a').actions.run('later');
+    expect(removed.sent).toEqual(['readLaterRemove', 'popupShowPageToast']);
+    expect(removed.closePopup).toHaveBeenCalledTimes(1);
+  });
+
+  it('says why a page could not be saved and stays open', async () => {
+    const { ports, closePopup } = createPorts({ readLaterSavePage: { status: 'limit', message: 'Full', error: true, toastShown: false } });
+    const { actions } = createActions(ports);
+    await actions.run('later');
+    expect(actions.store.getSnapshot().notice).toEqual({ text: 'Full', tone: 'error' });
+    expect(closePopup).not.toHaveBeenCalled();
+  });
+
+  it('opens the list within the click itself, as the browser asks for the side panel', async () => {
+    const { ports, closePopup } = createPorts();
+    createActions(ports).actions.openReadLaterList();
+    expect(ports.openReadLaterList).toHaveBeenCalledWith(3);
+    await vi.waitFor(() => expect(closePopup).toHaveBeenCalledTimes(1));
+  });
+
   it('copies the link and closes once the page shows the toast', async () => {
     const { ports, sent, closePopup } = createPorts({ popupShowPageToast: { ok: true } });
     const { actions, toast } = createActions(ports);
@@ -121,19 +149,20 @@ describe('Popup actions', () => {
       ['pin', { popupToggleRecentPin: { status: 'pinned', tracking: true }, popupShowPageToast: { ok: true } }],
       ['pin', { popupToggleRecentPin: { status: 'pinned', tracking: false }, popupShowPageToast: { ok: true } }],
       ['pin', { popupToggleRecentPin: { status: 'unpinned' }, popupShowPageToast: { ok: true } }],
-      ['shortcut', {}]
+      ['shortcut', {}],
+      ['later', {}]
     ];
     for (const [id, replies] of outcomes) {
       const actions = new PopupActions(createPorts(replies).ports, {
         tab,
         pip: { supported: true, hasVideo: true, active: false },
         recentPin: { pinned: false, full: false }
-      }, record, { show: vi.fn() });
+      }, record, { show: vi.fn() }, () => '');
       await actions.run(id);
     }
     const failedCopy = createPorts().ports;
     failedCopy.writeClipboard = () => Promise.reject(new Error('denied'));
-    await new PopupActions(failedCopy, { tab, pip: { supported: true, hasVideo: true, active: false }, recentPin: null }, record, { show: vi.fn() })
+    await new PopupActions(failedCopy, { tab, pip: { supported: true, hasVideo: true, active: false }, recentPin: null }, record, { show: vi.fn() }, () => '')
       .run('copy');
     expect(keys.size).toBeGreaterThan(5);
     expect(missingMessages(keys)).toEqual([]);

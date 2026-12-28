@@ -1,3 +1,4 @@
+import type { RecentMode } from '../domain/settings/recent-sites';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { StorageChanges } from '../domain/storage-port';
 import { required } from '../../tests/fakes/dom';
@@ -5,8 +6,19 @@ import { createRuntime } from './section-panel-settings';
 
 // The appearance panel's bookmark and site-card sections, as the model the
 // panel draws, over page state read through getters and changed through setters.
+interface PageState {
+  viewMode: string;
+  bookmarkCount: number;
+  bookmarkColumns: number;
+  folderIconsVisible: boolean;
+  topbarLayout: string;
+  surfaceMode: string;
+  recentMode: RecentMode;
+  recentCount: number;
+}
+
 function setUp() {
-  const page = {
+  const page: PageState = {
     viewMode: 'folder',
     bookmarkCount: 8,
     bookmarkColumns: 6,

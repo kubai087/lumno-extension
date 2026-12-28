@@ -1,5 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
+import { getBookmarkIconKey } from '../../domain/bookmark-icons';
 import * as settings from '../../domain/settings';
+import { bookmarkIcons } from '../../domain/settings/bookmarks';
 import { STALE_LOCK_MS } from '../webdav-client/errors';
 import { ALARM_NAME } from './constants';
 import { createConnectionController } from './connection-controller';
@@ -247,5 +249,34 @@ describe('background rounds', () => {
 
     await vi.waitFor(() => expect(logged.some((message) => /WebDAV sync failed/.test(message))).toBe(true), { timeout: 1000, interval: 10 });
     broken.chrome.storage.local.set = set;
+  });
+});
+
+describe('icons chosen for bookmarks', () => {
+  const PNG = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==';
+  const mine = { [getBookmarkIconKey('https://a.example/')]: { source: 'custom', dataUrl: `data:image/png;base64,${PNG}` } };
+  const theirs = { [getBookmarkIconKey('https://b.example/')]: { source: 'builtin' } };
+
+  it('reach the other device by address, both ways, and go when they are removed', async () => {
+    const server = createDavServer();
+    const first = createDevice(server, { local: { [bookmarkIcons.key]: mine } }, { extra: quiet });
+    await first.controller.handle({ operation: 'connect', config: DAV_CONFIG });
+    const second = createDevice(server, {}, { extra: quiet });
+    await second.controller.handle({ operation: 'connect', config: DAV_CONFIG, decision: 'remote' });
+    expect(second.chrome.storage.local.values[bookmarkIcons.key]).toEqual(mine);
+    // The state names the image; its bytes are a file of their own.
+    expect(JSON.stringify(server.state().raw)).not.toContain(PNG);
+
+    await storageSet(second.chrome.storage.local, { [bookmarkIcons.key]: { ...mine, ...theirs } });
+    await second.controller.handle({ operation: 'sync' });
+    await first.controller.handle({ operation: 'sync' });
+    expect(first.chrome.storage.local.values[bookmarkIcons.key]).toEqual({ ...mine, ...theirs });
+
+    await storageSet(first.chrome.storage.local, { [bookmarkIcons.key]: theirs });
+    await first.controller.handle({ operation: 'sync' });
+    await second.controller.handle({ operation: 'sync' });
+    expect(second.chrome.storage.local.values[bookmarkIcons.key]).toEqual(theirs);
+    await first.controller.handle({ operation: 'pause' });
+    await second.controller.handle({ operation: 'pause' });
   });
 });

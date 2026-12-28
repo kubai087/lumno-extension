@@ -44,6 +44,7 @@ function createNavigationPart(ctx: PageContext, deps: NavigationPartDeps) {
     closeFeedbackPopover,
     createFeedbackControls
   } = NEWTAB_FEEDBACK_CONTROL_RUNTIME.createFeedbackControlRuntime({
+    settings,
     locale,
     t,
     openExternalNewTabUrl,

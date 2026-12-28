@@ -11,10 +11,20 @@ interface InputPlaceholderParts {
 class InputPlaceholder {
   private readonly parts: InputPlaceholderParts;
   private readonly options: Pick<ControllerOptions, 'formatMessage' | 'getDefaultPlaceholder'>;
+  private spaceOpensMenu = false;
 
   constructor(parts: InputPlaceholderParts, options: Pick<ControllerOptions, 'formatMessage' | 'getDefaultPlaceholder'>) {
     this.parts = parts;
     this.options = options;
+  }
+
+  // Whether Space opens the menu from the empty input under a mode tag, as
+  // Tab does; the scope hint then names Space.
+  setSpaceOpensMenu(opens: boolean): void {
+    if (this.spaceOpensMenu !== opens) {
+      this.spaceOpensMenu = opens;
+      this.sync();
+    }
   }
 
   sync(): void {
@@ -24,9 +34,13 @@ class InputPlaceholder {
       input.placeholder = formatMessage('search_scope_panel_placeholder', 'Search specific site content…');
       return;
     }
-    input.placeholder = tag.style.getPropertyValue('display') !== 'none'
-      ? formatMessage('search_scope_active_placeholder', 'Search within this scope; press Tab again to open the scope panel…')
-      : this.options.getDefaultPlaceholder();
+    if (tag.style.getPropertyValue('display') === 'none') {
+      input.placeholder = this.options.getDefaultPlaceholder();
+      return;
+    }
+    input.placeholder = this.spaceOpensMenu
+      ? formatMessage('search_scope_active_space_placeholder', 'Search within this scope; press Space again to open the scope panel…')
+      : formatMessage('search_scope_active_placeholder', 'Search within this scope; press Tab again to open the scope panel…');
   }
 }
 

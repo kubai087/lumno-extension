@@ -31,6 +31,7 @@ const ENTRIES = [
 
   // New Tab
   { name: 'newtab-preload', kind: 'preload', source: 'src/newtab/newtab-preload-entry.ts' },
+  { name: 'dynamic-wallpaper-art', kind: 'module', source: 'src/newtab/wallpaper/dynamic-wallpaper-art.ts' },
   { name: 'wallpaper-effect-preload', kind: 'preload', source: 'src/newtab/wallpaper/wallpaper-effect-preload.ts' },
   { name: 'newtab', kind: 'page', source: 'src/newtab/newtab-entry.ts' },
   { name: 'newtab-route-redirect', kind: 'classic', source: 'src/newtab/newtab-route-redirect.ts' },
@@ -45,8 +46,12 @@ const ENTRIES = [
   { name: 'onboarding', kind: 'page', source: 'src/onboarding/onboarding-entry.ts' },
 
   // Toolbar popup
-  { name: 'popup-preload', kind: 'preload', source: 'src/popup/popup-theme-preload.ts' },
+  { name: 'popup-preload', kind: 'preload', source: 'src/shared/page-theme-preload.ts' },
   { name: 'popup', kind: 'page', source: 'src/popup/app/main.ts' },
+
+  // Read later: the side panel's list, which also opens as a tab
+  { name: 'read-later-preload', kind: 'preload', source: 'src/shared/page-theme-preload.ts' },
+  { name: 'read-later', kind: 'page', source: 'src/read-later-page/app/main.ts' },
 
   // Shared by the pages
   { name: 'cjk-font-faces', kind: 'classic', source: 'src/shared/cjk-font-faces.ts' },

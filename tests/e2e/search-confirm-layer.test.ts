@@ -1,13 +1,12 @@
 import { expect } from 'vitest';
-import { defineFlows, delay, elementCenter, focusTab, NEWTAB_INPUT_ID } from './flow';
+import { defineFlows, delay, elementCenter, focusNewtabSearch, focusTab, NEWTAB_INPUT_ID } from './flow';
 
 const flow = defineFlows();
 
 flow('keeps the close-tabs confirmation above visible search results', async ({ browser }) => {
   const page = await browser.openPage(browser.extensionUrl('newtab.html'));
   await focusTab(browser, page);
-  await page.waitFor(`Boolean(document.getElementById('${NEWTAB_INPUT_ID}'))`);
-  await page.evaluate(`document.getElementById('${NEWTAB_INPUT_ID}').focus()`);
+  await focusNewtabSearch(page);
   await page.type('example');
   await page.waitFor(`document.querySelectorAll('.x-nt-suggestion-item').length > 0`);
   const trigger = await elementCenter(page, `document.getElementById('_x_extension_newtab_close_other_tabs_2026_unique_')`);

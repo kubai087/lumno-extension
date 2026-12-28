@@ -5,7 +5,7 @@ import { useCallback, useMemo, useSyncExternalStore } from 'react';
 import type { Setting } from '../../domain/settings/define';
 import type { SettingsStore } from '../../platform/settings-store';
 
-type SettingSource = Pick<SettingsStore, 'subscribe' | 'getStored' | 'include'>;
+export type SettingSource = Pick<SettingsStore, 'subscribe' | 'getStored' | 'include'>;
 
 export function useSetting<T>(store: SettingSource, setting: Setting<T>): T {
   const subscribe = useCallback((onChange: () => void) => {

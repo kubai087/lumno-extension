@@ -63,7 +63,7 @@ Results combine bookmarks, browsing history, top sites, browser suggestions and 
 
 ### Site search and AI search shortcuts
 
-Type a prefix to search inside a site: YouTube, Bilibili, GitHub, Google, Bing, Baidu, Zhihu, Douban, Juejin, Taobao, X, Reddit, Wikipedia and more. Ask AI assistants directly, including ChatGPT, Gemini, Google AI Studio, Copilot, Grok, DeepSeek, Kimi, Doubao, Qianwen, Qwen Chat, Yuanbao and MiniMax. Add your own search templates and aliases.
+Type a prefix to search inside a site: YouTube, Bilibili, GitHub, Google, Bing, Baidu, Zhihu, Douban, Juejin, Taobao, X, Reddit, Wikipedia and more. Ask AI assistants directly, including ChatGPT, Gemini, Google AI Studio, Copilot, Grok, DeepSeek, Kimi, Doubao, Qianwen, Qwen Chat, Yuanbao, MiniMax and Ant Afu. Add your own search templates and aliases.
 
 ### Aggregate search across multiple engines
 
@@ -283,7 +283,7 @@ Before you send a pull request, read [CONTRIBUTING.md](.github/CONTRIBUTING.md) 
 
 - Japanese localization: thanks to [Humi](https://github.com/Hum1Tab) for Japanese translation and review.
 - macOS `Ctrl+N` / `Ctrl+P` suggestion navigation experiment: based on a contribution by [wanghanzhen](https://github.com/wanghanzhen) in [PR #38](https://github.com/kubai087/lumno-extension/pull/38).
-- Bundled icon set: [Remix Icon](https://remixicon.com/) 4.9.1, under the [Remix Icon License v1.0](assets/remixicon/LICENSE.txt), not the GPL
+- Bundled icon sets: [Remix Icon](https://remixicon.com/) 4.9.1, under the [Remix Icon License v1.0](assets/remixicon/LICENSE.txt), not the GPL; [Kubai Icons](https://icons.kubai.design/) 0.33.1, by Lumno's author, under the [MIT License](assets/kubai-icons/LICENSE)
 - Bundled typefaces: Open Sans; [LXGW WenKai](https://github.com/lxgw/LxgwWenKai) (SIL OFL 1.1, subset for the daily quote)
 
 ## License

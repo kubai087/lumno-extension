@@ -80,7 +80,8 @@ const INTERACTIVE_SITE_SEARCH_SUBMIT_STRATEGIES = Object.freeze([
   'copilotPrompt',
   'grokPrompt',
   'qwenChatPrompt',
-  'aiStudioPrompt'
+  'aiStudioPrompt',
+  'afuPrompt'
 ]);
 
 const SITE_SEARCH_PROVIDER_DISPLAY_NAME_MESSAGES: Readonly<Record<string, readonly [string, string]>> = Object.freeze({
@@ -96,6 +97,7 @@ const SITE_SEARCH_PROVIDER_DISPLAY_NAME_MESSAGES: Readonly<Record<string, readon
   grok: ['site_search_name_grok', 'Grok'],
   qwen: ['site_search_name_qwen_chat', 'Qwen Chat'],
   ais: ['site_search_name_ai_studio', 'Google AI Studio'],
+  af: ['site_search_name_afu', 'Ant Afu'],
   metaso: ['site_search_name_metaso', 'Metaso AI Search'],
   bd: ['site_search_name_baidu', 'Baidu'],
   sg: ['site_search_name_sogou', 'Sogou'],

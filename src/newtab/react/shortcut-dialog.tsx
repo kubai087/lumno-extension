@@ -1,3 +1,4 @@
+import { isMonochromeBundledIconUrl } from '../../domain/favicon/shortcut-favicon/bundled-icons';
 import { createViewHost } from '../dom/view-hosts';
 import {
   forwardRef,
@@ -91,10 +92,13 @@ export interface ShortcutDialogOpenOptions {
   mode?: string;
   onConfirm?: () => boolean | Promise<boolean>;
   itemType?: string;
-  // Bookmarks inside shortcut folders can also choose an icon. The preview
-  // shows the icon they use now.
+  // Bookmarks can also choose an icon. The preview shows the icon they use
+  // now.
   iconEditable?: boolean;
   iconPreviewUrl?: string;
+  // The item finds its own icon when drawn. The dialog then shows that icon
+  // while none is chosen, and going back to it needs no image first.
+  automaticIcon?: boolean;
   shortcut?: ShortcutRecord | null;
   sourceElement?: HTMLElement | null;
 }
@@ -125,6 +129,8 @@ export interface ShortcutDialogOptions {
   getOnlineIconUrl?: (url: string) => string;
   getOnlineIconSource?: (url: string) => OnlineIconSource | 'builtin';
   getBuiltinIconUrl?: (url: string) => string;
+  // Shows the icon a page has by itself in the image, as the lists do.
+  showAutomaticIcon?: (image: HTMLImageElement, url: string) => void;
   isIconSourceAvailable?: (source: OnlineIconSource, url: string) => boolean;
   refreshOnlineIcon?: (url: string, source?: OnlineIconSource) => Promise<OnlineShortcutIcon | null>;
   analyzeIcon?: (image: HTMLImageElement) => IconPlateAnalysis | null;
@@ -164,6 +170,7 @@ interface FormState {
   iconBusy: boolean;
   iconRefreshSuccess: boolean;
   sourceNeedsIcon: boolean;
+  automaticIcon: boolean;
   iconEditable: boolean;
   iconMode: IconMode;
   iconAction: IconAction;
@@ -188,6 +195,7 @@ interface NormalizedOptions {
   getOnlineIconUrl: NonNullable<ShortcutDialogOptions['getOnlineIconUrl']>;
   getOnlineIconSource: NonNullable<ShortcutDialogOptions['getOnlineIconSource']>;
   getBuiltinIconUrl: NonNullable<ShortcutDialogOptions['getBuiltinIconUrl']>;
+  showAutomaticIcon: NonNullable<ShortcutDialogOptions['showAutomaticIcon']>;
   isIconSourceAvailable: NonNullable<ShortcutDialogOptions['isIconSourceAvailable']>;
   refreshOnlineIcon: NonNullable<ShortcutDialogOptions['refreshOnlineIcon']>;
   analyzeIcon: NonNullable<ShortcutDialogOptions['analyzeIcon']>;
@@ -233,6 +241,7 @@ const INITIAL_FORM_STATE: FormState = {
   iconBusy: false,
   iconRefreshSuccess: false,
   sourceNeedsIcon: false,
+  automaticIcon: false,
   iconEditable: true,
   iconMode: 'cache',
   iconAction: 'keep',
@@ -276,6 +285,7 @@ function createInitialFormState(
     name: String(shortcut?.title || ''),
     url,
     iconEditable,
+    automaticIcon: iconEditable && openOptions.automaticIcon === true,
     iconMode,
     iconDataUrl: customIcon,
     iconPlateMode: itemType === 'shortcut' ? normalizeIconPlateMode(shortcut?.iconPlate) : '',
@@ -283,7 +293,7 @@ function createInitialFormState(
       ? String(shortcut?.iconPlateColor || '') : '',
     onlineIconUrl: iconEditable && url
       ? iconMode === 'builtin' ? options.getBuiltinIconUrl(url)
-        : String(openOptions.iconPreviewUrl || '') || options.getOnlineIconUrl(url) : '',
+        : String(openOptions.iconPreviewUrl || '') || (itemType === 'bookmark' ? '' : options.getOnlineIconUrl(url)) : '',
     confirmation: typeof openOptions.onConfirm === 'function' ? openOptions : null
   };
 }
@@ -325,6 +335,19 @@ function getIconErrorMessage(errorValue: unknown, t: Translate): string {
     'newtab_shortcuts_icon_invalid',
     'This image could not be used. Choose another image.'
   );
+}
+
+// The icon the page's own renderer finds, which sets the image's source.
+function AutomaticIcon({ url, show, onLoad }: {
+  url: string;
+  show: NormalizedOptions['showAutomaticIcon'];
+  onLoad: (event: { currentTarget: HTMLImageElement }) => void;
+}) {
+  const imageRef = useRef<HTMLImageElement>(null);
+  useLayoutEffect(() => {
+    if (imageRef.current) show(imageRef.current, url);
+  }, [show, url]);
+  return <img ref={imageRef} className="x-nt-shortcut-icon-preview-image" alt="" draggable={false} onLoad={onLoad} />;
 }
 
 const ShortcutDialogView = forwardRef<ShortcutDialogViewHandle, ShortcutDialogViewProps>(
@@ -583,11 +606,16 @@ const ShortcutDialogView = forwardRef<ShortcutDialogViewHandle, ShortcutDialogVi
       clearIconSuccessTimer();
       const original = originalIconRef.current;
       const restoreOriginal = mode === original.source && current.url === original.url;
+      const automatic = mode === 'cache' && current.automaticIcon;
+      const needsIcon = isOnlineIconSource(mode) && !restoreOriginal && !automatic;
       commitState({ ...current, iconMode: mode, iconError: '', iconRefreshSuccess: false,
-        onlineIcon: null, sourceNeedsIcon: isOnlineIconSource(mode) && !restoreOriginal,
+        onlineIcon: null, sourceNeedsIcon: needsIcon,
+        ...(automatic ? { iconAnalysis: { src: '', analysis: null } } : {}),
         onlineIconUrl: mode === 'builtin' ? options.getBuiltinIconUrl(current.url)
-          : restoreOriginal ? original.iconUrl : current.onlineIconUrl });
-      if (isOnlineIconSource(mode) && !restoreOriginal && current.url.trim()) void handleIconRefresh();
+          : restoreOriginal ? original.iconUrl
+            : !automatic ? current.onlineIconUrl
+              : current.itemType === 'bookmark' ? '' : options.getOnlineIconUrl(current.url) });
+      if (needsIcon && current.url.trim()) void handleIconRefresh();
     }
 
     function handlePreviewLoad(event: { currentTarget: HTMLImageElement }): void {
@@ -743,7 +771,7 @@ const ShortcutDialogView = forwardRef<ShortcutDialogViewHandle, ShortcutDialogVi
     const sourceUnavailable = iconMode !== 'builtin' && iconMode !== 'custom' &&
       !options.isIconSourceAvailable(iconMode, formState.url);
     const builtinIconUrl = options.getBuiltinIconUrl(formState.url);
-    const isMonochromeBuiltinIcon = isBuiltinIcon && /\/glyph-(?:gh|gpt|mdn|wk|zw)\.svg(?:[?#]|$)/.test(builtinIconUrl);
+    const isMonochromeBuiltinIcon = isBuiltinIcon && isMonochromeBundledIconUrl(builtinIconUrl);
     const iconSourceLabel = options.t('newtab_shortcuts_icon_mode_label', 'Icon source');
     const iconSourceLabels = {
       builtin: options.t('newtab_shortcuts_icon_builtin', 'Built-in icon'),
@@ -774,7 +802,11 @@ const ShortcutDialogView = forwardRef<ShortcutDialogViewHandle, ShortcutDialogVi
       : formState.iconMode === 'favicon-is'
       ? options.t('newtab_shortcuts_icon_favicon_is_caution', 'Domain icons may differ from the current page’s icon.')
       : options.t('newtab_shortcuts_icon_cache_caution', 'Site settings may add notification dots or reduce clarity.');
-    const previewSrc = isOnlineIcon ? formState.onlineIconUrl : (hasIcon ? formState.iconDataUrl : '');
+    // An address being typed looks for no icon until it is saved.
+    const showsAutomaticIcon = formState.automaticIcon && iconMode === 'cache' && !formState.onlineIconUrl &&
+      Boolean(formState.url) && formState.url === originalIconRef.current.url;
+    const previewSrc = showsAutomaticIcon ? formState.iconAnalysis.src
+      : isOnlineIcon ? formState.onlineIconUrl : (hasIcon ? formState.iconDataUrl : '');
     const previewAnalysis = previewSrc && formState.iconAnalysis.src === previewSrc ? formState.iconAnalysis.analysis : null;
     const plate = isShortcutItem ? options.resolveIconPlate({
       mode: formState.iconPlateMode,
@@ -1027,15 +1059,20 @@ const ShortcutDialogView = forwardRef<ShortcutDialogViewHandle, ShortcutDialogVi
               {isOnlineIcon ? (
                 <div className="x-nt-shortcut-icon-control x-nt-shortcut-online-icon-control">
                   <span className="x-nt-shortcut-online-icon-preview" data-icon-source={formState.iconMode} data-builtin-monochrome={isMonochromeBuiltinIcon ? 'true' : undefined} aria-busy={formState.iconBusy}>
-                    {formState.onlineIconUrl ? (
+                    {formState.onlineIconUrl || showsAutomaticIcon ? (
                       <span className="x-nt-shortcut-icon-plate-preview" data-icon-plate={plate ? 'true' : undefined} style={previewPlateStyle}>
-                        <img
-                          className="x-nt-shortcut-icon-preview-image"
-                          src={formState.onlineIconUrl}
-                          alt=""
-                          draggable={false}
-                          onLoad={handlePreviewLoad}
-                        />
+                        {showsAutomaticIcon ? (
+                          <AutomaticIcon key="automatic" url={formState.url} show={options.showAutomaticIcon} onLoad={handlePreviewLoad} />
+                        ) : (
+                          <img
+                            key="chosen"
+                            className="x-nt-shortcut-icon-preview-image"
+                            src={formState.onlineIconUrl}
+                            alt=""
+                            draggable={false}
+                            onLoad={handlePreviewLoad}
+                          />
+                        )}
                       </span>
                     ) : (
                       <span aria-hidden="true">
@@ -1308,6 +1345,8 @@ function normalizeOptions(options: ShortcutDialogOptions, root: typeof globalThi
       ? options.getOnlineIconSource : () => 'cache',
     getBuiltinIconUrl: typeof options.getBuiltinIconUrl === 'function'
       ? options.getBuiltinIconUrl : () => '',
+    showAutomaticIcon: typeof options.showAutomaticIcon === 'function'
+      ? options.showAutomaticIcon : () => {},
     isIconSourceAvailable: typeof options.isIconSourceAvailable === 'function'
       ? options.isIconSourceAvailable : () => true,
     refreshOnlineIcon: typeof options.refreshOnlineIcon === 'function'

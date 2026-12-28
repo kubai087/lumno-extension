@@ -16,6 +16,13 @@ interface RuntimeUrlApi {
   runtime?: { getURL?: (path: string) => string };
 }
 
+// Browsers that name themselves only "Chromium" in client hints and their
+// user agent, known instead by the extension APIs they add to chrome.*
+// (extension pages and the worker see them; content scripts do not).
+const VENDOR_API_BROWSERS: ReadonlyArray<{ apiPrefix: RegExp; name: string }> = [
+  { apiPrefix: /^aside[A-Z]/, name: 'Aside' }
+];
+
 function getBrowserInternalScheme(userAgent: unknown): BrowserInternalScheme {
   const ua = String(userAgent || '');
   // Firefox and its forks (Zen, LibreWolf) report Firefox/ and no Chrome/.
@@ -71,6 +78,20 @@ function getClientHintBrowserName(userAgentData: NavigatorLike['userAgentData'])
     '';
 }
 
+function getVendorApiBrowserName(chromeApi: object | null | undefined): string {
+  if (!chromeApi) {
+    return '';
+  }
+  let keys: string[];
+  try {
+    keys = Object.keys(chromeApi);
+  } catch (e) {
+    return '';
+  }
+  const match = VENDOR_API_BROWSERS.find((browser) => keys.some((key) => browser.apiPrefix.test(key)));
+  return match ? match.name : '';
+}
+
 function getFallbackBrowserName(scheme: BrowserInternalScheme): string {
   if (scheme === 'about:') {
     return 'Firefox';
@@ -96,15 +117,21 @@ function canOpenBrowserPages(scheme: BrowserInternalScheme): boolean {
   return scheme !== 'about:';
 }
 
-// Takes navigator, or a user agent string on its own.
-function getBrowserInternalProfile(navigatorLike?: NavigatorLike | string | null): Readonly<BrowserInternalProfile> {
+// Takes navigator, or a user agent string on its own; chromeApi defaults to
+// this page's chrome.
+function getBrowserInternalProfile(
+  navigatorLike?: NavigatorLike | string | null,
+  chromeApi?: object | null
+): Readonly<BrowserInternalProfile> {
   const source: NavigatorLike = typeof navigatorLike === 'object' && navigatorLike
     ? navigatorLike
     : { userAgent: typeof navigatorLike === 'string' ? navigatorLike : undefined };
+  const api = chromeApi === undefined && typeof chrome !== 'undefined' ? chrome : chromeApi;
   const scheme = getBrowserInternalScheme(source.userAgent);
   return Object.freeze({
     scheme,
-    name: getClientHintBrowserName(source.userAgentData) ||
+    name: getVendorApiBrowserName(api) ||
+      getClientHintBrowserName(source.userAgentData) ||
       getFallbackBrowserName(scheme)
   });
 }
@@ -157,6 +184,7 @@ export {
   applyDocumentBrowserFamily,
   getBrowserInternalScheme,
   getClientHintBrowserName,
+  getVendorApiBrowserName,
   getFallbackBrowserName,
   getBrowserInternalProfile,
   canOpenBrowserPages

@@ -87,9 +87,12 @@ body[data-zen-mode="true"] .x-lumno-feature-hint--update-notice-newtab {
   position: relative;
   z-index: 1;
 }
+/* A finger may scroll the page from a tile; a touch drag starts only after
+   a hold (touch-drag-hold.ts), so the browser keeps panning. */
 .x-nt-shortcut-tile[data-shortcut-draggable="true"] {
   cursor: pointer;
-  touch-action: none;
+  touch-action: manipulation;
+  -webkit-touch-callout: none;
 }
 .x-nt-shortcuts-grid[data-shortcut-dragging="true"],
 .x-nt-shortcuts-grid[data-shortcut-dragging="true"] .x-nt-shortcut-tile {
@@ -111,14 +114,19 @@ body[data-drag-source="shortcut"] .x-nt-shortcuts-section {
   outline-offset: 2px;
 }
 .x-nt-shortcut-icon--folder svg {
-  width: calc(var(--x-nt-shortcut-favicon-size, 28px) * 1.14);
-  height: calc(var(--x-nt-shortcut-favicon-size, 28px) * 1.14);
+  width: min(calc(var(--x-nt-shortcut-favicon-size, 28px) * 1.14), var(--x-nt-shortcut-icon-size, 48px));
+  height: min(calc(var(--x-nt-shortcut-favicon-size, 28px) * 1.14), var(--x-nt-shortcut-icon-size, 48px));
   display: block;
   flex: 0 0 auto;
 }
 .x-nt-shortcut-icon--folder .x-nt-folder-shape--hover {
   opacity: 0;
   pointer-events: none;
+}
+/* A folder from another device that this device does not have. */
+.x-nt-shortcut-tile--folder-unavailable .x-nt-shortcut-icon--folder svg {
+  opacity: 0.4;
+  filter: grayscale(1);
 }
 .x-nt-shortcut-tile--add {
   color: var(--x-nt-text, #111827);
@@ -144,6 +152,20 @@ body[data-drag-source="shortcut"] .x-nt-shortcuts-section {
   );
   margin-inline: auto;
 }
+/* Groups sharing rows: the columns are counted, and every title and tile is
+   given its row and column (dom/shortcut-group-rows.ts). */
+.x-nt-shortcuts-grid[data-shortcut-group-auto-fill="true"] {
+  grid-template-columns: repeat(var(--x-nt-shortcut-grouped-columns, 1), var(--x-nt-shortcut-tile-size, 64px));
+}
+/* A group is dragged by its title or the bare space around its icons
+   (dom/shortcut-group-rows.ts), named or not. */
+.x-nt-shortcuts-grid[data-shortcut-group-handle="true"],
+.x-nt-shortcut-group-header {
+  cursor: grab;
+}
+.x-nt-shortcuts-grid[data-shortcut-grouped="true"] {
+  user-select: none;
+}
 .x-nt-shortcut-group-header {
   grid-column: 1 / -1;
   min-width: 0;
@@ -163,7 +185,8 @@ body[data-drag-source="shortcut"] .x-nt-shortcuts-section {
   font-weight: 500;
   line-height: 18px;
 }
-.x-nt-shortcut-group-header:first-child {
+.x-nt-shortcut-group-header:first-child,
+.x-nt-shortcut-group-header[data-shortcut-group-row="1"] {
   margin-top: 0;
 }
 /* An untitled group only breaks the rows; its title row stays thin, and its
@@ -172,7 +195,8 @@ body[data-drag-source="shortcut"] .x-nt-shortcuts-section {
   height: 12px;
   margin-top: 4px;
 }
-.x-nt-shortcut-group-header[data-shortcut-group-untitled="true"]:first-child {
+.x-nt-shortcut-group-header[data-shortcut-group-untitled="true"]:first-child,
+.x-nt-shortcut-group-header[data-shortcut-group-untitled="true"][data-shortcut-group-row="1"] {
   margin-top: 0;
 }
 .x-nt-shortcut-group-title {
@@ -183,7 +207,6 @@ body[data-drag-source="shortcut"] .x-nt-shortcuts-section {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  cursor: default;
 }
 /* An untitled group shows where its title would go only while pointed at. */
 .x-nt-shortcut-group-title--placeholder {
@@ -191,7 +214,7 @@ body[data-drag-source="shortcut"] .x-nt-shortcuts-section {
   opacity: 0;
   transition: opacity 120ms ease;
 }
-.x-nt-shortcut-group-header:hover .x-nt-shortcut-group-title--placeholder,
+.x-nt-shortcut-group-header:is(:hover, [data-shortcut-group-awake="true"]) .x-nt-shortcut-group-title--placeholder,
 .x-nt-shortcut-group-title--placeholder:focus-visible {
   opacity: 0.5;
 }
@@ -209,7 +232,7 @@ body[data-drag-source="shortcut"] .x-nt-shortcuts-section {
 }
 /* Keyboard focus anywhere in the header reveals the button; a mouse press
    focuses it too, and that focus must not keep it shown after its menu closes. */
-.x-nt-shortcut-group-header:hover .x-nt-shortcut-group-more,
+.x-nt-shortcut-group-header:is(:hover, [data-shortcut-group-awake="true"]) .x-nt-shortcut-group-more,
 .x-nt-shortcut-group-header:has(:focus-visible) .x-nt-shortcut-group-more,
 .x-nt-shortcut-group-more[data-shortcut-context-menu-open="true"] {
   opacity: 1;
@@ -283,7 +306,15 @@ body[data-drag-source="shortcut-group"] {
   cursor: grabbing;
   user-select: none;
 }
-.x-nt-shortcut-group-header[data-shortcut-group-dragging="true"] {
+/* The icons under a dragged title neither magnify nor show their names over
+   the line. */
+body[data-drag-source="shortcut-group"] .x-nt-shortcuts-section {
+  pointer-events: none;
+}
+/* The whole group steps back while it is dragged; each icon on its own, so
+   its glass keeps its blur. */
+.x-nt-shortcut-group-header[data-shortcut-group-dragging="true"],
+[data-shortcut-group-dragging="true"] > .x-nt-shortcut-icon {
   opacity: 0.35;
 }
 .x-nt-shortcut-group-ghost {
@@ -293,6 +324,11 @@ body[data-drag-source="shortcut-group"] {
   margin: 0;
   padding: 0 6px;
   border-radius: var(--lumno-radius-sm);
+  /* Text for its own background, not for the wallpaper under it. */
+  --x-nt-bookmark-heading-color: rgb(15 23 42 / 0.86);
+  --x-nt-wallpaper-adaptive-ink: rgb(15 23 42 / 0.86);
+  --x-nt-wallpaper-adaptive-shadow: transparent;
+  --x-nt-wallpaper-adaptive-halo: transparent;
   background: rgb(255 255 255 / 0.82);
   box-shadow: 0 6px 18px rgb(15 23 42 / 0.14);
   pointer-events: none;
@@ -300,17 +336,25 @@ body[data-drag-source="shortcut-group"] {
 body[data-theme="dark"] .x-nt-shortcut-group-ghost,
 body[data-glass-style] [data-glass-ink-theme="dark"] .x-nt-shortcut-group-ghost,
 body[data-glass-style] .x-nt-shortcut-group-ghost[data-glass-ink-theme="dark"] {
+  --x-nt-bookmark-heading-color: rgb(248 250 252 / 0.88);
+  --x-nt-wallpaper-adaptive-ink: rgb(248 250 252 / 0.88);
   background: rgb(30 41 59 / 0.86);
   box-shadow: 0 6px 18px rgb(0 0 0 / 0.32);
 }
 .x-nt-shortcut-group-drop-line {
   position: fixed;
   z-index: var(--lumno-z-drag-ghost);
-  height: 2px;
-  border-radius: 1px;
-  background: var(--x-nt-bookmark-heading-color, #000000);
-  opacity: 0.55;
+  border-radius: var(--lumno-radius-pill);
+  background: var(--x-nt-insert-indicator, #7a8491);
   pointer-events: none;
+}
+/* The indicator color of the light and the dark theme, whichever stands out
+   from the wallpaper under the line. */
+.x-nt-shortcut-group-drop-line[data-wallpaper-ink="dark"] {
+  background: #7a8491;
+}
+.x-nt-shortcut-group-drop-line[data-wallpaper-ink="light"] {
+  background: #a8b0bc;
 }
 .x-nt-shortcut-icon {
   /* Breakpoints shrink the icon; keep its corners at a third of its size
@@ -583,6 +627,10 @@ body[data-glass-style] .x-nt-shortcut-favicon-mask[data-icon-plate="true"][data-
   background: transparent;
   color: inherit;
   padding: 0;
+}
+/* The link glyph keeps its share of the icon when the icon size changes. */
+.x-nt-shortcut-favicon-mask .x-nt-favicon-fallback .ri-icon {
+  --ri-size: calc(var(--x-nt-shortcut-favicon-size, 28px) * 4 / 7);
 }
 /* Folders sit on the same opaque neutral that monochrome favicons (X, GitHub)
    resolve to, so they read as a site tile without competing with the folder

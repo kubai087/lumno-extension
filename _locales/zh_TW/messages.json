@@ -251,6 +251,9 @@
   "settings_help_center_ask_caption": {
     "message": "在新分頁或指令列輸入 lm 或「說明中心」，按 Tab，再寫下你的問題。"
   },
+  "settings_help_center_ask_space_caption": {
+    "message": "在新分頁或指令列輸入 lm 或「說明中心」，按空白鍵，再寫下你的問題。"
+  },
   "settings_help_center_ask_demo_query": {
     "message": "怎麼修改快捷鍵"
   },
@@ -380,6 +383,18 @@
   "settings_overlay_open_tabs_default_title": {
     "message": "預設顯示所有已開啟分頁"
   },
+  "settings_overlay_open_tabs_order_title": {
+    "message": "已開啟分頁排序"
+  },
+  "settings_overlay_open_tabs_order_desc": {
+    "message": "未輸入時列出的分頁順序，依最近使用排序時不列出目前的分頁"
+  },
+  "overlay_open_tabs_order_recent": {
+    "message": "最近使用"
+  },
+  "overlay_open_tabs_order_frequent": {
+    "message": "最常使用"
+  },
   "settings_favicon_enhanced_fetch_title": {
     "message": "增強圖示與主題色取得"
   },
@@ -442,6 +457,21 @@
   },
   "settings_update_notice_desc": {
     "message": "更新到新版本時顯示新功能元件"
+  },
+  "settings_icon_style_title": {
+    "message": "圖示風格"
+  },
+  "settings_icon_style_remix": {
+    "message": "Remix Icon"
+  },
+  "settings_icon_style_remix_tooltip": {
+    "message": "成熟的線性圖示庫，圓角較小"
+  },
+  "settings_icon_style_kubai_line": {
+    "message": "Kubai Icons"
+  },
+  "settings_icon_style_kubai_line_tooltip": {
+    "message": "Lumno 作者的開源圖示庫，圓潤活潑，部分圖示帶動效"
   },
   "settings_motion_effects_title": {
     "message": "動態效果"
@@ -851,6 +881,12 @@
   "settings_newtab_shortcut_dock_magnification_title": {
     "message": "仿 macOS Dock 程式塢縮放效果"
   },
+  "settings_newtab_shortcut_group_auto_fill_title": {
+    "message": "群組自動補齊"
+  },
+  "settings_newtab_shortcut_group_auto_fill_info": {
+    "message": "一行放得下時，多個群組並排顯示"
+  },
   "settings_newtab_shortcut_width_title": {
     "message": "捷徑寬度"
   },
@@ -868,6 +904,12 @@
   },
   "settings_newtab_shortcut_gap_reset": {
     "message": "還原預設間距"
+  },
+  "settings_newtab_shortcut_icon_scale_title": {
+    "message": "圖示大小"
+  },
+  "settings_newtab_shortcut_icon_scale_reset": {
+    "message": "還原預設圖示大小"
   },
   "settings_wallpaper_title": {
     "message": "新分頁桌布"
@@ -944,6 +986,15 @@
   "newtab_wallpaper_source_title": {
     "message": "來源"
   },
+  "newtab_wallpaper_dynamic_section": {
+    "message": "動態"
+  },
+  "newtab_wallpaper_mode_shared_tab": {
+    "message": "共用"
+  },
+  "newtab_wallpaper_dynamic_auto_time": {
+    "message": "自動"
+  },
   "newtab_wallpaper_builtin_section": {
     "message": "內建"
   },
@@ -958,9 +1009,6 @@
   },
   "newtab_wallpaper_add_local": {
     "message": "新增本機桌布"
-  },
-  "newtab_wallpaper_mode_sync_title": {
-    "message": "深淺模式一致"
   },
   "newtab_wallpaper_mode_sync_toggle_label": {
     "message": "深淺模式使用同一張桌布"
@@ -1006,6 +1054,9 @@
   },
   "newtab_help_center_ask_feature_hint_text": {
     "message": "不會用某個功能？輸入 lm 或「說明中心」按 Tab，直接向說明中心提問。"
+  },
+  "newtab_help_center_ask_feature_hint_space_text": {
+    "message": "不會用某個功能？輸入 lm 或「說明中心」按空白鍵，直接向說明中心提問。"
   },
   "newtab_help_center_ask_feature_hint_link": {
     "message": "試試看"
@@ -1271,6 +1322,9 @@
   "newtab_wallpaper_save_error": {
     "message": "桌布儲存失敗"
   },
+  "newtab_wallpaper_dynamic_shared_only": {
+    "message": "動態桌布適用於兩種模式，請切換到共用後再使用。"
+  },
   "newtab_wallpaper_importing": {
     "message": "正在匯入桌布…"
   },
@@ -1285,6 +1339,45 @@
   },
   "newtab_wallpaper_delete_error": {
     "message": "桌布刪除失敗"
+  },
+  "newtab_wallpaper_name_distant_mountains": {
+    "message": "遠山"
+  },
+  "newtab_wallpaper_name_tideline": {
+    "message": "潮線"
+  },
+  "newtab_wallpaper_name_leaf_shadows": {
+    "message": "樹影"
+  },
+  "newtab_wallpaper_period_night": {
+    "message": "夜間"
+  },
+  "newtab_wallpaper_period_dawn": {
+    "message": "黎明"
+  },
+  "newtab_wallpaper_period_morning": {
+    "message": "晨間"
+  },
+  "newtab_wallpaper_period_midday": {
+    "message": "正午"
+  },
+  "newtab_wallpaper_period_afternoon": {
+    "message": "午後"
+  },
+  "newtab_wallpaper_period_dusk": {
+    "message": "黃昏"
+  },
+  "newtab_wallpaper_name_solar_gradients": {
+    "message": "天空漸層"
+  },
+  "newtab_wallpaper_solar_time_preview": {
+    "message": "時間預覽"
+  },
+  "newtab_wallpaper_solar_local_time": {
+    "message": "本地時間"
+  },
+  "newtab_wallpaper_solar_preview_time": {
+    "message": "預覽時間"
   },
   "newtab_wallpaper_name_dark_linocut_topographic": {
     "message": "夜色等高線"
@@ -1456,6 +1549,9 @@
   },
   "shortcuts_group_ai_desc": {
     "message": "輸入關鍵字，按下 Tab 並輸入內容（Prompt）後，可前往以下 AI 網站並自動填入（需先登入對應網站）"
+  },
+  "shortcuts_group_ai_space_desc": {
+    "message": "輸入關鍵字，按下空白鍵並輸入內容（Prompt）後，可前往以下 AI 網站並自動填入（需先登入對應網站）"
   },
   "shortcuts_badge_custom": {
     "message": "自訂"
@@ -1970,6 +2066,9 @@
   "site_search_name_ai_studio": {
     "message": "Google AI Studio"
   },
+  "site_search_name_afu": {
+    "message": "螞蟻阿福"
+  },
   "site_search_name_zhihu": {
     "message": "知乎"
   },
@@ -2089,6 +2188,9 @@
   },
   "search_scope_active_placeholder": {
     "message": "搜尋特定內容，再按 Tab 開啟範圍面板…"
+  },
+  "search_scope_active_space_placeholder": {
+    "message": "搜尋特定內容，再按空白鍵開啟範圍面板…"
   },
   "search_scope_group_engines": {
     "message": "搜尋引擎"
@@ -2813,6 +2915,12 @@
   "newtab_shortcuts_folder_missing": {
     "message": "此書籤資料夾已不存在。"
   },
+  "newtab_shortcuts_folder_device_only": {
+    "message": "這個資料夾只保存在新增它的裝置的書籤中。"
+  },
+  "newtab_shortcuts_folder_not_synced": {
+    "message": "這個資料夾在其他裝置的書籤中，書籤同步到本機後會顯示。"
+  },
   "newtab_shortcuts_moved_to_bookmarks": {
     "message": "已移至書籤"
   },
@@ -3506,6 +3614,30 @@
   "settings_progress_tracking_desc": {
     "message": "釘選劇集或小說後，看到下一集、下一章時卡片會自動跟上，下次點開直接接著看"
   },
+  "settings_page_shortcut_menu_title": {
+    "message": "在網頁右鍵選單中顯示「新增到捷徑」"
+  },
+  "settings_newtab_search_prefill_title": {
+    "message": "搜尋框預填搜尋引擎"
+  },
+  "settings_newtab_search_prefill_info": {
+    "message": "開啟新分頁和搜尋視窗時預設用它搜尋，按退格鍵可取消"
+  },
+  "settings_newtab_search_prefill_off": {
+    "message": "不預填（使用預設搜尋引擎）"
+  },
+  "settings_last_site_search_prefill_title": {
+    "message": "再次開啟搜尋框時沿用上次的站內搜尋"
+  },
+  "settings_site_search_trigger_key_title": {
+    "message": "站內搜尋觸發鍵"
+  },
+  "site_search_tab_key": {
+    "message": "Tab"
+  },
+  "site_search_space_key": {
+    "message": "空白鍵"
+  },
   "settings_newtab_open_in_new_tab_title": {
     "message": "點擊後在新分頁開啟"
   },
@@ -3854,10 +3986,127 @@
   "read_later_title": {
     "message": "稍後再讀"
   },
-  "read_later_add": {
-    "message": "加入稍後再讀"
+  "context_menu_read_later_page": {
+    "message": "稍後再讀此頁面"
+  },
+  "context_menu_read_later_link": {
+    "message": "稍後再讀此連結"
   },
   "read_later_added": {
     "message": "已加入稍後再讀"
+  },
+  "read_later_limit_reached": {
+    "message": "稍後再讀最多儲存 {count} 個頁面，請先移除一些"
+  },
+  "read_later_unsupported": {
+    "message": "此頁面無法加入稍後再讀"
+  },
+  "read_later_group_today": {
+    "message": "今天"
+  },
+  "read_later_group_earlier": {
+    "message": "更早"
+  },
+  "read_later_group_opened": {
+    "message": "已開啟"
+  },
+  "read_later_opened_hint": {
+    "message": "開啟 7 天後自動移除"
+  },
+  "read_later_clear_opened": {
+    "message": "全部移除"
+  },
+  "read_later_open_some": {
+    "message": "開啟前 {count} 篇"
+  },
+  "read_later_open_all": {
+    "message": "全部開啟"
+  },
+  "read_later_open_all_tooltip": {
+    "message": "在背景開啟，放進同一個分頁群組"
+  },
+  "read_later_show_all": {
+    "message": "全部"
+  },
+  "read_later_removed": {
+    "message": "已從稍後再讀移除"
+  },
+  "read_later_removed_one": {
+    "message": "已移除：{title}"
+  },
+  "read_later_removed_many": {
+    "message": "已移除 {count} 個頁面"
+  },
+  "read_later_undo": {
+    "message": "復原"
+  },
+  "read_later_empty_title": {
+    "message": "還沒有稍後再讀的頁面"
+  },
+  "read_later_empty_text": {
+    "message": "在網頁或連結上按右鍵，或點擊 Lumno 圖示，選擇「稍後再讀」"
+  },
+  "read_later_done": {
+    "message": "讀完，移除"
+  },
+  "read_later_done_next": {
+    "message": "讀完，下一篇"
+  },
+  "read_later_more": {
+    "message": "更多"
+  },
+  "read_later_reading": {
+    "message": "正在讀"
+  },
+  "read_later_save_current": {
+    "message": "加入目前頁面"
+  },
+  "read_later_mark_unread": {
+    "message": "放回未讀"
+  },
+  "read_later_open_background": {
+    "message": "在背景開啟"
+  },
+  "read_later_add_bookmark": {
+    "message": "加入書籤"
+  },
+  "read_later_bookmarked": {
+    "message": "已加入書籤"
+  },
+  "command_read_later_save_title": {
+    "message": "稍後再讀目前頁面"
+  },
+  "command_read_later_save_action": {
+    "message": "加入"
+  },
+  "command_read_later_list_title": {
+    "message": "開啟稍後再讀清單"
+  },
+  "command_read_later_list_action": {
+    "message": "開啟"
+  },
+  "settings_read_later_menu_title": {
+    "message": "在網頁右鍵選單中顯示「稍後再讀」"
+  },
+  "command_read_later_remove_title": {
+    "message": "從稍後再讀移除目前頁面"
+  },
+  "command_read_later_remove_action": {
+    "message": "移除"
+  },
+  "read_later_bookmark_folder": {
+    "message": "資料夾"
+  },
+  "read_later_bookmark_folder_search": {
+    "message": "搜尋資料夾"
+  },
+  "read_later_bookmark_folder_none": {
+    "message": "沒有相符的資料夾"
+  },
+  "read_later_bookmark_local": {
+    "message": "僅此裝置"
+  },
+  "read_later_bookmark_removed": {
+    "message": "已從書籤移除"
   }
 }

@@ -14,7 +14,7 @@ import {
   newtabShortcutColumns,
   newtabShortcutWidth
 } from './newtab-shortcuts';
-import { NEWTAB_SHORTCUT_WIDTH_DEFAULT, NEWTAB_SHORTCUT_WIDTH_MAX, NEWTAB_SHORTCUT_WIDTH_MIN, newtabShortcutAddVisible, newtabShortcutDockMagnificationEnabled, newtabShortcutGap, newtabShortcutSize, newtabShortcutsVisible } from './newtab-shortcuts';
+import { NEWTAB_SHORTCUT_WIDTH_DEFAULT, NEWTAB_SHORTCUT_WIDTH_MAX, NEWTAB_SHORTCUT_WIDTH_MIN, newtabShortcutAddVisible, newtabShortcutGroupAutoFill, newtabShortcutDockMagnificationEnabled, newtabShortcutGap, newtabShortcutIconScale, newtabShortcutSize, newtabShortcutsVisible } from './newtab-shortcuts';
 
 // How many shortcuts a New Tab row holds, and their size and spacing.
 describe('the shortcut grid settings', () => {
@@ -55,6 +55,11 @@ describe('the shortcut section settings', () => {
     expect(newtabShortcutDockMagnificationEnabled.key).toBe('_x_extension_newtab_shortcut_dock_magnification_enabled_2026_unique_');
   });
 
+  it('shares rows between groups only once turned on', () => {
+    expect([false, true, undefined, 'true'].map((value) => newtabShortcutGroupAutoFill.parse(value))).toEqual([false, true, false, false]);
+    expect(newtabShortcutGroupAutoFill.key).toBe('_x_extension_newtab_shortcut_group_auto_fill_2026_unique_');
+  });
+
   it('keeps the old width within 360 to 1440 px, rounded', () => {
     expect([NEWTAB_SHORTCUT_WIDTH_MIN, NEWTAB_SHORTCUT_WIDTH_MAX, NEWTAB_SHORTCUT_WIDTH_DEFAULT]).toEqual([360, 1440, 920]);
     expect([359, 920, 1441, 720.5].map((value) => newtabShortcutWidth.parse(value))).toEqual([360, 920, 1440, 721]);
@@ -64,5 +69,9 @@ describe('the shortcut section settings', () => {
     expect(newtabShortcutColumns.parse(10.5)).toBe(11);
     expect([undefined, 47, 113].map((value) => newtabShortcutSize.parse(value))).toEqual([64, 48, 112]);
     expect([undefined, -1, 25].map((value) => newtabShortcutGap.parse(value))).toEqual([4, 0, 24]);
+  });
+
+  it('keeps the icon\'s share of its plate within 30 to 100 percent', () => {
+    expect([undefined, 29, 101, 72.4].map((value) => newtabShortcutIconScale.parse(value))).toEqual([58, 30, 100, 72]);
   });
 });

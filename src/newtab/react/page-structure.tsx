@@ -50,6 +50,8 @@ function ShortcutStructure({
 export interface RecentHeaderModel {
   heading: string;
   modeSwitch: RecentModeSwitchModel | null;
+  // At the header's end: opens the whole list the cards come from.
+  link?: { label: string; onClick(): void } | null;
 }
 
 function RecentStructure({
@@ -74,6 +76,9 @@ function RecentStructure({
           {header.heading}
         </div>
         {header.modeSwitch ? <RecentModeSwitch model={header.modeSwitch} /> : null}
+        {header.link ? (
+          <button className="x-nt-recent-link" onClick={header.link.onClick} type="button">{header.link.label}</button>
+        ) : null}
       </div>
       <div id={PAGE_STRUCTURE_IDS.recentGrid} ref={gridRef} />
     </>

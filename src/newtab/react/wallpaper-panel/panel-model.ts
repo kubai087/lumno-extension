@@ -9,6 +9,8 @@ import type {
 } from './panel-primitives';
 import type { SelectMenuOption } from '../../../shared/react/select-menu/menu-options';
 import type { SvgNode } from '../../../shared/ui/svg-tree';
+import type { Store } from '../../../shared/state/store';
+import type { RecentMode } from '../../../domain/settings/recent-sites';
 
 // The appearance panel renders from two inputs: a static model (asset URLs, icons,
 // slider marks) given once, and the state the wallpaper runtime rebuilds whenever a
@@ -16,8 +18,9 @@ import type { SvgNode } from '../../../shared/ui/svg-tree';
 // the data and its storage. The bookmark and site card sections, and the quote
 // section, render from models of their own, which their runtimes hand the panel.
 
-export type WallpaperSourceTab = 'built-in' | 'local' | 'bing' | 'curated';
+export type WallpaperSourceTab = 'built-in' | 'dynamic' | 'local' | 'bing' | 'curated';
 export type WallpaperMode = 'light' | 'dark';
+export type WallpaperEditScope = 'shared' | WallpaperMode;
 export type ThemeScope = 'global' | 'home';
 export type TopContentMode = 'brand' | 'time' | 'off';
 export type TimeInk = 'auto' | 'light' | 'dark';
@@ -58,7 +61,7 @@ export interface WallpaperPanelModel {
   appearanceOptions?: Array<{ mode: string }>;
   favicons?: FaviconItem[];
   /** Notches (0-100) drawn on each slider's track. */
-  marks?: Partial<Record<'searchWidth' | 'shortcutColumns' | 'shortcutSize' | 'shortcutGap' | 'timeWeight' | 'timeSize', number[]>>;
+  marks?: Partial<Record<'searchWidth' | 'shortcutColumns' | 'shortcutSize' | 'shortcutGap' | 'shortcutIconScale' | 'timeWeight' | 'timeSize', number[]>>;
   wallpapers?: WallpaperItem[];
 }
 
@@ -68,6 +71,10 @@ export interface TileState {
   path?: string;
   selected: boolean;
   thumbnailUrl: string;
+}
+
+export interface DynamicTileState extends TileState {
+  name: string;
 }
 
 export interface OnlineTileState extends TileState {
@@ -126,7 +133,7 @@ export interface RecentSettingsState {
   enabled: boolean;
   expanded: boolean;
   modeLabel: string;
-  mode: SegmentState<'latest' | 'most' | 'readLater'>;
+  mode: SegmentState<RecentMode>;
   rowsLabel: string;
   rows: SegmentState<'1' | '2'>;
 }
@@ -140,7 +147,7 @@ export interface SectionSettingsActions {
   setBookmarkTopbarLayout(layout: 'docked' | 'floating'): void;
   toggleRecentExpanded(): void;
   setRecentVisible(visible: boolean): void;
-  setRecentMode(mode: 'latest' | 'most' | 'readLater'): void;
+  setRecentMode(mode: RecentMode): void;
   setRecentRows(rows: '1' | '2'): void;
 }
 
@@ -215,6 +222,7 @@ export interface WallpaperPanelActions extends TooltipActions {
   refreshBing(): void;
   resetLiquidGlassTint(theme: LiquidGlassTintTheme): void;
   resetShortcutGap(): void;
+  resetShortcutIconScale(): void;
   resetShortcutSize(): void;
   resetTimeFontWeight(): void;
   resetTimeFontSize(): void;
@@ -233,7 +241,7 @@ export interface WallpaperPanelActions extends TooltipActions {
   selectTimeInk(ink: TimeInk): void;
   selectTopContent(mode: TopContentMode): void;
   selectWallpaper(id: string): void;
-  selectWallpaperMode(mode: WallpaperMode): void;
+  selectWallpaperMode(mode: WallpaperEditScope): void;
   setBingDaily(enabled: boolean): void;
   setCuratedDaily(enabled: boolean): void;
   setEffectParameter(key: EffectSliderKey, value: number, change: SliderChange): void;
@@ -241,13 +249,16 @@ export interface WallpaperPanelActions extends TooltipActions {
   setGlassAdaptive(enabled: boolean): void;
   setLiquidGlassTint(theme: LiquidGlassTintTheme, value: number, change: SliderChange): void;
   setGlassStyle(value: string): void;
-  setModeSync(enabled: boolean): void;
   setOverlay(value: number, change: SliderChange): void;
   setSearchWidth(value: number, change: SliderChange): void;
+  // A held time, or null for Auto; a final change (Auto, a released slider) saves at once.
+  setDynamicPreviewMinute(minute: number | null, change?: Pick<SliderChange, 'final'>): void;
   setShortcutAddVisible(visible: boolean): void;
   setShortcutColumns(value: number, change: SliderChange): void;
   setShortcutDockMagnification(enabled: boolean): void;
   setShortcutGap(value: number, change: SliderChange): void;
+  setShortcutGroupAutoFill(enabled: boolean): void;
+  setShortcutIconScale(value: number, change: SliderChange): void;
   setShortcutSize(value: number, change: SliderChange): void;
   setShortcutsVisible(visible: boolean): void;
   setTimeFontWeight(value: number, change: SliderChange): void;
@@ -316,8 +327,10 @@ export interface WallpaperPanelState {
     add: { title: string; toggle: ToggleState };
     columns: SliderState;
     dock: { title: string; toggle: ToggleState };
+    groupAutoFill: { title: string; toggle: ToggleState };
     enabled: boolean;
     gap: SliderState & { resetLabel: string; resetVisible: boolean };
+    iconScale: SliderState & { resetLabel: string; resetVisible: boolean };
     size: SliderState & { resetLabel: string; resetVisible: boolean };
     title: string;
     toggle: ToggleState;
@@ -350,6 +363,7 @@ export interface WallpaperPanelState {
       tiles: OnlineTileState[];
     };
     builtIn: { label: string; tiles: TileState[] };
+    dynamic: { label: string; tiles: DynamicTileState[]; preview: DynamicTimePreviewModel } | null;
     curated: {
       category: { label: string; tabs: SegmentState };
       daily: DailyState;
@@ -383,17 +397,26 @@ export interface WallpaperPanelState {
         tileLabel: string;
       };
     };
-    mode: { label: string; tabs: SegmentState<WallpaperMode>; visible: boolean };
-    modeSync: { title: string; toggle: ToggleState };
+    mode: { label: string; tabs: SegmentState<WallpaperEditScope> };
     overlay: SliderState;
-    source: { label: string; tabs: SegmentState<WallpaperSourceTab> };
+    source: { tabs: SegmentState<WallpaperSourceTab> };
     title: string;
     toggle: ToggleState;
   };
 }
 
+export interface DynamicTimePreviewModel {
+  time: Pick<Store<{ minute: number; previewing: boolean }>, 'subscribe' | 'getSnapshot'>;
+  panelLabel: string;
+  localLabel: string;
+  previewLabel: string;
+  autoLabel: string;
+  periods: ReadonlyArray<readonly [end: number, label: string]>;
+}
+
 export const SOURCE_TAB_REFS: Record<WallpaperSourceTab, string> = {
   'built-in': 'builtInTab',
+  dynamic: 'dynamicTab',
   local: 'localTab',
   bing: 'bingTab',
   curated: 'curatedTab'

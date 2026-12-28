@@ -208,9 +208,7 @@ function createPanelMotion(deps: PanelMotionDeps) {
       return;
     }
     lastSyncedWallpaperSourceId = selectedId;
-    if (selectedId) {
-      setWallpaperActiveTab(getWallpaperSourceTabForId(selectedId));
-    }
+    setWallpaperActiveTab(selectedId ? getWallpaperSourceTabForId(selectedId) : panelUi.state.tab);
   }
 
   function setWallpaperActiveMode(mode: unknown): void {
@@ -261,6 +259,7 @@ function createPanelMotion(deps: PanelMotionDeps) {
   }
   function getWallpaperGridForTab(tab: WallpaperSourceTab): HTMLElement | undefined {
     const refs = panelView.getRefs();
+    if (tab === 'dynamic') return refs.dynamicGrid;
     if (tab === 'bing') return refs.bingPanel;
     if (tab === 'curated') return refs.curatedPanel;
     return tab === 'local' ? refs.localGrid : refs.builtInGrid;

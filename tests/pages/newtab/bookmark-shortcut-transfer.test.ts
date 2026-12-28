@@ -1,4 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
+import { getBookmarkIconKey } from '../../../src/domain/bookmark-icons';
+import { bookmarkIcons } from '../../../src/domain/settings/bookmarks';
 import { loadShortcuts } from '../../../src/platform/shortcut-storage';
 import { isShortcutFolder } from '../../../src/domain/shortcuts/normalize';
 import { required } from '../../fakes/dom';
@@ -124,10 +126,8 @@ describe('a site of a shortcut folder', () => {
     });
     const local = newtab.browser.storage.local.values;
     const shortcutIcons = () => record(local[SHORTCUT_ICONS_KEY]);
-    const folderIcon = (title: string) => {
-      const node = newtab.bookmarks.find('1')?.children?.find((item) => item.title === title);
-      return node ? record(local[FOLDER_ITEM_ICONS_KEY])[node.id] : undefined;
-    };
+    // The bookmark's icon is kept by its address, whichever id it comes back with.
+    const folderIcon = () => record(local[bookmarkIcons.key])[getBookmarkIconKey('https://link.example/')];
 
     await newtab.dragTo(newtab.card('link'), newtab.shortcutSlot(1));
     expect(state(newtab)).toEqual([['One', 'Link', 'Two'], ['Start', 'Folder']]);
@@ -137,14 +137,14 @@ describe('a site of a shortcut folder', () => {
 
     await newtab.undo();
     expect(state(newtab)).toEqual([['One', 'Two'], ['Start', 'Link', 'Folder']]);
-    expect(folderIcon('Link')).toEqual({ iconSource: 'custom', dataUrl: ICON });
+    expect(folderIcon()).toEqual({ source: 'custom', dataUrl: ICON });
 
     await newtab.redo();
     expect(shortcutIcons()[shortcut.id]).toBe(ICON);
 
     await newtab.dragTo(newtab.tile('Link'), newtab.bookmarkSlot(1));
     expect(state(newtab)).toEqual([['One', 'Two'], ['Start', 'Link', 'Folder']]);
-    expect(folderIcon('Link')).toEqual({ iconSource: 'custom', dataUrl: ICON });
+    expect(folderIcon()).toEqual({ source: 'custom', dataUrl: ICON });
   });
 
   it('brings back the icon source and plate a shortcut had before its trip into the folder', async () => {

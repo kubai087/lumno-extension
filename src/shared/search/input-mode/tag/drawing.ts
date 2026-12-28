@@ -13,7 +13,7 @@ interface ModeTagStores {
 
 class ModeTagDrawing {
   private tagModel: ModeTagModel = EMPTY_MODE_TAG;
-  private hintModel: TabHintModel = { visible: false, label: '', title: '' };
+  private hintModel: TabHintModel = { visible: false, keyLabel: 'Tab', label: '', title: '' };
   private readonly stores: ModeTagStores;
   private readonly handlers: ModeTagHandlers;
 

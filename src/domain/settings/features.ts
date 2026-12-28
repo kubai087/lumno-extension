@@ -6,7 +6,7 @@ import type { PipKind, PipOwner } from '../messages';
 import { custom, flag, isOneOf, isRecord, opaque } from './schema';
 
 type SelectionQuickActionsProvider =
-  | 'gpt' | 'gm' | 'dbai' | 'qw' | 'yb' | 'mx' | 'ds' | 'kimi' | 'cp' | 'grok' | 'qwen' | 'ais';
+  | 'gpt' | 'gm' | 'dbai' | 'qw' | 'yb' | 'mx' | 'ds' | 'kimi' | 'cp' | 'grok' | 'qwen' | 'ais' | 'af';
 
 const SELECTION_QUICK_ACTIONS_PROVIDER_KEYS: readonly SelectionQuickActionsProvider[] = Object.freeze([
   'gpt',
@@ -20,7 +20,8 @@ const SELECTION_QUICK_ACTIONS_PROVIDER_KEYS: readonly SelectionQuickActionsProvi
   'cp',
   'grok',
   'qwen',
-  'ais'
+  'ais',
+  'af'
 ]);
 
 const autoPipEnabled = defineSetting({

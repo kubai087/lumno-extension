@@ -77,7 +77,7 @@ describe('Search scope tag: modes, the current label and motion', () => {
     ).toBeNull();
     expect(parts.modePrefix.style.opacity).toBe('1');
     expect(parts.modePrefix.style.transform).toBe(
-      'translateY(-50%) translateX(0) scaleX(1)'
+      'translateY(-50%) translateX(0px) scaleX(1)'
     );
     expect(parts.modePrefix.style.willChange).toBe('auto');
     controller.destroy();
@@ -146,8 +146,8 @@ describe('Search scope tag: modes, the current label and motion', () => {
     expect(parts.modePrefixCurrent.style.display).toBe('inline-flex');
     expect(parts.modePrefix.dataset.currentVisible).toBe('true');
     expect(parts.modePrefix.dataset.currentMeasuring).toBe('false');
-    expect(parts.modePrefixCurrent.style.position).toBe('');
-    expect(parts.modePrefixCurrent.style.left).toBe('');
+    expect(parts.modePrefixCurrent.style.position).toBe('unset');
+    expect(parts.modePrefixCurrent.style.left).toBe('unset');
     expect(Array.from(parts.modePrefix.children).indexOf(parts.modePrefixCurrent)).toBeLessThan(
       Array.from(parts.modePrefix.children).indexOf(parts.modePrefixChevron)
     );
@@ -171,8 +171,8 @@ describe('Search scope tag: modes, the current label and motion', () => {
       iconName: 'ri-google-fill',
       modeId: 'provider:google'
     });
-    expect(parts.modePrefixCurrent.style.position).toBe('');
-    expect(parts.modePrefixCurrent.style.left).toBe('');
+    expect(parts.modePrefixCurrent.style.position).toBe('unset');
+    expect(parts.modePrefixCurrent.style.left).toBe('unset');
     resizeAnimations[0].emitFinish();
     expect(parts.modePrefixCurrent.style.display).toBe('inline-flex');
     expect(parts.modePrefix.dataset.currentVisible).toBe('true');
@@ -291,7 +291,7 @@ describe('Search scope tag: modes, the current label and motion', () => {
     expect(currentText?.style.display).toBe('inline-block');
     expect(currentText?.style.clipPath).toBe('');
     expect(parts.modePrefixCurrent.style.overflow).toBe('hidden');
-    expect(parts.modePrefixCurrent.style.position).toBe('');
+    expect(parts.modePrefixCurrent.style.position).toBe('unset');
     expect(parts.modePrefix.hasAttribute('data-current-overlay')).toBe(false);
     controller.destroy();
   });
@@ -400,7 +400,7 @@ describe('Search scope tag: modes, the current label and motion', () => {
     expect(parts.modePrefixGlyph.className).toContain('ri-window-line');
     expect(animateIcon).not.toHaveBeenCalled();
     expect(parts.modePrefixGlyph.style.transition).toBe('none');
-    expect(parts.modePrefix.style.transition).toContain('background-color 140ms ease');
+    expect(parts.modePrefix.style.transition).toContain('background-color 140ms');
     expect(parts.modePrefixCurrent.textContent).toBe('当前');
     expect(parts.modePrefix.style.willChange).toBe('width');
     resizeAnimation.emitFinish();

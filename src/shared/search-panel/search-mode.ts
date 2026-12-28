@@ -36,6 +36,8 @@ interface InlineSearchState<Provider> {
 
 interface SearchModeState<Provider> {
   site: Provider | null;
+  // The page opened with this site search; it was not chosen on the page.
+  sitePrefilled: boolean;
   local: ActiveLocalScope | null;
   openTabs: boolean;
   siteTrigger: SiteSearchTrigger<Provider> | null;
@@ -46,6 +48,7 @@ interface SearchModeState<Provider> {
 class SearchMode<Provider> {
   readonly store: Store<SearchModeState<Provider>> = createStore<SearchModeState<Provider>>({
     site: null,
+    sitePrefilled: false,
     local: null,
     openTabs: false,
     siteTrigger: null,
@@ -55,6 +58,10 @@ class SearchMode<Provider> {
 
   get site(): Provider | null {
     return this.store.getSnapshot().site;
+  }
+
+  get sitePrefilled(): boolean {
+    return this.store.getSnapshot().sitePrefilled;
   }
 
   get local(): ActiveLocalScope | null {
@@ -77,8 +84,8 @@ class SearchMode<Provider> {
     return this.store.getSnapshot().inline;
   }
 
-  enterSite(provider: Provider): void {
-    this.store.setState({ site: provider, local: null, localTrigger: null, inline: null, openTabs: false });
+  enterSite(provider: Provider, prefilled = false): void {
+    this.store.setState({ site: provider, sitePrefilled: prefilled, local: null, localTrigger: null, inline: null, openTabs: false });
   }
 
   // The site search changed under its mode (its catalog entry was edited).
@@ -87,11 +94,11 @@ class SearchMode<Provider> {
   }
 
   leaveSite(): void {
-    this.store.setState({ site: null, inline: null });
+    this.store.setState({ site: null, sitePrefilled: false, inline: null });
   }
 
   enterLocal(scope: ActiveLocalScope): void {
-    this.store.setState({ local: scope, localTrigger: null, site: null, siteTrigger: null, inline: null, openTabs: false });
+    this.store.setState({ local: scope, localTrigger: null, site: null, sitePrefilled: false, siteTrigger: null, inline: null, openTabs: false });
   }
 
   leaveLocal(): void {
@@ -99,7 +106,7 @@ class SearchMode<Provider> {
   }
 
   enterOpenTabs(): void {
-    this.store.setState({ openTabs: true, site: null, local: null, siteTrigger: null, localTrigger: null, inline: null });
+    this.store.setState({ openTabs: true, site: null, sitePrefilled: false, local: null, siteTrigger: null, localTrigger: null, inline: null });
   }
 
   leaveOpenTabs(): void {

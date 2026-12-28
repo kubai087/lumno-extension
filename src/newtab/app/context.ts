@@ -2,7 +2,7 @@
 // the dragged sliders' preview, the language, the page's root and sections,
 // and the storage the settings live in.
 import { bookmarkColumns, bookmarkCount, bookmarkFolderIconsVisible, newtabSearchWidth, newtabShortcutColumns, recentCount } from '../../domain/settings';
-import { newtabShortcutGap, newtabShortcutSize } from '../../domain/settings/newtab-shortcuts';
+import { newtabShortcutGap, newtabShortcutIconScale, newtabShortcutSize } from '../../domain/settings/newtab-shortcuts';
 import { newtabTimeFontSize, newtabTimeOpacity } from '../../domain/settings/newtab-time';
 import { newtabLiquidGlassTintDark, newtabLiquidGlassTintLight } from '../../domain/settings/newtab-page';
 import { getContextSettingsStore } from '../../platform/settings-store';
@@ -39,7 +39,8 @@ function createPageContext(): { ctx: PageContext; migrateLocalSettings: StartupS
   // A dragged slider's value until it is saved.
   const preview = new SettingPreview(settings);
   preview.follow([
-    newtabTimeFontSize, newtabTimeOpacity, newtabShortcutColumns, newtabShortcutSize, newtabShortcutGap, newtabSearchWidth,
+    newtabTimeFontSize, newtabTimeOpacity, newtabShortcutColumns, newtabShortcutSize, newtabShortcutGap, newtabShortcutIconScale,
+    newtabSearchWidth,
     recentCount, bookmarkCount, bookmarkColumns, bookmarkFolderIconsVisible,
     newtabLiquidGlassTintLight, newtabLiquidGlassTintDark
   ]);

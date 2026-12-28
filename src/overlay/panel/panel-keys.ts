@@ -28,6 +28,7 @@ import * as SUGGESTION_NAVIGATION from '../../shared/search/suggestion-navigatio
 import type { ResultActivation } from '../../shared/search-panel/result-activation';
 import type { SearchModeMenu } from '../../shared/search-panel/mode-menu';
 import type { QuickNavigation } from '../../shared/search-panel/quick-navigation';
+import { SearchSpaceKey } from '../../shared/search-panel/space-key';
 import { SearchTabKey } from '../../shared/search-panel/tab-key';
 import type { OverlayPanelElements } from './panel-elements';
 import type { OverlayThemeMode } from './overlay-theme-mode';
@@ -47,7 +48,7 @@ interface PanelKeysDeps {
   clearSearchSuggestions(): void;
   clearOpenTabsSearchMode(): void;
   // Whether a key belongs to an IME composition and is not the page's.
-  imeKeyGuard: Pick<ImeKeyGuard, 'shouldIgnoreKeydown'>;
+  imeKeyGuard: Pick<ImeKeyGuard, 'isComposing' | 'shouldIgnoreKeydown' | 'shouldIgnoreSpace'>;
   // The rendered rows, in list order.
   suggestionItems: SuggestionElement[];
   numberShortcutOptions: NumberShortcutOptions;
@@ -60,6 +61,7 @@ interface PanelKeysDeps {
   applyWebAppearanceMode(mode: WebAppearanceMode): void;
   applyNextWebAppearanceMode(): void;
   openDocumentPipPickerFromOverlay(): void;
+  runReadLaterCommand(type: string | undefined): boolean;
   isModeCommand(input: string): boolean;
   openOverlayCommunityQrDialog(qrUrl: string): void;
   openSiteSearchProviderQuery(provider: InputModeProvider | null, query: string, event: ActivationEvent | null): boolean;
@@ -70,6 +72,7 @@ interface PanelKeysDeps {
   updateSearchSuggestions(rows: never[], query: string): void;
   // The address a query leads straight to, or '' to search it.
   quickNavigation: Pick<QuickNavigation, 'resolve'>;
+  getPrefilledDirectUrlSuggestion(input: string): OverlaySuggestion | null;
   settings: Pick<OverlaySettings, 'get'>;
   // The search suggestion the arrows show in the input.
   suggestionInputPreview: SuggestionInputPreview;
@@ -126,6 +129,7 @@ function createPanelKeys(deps: PanelKeysDeps) {
     applyWebAppearanceMode,
     applyNextWebAppearanceMode,
     openDocumentPipPickerFromOverlay,
+    runReadLaterCommand,
     isModeCommand,
     openOverlayCommunityQrDialog,
     openSiteSearchProviderQuery,
@@ -133,12 +137,14 @@ function createPanelKeys(deps: PanelKeysDeps) {
     resultActivation,
     isSlashCommandInput,
     updateSearchSuggestions,
-    quickNavigation
+    quickNavigation,
+    getPrefilledDirectUrlSuggestion
   } = deps;
 
   // Tab: the mode menu, a typed trigger's mode, or the shown completion;
   // true when it was used.
-  const handleTabKey = new SearchTabKey({
+  const tabKey = new SearchTabKey({
+    settings,
     query: searchQuery,
     mode: searchMode,
     results: searchResults,
@@ -156,7 +162,28 @@ function createPanelKeys(deps: PanelKeysDeps) {
         activateOpenTabsSearchMode({ deferPrefixEntry: true, preserveModeMenuDoubleTab: true });
       }
     }
-  }).handle;
+  });
+  const handleTabKey = tabKey.handle;
+
+  // Space, when its setting is on: a typed trigger's mode, in place of Tab.
+  const spaceKey = new SearchSpaceKey({
+    settings,
+    mode: searchMode,
+    results: searchResults,
+    autocomplete: searchAutocomplete,
+    preview: suggestionInputPreview,
+    catalog: siteSearchCatalog,
+    actions: modeActions,
+    tabKey,
+    surface: {
+      getInput: () => elements.searchInput,
+      getModeController: () => elements.inputModeController,
+      isComposing: imeKeyGuard.isComposing,
+      isImeSpace: (event) => imeKeyGuard.shouldIgnoreSpace(
+        elements.searchInput ? asInputKey(event, elements.searchInput) : event
+      )
+    }
+  });
 
   // Backspace in an empty input removes the mode tag, unless the tag asks
   // for a second press first.
@@ -188,6 +215,9 @@ function createPanelKeys(deps: PanelKeysDeps) {
     if (!e.metaKey && !e.ctrlKey && !e.altKey) {
       e.stopPropagation();
     }
+    if (spaceKey.handle(e)) {
+      return;
+    }
     // An open scope menu closes first and leaves the scope as it is.
     if (e.key === 'Escape' && elements.inputModeController &&
         elements.inputModeController.closeModeMenu(false)) {
@@ -202,8 +232,9 @@ function createPanelKeys(deps: PanelKeysDeps) {
       searchResults.select(-1);
       return;
     }
-    // Leaving a site search lists the query's ordinary results.
-    if (e.key === 'Escape' && searchMode.site) {
+    // Leaving a site search lists the query's ordinary results. The tag the
+    // overlay came with does not ask for an Escape of its own.
+    if (e.key === 'Escape' && searchMode.site && !searchMode.sitePrefilled) {
       e.preventDefault();
       e.stopPropagation();
       modeActions.clearSiteSearch();
@@ -237,15 +268,17 @@ function createPanelKeys(deps: PanelKeysDeps) {
       if (!shouldRemoveSearchModeTagOnBackspace(e)) {
         return;
       }
-      modeActions.clearSiteSearch();
+      spaceKey.leaveMode(e, modeActions.clearSiteSearch);
       return;
     }
     if (e.key === 'Backspace' && searchMode.local && !input.value) {
       if (!shouldRemoveSearchModeTagOnBackspace(e)) {
         return;
       }
-      modeActions.clearLocalSearchScope();
-      clearSearchSuggestions();
+      spaceKey.leaveMode(e, () => {
+        modeActions.clearLocalSearchScope();
+        clearSearchSuggestions();
+      });
       return;
     }
     if (e.key === 'Backspace' && searchMode.openTabs && !input.value) {
@@ -434,6 +467,8 @@ function createPanelKeys(deps: PanelKeysDeps) {
           LumnoMessaging.sendBackgroundMessage(chrome.runtime, { action: 'copyCurrentPageUrl' });
         } else if (commandMatch.command.type === 'commandDocumentPip') {
           openDocumentPipPickerFromOverlay();
+        } else if (runReadLaterCommand(commandMatch.command.type)) {
+          return;
         }
         removeOverlay(elements.overlay);
         return;
@@ -498,6 +533,9 @@ function createPanelKeys(deps: PanelKeysDeps) {
             removeOverlay(elements.overlay);
             return;
           }
+          if (runReadLaterCommand(selectedSuggestion.type)) {
+            return;
+          }
           if (selectedSuggestion.type === 'siteSearchPrompt' && selectedSuggestion.provider) {
             modeActions.activateSiteSearch(selectedSuggestion.provider);
             input.focus();
@@ -552,6 +590,12 @@ function createPanelKeys(deps: PanelKeysDeps) {
         }
         const activeProvider = searchMode.site;
         if (activeProvider) {
+          const directUrl = getPrefilledDirectUrlSuggestion(query);
+          if (directUrl) {
+            resultActivation.openUrl(directUrl, query, e);
+            finishOverlayResultActivation(e, true);
+            return;
+          }
           const activeAggregateSearch = isAggregateSearchProvider(activeProvider);
           if (openSiteSearchProviderQuery(activeProvider, query, e)) {
             finishOverlayResultActivation(e, true);
@@ -637,7 +681,8 @@ function createPanelKeys(deps: PanelKeysDeps) {
     getSuggestionNavigationKey,
     handleOverlayKeydown,
     handleOverlayKeyup,
-    isSearchInputActive
+    isSearchInputActive,
+    spaceKey
   };
 }
 

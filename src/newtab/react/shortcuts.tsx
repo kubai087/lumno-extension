@@ -9,18 +9,23 @@ import {
 } from './shortcut-dialog-helpers';
 import type { ThemeVariant } from '../../shared/favicon/favicon-theme';
 import { FaviconFallback } from '../../shared/react/favicon-fallback';
+import type { SettingSource } from '../../shared/react/use-setting';
 import { useStore } from '../../shared/react/use-store';
 import { createStore } from '../../shared/state/store';
 import type { Store } from '../../shared/state/store';
 import { RemixIcon } from '../../shared/react/remix-icon';
 import { FolderIcon } from './folder-icon';
-import type { ShortcutGroup, ShortcutLink, VisibleShortcutFolder, VisibleShortcutItem } from '../../domain/shortcuts/types';
+import { HoverMotionIcon } from '../../shared/react/hover-motion-icon';
+import type { ShortcutFolderUnavailableReason, ShortcutGroup, ShortcutLink, VisibleShortcutItem } from '../../domain/shortcuts/types';
 import { getPagePortals } from '../app/portals';
+import { isMonochromeBundledIconUrl } from '../../domain/favicon/shortcut-favicon/bundled-icons';
 import * as ShortcutIconCache from '../../domain/favicon/shortcut-favicon/persisted';
 import { shortcutIconEvents } from '../shortcuts/shortcut-icon-events';
 import { useCardTheme } from './card-theme';
 import { getAddShortcutTile, getShortcutTileButtons } from '../dom/shortcut-tiles';
 import { getEmptyShortcutGroupSlots, getShortcutGroupHeaders } from '../dom/shortcut-groups';
+import { clearShortcutGroupRows, layOutShortcutGroupRows } from '../dom/shortcut-group-rows';
+import type { ShortcutGroupRows } from '../../domain/shortcuts/group-rows';
 
 // A site's theme as the page resolves it; the view passes it through.
 type ThemeValue = Partial<ThemeVariant> | null;
@@ -31,6 +36,8 @@ export type { ShortcutGroup, VisibleShortcutItem };
 export interface ShortcutsLayout {
   grouped?: boolean;
   groups?: ShortcutGroup[];
+  // Groups share a row while they fit in it.
+  autoFill?: boolean;
 }
 
 // The tiles the grid shows and how they group, as the shortcuts set them.
@@ -51,6 +58,8 @@ export interface ShortcutTileElement extends HTMLButtonElement {
 }
 
 export interface ShortcutsViewOptions {
+  // The icon style and motion the add tile's icon follows.
+  settings?: SettingSource;
   tilesState?: Store<ShortcutTilesState>;
   // What a context menu is open for, as the shortcuts set it.
   contextMenuMark?: Store<{ mark: ShortcutContextMenuMark | null }>;
@@ -60,6 +69,8 @@ export interface ShortcutsViewOptions {
   grid?: HTMLElement | null;
   tiles?: ShortcutTileElement[];
   maxShortcuts?: number;
+  // The most tiles a row holds, for a grid with no width to measure yet.
+  getMaxColumns?: () => number;
   getShortcutTitle?: (shortcut: VisibleShortcutItem) => string;
   getHostFromUrl?: (url: string) => string;
   getShortcutIconDataUrl?: (shortcutId: string) => string;
@@ -105,6 +116,8 @@ export interface ShortcutsViewOptions {
   ) => unknown;
   hideTooltip?: () => void;
   formatOpenLabel?: (title: string) => string;
+  // Why a folder from another device does not open here.
+  getUnavailableFolderMessage?: (reason: ShortcutFolderUnavailableReason) => string;
   isMiddleClick?: (event: ReactMouseEvent<HTMLElement>) => boolean;
   openShortcut?: (
     shortcut: VisibleShortcutItem,
@@ -140,11 +153,13 @@ export type ShortcutContextMenuMark =
 
 export interface ShortcutsViewController {
   fitGroupedColumns(items: VisibleShortcutItem[], groups: ShortcutGroup[]): boolean;
+  layOutGroupRows(): void;
   getTiles(): ShortcutTileElement[];
   getAddButton(): HTMLButtonElement | null;
 }
 
 interface NormalizedOptions {
+  settings: SettingSource;
   tilesState: Store<ShortcutTilesState>;
   contextMenuMark: Store<{ mark: ShortcutContextMenuMark | null }>;
   initFolderIcon: (icon: HTMLElement) => void;
@@ -153,6 +168,7 @@ interface NormalizedOptions {
   grid: HTMLElement;
   tiles: ShortcutTileElement[];
   maxShortcuts: number;
+  getMaxColumns: () => number;
   getShortcutTitle: (shortcut: VisibleShortcutItem) => string;
   getHostFromUrl: (url: string) => string;
   getShortcutIconDataUrl: (shortcutId: string) => string;
@@ -196,6 +212,7 @@ interface NormalizedOptions {
   ) => unknown;
   hideTooltip: () => void;
   formatOpenLabel: (title: string) => string;
+  getUnavailableFolderMessage: (reason: ShortcutFolderUnavailableReason) => string;
   isMiddleClick: (event: ReactMouseEvent<HTMLElement>) => boolean;
   openShortcut: (
     shortcut: VisibleShortcutItem,
@@ -221,10 +238,11 @@ interface NormalizedOptions {
 function normalizeOptions(
   options: ShortcutsViewOptions = {}
 ): NormalizedOptions | null {
-  if (!options.grid) {
+  if (!options.grid || !options.settings) {
     return null;
   }
   return {
+    settings: options.settings,
     tilesState: options.tilesState || createStore<ShortcutTilesState>({ items: [], layout: {} }),
     contextMenuMark: options.contextMenuMark || createStore<{ mark: ShortcutContextMenuMark | null }>({ mark: null }),
     initFolderIcon: options.initFolderIcon || (() => {}),
@@ -235,6 +253,7 @@ function normalizeOptions(
     maxShortcuts: Number.isFinite(Number(options.maxShortcuts))
       ? Math.max(0, Math.floor(Number(options.maxShortcuts)))
       : Number.POSITIVE_INFINITY,
+    getMaxColumns: options.getMaxColumns || (() => 1),
     getShortcutTitle: options.getShortcutTitle || (() => ''),
     getHostFromUrl: options.getHostFromUrl || (() => ''),
     getShortcutIconDataUrl: options.getShortcutIconDataUrl || (() => ''),
@@ -258,6 +277,7 @@ function normalizeOptions(
     bindTooltip: options.bindTooltip || (() => null),
     hideTooltip: options.hideTooltip || (() => {}),
     formatOpenLabel: options.formatOpenLabel || ((title) => title),
+    getUnavailableFolderMessage: options.getUnavailableFolderMessage || (() => ''),
     isMiddleClick:
       options.isMiddleClick ||
       ((event) => Number(event.button) === 1),
@@ -282,7 +302,7 @@ function normalizeOptions(
   };
 }
 
-function isFolderShortcut(shortcut: VisibleShortcutItem): shortcut is VisibleShortcutFolder {
+function isFolderShortcut(shortcut: VisibleShortcutItem): shortcut is Exclude<VisibleShortcutItem, ShortcutLink> {
   return shortcut.type === 'folder';
 }
 
@@ -306,7 +326,7 @@ function ShortcutFavicon({
   const localIconDataUrl = options.getShortcutIconDataUrl(shortcutId);
   const primaryFaviconUrl = options.getShortcutFaviconCandidateUrl(url);
   const isBuiltinIcon = !localIconDataUrl && /\/assets\/images\/site-search\/glyph-[a-z0-9]+\.(?:svg|png)(?:[?#]|$)/.test(primaryFaviconUrl);
-  const isMonochromeBuiltinIcon = isBuiltinIcon && /\/glyph-(?:gh|gpt|mdn|wk|zw)\.svg(?:[?#]|$)/.test(primaryFaviconUrl);
+  const isMonochromeBuiltinIcon = isBuiltinIcon && isMonochromeBundledIconUrl(primaryFaviconUrl);
   const cachedFaviconDataUrl = options.getShortcutFaviconDataUrl(url);
   const faviconPolicyRevision = options.getShortcutFaviconPolicyRevision();
   const [resolvedFavicon, setResolvedFavicon] = useState({ url, iconSource, dataUrl: cachedFaviconDataUrl });
@@ -427,9 +447,15 @@ function ShortcutTile({
   const folderIconRef = useRef<HTMLSpanElement>(null);
   const folder = isFolderShortcut(shortcut) ? shortcut : null;
   const link = isFolderShortcut(shortcut) ? null : shortcut;
-  const folderId = folder ? folder.folderId : '';
+  // A folder from another device that this device does not have: it shows
+  // dimmed, says why, and opens no menu.
+  const unavailable = folder && folder.unavailable ? folder.unavailable : null;
+  const unavailableMessage = unavailable ? options.getUnavailableFolderMessage(unavailable) : '';
+  const folderId = folder && !folder.unavailable ? folder.folderId : '';
   const isFolder = Boolean(folder);
+  const canOpenFolder = Boolean(folderId);
   const title = options.getShortcutTitle(shortcut);
+  const tooltipText = unavailableMessage ? `${title}\n${unavailableMessage}` : title;
   const url = link ? link.url : '';
   const host = link && link.host ? link.host : options.getHostFromUrl(url);
   const shortcutId = shortcut.id || url;
@@ -438,7 +464,7 @@ function ShortcutTile({
     contextMenuMark.shortcutId === shortcutId);
   // A folder tile's contents menu is open; its icon stays open for that or its context menu.
   const [menuOpen, setMenuOpen] = useState(false);
-  const folderOpen = isFolder && (menuOpen || contextMenuOpen);
+  const folderOpen = canOpenFolder && (menuOpen || contextMenuOpen);
   const folderOpenRef = useRef(false);
   const localIconDataUrl = options.getShortcutIconDataUrl(shortcut.id);
   const themeSuggestion = useMemo<ThemeSuggestion>(() => ({
@@ -479,17 +505,17 @@ function ShortcutTile({
     }
     options.bindTooltip(
       tile,
-      () => tile.getAttribute('data-shortcut-title') || title,
+      () => tile.getAttribute('data-tooltip') || title,
       { maxWidth: 360 }
     );
-    if (isFolder && folderIconRef.current) {
+    if (canOpenFolder && folderIconRef.current) {
       options.initFolderIcon(folderIconRef.current);
       // The folder menu calls this from outside React and reads the tile right after.
       tile._xSetBookmarkMenuVisualActive = (active) => flushSync(() => setMenuOpen(active));
       return () => { delete tile._xSetBookmarkMenuVisualActive; };
     }
     return undefined;
-  }, [isFolder, options, title]);
+  }, [canOpenFolder, options, title]);
 
   useLayoutEffect(() => {
     if (folderOpenRef.current === folderOpen) {
@@ -549,25 +575,26 @@ function ShortcutTile({
     <button
       ref={tileRef}
       type="button"
-      className={`x-nt-shortcut-tile${isFolder ? ' x-nt-shortcut-tile--folder' : ''}`}
+      className={`x-nt-shortcut-tile${canOpenFolder ? ' x-nt-shortcut-tile--folder' : ''}${unavailable ? ' x-nt-shortcut-tile--folder-unavailable' : ''}`}
       draggable={false}
       data-shortcut-id={shortcutId}
       data-shortcut-group-id={shortcut.groupId || undefined}
       data-shortcut-url={url}
       data-shortcut-title={title}
       data-shortcut-draggable="true"
-      data-bookmark-id={isFolder ? folderId : undefined}
-      data-bookmark-drop-folder-id={isFolder ? folderId : undefined}
-      data-bookmark-drop-folder-title={isFolder ? title : undefined}
-      aria-haspopup={isFolder ? 'menu' : undefined}
-      aria-expanded={isFolder ? menuOpen : undefined}
+      data-bookmark-id={canOpenFolder ? folderId : undefined}
+      data-bookmark-drop-folder-id={canOpenFolder ? folderId : undefined}
+      data-bookmark-drop-folder-title={canOpenFolder ? title : undefined}
+      aria-haspopup={canOpenFolder ? 'menu' : undefined}
+      aria-expanded={canOpenFolder ? menuOpen : undefined}
       data-shortcut-folder-open={folderOpen ? 'true' : undefined}
       data-shortcut-context-menu-open={contextMenuOpen ? 'true' : undefined}
       data-shortcut-custom-icon={localIconDataUrl ? 'true' : undefined}
       data-shortcut-from-bookmark={link && link.fromBookmark === true ? 'true' : undefined}
-      data-tooltip={title}
+      data-tooltip={tooltipText}
       aria-keyshortcuts="Alt+ArrowLeft Alt+ArrowRight"
-      aria-label={options.formatOpenLabel(title)}
+      aria-label={unavailable ? title : options.formatOpenLabel(title)}
+      aria-description={unavailableMessage || undefined}
       onClick={activate}
       onAuxClick={handleAuxClick}
       onKeyDown={handleKeyDown}
@@ -589,7 +616,7 @@ function ShortcutTile({
         host={host}
         options={options}
       /> : <span
-        ref={folderIconRef}
+        ref={canOpenFolder ? folderIconRef : undefined}
         className="x-nt-shortcut-icon x-nt-shortcut-icon--folder"
       >
         <FolderIcon idSuffix={`shortcut-${shortcutId}`} folderId={folderId} />
@@ -599,7 +626,8 @@ function ShortcutTile({
 }
 
 // A group's title row spans the whole grid, so its tiles start on a new row
-// and every row holds tiles of one group. The title renames in a dialog.
+// and every row holds tiles of one group, unless groups share rows
+// (dom/shortcut-group-rows.ts). The title renames in a dialog.
 function ShortcutGroupHeader({
   group,
   options
@@ -725,7 +753,7 @@ function ShortcutsList({
                 <span
                   className="x-nt-shortcut-icon x-nt-shortcut-icon--add"
                 >
-                  <RemixIcon name="ri-add-line" />
+                  <HoverMotionIcon name="ri-add-line" settings={options.settings} />
                 </span>
               </button>
             ]
@@ -756,7 +784,7 @@ function ShortcutsList({
         <span
           className="x-nt-shortcut-icon x-nt-shortcut-icon--add"
         >
-          <RemixIcon name="ri-add-line" />
+          <HoverMotionIcon name="ri-add-line" settings={options.settings} />
         </span>
       </button>
     </>
@@ -771,6 +799,7 @@ function createNoopController(
     fitGroupedColumns() {
       return false;
     },
+    layOutGroupRows() {},
     getTiles() {
       return tiles;
     },
@@ -789,9 +818,10 @@ function ShortcutGrid({ options, addButtonRef, onDrawn }: {
 }) {
   const { items, layout } = useStore(options.tilesState);
   const groups = layout.grouped && layout.groups && layout.groups.length ? layout.groups : null;
+  const { autoFill } = layout;
   useLayoutEffect(() => {
     onDrawn(items, groups);
-  }, [items, groups, onDrawn]);
+  }, [items, groups, autoFill, onDrawn]);
   return <ShortcutsList addButtonRef={addButtonRef} items={items} layout={{ ...layout, grouped: Boolean(groups) }} options={options} />;
 }
 
@@ -804,6 +834,10 @@ export function createShortcutsView(
   }
   const options: NormalizedOptions = normalizedOptions;
   const addButtonRef: { current: HTMLButtonElement | null } = { current: null };
+  // The groups' rows as last drawn, which a drag keeps the groups on, and
+  // as shown now.
+  let drawnRows: ShortcutGroupRows | null = null;
+  let shownRows: ShortcutGroupRows | null = null;
   options.grid.setAttribute('data-react-island', 'shortcuts');
 
   function refreshElements(): void {
@@ -834,8 +868,14 @@ export function createShortcutsView(
     options.hideTooltip();
     if (groups) {
       options.grid.setAttribute('data-shortcut-grouped', 'true');
-      fitGroupedColumns(items, groups);
+      if (options.tilesState.getSnapshot().layout.autoFill) {
+        layOutGroupRows();
+      } else {
+        clearGroupRows();
+        fitGroupedColumns(items, groups);
+      }
     } else {
+      clearGroupRows();
       options.grid.removeAttribute('data-shortcut-grouped');
       options.grid.style.removeProperty('--x-nt-shortcut-grouped-columns');
     }
@@ -868,7 +908,15 @@ export function createShortcutsView(
         !Array.isArray(items) || !Array.isArray(groups) || !groups.length) {
       return false;
     }
-    const next = String(getGroupedColumnCount(items, groups));
+    if (drawnRows) {
+      const before = JSON.stringify(shownRows);
+      return JSON.stringify(showGroupRows(drawnRows)) !== before;
+    }
+    return setGroupedColumns(getGroupedColumnCount(items, groups));
+  }
+
+  function setGroupedColumns(count: number): boolean {
+    const next = String(count);
     if (options.grid.style.getPropertyValue('--x-nt-shortcut-grouped-columns') === next) {
       return false;
     }
@@ -876,9 +924,37 @@ export function createShortcutsView(
     return true;
   }
 
+  // Puts the titles and tiles on their groups' rows.
+  function showGroupRows(held: ShortcutGroupRows | null): ShortcutGroupRows {
+    const rows = layOutShortcutGroupRows(
+      options.grid,
+      options.getMaxColumns(),
+      held && held.places
+    );
+    setGroupedColumns(rows.columns);
+    shownRows = rows;
+    return rows;
+  }
+
+  // Shares the rows out anew: after a render, and when the room for the
+  // columns changes.
+  function layOutGroupRows(): void {
+    const { layout } = options.tilesState.getSnapshot();
+    if (layout.autoFill && options.grid.getAttribute('data-shortcut-grouped') === 'true') {
+      drawnRows = showGroupRows(null);
+    }
+  }
+
+  function clearGroupRows(): void {
+    drawnRows = null;
+    shownRows = null;
+    clearShortcutGroupRows(options.grid);
+  }
+
   getPagePortals().show(options.grid, <ShortcutGrid addButtonRef={addButtonRef} onDrawn={onDrawn} options={options} />);
   return {
     fitGroupedColumns,
+    layOutGroupRows,
     getTiles() {
       return options.tiles;
     },

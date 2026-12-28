@@ -14,6 +14,7 @@ interface AutoPipPageOptions extends ContentChromeOptions {
 }
 
 interface PipRecord {
+  // Setting it enters or leaves, and fires the video's event like the browser.
   pipElement: Element | null;
   exitCalls: number;
   playCalls: number;
@@ -32,7 +33,22 @@ function openAutoPipPage(options: AutoPipPageOptions) {
   setPageUrl(options.url);
   resetContentRegistry();
   const removeListeners = trackPageListeners();
-  const page: PipRecord = { pipElement: null, exitCalls: 0, playCalls: 0, requestedDisablePiP: null };
+  let pipElement: Element | null = null;
+  const page: PipRecord = {
+    get pipElement() { return pipElement; },
+    set pipElement(next) {
+      const previous = pipElement;
+      if (previous === next) return;
+      pipElement = next;
+      queueMicrotask(() => {
+        if (previous) previous.dispatchEvent(new Event('leavepictureinpicture', { bubbles: true }));
+        if (next) next.dispatchEvent(new Event('enterpictureinpicture', { bubbles: true }));
+      });
+    },
+    exitCalls: 0,
+    playCalls: 0,
+    requestedDisablePiP: null
+  };
   Object.defineProperty(document, 'pictureInPictureEnabled', { configurable: true, value: true });
   Object.defineProperty(document, 'pictureInPictureElement', { configurable: true, get: () => page.pipElement });
   Object.defineProperty(document, 'exitPictureInPicture', {

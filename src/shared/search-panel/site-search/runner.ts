@@ -20,6 +20,8 @@ interface SiteSearchRunnerOptions {
   getHelpCenterLocale(): string;
   // New Tab navigates itself; the overlay asks the worker.
   openInCurrentTab(url: string): void;
+  // A query is about to run.
+  onRun(): void;
 }
 
 class SiteSearchRunner {
@@ -51,6 +53,7 @@ class SiteSearchRunner {
     if (!provider || !trimmedQuery) {
       return false;
     }
+    this.options.onRun();
     const aggregateId = isAggregateSearchProvider(provider) && 'aggregateId' in provider &&
       typeof provider.aggregateId === 'string'
       ? provider.aggregateId

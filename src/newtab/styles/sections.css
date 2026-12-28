@@ -41,6 +41,23 @@
 .x-nt-recent-header-bar .x-nt-section-mode-select ._x_extension_select_trigger_2024_unique_ {
   color: var(--x-nt-recent-heading-color, #000000);
 }
+/* Opens the whole list the cards come from. */
+.x-nt-recent-link {
+  flex: 0 0 auto;
+  margin-left: auto;
+  padding: 4px 8px;
+  border: 0;
+  border-radius: var(--lumno-radius-md);
+  background: transparent;
+  color: var(--x-nt-recent-heading-color, #000000);
+  font: inherit;
+  font-size: var(--lumno-font-size-sm);
+  cursor: pointer;
+  opacity: 0.6;
+}
+.x-nt-recent-link:is(:hover, :focus-visible) {
+  opacity: 1;
+}
 /* The recent heading is its own display mode switch: at rest only the current mode's name
    shows, flush with the section edge; pointed at, focused or tapped, the other modes grow
    in to its right on a rounded track with a raised, sliding pill. */
@@ -323,9 +340,31 @@ body[data-glass-style] .x-nt-section-mode-select[data-open="true"][data-glass-in
 }
 .x-nt-bookmark-card[data-bookmark-draggable="true"] {
   cursor: pointer;
-  touch-action: none;
+  /* Scrolling may start from a card; see the touch hold below. */
+  touch-action: manipulation;
+  -webkit-touch-callout: none;
   -webkit-user-select: none;
   user-select: none;
+}
+/* A touch press held long enough to drag (touch-drag-hold.ts) lifts the
+   tile, card or group title slightly, until the drag takes it over. */
+.x-nt-shortcut-tile[data-touch-drag-ready="true"]:not([data-shortcut-dragging="true"]),
+.x-nt-bookmark-card[data-touch-drag-ready="true"]:not([data-bookmark-dragging="true"]),
+.x-nt-shortcut-group-header[data-touch-drag-ready="true"]:not([data-shortcut-group-dragging="true"]) {
+  scale: 1.05;
+  animation: x-nt-touch-drag-ready 160ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+@keyframes x-nt-touch-drag-ready {
+  from {
+    scale: 1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .x-nt-shortcut-tile[data-touch-drag-ready="true"],
+  .x-nt-bookmark-card[data-touch-drag-ready="true"],
+  .x-nt-shortcut-group-header[data-touch-drag-ready="true"] {
+    animation: none;
+  }
 }
 .x-nt-bookmark-card[data-bookmark-dragging="true"]:not(.x-nt-bookmark-card-drag-preview) {
   opacity: 0.36;
@@ -349,9 +388,10 @@ body[data-glass-style] .x-nt-section-mode-select[data-open="true"][data-glass-in
   contain: none;
 }
 .x-nt-bookmark-card-drag-preview--topbar .x-nt-bookmark-icon {
-  width: 17px;
-  height: 17px;
+  width: 18px;
+  height: 18px;
   border-radius: var(--lumno-radius-xs);
+  background: transparent;
 }
 .x-nt-bookmark-card-drag-preview--topbar
   .x-nt-bookmark-icon--figma {
@@ -587,6 +627,10 @@ body[data-drag-blocked="true"] {
   -webkit-user-drag: none;
   user-select: none;
 }
+body[data-theme="dark"] .x-nt-bookmark-icon[data-builtin-monochrome="true"],
+body[data-glass-style] [data-glass-ink-theme="dark"] .x-nt-bookmark-icon[data-builtin-monochrome="true"] {
+  filter: invert(1);
+}
 .x-nt-bookmark-icon--figma {
   width: 28px;
   height: 28px;
@@ -634,6 +678,16 @@ img[data-favicon-load-state="loaded"] {
   transition: filter var(--lumno-duration-2xl) cubic-bezier(0.22, 1, 0.36, 1), opacity var(--lumno-duration-2xl) cubic-bezier(0.22, 1, 0.36, 1);
   filter: blur(0);
   opacity: 1;
+}
+/* A press during startup ends the entry, for icons that load later and
+   the plates that take their color. */
+body[data-nt-entry-interrupted="true"] img[data-favicon-load-state] {
+  transition: none;
+  filter: none;
+  opacity: 1;
+}
+body[data-nt-entry-interrupted="true"] .x-nt-shortcut-icon {
+  transition: none;
 }
 .x-nt-bookmark-title {
   min-width: 0;

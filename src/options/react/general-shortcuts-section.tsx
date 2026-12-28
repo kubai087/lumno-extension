@@ -3,8 +3,8 @@ import { SegmentedControl, type SegmentedControlRenderModel } from './segmented-
 import { ShortcutReference, type ShortcutReferenceRenderModel } from './shortcut-reference';
 
 // The General tab's Shortcuts section: where the browser's shortcuts are
-// changed, the search shortcut, what happens on restricted pages, and the
-// list of shortcuts.
+// changed, the search shortcut, what happens on restricted pages, the key
+// that enters a site search, and the list of shortcuts.
 export interface GeneralShortcutsSectionModel {
   title: string;
   // "Change them in <Extensions> -> <Keyboard shortcuts>", in parts.
@@ -12,6 +12,7 @@ export interface GeneralShortcutsSectionModel {
   openLabel: string;
   search: { title: string; diaTag: string; diaTooltip: string; status: string };
   restricted: { title: string; info: string; segmented: SegmentedControlRenderModel };
+  siteSearchKey: { title: string; segmented: SegmentedControlRenderModel };
   referenceLabel: string;
   // Null until the browser's commands are read.
   reference: ShortcutReferenceRenderModel | null;
@@ -20,6 +21,7 @@ export interface GeneralShortcutsSectionModel {
 export interface GeneralShortcutsSectionHandlers {
   onOpenShortcutsPage(): void;
   onRestrictedAction(value: string): void;
+  onSiteSearchKey(value: string): void;
 }
 
 export function GeneralShortcutsSection({
@@ -29,7 +31,7 @@ export function GeneralShortcutsSection({
   model: GeneralShortcutsSectionModel;
   handlers: GeneralShortcutsSectionHandlers;
 }) {
-  const { description, search, restricted } = model;
+  const { description, search, restricted, siteSearchKey } = model;
   return (
     <>
       <div className="_x_extension_setting_row_2024_unique_ _x_extension_section_header_2026_unique_">
@@ -93,6 +95,19 @@ export function GeneralShortcutsSection({
           role="radiogroup"
         >
           <SegmentedControl model={restricted.segmented} onSelect={handlers.onRestrictedAction} />
+        </div>
+      </div>
+      <div className="_x_extension_setting_row_2024_unique_ _x_extension_setting_row_compact_2024_unique_ _x_extension_shortcut_restricted_subrow_2026_unique_">
+        <div>
+          <p className="_x_extension_setting_title_2024_unique_">{siteSearchKey.title}</p>
+        </div>
+        <div
+          aria-label={siteSearchKey.title}
+          className="_x_extension_theme_picker_2024_unique_ _x_extension_inline_tabs_2024_unique_"
+          id="_x_extension_site_search_trigger_key_tabs_wrap_2026_unique_"
+          role="radiogroup"
+        >
+          <SegmentedControl model={siteSearchKey.segmented} onSelect={handlers.onSiteSearchKey} />
         </div>
       </div>
       <div aria-label={model.referenceLabel} className="_x_extension_shortcut_reference_2026_unique_" id="_x_extension_shortcut_reference_2026_unique_">

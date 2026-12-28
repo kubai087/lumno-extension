@@ -143,7 +143,7 @@ describe('the drag preview', () => {
     expect(updateVisualPosition(state, 990, 790, { windowObj: { innerHeight: 800, innerWidth: 1000 } })).toEqual({ left: 780, top: 720 });
     expect(preview.style.left).toBe('780px');
     expect(preview.style.top).toBe('720px');
-    expect(preview.style.transform).toBe('translate3d(0, 0, 0)');
+    expect(preview.style.transform).toBe('translate3d(0px, 0px, 0px)');
   });
 });
 

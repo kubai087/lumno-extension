@@ -158,6 +158,22 @@ describe('Overlay key router', () => {
     expect(pageKeys).toEqual([]);
   });
 
+  it('runs Enter once with or without a modifier and keeps it from the page (#161)', () => {
+    const overlayKeys: string[] = [];
+    const { input, inputKeys, pageKeys, press } = startRouter({
+      handleOverlayKeydown: (event) => overlayKeys.push(event.key)
+    });
+    const inputListenerKeys: string[] = [];
+    input.addEventListener('keydown', (event) => inputListenerKeys.push(event.key));
+    for (const init of [{}, { ctrlKey: true }, { metaKey: true }, { altKey: true }, { shiftKey: true }]) {
+      press(input, 'Enter', { code: 'Enter', ...init });
+    }
+    expect(inputKeys).toEqual(['Enter', 'Enter', 'Enter', 'Enter', 'Enter']);
+    expect(inputListenerKeys).toEqual([]);
+    expect(overlayKeys).toEqual([]);
+    expect(pageKeys).toEqual([]);
+  });
+
   it('keeps both presses of the double-Tab shortcut in the input', () => {
     const { input, inputKeys, pageKeys, press, release } = startRouter();
     const presses = [0, 1].map(() => {

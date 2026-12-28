@@ -8,6 +8,7 @@ import type { HoverColors, ThemeLike, ThemeVariant } from '../../shared/favicon/
 import * as LumnoOverlayPageTheme from '../dom/page-theme';
 import type { PageTheme } from '../dom/page-theme';
 import type { OverlayPanelModel } from '../react/shell';
+import { iconStyle } from '../../domain/settings/appearance';
 import { OVERLAY_FONT_FAMILY_CSS_VAR, overlayFontFallback, overlayFontFamily, overlayPageThemeAdaptationEnabled } from '../../domain/settings/overlay-panel';
 import type { OverlaySettings } from '../overlay-settings';
 import * as SETTINGS from '../../domain/settings';
@@ -221,13 +222,15 @@ function createPanelTheme(deps: PanelThemeDeps) {
     const fontFamily = SETTINGS.getOverlayFontFamilyCssValue(settings.get(overlayFontFamily), settings.get(overlayFontFallback));
     panelLook.setState({
       theme: panelTheme.theme,
+      icons: settings.get(iconStyle),
       vars: fontFamily
         ? { ...panelTheme.vars, [OVERLAY_FONT_FAMILY_CSS_VAR]: fontFamily }
         : panelTheme.vars
     });
   }
 
-  function applyOverlayFontFamily(): void {
+  // The font family and the icon style.
+  function applyOverlayPanelLook(): void {
     renderOverlayPanel();
   }
 
@@ -314,7 +317,7 @@ function createPanelTheme(deps: PanelThemeDeps) {
     detectPageTheme,
     invalidatePageTheme,
     syncOverlayPageThemeObservation,
-    applyOverlayFontFamily,
+    applyOverlayPanelLook,
     applyOverlayThemeVariables,
     isOverlayDarkMode,
     getThemeForMode,

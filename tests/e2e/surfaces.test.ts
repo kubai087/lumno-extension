@@ -9,7 +9,8 @@ const PAGES = [
   'newtab.html?focus=1',
   'src/options/options.html',
   'src/onboarding/onboarding.html',
-  'src/popup/popup.html'
+  'src/popup/popup.html',
+  'src/read-later-page/read-later.html'
 ];
 
 // Two rounds of settings changed from elsewhere while New Tab is open.

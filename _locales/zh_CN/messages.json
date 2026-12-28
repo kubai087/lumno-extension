@@ -251,6 +251,9 @@
   "settings_help_center_ask_caption": {
     "message": "在新标签页或命令栏输入 lm 或「帮助中心」，按 Tab，再写下你的问题。"
   },
+  "settings_help_center_ask_space_caption": {
+    "message": "在新标签页或命令栏输入 lm 或「帮助中心」，按空格，再写下你的问题。"
+  },
   "settings_help_center_ask_demo_query": {
     "message": "怎么修改快捷键"
   },
@@ -380,6 +383,18 @@
   "settings_overlay_open_tabs_default_title": {
     "message": "默认展示所有已打开标签页"
   },
+  "settings_overlay_open_tabs_order_title": {
+    "message": "已打开标签页排序"
+  },
+  "settings_overlay_open_tabs_order_desc": {
+    "message": "未输入时列出的标签页顺序，按最近使用排序时不列出当前标签页"
+  },
+  "overlay_open_tabs_order_recent": {
+    "message": "最近使用"
+  },
+  "overlay_open_tabs_order_frequent": {
+    "message": "最常使用"
+  },
   "settings_favicon_enhanced_fetch_title": {
     "message": "增强图标与主题色获取"
   },
@@ -442,6 +457,21 @@
   },
   "settings_update_notice_desc": {
     "message": "更新到新版本时显示新功能组件"
+  },
+  "settings_icon_style_title": {
+    "message": "图标风格"
+  },
+  "settings_icon_style_remix": {
+    "message": "Remix Icon"
+  },
+  "settings_icon_style_remix_tooltip": {
+    "message": "成熟的线性图标库，圆角较小"
+  },
+  "settings_icon_style_kubai_line": {
+    "message": "Kubai Icons"
+  },
+  "settings_icon_style_kubai_line_tooltip": {
+    "message": "Lumno 作者的开源图标库，圆润活泼，部分图标带动效"
   },
   "settings_motion_effects_title": {
     "message": "动态效果"
@@ -851,6 +881,12 @@
   "settings_newtab_shortcut_dock_magnification_title": {
     "message": "仿 macOS Dock 程序坞缩放效果"
   },
+  "settings_newtab_shortcut_group_auto_fill_title": {
+    "message": "分组自动补齐"
+  },
+  "settings_newtab_shortcut_group_auto_fill_info": {
+    "message": "一行放得下时，多个分组并排显示"
+  },
   "settings_newtab_shortcut_width_title": {
     "message": "快捷方式宽度"
   },
@@ -868,6 +904,12 @@
   },
   "settings_newtab_shortcut_gap_reset": {
     "message": "恢复默认间距"
+  },
+  "settings_newtab_shortcut_icon_scale_title": {
+    "message": "图标大小"
+  },
+  "settings_newtab_shortcut_icon_scale_reset": {
+    "message": "恢复默认图标大小"
   },
   "settings_wallpaper_title": {
     "message": "新标签页壁纸"
@@ -944,6 +986,15 @@
   "newtab_wallpaper_source_title": {
     "message": "来源"
   },
+  "newtab_wallpaper_dynamic_section": {
+    "message": "动态"
+  },
+  "newtab_wallpaper_mode_shared_tab": {
+    "message": "共用"
+  },
+  "newtab_wallpaper_dynamic_auto_time": {
+    "message": "自动"
+  },
   "newtab_wallpaper_builtin_section": {
     "message": "内置"
   },
@@ -958,9 +1009,6 @@
   },
   "newtab_wallpaper_add_local": {
     "message": "添加本地壁纸"
-  },
-  "newtab_wallpaper_mode_sync_title": {
-    "message": "深浅模式一致"
   },
   "newtab_wallpaper_mode_sync_toggle_label": {
     "message": "深浅模式使用同一张壁纸"
@@ -1006,6 +1054,9 @@
   },
   "newtab_help_center_ask_feature_hint_text": {
     "message": "不会用某个功能？输入 lm 或「帮助中心」按 Tab，直接向帮助中心提问。"
+  },
+  "newtab_help_center_ask_feature_hint_space_text": {
+    "message": "不会用某个功能？输入 lm 或「帮助中心」按空格，直接向帮助中心提问。"
   },
   "newtab_help_center_ask_feature_hint_link": {
     "message": "试一试"
@@ -1271,6 +1322,9 @@
   "newtab_wallpaper_save_error": {
     "message": "壁纸保存失败"
   },
+  "newtab_wallpaper_dynamic_shared_only": {
+    "message": "动态壁纸对两种模式通用，请切换到共用后再使用。"
+  },
   "newtab_wallpaper_importing": {
     "message": "正在导入壁纸…"
   },
@@ -1285,6 +1339,45 @@
   },
   "newtab_wallpaper_delete_error": {
     "message": "壁纸删除失败"
+  },
+  "newtab_wallpaper_name_distant_mountains": {
+    "message": "远山"
+  },
+  "newtab_wallpaper_name_tideline": {
+    "message": "潮线"
+  },
+  "newtab_wallpaper_name_leaf_shadows": {
+    "message": "树影"
+  },
+  "newtab_wallpaper_period_night": {
+    "message": "夜间"
+  },
+  "newtab_wallpaper_period_dawn": {
+    "message": "黎明"
+  },
+  "newtab_wallpaper_period_morning": {
+    "message": "晨间"
+  },
+  "newtab_wallpaper_period_midday": {
+    "message": "正午"
+  },
+  "newtab_wallpaper_period_afternoon": {
+    "message": "午后"
+  },
+  "newtab_wallpaper_period_dusk": {
+    "message": "黄昏"
+  },
+  "newtab_wallpaper_name_solar_gradients": {
+    "message": "天空渐变"
+  },
+  "newtab_wallpaper_solar_time_preview": {
+    "message": "时间预览"
+  },
+  "newtab_wallpaper_solar_local_time": {
+    "message": "本地时间"
+  },
+  "newtab_wallpaper_solar_preview_time": {
+    "message": "预览时间"
   },
   "newtab_wallpaper_name_dark_linocut_topographic": {
     "message": "夜色等高线"
@@ -1465,6 +1558,9 @@
   },
   "shortcuts_group_ai_desc": {
     "message": "输入关键词，按下 Tab 并键入内容（Prompt）后，可跳转至以下 AI 网站并自动填入（需先登录对应网站）"
+  },
+  "shortcuts_group_ai_space_desc": {
+    "message": "输入关键词，按下空格并键入内容（Prompt）后，可跳转至以下 AI 网站并自动填入（需先登录对应网站）"
   },
   "shortcuts_badge_custom": {
     "message": "自定义"
@@ -1970,6 +2066,9 @@
   "site_search_name_ai_studio": {
     "message": "Google AI Studio"
   },
+  "site_search_name_afu": {
+    "message": "蚂蚁阿福"
+  },
   "site_search_name_zhihu": {
     "message": "知乎"
   },
@@ -2089,6 +2188,9 @@
   },
   "search_scope_active_placeholder": {
     "message": "搜索特定内容，复按 Tab 打开范围面板…"
+  },
+  "search_scope_active_space_placeholder": {
+    "message": "搜索特定内容，复按空格打开范围面板…"
   },
   "search_scope_group_engines": {
     "message": "搜索引擎"
@@ -2813,6 +2915,12 @@
   "newtab_shortcuts_folder_missing": {
     "message": "此收藏夹文件夹已不存在。"
   },
+  "newtab_shortcuts_folder_device_only": {
+    "message": "这个文件夹只保存在添加它的设备的书签中。"
+  },
+  "newtab_shortcuts_folder_not_synced": {
+    "message": "这个文件夹在其他设备的书签中，书签同步到本机后会显示。"
+  },
   "newtab_shortcuts_moved_to_bookmarks": {
     "message": "已移到书签"
   },
@@ -3506,6 +3614,30 @@
   "settings_progress_tracking_desc": {
     "message": "置顶剧集或小说后，看到下一集、下一章时卡片会自动跟上，下次点开直接接着看"
   },
+  "settings_page_shortcut_menu_title": {
+    "message": "在网页右键菜单中显示「添加到快捷方式」"
+  },
+  "settings_newtab_search_prefill_title": {
+    "message": "搜索框预填搜索引擎"
+  },
+  "settings_newtab_search_prefill_info": {
+    "message": "打开新标签页和浮层时默认用它搜索，按退格可取消"
+  },
+  "settings_newtab_search_prefill_off": {
+    "message": "不预填（使用默认搜索引擎）"
+  },
+  "settings_last_site_search_prefill_title": {
+    "message": "再次打开搜索框时沿用上次的站内搜索"
+  },
+  "settings_site_search_trigger_key_title": {
+    "message": "站内搜索触发键"
+  },
+  "site_search_tab_key": {
+    "message": "Tab"
+  },
+  "site_search_space_key": {
+    "message": "空格"
+  },
   "settings_newtab_open_in_new_tab_title": {
     "message": "点击后在新标签页打开"
   },
@@ -3854,10 +3986,127 @@
   "read_later_title": {
     "message": "稍后再读"
   },
-  "read_later_add": {
-    "message": "添加到稍后再读"
+  "context_menu_read_later_page": {
+    "message": "稍后再读此页面"
+  },
+  "context_menu_read_later_link": {
+    "message": "稍后再读此链接"
   },
   "read_later_added": {
     "message": "已添加到稍后再读"
+  },
+  "read_later_limit_reached": {
+    "message": "稍后再读最多保存 {count} 个页面，请先移除一些"
+  },
+  "read_later_unsupported": {
+    "message": "此页面无法添加到稍后再读"
+  },
+  "read_later_group_today": {
+    "message": "今天"
+  },
+  "read_later_group_earlier": {
+    "message": "更早"
+  },
+  "read_later_group_opened": {
+    "message": "已打开"
+  },
+  "read_later_opened_hint": {
+    "message": "打开 7 天后自动移除"
+  },
+  "read_later_clear_opened": {
+    "message": "全部移除"
+  },
+  "read_later_open_some": {
+    "message": "打开前 {count} 篇"
+  },
+  "read_later_open_all": {
+    "message": "全部打开"
+  },
+  "read_later_open_all_tooltip": {
+    "message": "在后台打开，放进同一个标签组"
+  },
+  "read_later_show_all": {
+    "message": "全部"
+  },
+  "read_later_removed": {
+    "message": "已从稍后再读移除"
+  },
+  "read_later_removed_one": {
+    "message": "已移除：{title}"
+  },
+  "read_later_removed_many": {
+    "message": "已移除 {count} 个页面"
+  },
+  "read_later_undo": {
+    "message": "撤销"
+  },
+  "read_later_empty_title": {
+    "message": "还没有稍后再读的页面"
+  },
+  "read_later_empty_text": {
+    "message": "在网页或链接上点右键，或点击 Lumno 图标，选择「稍后再读」"
+  },
+  "read_later_done": {
+    "message": "读完，移除"
+  },
+  "read_later_done_next": {
+    "message": "读完，下一篇"
+  },
+  "read_later_more": {
+    "message": "更多"
+  },
+  "read_later_reading": {
+    "message": "正在读"
+  },
+  "read_later_save_current": {
+    "message": "添加当前页面"
+  },
+  "read_later_mark_unread": {
+    "message": "放回未读"
+  },
+  "read_later_open_background": {
+    "message": "在后台打开"
+  },
+  "read_later_add_bookmark": {
+    "message": "添加到书签"
+  },
+  "read_later_bookmarked": {
+    "message": "已添加到书签"
+  },
+  "command_read_later_save_title": {
+    "message": "稍后再读当前页面"
+  },
+  "command_read_later_save_action": {
+    "message": "添加"
+  },
+  "command_read_later_list_title": {
+    "message": "打开稍后再读列表"
+  },
+  "command_read_later_list_action": {
+    "message": "打开"
+  },
+  "settings_read_later_menu_title": {
+    "message": "在网页右键菜单中显示「稍后再读」"
+  },
+  "command_read_later_remove_title": {
+    "message": "从稍后再读移除当前页面"
+  },
+  "command_read_later_remove_action": {
+    "message": "移除"
+  },
+  "read_later_bookmark_folder": {
+    "message": "文件夹"
+  },
+  "read_later_bookmark_folder_search": {
+    "message": "搜索文件夹"
+  },
+  "read_later_bookmark_folder_none": {
+    "message": "没有匹配的文件夹"
+  },
+  "read_later_bookmark_local": {
+    "message": "仅此设备"
+  },
+  "read_later_bookmark_removed": {
+    "message": "已从书签移除"
   }
 }

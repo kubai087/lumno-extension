@@ -1,5 +1,5 @@
 // Deduplicating results: URL keys without tracking parameters, which of
-import { getSearchDirectNavigationTitle, getSearchDirectNavigationUrl, getSearchSiteConfig, normalizeHost } from './direct-navigation';
+import { getSearchDirectNavigationTitle, getSearchDirectNavigationUrl, getSearchSiteConfig, normalizeHost, readRouteHash } from './direct-navigation';
 // two duplicates to keep, and merging item lists by URL.
 
 // What dedup reads from a result: browser items and suggestion rows alike.
@@ -76,7 +76,7 @@ function buildSearchDedupUrlKey(url: unknown): string {
     if ((parsed.protocol === 'http:' && parsed.port === '80') || (parsed.protocol === 'https:' && parsed.port === '443')) {
       parsed.port = '';
     }
-    parsed.hash = '';
+    parsed.hash = readRouteHash(parsed.hash);
     const normalizedPathname = parsed.pathname !== '/'
       ? (parsed.pathname.replace(/\/+$/, '') || '/')
       : '/';

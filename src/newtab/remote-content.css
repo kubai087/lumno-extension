@@ -56,6 +56,8 @@ body[data-nt-enter="run"] .x-nt-quote[data-position="bottom"] { --x-nt-quote-ent
 @media (prefers-reduced-motion: reduce) {
   body[data-nt-enter] .x-nt-quote { animation: none; }
 }
+/* A press during startup ends the entry, for a quote that comes later too. */
+body[data-nt-ready="1"][data-nt-entry-interrupted="true"] .x-nt-quote { animation: none; }
 html[data-lumno-motion-effects="off"] body[data-nt-enter] .x-nt-quote,
 html[data-lumno-motion-effects="off"] .x-nt-quote-line[data-swap="true"] { animation: none; }
 /* The row hugs the text and keeps room on both sides for the shuffle button,
@@ -283,11 +285,7 @@ body[data-theme="dark"] .x-nt-quote-import-status[data-error="true"] { color: #f
   font-size: var(--lumno-font-size-sm);
 }
 
-.x-nt-wallpaper-body:not([data-active-tab="bing"]) .x-nt-bing-panel,
-.x-nt-wallpaper-body:not([data-active-tab="curated"]) .x-nt-curated-panel,
-.x-nt-wallpaper-body:not([data-active-tab="local"]) .x-nt-wallpaper-url-form,
-.x-nt-wallpaper-body:is([data-active-tab="bing"], [data-active-tab="curated"]) .x-nt-wallpaper-grid--built-in,
-.x-nt-wallpaper-body:is([data-active-tab="bing"], [data-active-tab="curated"]) .x-nt-wallpaper-grid--local { display: none; }
+.x-nt-wallpaper-body:not([data-active-tab="local"]) .x-nt-wallpaper-url-form { display: none; }
 .x-nt-bing-panel,
 .x-nt-curated-panel {
   min-width: 0;
@@ -364,6 +362,24 @@ body[data-theme="dark"] .x-nt-quote-import-status[data-error="true"] { color: #f
   display: inline-flex;
 }
 .x-nt-wallpaper-grid.x-nt-wallpaper-grid--bing:empty { display: none; }
+.x-nt-wallpaper-daily {
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--x-nt-panel-header-gap);
+  padding: 0 0 0 2px;
+  box-sizing: border-box;
+}
+.x-nt-wallpaper-daily-title {
+  min-width: 0;
+  color: var(--x-nt-text, #111827);
+  font-size: var(--lumno-font-size-md);
+  font-weight: 400;
+  line-height: 1.25;
+  font-family: "Open Sans", "PingFang SC", -apple-system, BlinkMacSystemFont, "Segoe UI",
+    "Helvetica Neue", Arial, sans-serif;
+}
 .x-nt-daily-actions {
   display: inline-flex;
   align-items: center;

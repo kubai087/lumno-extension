@@ -34,7 +34,8 @@ describe('performance and style stability', () => {
 
     expect(panel.length).toBeGreaterThan(0);
     panel.forEach((entry) => {
-      expect(entry.style.getPropertyValue('filter')).toBe('');
+      // `all: unset` reads as unset; anything else would be a filter of its own.
+      expect(['', 'unset']).toContain(entry.style.getPropertyValue('filter'));
       expect(entry.style.getPropertyValue('will-change')).not.toMatch(/filter/);
     });
   });

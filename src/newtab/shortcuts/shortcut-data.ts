@@ -14,7 +14,7 @@ import { webdavStatus } from '../../domain/settings/sync-state';
 import * as NEWTAB_SHORTCUT_ICON_STORE from './shortcut-icon-store';
 import * as NEWTAB_BOOKMARK_MOVE_HISTORY from '../bookmarks/bookmark-move-history';
 import type { StorageAreaLike, StorageItems } from '../../domain/storage-port';
-import type { ShortcutGroup, ShortcutItem, ShortcutLink, ShortcutNormalizeOptions, ShortcutState, VisibleShortcutItem } from '../../domain/shortcuts/types';
+import type { ShortcutFolderUnavailableReason, ShortcutGroup, ShortcutItem, ShortcutLink, ShortcutNormalizeOptions, ShortcutState, VisibleShortcutItem } from '../../domain/shortcuts/types';
 import type { FolderBindingRuntime } from '../../platform/bookmark-folder-bindings';
 import type { ProviderStorageRuntime } from '../../platform/settings-storage';
 import type { SettingsStore } from '../../platform/settings-store';
@@ -28,6 +28,7 @@ import type { ShortcutIconMap, ShortcutIconStore } from './shortcut-icon-store';
 import type { ShortcutList } from './shortcut-list';
 import type { PersistShortcuts, PersistShortcutsOptions, ShortcutIconChange, ShortcutSite } from './shortcut-types';
 import { shortcutEvents } from './shortcut-events';
+import type { SiteIcons } from './site-icons';
 
 interface ShortcutDataDeps {
   settings: Pick<SettingsStore, 'get' | 'getStored' | 'include' | 'subscribe'>;
@@ -36,6 +37,7 @@ interface ShortcutDataDeps {
   shortcutList: Pick<ShortcutList, 'icons' | 'items' | 'replaceIcons' | 'replaceItems'>;
   shortcutIconStore: Pick<ShortcutIconStore, 'readAll' | 'writeAll'>;
   shortcutFavicons: Pick<ShortcutFavicons, 'loadShortcutFavicons' | 'pruneShortcutFavicons'>;
+  siteIcons: Pick<SiteIcons, 'holdLeavingIcons' | 'ready'>;
   shortcutFolderRuntime: Pick<FolderBindingRuntime, 'ready' | 'flush' | 'getNode' | 'reconcile' | 'visibleItems'>;
   bookmarksRuntime: Pick<BookmarksRuntime, 'getNode' | 'getNodeMap' | 'getSnapshot' | 'ensureReady'>;
   bookmarkMoveHistory: Pick<BookmarkMoveHistory, 'push'>;
@@ -94,6 +96,7 @@ function createShortcutData(deps: ShortcutDataDeps) {
     shortcutList,
     shortcutIconStore,
     shortcutFavicons,
+    siteIcons,
     shortcutFolderRuntime,
     bookmarksRuntime,
     bookmarkMoveHistory,
@@ -145,11 +148,11 @@ function createShortcutData(deps: ShortcutDataDeps) {
       });
     }
     const visible = shortcutFolderRuntime.visibleItems(shortcutList.items, snapshot.nodeMap);
-    if (snapshot.ready) {
-      lastVisibleFolderIds = new Map(visible
-        .filter(isShortcutFolder)
-        .map((item): [string, string] => [item.id, item.folderId]));
-    }
+    // Until the bookmarks load, every folder would look unavailable.
+    if (!snapshot.ready) return visible.filter((item) => !isShortcutFolder(item) || !item.unavailable);
+    lastVisibleFolderIds = new Map(visible.flatMap((item): Array<[string, string]> => (
+      isShortcutFolder(item) && item.folderId ? [[item.id, item.folderId]] : []
+    )));
     return visible;
   }
 
@@ -326,12 +329,12 @@ function createShortcutData(deps: ShortcutDataDeps) {
     }, delayMs !== undefined && Number.isFinite(delayMs) ? delayMs : 32);
   }
 
-  function getShortcutIconDataUrl(shortcutId: unknown): string {
-    const id = String(shortcutId || '').trim();
-    return id && shortcutList.icons[id] ? shortcutList.icons[id] : '';
+  // Why a folder from another device does not open here.
+  function getUnavailableFolderMessage(reason: ShortcutFolderUnavailableReason): string {
+    return reason === 'device-only'
+      ? t('newtab_shortcuts_folder_device_only', 'This folder is only in the bookmarks of the device that added it.')
+      : t('newtab_shortcuts_folder_not_synced', 'This folder is in another device’s bookmarks and appears here once bookmark sync brings it over.');
   }
-
-
 
   function getShortcutTitle(shortcut: ShortcutItem | VisibleShortcutItem): string {
     if (isShortcutFolder(shortcut)) {
@@ -396,7 +399,8 @@ function createShortcutData(deps: ShortcutDataDeps) {
 
 
   function loadVisibleShortcuts(): Promise<ShortcutItem[]> {
-    return Promise.all([loadShortcuts(), loadShortcutIcons(), loadShortcutFavicons()]).then(() => {
+    // A tile drawn before its icon is read would fetch one.
+    return Promise.all([loadShortcuts(), loadShortcutIcons(), loadShortcutFavicons(), siteIcons.ready]).then(() => {
       if (shortcutStateTorn) {
         shortcutEvents.emit('changed', { animateLayout: false });
         return shortcutList.items;
@@ -466,6 +470,7 @@ function createShortcutData(deps: ShortcutDataDeps) {
     }, options);
     const normalized = nextState.items;
     const previousIcons = shortcutList.icons;
+    const keepLeavingIcons = siteIcons.holdLeavingIcons(normalized);
     const nextIcons = getNextShortcutIconMap(normalized, iconChange);
     const iconsChanged = !areShortcutIconMapsEqual(previousIcons, nextIcons);
     let didWriteIcons = false;
@@ -511,6 +516,12 @@ function createShortcutData(deps: ShortcutDataDeps) {
       .then((result) => {
         applyShortcutState(result.state);
         pruneShortcutFavicons(shortcutList.items);
+        return keepLeavingIcons().then(() => result);
+      })
+      .then((result) => (settings.saveAddressIcon ? settings.saveAddressIcon() : Promise.resolve())
+        .catch((error: unknown) => console.warn('[Lumno] Failed to keep the icon of a shortcut', error))
+        .then(() => result))
+      .then((result) => {
         // Group changes and added or removed sites can re-center the grid;
         // those renders slide the tiles over instead of jumping.
         if (settings.render !== false) {
@@ -856,8 +867,8 @@ function createShortcutData(deps: ShortcutDataDeps) {
     getShortcutById,
     getShortcutFolderId,
     getVisibleShortcuts,
+    getUnavailableFolderMessage,
     getShortcutTitle,
-    getShortcutIconDataUrl,
     getShortcutStoreOptions,
     refreshShortcutFolderReferences,
     followStoredShortcutData,

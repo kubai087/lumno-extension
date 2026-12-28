@@ -6,8 +6,9 @@ import { useState } from 'react';
 import { getPagePortals } from '../app/portals';
 import { useStore } from '../../shared/react/use-store';
 import type { Store } from '../../shared/state/store';
-import { RemixIcon } from '../../shared/react/remix-icon';
+import type { SettingSource } from '../../shared/react/use-setting';
 import { getQuoteTextElement } from '../dom/quote-host';
+import { HoverMotionIcon } from '../../shared/react/hover-motion-icon';
 
 export interface QuoteLineModel {
   text: string;
@@ -58,7 +59,7 @@ function QuoteText({ text, swapCount }: { text: string; swapCount: number }) {
   );
 }
 
-function QuoteLine({ model, handlers }: { model: QuoteLineModel; handlers: QuoteLineHandlers }) {
+function QuoteLine({ model, handlers, settings }: { model: QuoteLineModel; handlers: QuoteLineHandlers; settings: SettingSource }) {
   const showOrigin = (event: { currentTarget: HTMLElement }) => handlers.onShowOrigin(event.currentTarget);
   const showShuffleLabel = (event: { currentTarget: HTMLElement }) => handlers.onShowShuffleLabel(event.currentTarget);
   return (
@@ -94,7 +95,7 @@ function QuoteLine({ model, handlers }: { model: QuoteLineModel; handlers: Quote
         title={model.shuffleTitle || undefined}
         type="button"
       >
-        <RemixIcon name="ri-shuffle-line" size={16} />
+        <HoverMotionIcon name="ri-shuffle-line" settings={settings} size={16} />
       </button>
     </div>
   );
@@ -105,9 +106,16 @@ export interface QuoteLineState {
   model: QuoteLineModel | null;
 }
 
-function QuoteLineRoot({ handlers, store }: { handlers: QuoteLineHandlers; store: Store<QuoteLineState> }) {
+interface QuoteLineProps {
+  handlers: QuoteLineHandlers;
+  store: Store<QuoteLineState>;
+  // The icon style and motion the shuffle icon follows.
+  settings: SettingSource;
+}
+
+function QuoteLineRoot({ handlers, store, settings }: QuoteLineProps) {
   const { model } = useStore(store);
-  return model ? <QuoteLine handlers={handlers} model={model} /> : null;
+  return model ? <QuoteLine handlers={handlers} model={model} settings={settings} /> : null;
 }
 
 export interface QuoteLineView {
@@ -116,8 +124,8 @@ export interface QuoteLineView {
   destroy(): void;
 }
 
-export function createQuoteLineView(host: HTMLElement, handlers: QuoteLineHandlers, store: Store<QuoteLineState>): QuoteLineView {
-  getPagePortals().show(host, <QuoteLineRoot handlers={handlers} store={store} />);
+export function createQuoteLineView(host: HTMLElement, { handlers, store, settings }: QuoteLineProps): QuoteLineView {
+  getPagePortals().show(host, <QuoteLineRoot handlers={handlers} settings={settings} store={store} />);
   return {
     getTextElement: () => getQuoteTextElement(host),
     destroy: () => getPagePortals().remove(host)

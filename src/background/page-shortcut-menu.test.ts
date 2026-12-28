@@ -5,11 +5,13 @@ import { readLocaleMessages } from '../domain/locale-messages';
 import { localPrimary } from '../domain/settings';
 import { themeMode } from '../domain/settings/appearance';
 import { language } from '../domain/settings/locale';
+import { pageShortcutMenuEnabled } from '../domain/settings/newtab-shortcuts';
 import { DEFAULT_MAX_SHORTCUTS, SHORTCUTS_SYNC_KEYS } from '../domain/shortcuts/constants';
 import { createProviderStorageRuntime } from '../platform/provider-storage';
 import { createSettingsStore } from '../platform/settings-store';
 import { loadShortcutState, saveShortcutState } from '../platform/shortcut-storage';
 import { MENU_ITEM_ID, createController } from './page-shortcut-menu';
+import { createPageToasts } from './page-toast';
 import { WORKER_SETTINGS } from './worker-settings';
 import type { WorkerFakeOptions } from '../../tests/fakes/worker';
 import { bootWorker, browserTab, injectedCommand, injectedModules, installWorkerFake, settleWorker } from '../../tests/fakes/worker';
@@ -26,11 +28,12 @@ function createMenu(options: WorkerFakeOptions & { scriptingFails?: boolean } = 
   fake.chrome.scripting.executeScript.mockImplementation(() => (options.scriptingFails
     ? Promise.reject(new Error('Cannot access contents of the page'))
     : Promise.resolve([{ result: true }])));
+  const settingsStore = createSettingsStore({ chromeApi: chrome, settings: WORKER_SETTINGS });
   const controller = createController({
     chrome,
     provider: createProviderStorageRuntime(chrome),
-    settingsStore: createSettingsStore({ chromeApi: chrome, settings: WORKER_SETTINGS }),
-    loadLocaleMessages: async (locale) => readMessages(locale)
+    settingsStore,
+    toasts: createPageToasts({ chromeApi: chrome, settingsStore, loadLocaleMessages: async (locale) => readMessages(locale) })
   });
   const menuItem = () => fake.chrome.contextMenus.items.get(MENU_ITEM_ID);
   const click = (pageUrl: string, tab: chrome.tabs.Tab) =>
@@ -59,7 +62,10 @@ describe('the page menu item that adds a page to the shortcuts', () => {
     const fake = await bootWorker();
     await settleWorker(50);
 
-    expect(fake.chrome.contextMenus.create.mock.calls.map(([properties]) => properties.id).sort()).toEqual([MENU_ITEM_ID, 'lumno-read-later'].sort());
+    expect(fake.chrome.contextMenus.create.mock.calls.map(([properties]) => properties.id)).toEqual([
+      MENU_ITEM_ID, 'lumno-read-later-page', 'lumno-read-later-link'
+    ]);
+    // This controller's and the read later one's.
     expect(fake.chrome.contextMenus.onClicked.listeners).toHaveLength(2);
   });
 
@@ -78,6 +84,22 @@ describe('the page menu item that adds a page to the shortcuts', () => {
     await menu.fake.chrome.storage.sync.set({ [language.key]: 'en' });
     await settleWorker();
     expect(menu.menuItem()).toMatchObject({ title: 'Add to Lumno New Tab shortcuts' });
+  });
+
+  it('leaves the page menu while turned off and comes back when turned on', async () => {
+    const menu = createMenu({ sync: { [pageShortcutMenuEnabled.key]: false } });
+    menu.fake.chrome.contextMenus.items.set(MENU_ITEM_ID, { id: MENU_ITEM_ID, title: 'left by an earlier worker' });
+    menu.controller.start();
+    await settleWorker();
+
+    expect(menu.menuItem()).toBeUndefined();
+    expect(menu.fake.chrome.contextMenus.create).not.toHaveBeenCalled();
+    await menu.fake.chrome.storage.sync.set({ [pageShortcutMenuEnabled.key]: true });
+    await settleWorker();
+    expect(menu.menuItem()).toMatchObject({ title: 'Add to Lumno New Tab shortcuts' });
+    await menu.fake.chrome.storage.sync.set({ [pageShortcutMenuEnabled.key]: false });
+    await settleWorker();
+    expect(menu.menuItem()).toBeUndefined();
   });
 
   it('saves the page at the end of the last group under its site name and says so in the page', async () => {

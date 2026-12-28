@@ -6,6 +6,8 @@ import { useEffect, useLayoutEffect, useRef, type ReactNode } from 'react';
 import * as NAVIGATION_DISPOSITION from '../../domain/navigation-disposition';
 import * as LumnoMessaging from '../../platform/messaging';
 import { useStore } from '../../shared/react/use-store';
+import { useSetting } from '../../shared/react/use-setting';
+import { iconStyle, motionEffectsEnabled } from '../../domain/settings/appearance';
 import { followStickyTabs } from '../dom/sticky-tabs';
 import { markBrowserUnsupportedSettings } from '../dom/unsupported-settings';
 import { AccountTab } from '../features/account/account-tab';
@@ -71,9 +73,11 @@ function VersionBadge() {
 }
 
 function OptionsLayout({ navigation, panelMotion, host }: Omit<OptionsAppProps, 'page'>) {
-  const { pageTheme, portals } = useOptionsPage();
+  const { pageTheme, portals, settingsStore } = useOptionsPage();
   const getMessage = useMessages();
   const { activeTab } = useStore(navigation.store);
+  const kubaiIcons = useSetting(settingsStore, iconStyle) === 'kubai-line';
+  const iconMotion = useSetting(settingsStore, motionEffectsEnabled);
   const { resolved } = useStore(pageTheme.store);
   const tabsRowRef = useRef<HTMLDivElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
@@ -99,7 +103,10 @@ function OptionsLayout({ navigation, panelMotion, host }: Omit<OptionsAppProps, 
       <div className="_x_extension_settings_tabs_row_2024_unique_" ref={tabsRowRef}>
         <div className="_x_extension_settings_tabs_frame_2026_unique_">
           <div id="_x_extension_settings_tabs_2024_unique_">
-            <SettingsNavigation model={{ activeKey: activeTab, items: getTabItems(getMessage) }} onSelect={(key) => navigation.select(key)} />
+            <SettingsNavigation
+              model={{ activeKey: activeTab, items: getTabItems(getMessage), kubaiIcons, iconMotion }}
+              onSelect={(key) => navigation.select(key)}
+            />
           </div>
         </div>
         <VersionBadge />

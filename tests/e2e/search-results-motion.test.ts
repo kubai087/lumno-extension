@@ -2,7 +2,7 @@ import { expect } from 'vitest';
 import { writeFileSync } from 'node:fs';
 import { stringAt } from './driver/cdp';
 import { motionEffectsEnabled } from '../../src/domain/settings/appearance';
-import { defineFlows, delay, focusTab, NEWTAB_INPUT_ID } from './flow';
+import { defineFlows, delay, focusNewtabSearch, focusTab, NEWTAB_INPUT_ID } from './flow';
 
 const flow = defineFlows();
 const surface = '_x_extension_newtab_suggestions_surface_2026_unique_';
@@ -14,8 +14,7 @@ flow('opens the search result layers together without replaying during typing', 
   await browser.worker.evaluate(`chrome.storage.sync.set(${JSON.stringify({ [motionEffectsEnabled.key]: true })})`);
   const page = await browser.openPage(browser.extensionUrl('newtab.html'));
   await focusTab(browser, page);
-  await page.waitFor(`Boolean(document.getElementById('${NEWTAB_INPUT_ID}'))`);
-  await page.evaluate(`document.getElementById('${NEWTAB_INPUT_ID}').focus()`);
+  await focusNewtabSearch(page);
   await page.type('l');
   await page.waitFor(`document.getElementById('${surface}').getAnimations().length > 0`, { timeout: 10000, interval: 10 });
   const opening = await page.evaluate(`(() => {
@@ -106,8 +105,7 @@ flow('finishes an active reveal when reduced motion is enabled', async ({ browse
   await browser.worker.waitFor(`typeof chrome !== 'undefined' && Boolean(chrome.storage)`);
   const page = await browser.openPage(browser.extensionUrl('newtab.html'));
   await focusTab(browser, page);
-  await page.waitFor(`Boolean(document.getElementById('${NEWTAB_INPUT_ID}'))`);
-  await page.evaluate(`document.getElementById('${NEWTAB_INPUT_ID}').focus()`);
+  await focusNewtabSearch(page);
   await page.type('motion');
   await page.waitFor(`document.getElementById('${surface}').getAnimations().length > 0`, { timeout: 10000, interval: 10 });
   await page.evaluate(`['${surface}', '${outline}', '${list}'].forEach(id => document.getElementById(id).getAnimations().forEach(a => a.pause()))`);
@@ -118,8 +116,7 @@ flow('finishes an active reveal when reduced motion is enabled', async ({ browse
 flow('keeps the revealed content edge continuous during consecutive height increases', async ({ browser }) => {
   const page = await browser.openPage(browser.extensionUrl('newtab.html'));
   await focusTab(browser, page);
-  await page.waitFor(`Boolean(document.getElementById('${NEWTAB_INPUT_ID}'))`);
-  await page.evaluate(`document.getElementById('${NEWTAB_INPUT_ID}').focus()`);
+  await focusNewtabSearch(page);
   await page.type('qwzx987');
   await delay(1600);
   await page.waitFor(`document.getElementById('${list}').dataset.visible === 'true'`);
@@ -174,8 +171,7 @@ flow('keeps the revealed content edge continuous during consecutive height incre
 flow('keeps the opening edge continuous when results grow during the reveal', async ({ browser }) => {
   const page = await browser.openPage(browser.extensionUrl('newtab.html'));
   await focusTab(browser, page);
-  await page.waitFor(`Boolean(document.getElementById('${NEWTAB_INPUT_ID}'))`);
-  await page.evaluate(`document.getElementById('${NEWTAB_INPUT_ID}').focus()`);
+  await focusNewtabSearch(page);
   await page.type('qwzx987');
   await page.waitFor(`document.getElementById('${surface}').getAnimations().length > 0`, { timeout: 10000, interval: 10 });
   const before = await page.evaluate(`(() => {

@@ -37,6 +37,22 @@ function sendBackgroundMessage<A extends BackgroundAction>(
   return callback ? runtime.sendMessage(request, callback) : runtime.sendMessage(request);
 }
 
+// The background's reply, or null when it did not answer.
+function requestBackground<A extends BackgroundAction>(
+  runtime: MessageRuntime & { lastError?: unknown },
+  request: BackgroundRequest<A>
+): Promise<BackgroundReply<A> | null> {
+  return new Promise((resolve) => {
+    try {
+      sendBackgroundMessage(runtime, request, (reply) => {
+        resolve(runtime.lastError || reply === undefined ? null : reply);
+      });
+    } catch {
+      resolve(null);
+    }
+  });
+}
+
 // Sends a message to the extension's own pages (a New Tab, onboarding).
 function sendPageMessage<A extends PageAction>(
   runtime: MessageRuntime,
@@ -77,5 +93,5 @@ function trySendBackgroundMessage<A extends BackgroundAction>(
   }
 }
 
-export { sendBackgroundMessage, sendPageMessage, sendTabMessage, trySendBackgroundMessage };
+export { requestBackground, sendBackgroundMessage, sendPageMessage, sendTabMessage, trySendBackgroundMessage };
 export type { MessageRuntime, MessageTabs };

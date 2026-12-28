@@ -20,6 +20,7 @@ const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 interface ResumeSetUp {
   rawQuery?: string;
   site?: SiteSearchProvider;
+  sitePrefilled?: boolean;
   lastResponse?: Suggestion[];
   selectedIndex?: number;
 }
@@ -35,7 +36,7 @@ function createResume(setUp: ResumeSetUp = {}) {
   const searchQuery = new SearchQuery();
   searchQuery.set(setUp.rawQuery || '');
   const searchMode = new SearchMode<SiteSearchProvider>();
-  if (setUp.site) searchMode.enterSite(setUp.site);
+  if (setUp.site) searchMode.enterSite(setUp.site, setUp.sitePrefilled);
   const searchResults = new SearchResults<Suggestion>();
   searchResults.setLastResponse(setUp.lastResponse || []);
   searchResults.select(setUp.selectedIndex === undefined ? -1 : setUp.selectedIndex);
@@ -55,7 +56,7 @@ function createResume(setUp: ResumeSetUp = {}) {
     }
   });
   // Records the mode changes instead of drawing them.
-  vi.spyOn(modeActions, 'activateSiteSearch').mockImplementation((provider, options) => {
+  const activateSiteSearch = vi.spyOn(modeActions, 'activateSiteSearch').mockImplementation((provider, options) => {
     calls.push(['site', provider && provider.key, options && options.preserveResults]);
     input.value = '';
   });
@@ -84,7 +85,7 @@ function createResume(setUp: ResumeSetUp = {}) {
     searchResults,
     searchBox
   });
-  return { resume, calls, input, searchResults };
+  return { resume, calls, input, searchResults, activateSiteSearch };
 }
 
 function saveSnapshot(fields: Record<string, unknown>): void {
@@ -126,6 +127,15 @@ describe('New Tab focus resume', () => {
       selectedIndex: 2
     });
     expect(transitionStyle()).toContain('@view-transition { navigation: auto; }');
+  });
+
+  it.each([true, false])('keeps whether the page came with the tag (%s)', async (sitePrefilled) => {
+    createResume({ site: { key: 'gh' }, sitePrefilled }).resume.prepareFocusReload();
+    prepareResumeLoad();
+    document.body.setAttribute('data-nt-ready', '1');
+    const { resume, activateSiteSearch } = createResume();
+    await resume.resume(Promise.resolve());
+    expect(activateSiteSearch).toHaveBeenCalledWith({ key: 'gh', name: 'GitHub' }, expect.objectContaining({ prefilled: sitePrefilled }));
   });
 
   it('does not treat a plain load or a stale snapshot as a resume', () => {

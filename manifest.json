@@ -110,6 +110,9 @@
     "128": "assets/images/lumno.png"
   },
   "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA4IJHCeNqCC958Z7CdtfnvJ+6yMNGWvtmqkDRpVGRggjJFrDEYkfZ5fudKj94FaxhLwUCeXa6p7ZKVu9bimhstDM8TR+XqUIbegeriEpUGs6FFmAkS2iTptnBRsUjEKFLlMoP0uSiUa0VPuQ3hnKvmWrSmSiiAD0xwY25+A3Ivh4QBuZLL0HsuaSfULDRoP7aoRTY4bGvxhrfBVA/LsqXEEI3gLiD6yixCFiIn+4h3XNbwQriXIBlYo8AMM6tptafzrDSWQy9XmWpXOal/1sdcmtOgyyUvJPQVN8ODr2AzZMmwms+jUYVYQPxAhyR/RuUrCg6ZqfYpyw7U0vJ+9nFXwIDAQAB",
+  "side_panel": {
+    "default_path": "src/read-later-page/read-later.html"
+  },
   "options_ui": {
     "page": "src/options/options.html",
     "open_in_tab": true
@@ -122,13 +125,22 @@
         "assets/images/lumno-wordmark.svg",
         "assets/images/lumno-wordmark-dark.svg",
         "assets/images/lumno-wordmark-mask.svg",
-        "assets/images/site-search/*.png",
+        "assets/images/site-search/*.png"
+      ],
+      "matches": [
+        "<all_urls>"
+      ],
+      "use_dynamic_url": true
+    },
+    {
+      "resources": [
         "assets/data/site-search.json",
         "assets/data/shortcut-rules.json",
         "build/pinyin.js",
         "build/han-variants.js",
         "build/injected/*",
         "assets/remixicon/fonts/remixicon.css",
+        "assets/kubai-icons/line.css",
         "assets/remixicon/fonts/remixicon.woff2",
         "assets/remixicon/icons/*.svg",
         "assets/fonts/open-sans/open-sans.css",
@@ -168,9 +180,10 @@
     "alarms",
     "unlimitedStorage",
     "contextMenus",
+    "sidePanel",
     "fontSettings",
     "declarativeNetRequestWithHostAccess",
     "webRequest"
   ],
-  "version": "1.4.4"
+  "version": "1.4.11"
 }

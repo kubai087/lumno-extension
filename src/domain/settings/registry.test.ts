@@ -48,6 +48,7 @@ const RELEASED_BROWSER_SYNC_KEYS: readonly string[] = [
   '_x_extension_newtab_shortcuts_visible_2026_unique_',
   '_x_extension_newtab_shortcut_add_visible_2026_unique_',
   '_x_extension_newtab_shortcut_dock_magnification_enabled_2026_unique_',
+  '_x_extension_newtab_shortcut_group_auto_fill_2026_unique_',
   '_x_extension_newtab_feedback_button_visible_2026_unique_',
   '_x_extension_newtab_appearance_button_visible_2026_unique_',
   '_x_extension_newtab_glass_style_2026_unique_',
@@ -61,6 +62,7 @@ const RELEASED_BROWSER_SYNC_KEYS: readonly string[] = [
   '_x_extension_simple_mode_enabled_2026_unique_',
   '_x_extension_number_shortcut_instant_enabled_2026_unique_',
   '_x_extension_macos_ctrl_suggestion_navigation_enabled_2026_unique_',
+  '_x_extension_site_search_space_trigger_enabled_2026_unique_',
   '_x_extension_auto_pip_enabled_2026_unique_',
   '_x_extension_tab_switcher_enabled_2026_unique_',
   '_x_extension_tab_switcher_current_window_only_2026_unique_',
@@ -95,6 +97,7 @@ const RELEASED_BROWSER_SYNC_KEYS: readonly string[] = [
   '_x_extension_search_source_order_2026_unique_',
   '_x_extension_progress_tracking_enabled_2026_unique_',
   '_x_extension_newtab_open_in_new_tab_2026_unique_',
+  '_x_extension_newtab_search_prefill_2026_unique_',
   '_x_extension_search_blacklist_2026_unique_',
   '_x_extension_favicon_request_blacklist_2026_unique_',
   '_x_extension_favicon_enhanced_fetch_enabled_2026_unique_',
@@ -124,11 +127,18 @@ describe('settings registry', () => {
     RELEASED_BROWSER_SYNC_KEYS.filter((key) => !BROWSER_SYNC_KEYS.includes(key))
       .forEach((key) => expect(REMOVED_KEYS).toContain(key));
     expect(BROWSER_SYNC_KEYS.filter((key) => !RELEASED_BROWSER_SYNC_KEYS.includes(key))).toEqual([
+      '_x_extension_icon_style_2026_unique_',
       '_x_extension_newtab_glass_adaptive_2026_unique_',
       '_x_extension_newtab_liquid_glass_tint_dark_2026_unique_',
       '_x_extension_newtab_liquid_glass_tint_light_2026_unique_',
       '_x_extension_newtab_presentation_mode_2026_unique_',
-      '_x_extension_bookmark_topbar_layout_2026_unique_'
+      '_x_extension_newtab_shortcut_icon_scale_2026_unique_',
+      '_x_extension_page_shortcut_menu_enabled_2026_unique_',
+      '_x_extension_newtab_dynamic_wallpaper_time_2026_unique_',
+      '_x_extension_bookmark_topbar_layout_2026_unique_',
+      '_x_extension_read_later_menu_enabled_2026_unique_',
+      '_x_extension_last_site_search_prefill_enabled_2026_unique_',
+      '_x_extension_overlay_open_tabs_order_2026_unique_'
     ]);
   });
 

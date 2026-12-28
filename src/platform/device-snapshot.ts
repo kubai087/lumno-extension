@@ -1,15 +1,16 @@
 // This device's settings, complete shortcut list and, when asked, its
-// wallpapers and shortcut icons, read into a snapshot for a settings file
+// wallpapers and icons, read into a snapshot for a settings file
 // and written back from one. A snapshot is a WebDAV state, so a file
 // carries what WebDAV carries and is checked by the same rules; its images
 // travel inside it instead of beside it.
+import { normalizeBookmarkIconMap } from '../domain/bookmark-icons';
 import * as LumnoSettings from '../domain/settings';
 import type { StorageAreaLike, StorageItems } from '../domain/storage-port';
 import type { GroupedShortcutItem } from '../domain/shortcuts/types';
 import { addDeviceMedia, chooseStateVersion, createDeviceState, insertLocalFolders, splitDeviceShortcuts } from '../domain/webdav/device-state';
 import type { DeviceWallpaper } from '../domain/webdav/device-state';
 import { checkImage, decodeBase64, encodeBase64, toDataUrl } from '../domain/webdav/images';
-import { ICONS_KEY, LOCAL_PREFERENCE_KEYS, LOCAL_WALLPAPER_KEY, MAX_SHORTCUTS, PREFERENCE_KEYS, WebDavContractError, collectAssets, isObject } from '../domain/webdav/state-base';
+import { BOOKMARK_ICONS_KEY, ICONS_KEY, LOCAL_PREFERENCE_KEYS, LOCAL_WALLPAPER_KEY, MAX_SHORTCUTS, PREFERENCE_KEYS, WebDavContractError, collectAssets, isObject } from '../domain/webdav/state-base';
 import type { WebDavAsset, WebDavState } from '../domain/webdav/types';
 import { validateState } from '../domain/webdav/validation';
 import type { ProviderStorageRuntime } from './settings-storage';
@@ -20,6 +21,7 @@ import { callStorage, isRecord } from './storage-call';
 // What a snapshot holds besides the settings and the shortcut list.
 interface SnapshotIncludes {
   wallpapers: boolean;
+  // The shortcuts' and the bookmarks'.
   icons: boolean;
 }
 
@@ -79,6 +81,7 @@ function limitToIncludes(state: WebDavState, includes: SnapshotIncludes): WebDav
     ...state,
     data: includes.wallpapers ? state.data : data,
     icons: includes.icons ? state.icons : {},
+    bookmarkIcons: includes.icons ? state.bookmarkIcons : {},
     wallpapers: includes.wallpapers ? state.wallpapers : [],
     assets: {}
   };
@@ -103,7 +106,7 @@ function createDeviceSnapshots(options: DeviceSnapshotOptions) {
   async function capture(includes: SnapshotIncludes): Promise<DeviceSnapshot> {
     await provider.ready;
     const values = await read(provider.area, [...LumnoSettings.BROWSER_SYNC_KEYS]);
-    const local = await read(localArea, [...LOCAL_PREFERENCE_KEYS, ICONS_KEY]);
+    const local = await read(localArea, [...LOCAL_PREFERENCE_KEYS, ICONS_KEY, BOOKMARK_ICONS_KEY]);
     const list = await shortcutList.read();
     // Another device's browser sync save has only partly arrived.
     if (list.state.torn) throw new Error('incomplete-shortcuts');
@@ -112,7 +115,8 @@ function createDeviceSnapshots(options: DeviceSnapshotOptions) {
     const state = limitToIncludes(createDeviceState(values, local, list.state.groups, regular, version), includes);
     const files: Record<string, string> = {};
     const validated = await addDeviceMedia(state, includes.icons ? local[ICONS_KEY] : {},
-      new Set(regular.map((item) => item.id)), includes.wallpapers ? await wallpaperStore.readAll() : [], {
+      new Set(regular.map((item) => item.id)), includes.icons ? local[BOOKMARK_ICONS_KEY] : {},
+      includes.wallpapers ? await wallpaperStore.readAll() : [], {
         digest: (bytes) => digest(crypto, bytes),
         keep: async (hash, bytes) => { files[hash] = encodeBase64(bytes); }
       });
@@ -167,12 +171,18 @@ function createDeviceSnapshots(options: DeviceSnapshotOptions) {
   }
 
   async function importedIcons(state: WebDavState, images: Map<string, string>, folders: GroupedShortcutItem[]): Promise<StorageItems> {
-    const stored = (await read(localArea, [ICONS_KEY]))[ICONS_KEY];
-    const current = isObject(stored) ? stored : {};
+    const stored = await read(localArea, [ICONS_KEY, BOOKMARK_ICONS_KEY]);
+    const storedIcons = stored[ICONS_KEY];
+    const current = isObject(storedIcons) ? storedIcons : {};
     // This device's own bookmark folders keep their icons.
     const icons: StorageItems = pick(current, folders.map((item) => item.id));
     Object.entries(state.icons).forEach(([id, hash]) => { icons[id] = images.get(hash); });
-    return { [ICONS_KEY]: icons };
+    // So do its bookmarks, which a file does not carry; the file's icons win.
+    const bookmarkIcons = normalizeBookmarkIconMap(stored[BOOKMARK_ICONS_KEY]);
+    Object.entries(state.bookmarkIcons).forEach(([key, { source, image }]) => {
+      bookmarkIcons[key] = image ? { source, dataUrl: images.get(image) } : { source };
+    });
+    return { [ICONS_KEY]: icons, [BOOKMARK_ICONS_KEY]: bookmarkIcons };
   }
 
   // Writes the snapshot, then the settings: images first, so a file whose

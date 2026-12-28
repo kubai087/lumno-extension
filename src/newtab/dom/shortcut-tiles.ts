@@ -7,6 +7,7 @@ import * as NEWTAB_CROSS_SURFACE_DRAG from '../cross-surface-drag';
 import type { LayoutRect } from '../cross-surface-drag';
 import type { ShortcutDragSession } from '../shortcuts/shortcut-drag';
 import type { ShortcutInsertionSlot } from '../shortcuts/shortcut-types';
+import { getShortcutGroupHeaderAt } from './shortcut-group-rows';
 
 // Whether a folder menu opened from a folder shortcut, not a bookmark.
 function isShortcutFolderAnchor(element: Element | null | undefined): boolean {
@@ -108,9 +109,26 @@ function getShortcutInsertionSlotAt(
       layoutItems.push({ tile, rect });
     }
   });
-  const slot = NEWTAB_CROSS_SURFACE_DRAG.getRowInsertionSlot(layoutItems, pointerX, pointerY);
-  const anchor = slot.anchorIndex >= 0 ? layoutItems[slot.anchorIndex] : null;
-  const insertionPoint = !anchor ? 0 : slot.markerPosition === 'after' ? slot.anchorIndex + 1 : slot.anchorIndex;
+  // Groups on one row: the group under the pointer comes first, then the
+  // place among its own tiles.
+  const header = getShortcutGroupHeaderAt(grid, pointerX, pointerY, (element) => getShortcutTileLayoutRect(grid, element));
+  const groupId = header ? getShortcutTileGroupId(header) : '';
+  const nearItems = header ? layoutItems.filter((item) => getShortcutTileGroupId(item.tile) === groupId) : layoutItems;
+  if (header && !nearItems.length) {
+    // The group's only tile is the dragged one.
+    return {
+      index: getShortcutReorderTiles(grid).filter((tile) => tile !== excludedTile &&
+        Boolean(tile.compareDocumentPosition(header) & Node.DOCUMENT_POSITION_FOLLOWING)).length,
+      markerPosition: 'after',
+      anchorRect: getShortcutTileLayoutRect(grid, header),
+      anchorTile: header,
+      groupId
+    };
+  }
+  const slot = NEWTAB_CROSS_SURFACE_DRAG.getRowInsertionSlot(nearItems, pointerX, pointerY);
+  const anchor = slot.anchorIndex >= 0 ? nearItems[slot.anchorIndex] : null;
+  const anchorIndex = anchor ? layoutItems.indexOf(anchor) : 0;
+  const insertionPoint = anchor && slot.markerPosition === 'after' ? anchorIndex + 1 : anchorIndex;
   return {
     index: layoutItems.slice(0, insertionPoint)
       .filter((item) => item.tile.hasAttribute('data-shortcut-id')).length,

@@ -430,6 +430,11 @@
   background-color: #FFFFFF;
 }
 
+/* A favicon drawn in light ink (a white logo) would vanish into that white tile; it keeps the row's own background. */
+:is(#_x_extension_overlay_2024_unique_[data-theme="dark"], #_x_extension_onboarding_overlay_demo_2026_unique_[data-theme="dark"]) .x-ov-suggestion-item[data-row-state="active"] .x-ov-suggestion-icon-slot[data-favicon="true"]:has(> [data-favicon-ink="light"]) {
+  background-color: transparent;
+}
+
 :is(#_x_extension_overlay_2024_unique_, #_x_extension_onboarding_overlay_demo_2026_unique_) .x-ov-suggestion-text {
   all: unset;
   display: flex;

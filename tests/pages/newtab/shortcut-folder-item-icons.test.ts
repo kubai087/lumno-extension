@@ -1,13 +1,16 @@
 import { describe, expect, it } from 'vitest';
+import { getBookmarkIconKey } from '../../../src/domain/bookmark-icons';
+import { bookmarkIcons } from '../../../src/domain/settings/bookmarks';
 import { shortcutFolderItemIcons } from '../../../src/domain/settings/newtab-shortcuts';
 import { expectElement, getElement, getElements, getTag } from '../../fakes/dom';
 import { openDragPage, type DragPage } from './drag-page';
 
 // On New Tab: a website inside a bookmark folder opened from a shortcut can
-// be given its own icon in the edit dialog, which the folder's menu then
-// shows instead of the site's favicon.
+// be given its own icon in the edit dialog, which its address then shows
+// everywhere. Icons saved by bookmark id before move to the addresses.
 
 const KEY = shortcutFolderItemIcons.key;
+const MDN = 'https://developer.mozilla.org/';
 const BACKDROP = '.x-nt-shortcut-dialog-backdrop';
 const BOOKMARK_MENU = '#_x_extension_newtab_bookmark_context_menu_2026_unique__menu';
 const png = (text: string) => `data:image/png;base64,${Buffer.from(text).toString('base64')}`;
@@ -35,7 +38,7 @@ async function openFolderPage(savedIcons: Record<string, unknown>) {
   const newtab = await openDragPage({
     shortcuts: [{ type: 'folder', folderId: '10', title: 'Docs' }],
     bookmarks: [{ id: '10', title: 'Docs', children: [
-      { id: '11', title: 'MDN', url: 'https://developer.mozilla.org/' },
+      { id: '11', title: 'MDN', url: MDN },
       { id: '12', title: 'Sub', children: [] }
     ] }],
     local: { [KEY]: savedIcons }
@@ -52,7 +55,8 @@ async function openFolderPage(savedIcons: Record<string, unknown>) {
     ...newtab,
     openFolder,
     dialog,
-    saved: () => new Map<string, unknown>(Object.entries(Object(newtab.browser.storage.local.values[KEY]))),
+    saved: () => newtab.browser.storage.local.values[bookmarkIcons.key] || {},
+    savedById: () => newtab.browser.storage.local.values[KEY],
     async edit(index: number) {
       const item = (await openFolder())[index];
       item.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true, clientX: 20, clientY: 20, button: 2 }));
@@ -88,9 +92,12 @@ async function openFolderPage(savedIcons: Record<string, unknown>) {
 }
 
 describe('icons for websites in a shortcut folder', () => {
-  it('shows the chosen icon in the folder menu and keeps an unchanged choice with its image', async () => {
+  it('moves an icon saved by bookmark id to the address, shows it and keeps it when unchanged', async () => {
     const mine = png('mine');
     const folder = await openFolderPage({ 11: { iconSource: 'custom', dataUrl: mine } });
+    await folder.advance(200);
+    expect(folder.saved()).toEqual({ [getBookmarkIconKey(MDN)]: { source: 'custom', dataUrl: mine } });
+    expect(folder.savedById()).toEqual({});
     const [site] = await folder.openFolder();
     expect(getTag(site, 'img', 'img').src).toBe(mine);
 
@@ -98,7 +105,7 @@ describe('icons for websites in a shortcut folder', () => {
     expect(dialog.querySelector('.x-nt-shortcut-icon-field')).not.toBeNull();
     expect(getTag(dialog, '.x-nt-shortcut-icon-source-select select', 'select').value).toBe('custom');
     await folder.save();
-    expect(folder.saved().get('11')).toEqual({ iconSource: 'custom', dataUrl: mine });
+    expect(folder.saved()).toEqual({ [getBookmarkIconKey(MDN)]: { source: 'custom', dataUrl: mine } });
   });
 
   it('saves the built-in icon when it is chosen', async () => {
@@ -107,7 +114,7 @@ describe('icons for websites in a shortcut folder', () => {
     await folder.pickIconSource('builtin');
     await folder.save();
 
-    expect(folder.saved().get('11')).toEqual({ iconSource: 'builtin' });
+    expect(folder.saved()).toEqual({ [getBookmarkIconKey(MDN)]: { source: 'builtin' } });
   });
 
   it('lets a subfolder be edited, without an icon editor', async () => {
@@ -125,6 +132,7 @@ describe('icons for websites in a shortcut folder', () => {
 
     expect(moved.bookmarks.calls.some((call) => call.name === 'update' &&
       typeof call.args[1] === 'object' && call.args[1] !== null && 'url' in call.args[1] && call.args[1].url === 'https://moved.example/')).toBe(true);
-    expect(moved.saved().has('11')).toBe(false);
+    expect(moved.saved()).toEqual({});
+    expect(moved.savedById()).toEqual({});
   });
 });

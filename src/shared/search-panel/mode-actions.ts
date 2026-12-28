@@ -19,7 +19,11 @@ type TagOptions = Parameters<InputModeController['setProviderPrefix']>[2];
 interface ModeActivationOptions {
   // Keep the rows shown, as when a mode comes back with its results.
   preserveResults?: boolean;
+  // Leave the typed text as it is; an IME may be composing it.
+  keepInput?: boolean;
   animatePrefix?: boolean;
+  // The page opens with this site search, rather than the person choosing it.
+  prefilled?: boolean;
 }
 
 // What differs per surface.
@@ -49,7 +53,8 @@ class SearchModeActions<Provider extends InputModeProvider> {
   // pending open tabs tag). `resultsCleared`: the new mode's rows replace
   // the ones shown; the surface clears them. `resultsInvalidated`: a mode
   // left while keeping the query, so the shown rows belong to the old mode.
-  readonly events = createEventBus<{ enteringSite: null; resultsCleared: null; resultsInvalidated: null }>();
+  // `siteSearchCleared`: this site search's tag was taken out of the box.
+  readonly events = createEventBus<{ enteringSite: null; resultsCleared: null; resultsInvalidated: null; siteSearchCleared: Provider }>();
 
   constructor(options: SearchModeActionsOptions<Provider>) {
     this.options = options;
@@ -65,8 +70,10 @@ class SearchModeActions<Provider extends InputModeProvider> {
     if (config.preserveResults === true) {
       this.options.source.cancel();
     }
-    mode.enterSite(provider);
-    this.emptyInput();
+    mode.enterSite(provider, config.prefilled === true);
+    if (config.keepInput !== true) {
+      this.emptyInput();
+    }
     this.setSiteSearchPrefix(provider, surface.getImmediateTheme(provider), { animate: config.animatePrefix !== false });
     void surface.getThemeForProvider(provider).then((theme) => {
       if (mode.site === provider) {
@@ -94,13 +101,15 @@ class SearchModeActions<Provider extends InputModeProvider> {
   };
 
   readonly clearSiteSearch = (): void => {
-    if (!this.options.mode.site) {
+    const provider = this.options.mode.site;
+    if (!provider) {
       return;
     }
     this.options.mode.leaveSite();
     this.clearSiteSearchPrefix();
     this.options.autocomplete.clear();
     this.events.emit('resultsInvalidated', null);
+    this.events.emit('siteSearchCleared', provider);
   };
 
   // False when no scope was active.

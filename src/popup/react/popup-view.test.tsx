@@ -8,6 +8,7 @@ import { queryHtmlElement, queryHtmlTag } from '../../shared/dom-lookup';
 function createModel(overrides: Partial<PopupModel> = {}): PopupModel {
   return {
     page: { title: 'Kyoto walk', host: 'www.bilibili.com', iconUrl: 'icon.png', iconName: 'ri-global-line' },
+    readLaterLabel: 'Open the Read later list',
     actionsLabel: 'Page actions',
     actions: [
       { id: 'search', label: 'Open command bar', tooltip: '⇧⌘K', iconName: 'ri-search-line', disabled: false },
@@ -80,6 +81,7 @@ function mount(model: PopupModel) {
     onSelect: vi.fn<PopupHandlers['onSelect']>(),
     onSettingsToggle: vi.fn<PopupHandlers['onSettingsToggle']>(),
     onActionMenuToggle: vi.fn<PopupHandlers['onActionMenuToggle']>(),
+    onOpenReadLater: vi.fn<PopupHandlers['onOpenReadLater']>(),
     onLink: vi.fn<PopupHandlers['onLink']>(),
     onShowTooltip: vi.fn<PopupHandlers['onShowTooltip']>(),
     onHideTooltip: vi.fn<PopupHandlers['onHideTooltip']>(),
@@ -120,6 +122,13 @@ describe('Toolbar popup', () => {
     expect(handlers.onAction).toHaveBeenCalledTimes(2);
     expect(handlers.onAction).toHaveBeenNthCalledWith(1, 'search');
     expect(handlers.onAction).toHaveBeenNthCalledWith(2, 'clip');
+  });
+
+  it('opens the read later list from a button of its own, not from an action', () => {
+    const { host, handlers } = mount(createModel());
+    act(() => queryHtmlTag(host, '.x-lumno-popup__page-head button', 'button')?.click());
+    expect(handlers.onOpenReadLater).toHaveBeenCalledTimes(1);
+    expect(handlers.onAction).not.toHaveBeenCalled();
   });
 
   it('opens an action’s options from its chevron', () => {

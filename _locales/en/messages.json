@@ -251,6 +251,9 @@
   "settings_help_center_ask_caption": {
     "message": "In the New Tab or the command bar, type lm, press Tab, then write your question."
   },
+  "settings_help_center_ask_space_caption": {
+    "message": "In the New Tab or the command bar, type lm, press Space, then write your question."
+  },
   "settings_help_center_ask_demo_query": {
     "message": "how to change a shortcut"
   },
@@ -380,6 +383,18 @@
   "settings_overlay_open_tabs_default_title": {
     "message": "Show all open tabs by default"
   },
+  "settings_overlay_open_tabs_order_title": {
+    "message": "Open tabs order"
+  },
+  "settings_overlay_open_tabs_order_desc": {
+    "message": "How the tabs listed before you type are ordered. Recently used leaves out the current tab."
+  },
+  "overlay_open_tabs_order_recent": {
+    "message": "Recently used"
+  },
+  "overlay_open_tabs_order_frequent": {
+    "message": "Most used"
+  },
   "settings_favicon_enhanced_fetch_title": {
     "message": "Enhanced Icon and Theme Color Fetching"
   },
@@ -442,6 +457,21 @@
   },
   "settings_update_notice_desc": {
     "message": "Show what's new after Lumno updates to a new version"
+  },
+  "settings_icon_style_title": {
+    "message": "Icon style"
+  },
+  "settings_icon_style_remix": {
+    "message": "Remix Icon"
+  },
+  "settings_icon_style_remix_tooltip": {
+    "message": "A mature line icon library with tighter corners"
+  },
+  "settings_icon_style_kubai_line": {
+    "message": "Kubai Icons"
+  },
+  "settings_icon_style_kubai_line_tooltip": {
+    "message": "An open-source icon library by Lumno's author: round and lively, with some animated icons"
   },
   "settings_motion_effects_title": {
     "message": "Motion effects"
@@ -851,6 +881,12 @@
   "settings_newtab_shortcut_dock_magnification_title": {
     "message": "macOS Dock-style magnification"
   },
+  "settings_newtab_shortcut_group_auto_fill_title": {
+    "message": "Auto-fill rows with groups"
+  },
+  "settings_newtab_shortcut_group_auto_fill_info": {
+    "message": "Groups sit side by side when they fit in one row"
+  },
   "settings_newtab_shortcut_width_title": {
     "message": "Shortcut width"
   },
@@ -868,6 +904,12 @@
   },
   "settings_newtab_shortcut_gap_reset": {
     "message": "Reset shortcut spacing"
+  },
+  "settings_newtab_shortcut_icon_scale_title": {
+    "message": "Icon size"
+  },
+  "settings_newtab_shortcut_icon_scale_reset": {
+    "message": "Reset icon size"
   },
   "settings_wallpaper_title": {
     "message": "New Tab wallpaper"
@@ -944,6 +986,15 @@
   "newtab_wallpaper_source_title": {
     "message": "Source"
   },
+  "newtab_wallpaper_dynamic_section": {
+    "message": "Dynamic"
+  },
+  "newtab_wallpaper_mode_shared_tab": {
+    "message": "Shared"
+  },
+  "newtab_wallpaper_dynamic_auto_time": {
+    "message": "Auto"
+  },
   "newtab_wallpaper_builtin_section": {
     "message": "Built-in"
   },
@@ -958,9 +1009,6 @@
   },
   "newtab_wallpaper_add_local": {
     "message": "Add local wallpaper"
-  },
-  "newtab_wallpaper_mode_sync_title": {
-    "message": "Match light and dark mode"
   },
   "newtab_wallpaper_mode_sync_toggle_label": {
     "message": "Use the same wallpaper for light and dark mode"
@@ -1006,6 +1054,9 @@
   },
   "newtab_help_center_ask_feature_hint_text": {
     "message": "Not sure how something works? Type lm, press Tab and ask the Help Center."
+  },
+  "newtab_help_center_ask_feature_hint_space_text": {
+    "message": "Not sure how something works? Type lm, press Space and ask the Help Center."
   },
   "newtab_help_center_ask_feature_hint_link": {
     "message": "Try it"
@@ -1271,6 +1322,9 @@
   "newtab_wallpaper_save_error": {
     "message": "Failed to save wallpaper"
   },
+  "newtab_wallpaper_dynamic_shared_only": {
+    "message": "Dynamic wallpapers apply to both modes. Switch to Shared to use one."
+  },
   "newtab_wallpaper_importing": {
     "message": "Importing wallpaper…"
   },
@@ -1285,6 +1339,45 @@
   },
   "newtab_wallpaper_delete_error": {
     "message": "Failed to delete wallpaper"
+  },
+  "newtab_wallpaper_name_distant_mountains": {
+    "message": "Distant Mountains"
+  },
+  "newtab_wallpaper_name_tideline": {
+    "message": "Tideline"
+  },
+  "newtab_wallpaper_name_leaf_shadows": {
+    "message": "Leaf Shadows"
+  },
+  "newtab_wallpaper_period_night": {
+    "message": "Night"
+  },
+  "newtab_wallpaper_period_dawn": {
+    "message": "Dawn"
+  },
+  "newtab_wallpaper_period_morning": {
+    "message": "Morning"
+  },
+  "newtab_wallpaper_period_midday": {
+    "message": "Midday"
+  },
+  "newtab_wallpaper_period_afternoon": {
+    "message": "Afternoon"
+  },
+  "newtab_wallpaper_period_dusk": {
+    "message": "Dusk"
+  },
+  "newtab_wallpaper_name_solar_gradients": {
+    "message": "Solar Gradients"
+  },
+  "newtab_wallpaper_solar_time_preview": {
+    "message": "Time preview"
+  },
+  "newtab_wallpaper_solar_local_time": {
+    "message": "Local time"
+  },
+  "newtab_wallpaper_solar_preview_time": {
+    "message": "Preview time"
   },
   "newtab_wallpaper_name_dark_linocut_topographic": {
     "message": "Night topography"
@@ -1465,6 +1558,9 @@
   },
   "shortcuts_group_ai_desc": {
     "message": "Enter a keyword, press Tab, then type your prompt to open one of these AI sites and fill it in automatically (sign in to the site first)"
+  },
+  "shortcuts_group_ai_space_desc": {
+    "message": "Enter a keyword, press Space, then type your prompt to open one of these AI sites and fill it in automatically (sign in to the site first)"
   },
   "shortcuts_badge_custom": {
     "message": "Custom"
@@ -1970,6 +2066,9 @@
   "site_search_name_ai_studio": {
     "message": "Google AI Studio"
   },
+  "site_search_name_afu": {
+    "message": "Ant Afu"
+  },
   "site_search_name_zhihu": {
     "message": "Zhihu"
   },
@@ -2089,6 +2188,9 @@
   },
   "search_scope_active_placeholder": {
     "message": "Search within this scope; press Tab again to open the scope panel…"
+  },
+  "search_scope_active_space_placeholder": {
+    "message": "Search within this scope; press Space again to open the scope panel…"
   },
   "search_scope_group_engines": {
     "message": "Search engines"
@@ -2813,6 +2915,12 @@
   "newtab_shortcuts_folder_missing": {
     "message": "This bookmark folder is no longer available."
   },
+  "newtab_shortcuts_folder_device_only": {
+    "message": "This folder is only in the bookmarks of the device that added it."
+  },
+  "newtab_shortcuts_folder_not_synced": {
+    "message": "This folder is in another device’s bookmarks and appears here once bookmark sync brings it over."
+  },
   "newtab_shortcuts_moved_to_bookmarks": {
     "message": "Moved to bookmarks"
   },
@@ -3506,6 +3614,30 @@
   "settings_progress_tracking_desc": {
     "message": "Pin a show or novel and its card follows you to the next episode or chapter, so it opens where you left off"
   },
+  "settings_page_shortcut_menu_title": {
+    "message": "Show “Add to shortcuts” in the page context menu"
+  },
+  "settings_newtab_search_prefill_title": {
+    "message": "Search engine set in the search box"
+  },
+  "settings_newtab_search_prefill_info": {
+    "message": "New tabs and the command bar search with it by default. Press Backspace to clear it."
+  },
+  "settings_newtab_search_prefill_off": {
+    "message": "None (default search engine)"
+  },
+  "settings_last_site_search_prefill_title": {
+    "message": "Reopen the search box with the last site search"
+  },
+  "settings_site_search_trigger_key_title": {
+    "message": "Site search key"
+  },
+  "site_search_tab_key": {
+    "message": "Tab"
+  },
+  "site_search_space_key": {
+    "message": "Space"
+  },
   "settings_newtab_open_in_new_tab_title": {
     "message": "Open in a new tab when clicked"
   },
@@ -3854,10 +3986,127 @@
   "read_later_title": {
     "message": "Read later"
   },
-  "read_later_add": {
-    "message": "Add to Read later"
+  "context_menu_read_later_page": {
+    "message": "Read this page later"
+  },
+  "context_menu_read_later_link": {
+    "message": "Read this link later"
   },
   "read_later_added": {
     "message": "Added to Read later"
+  },
+  "read_later_limit_reached": {
+    "message": "Read later holds up to {count} pages. Remove some first."
+  },
+  "read_later_unsupported": {
+    "message": "This page can’t be saved for later"
+  },
+  "read_later_group_today": {
+    "message": "Today"
+  },
+  "read_later_group_earlier": {
+    "message": "Earlier"
+  },
+  "read_later_group_opened": {
+    "message": "Opened"
+  },
+  "read_later_opened_hint": {
+    "message": "Removed 7 days after opening"
+  },
+  "read_later_clear_opened": {
+    "message": "Remove all"
+  },
+  "read_later_open_some": {
+    "message": "Open {count}"
+  },
+  "read_later_open_all": {
+    "message": "Open all"
+  },
+  "read_later_open_all_tooltip": {
+    "message": "Opens in the background, in one tab group"
+  },
+  "read_later_show_all": {
+    "message": "Show all"
+  },
+  "read_later_removed": {
+    "message": "Removed from Read later"
+  },
+  "read_later_removed_one": {
+    "message": "Removed: {title}"
+  },
+  "read_later_removed_many": {
+    "message": "Removed {count} pages"
+  },
+  "read_later_undo": {
+    "message": "Undo"
+  },
+  "read_later_empty_title": {
+    "message": "Nothing to read later"
+  },
+  "read_later_empty_text": {
+    "message": "Right-click a page or a link, or click the Lumno icon, and choose Read later."
+  },
+  "read_later_done": {
+    "message": "Done, remove"
+  },
+  "read_later_done_next": {
+    "message": "Done, next page"
+  },
+  "read_later_more": {
+    "message": "More"
+  },
+  "read_later_reading": {
+    "message": "Reading"
+  },
+  "read_later_save_current": {
+    "message": "Add this page"
+  },
+  "read_later_mark_unread": {
+    "message": "Mark as unread"
+  },
+  "read_later_open_background": {
+    "message": "Open in background"
+  },
+  "read_later_add_bookmark": {
+    "message": "Add to bookmarks"
+  },
+  "read_later_bookmarked": {
+    "message": "Added to bookmarks"
+  },
+  "command_read_later_save_title": {
+    "message": "Read this page later"
+  },
+  "command_read_later_save_action": {
+    "message": "Add"
+  },
+  "command_read_later_list_title": {
+    "message": "Open the Read later list"
+  },
+  "command_read_later_list_action": {
+    "message": "Open"
+  },
+  "settings_read_later_menu_title": {
+    "message": "Show “Read later” in the page context menu"
+  },
+  "command_read_later_remove_title": {
+    "message": "Remove this page from Read later"
+  },
+  "command_read_later_remove_action": {
+    "message": "Remove"
+  },
+  "read_later_bookmark_folder": {
+    "message": "Folder"
+  },
+  "read_later_bookmark_folder_search": {
+    "message": "Search folders"
+  },
+  "read_later_bookmark_folder_none": {
+    "message": "No matching folders"
+  },
+  "read_later_bookmark_local": {
+    "message": "This device only"
+  },
+  "read_later_bookmark_removed": {
+    "message": "Removed from bookmarks"
   }
 }

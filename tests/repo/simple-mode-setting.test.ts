@@ -13,7 +13,7 @@ describe('simple mode setting', () => {
     const rule = read().entries.find((entry) => entry.selectors.some((text) => text.endsWith(selector)) && entry.style.getPropertyValue('flex'));
 
     expect(rule ? [rule.style.getPropertyValue('flex'), parseFloat(rule.style.getPropertyValue('min-width')), rule.style.getPropertyValue('max-width')] : null)
-      .toEqual(['0 1000 auto', 0, '']);
+      .toEqual(['0 1000 auto', 0, 'unset']);
   });
 
   it.each([

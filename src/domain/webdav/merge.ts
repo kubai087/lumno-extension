@@ -1,12 +1,13 @@
 // Merging two WebDAV states against the last one both shared.
+import { mergeReadLaterPages } from '../read-later';
 import * as settings from '../settings';
 import type { StorageItems } from '../storage-port';
-import { KNOWN_KEYS, MAX_LINK_WALLPAPERS_BYTES, asRecord, byteLength, equal, fail, fieldMergeable, fieldNames, isObject, own, sideValue, writerKnows } from './state-base';
+import { BOOKMARK_ICONS_KEY, KNOWN_KEYS, MAX_LINK_WALLPAPERS_BYTES, WRITTEN_KEYS, asRecord, byteLength, equal, fail, fieldMergeable, fieldNames, isObject, own, sideBookmarkIcons, sideValue, writerKnows } from './state-base';
 import type { MergeResolution, MergeResult, WebDavState } from './types';
 import { isWebDavContractError, validateState } from './validation';
 
 // A first join that merges keeps the server's settings and selection, and adds this
-// device's wallpapers to them: uploads not already on the server (the same image
+// device's saved pages and wallpapers to them: uploads not already on the server (the same image
 // counts once) and links to new addresses. Nothing is dropped to fit; a merge
 // past the sync limits fails with merge-too-large and changes nothing.
 function mergeInitialWallpapers(local: WebDavState, remote: WebDavState): WebDavState {
@@ -14,11 +15,14 @@ function mergeInitialWallpapers(local: WebDavState, remote: WebDavState): WebDav
   const remoteIds = new Set(remote.wallpapers.map((item) => item.id));
   const wallpapers = remote.wallpapers.concat(local.wallpapers.filter((item) =>
     !remoteImages.has(item.image) && !remoteIds.has(item.id)));
-  const data = { ...adoptRemote(local, remote).data };
+  const adopted = adoptRemote(local, remote);
+  const data = { ...adopted.data };
   const remoteLinkValue = remote.data[settings.newtabLinkWallpapers.key];
   const localLinkValue = local.data[settings.newtabLinkWallpapers.key];
   const remoteLinks: unknown[] = Array.isArray(remoteLinkValue) ? remoteLinkValue : [];
   const localLinks: unknown[] = Array.isArray(localLinkValue) ? localLinkValue : [];
+  const savedPages = local.data[settings.readLaterPages.key];
+  if (savedPages) data[settings.readLaterPages.key] = mergeReadLaterPages(undefined, savedPages, data[settings.readLaterPages.key]);
   const linkUrls = new Set(remoteLinks.map((item) => asRecord(item).url));
   const linkIds = new Set(remoteLinks.map((item) => asRecord(item).id));
   const links = remoteLinks.concat(localLinks.filter((item) => isObject(item) && !linkUrls.has(item.url) && !linkIds.has(item.id)));
@@ -28,8 +32,8 @@ function mergeInitialWallpapers(local: WebDavState, remote: WebDavState): WebDav
   }
   try {
     return validateState({ version: Math.max(local.version, remote.version), data, groups: remote.groups,
-      shortcuts: remote.shortcuts, icons: remote.icons, wallpapers, assets: { ...local.assets, ...remote.assets },
-      keys: KNOWN_KEYS });
+      shortcuts: remote.shortcuts, icons: remote.icons, bookmarkIcons: adopted.bookmarkIcons, wallpapers, assets: { ...local.assets, ...remote.assets },
+      keys: WRITTEN_KEYS });
   } catch (cause) {
     if (isWebDavContractError(cause) && cause.code === 'state-too-large') fail('merge-too-large');
     throw cause;
@@ -76,6 +80,10 @@ function mergeStates(savedBase: unknown, local: WebDavState, remote: WebDavState
     const previous = own(base.data, key) ? base.data[key] : sideValue(base, key, local.data[key]);
     const left = local.data[key];
     const right = sideValue(remote, key, previous);
+    if (key === settings.readLaterPages.key && (left || right)) {
+      data[key] = mergeReadLaterPages(previous, left, right);
+      return;
+    }
     const value = fieldMergeable(key, previous, left, right)
       ? chooseFields(key, previous, left, right)
       : choose<unknown>(key, previous, left, right);
@@ -89,10 +97,14 @@ function mergeStates(savedBase: unknown, local: WebDavState, remote: WebDavState
   // An icon belongs to the shortcut domain: two different icons for one
   // shortcut conflict there, while the icon of a removed shortcut goes too.
   const icons = chooseFields('shortcuts', base.icons, local.icons, remote.icons, new Set(shortcutList.map((item) => item.id)));
+  // Each bookmark's icon merges on its own. A baseline from before the icons
+  // synced counts as empty, so a first sync joins what both sides chose.
+  const baseIcons = sideBookmarkIcons(base, {});
+  const bookmarkIcons = chooseFields(BOOKMARK_ICONS_KEY, baseIcons, local.bookmarkIcons, sideBookmarkIcons(remote, baseIcons));
   const wallpapers = choose('wallpapers', base.wallpapers, local.wallpapers, remote.wallpapers);
   const state = validateState({ version: Math.max(base.version, local.version, remote.version), data,
-    groups: shortcutState.groups, shortcuts: shortcutList, icons, wallpapers,
-    assets: { ...base.assets, ...remote.assets, ...local.assets }, keys: KNOWN_KEYS });
+    groups: shortcutState.groups, shortcuts: shortcutList, icons, bookmarkIcons, wallpapers,
+    assets: { ...base.assets, ...remote.assets, ...local.assets }, keys: WRITTEN_KEYS });
   return { state, conflicts: [...new Set(conflicts)] };
 }
 
@@ -103,7 +115,8 @@ function adoptRemote(local: WebDavState, remote: WebDavState): WebDavState {
   KNOWN_KEYS.forEach((key) => {
     if (!writerKnows(remote, key) && own(local.data, key)) data[key] = local.data[key];
   });
-  return validateState({ ...remote, data, keys: KNOWN_KEYS });
+  return validateState({ ...remote, data, bookmarkIcons: sideBookmarkIcons(remote, local.bookmarkIcons),
+    assets: { ...local.assets, ...remote.assets }, keys: WRITTEN_KEYS });
 }
 
 export {

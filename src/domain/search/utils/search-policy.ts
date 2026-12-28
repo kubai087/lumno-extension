@@ -60,6 +60,7 @@ const DEFAULT_SITE_SEARCH_PROVIDERS: readonly SiteSearchProvider[] = Object.free
   { key: 'grok', aliases: ['xai'], name: 'Grok', template: 'https://grok.com/', action: 'openAndSubmit', submitStrategy: 'grokPrompt' },
   { key: 'qwen', aliases: ['qwen chat', 'qwenchat'], name: 'Qwen Chat', template: 'https://chat.qwen.ai/', action: 'openAndSubmit', submitStrategy: 'qwenChatPrompt' },
   { key: 'ais', aliases: ['aistudio', 'ai studio', 'google ai studio'], name: 'Google AI Studio', template: 'https://aistudio.google.com/prompts/new_chat', action: 'openAndSubmit', submitStrategy: 'aiStudioPrompt' },
+  { key: 'af', aliases: ['afu', 'antafu', 'ant afu', '阿福', '蚂蚁阿福'], name: '蚂蚁阿福', template: 'https://chat.antafu.com/', action: 'openAndSubmit', submitStrategy: 'afuPrompt' },
   { key: 'pplx', aliases: ['perplexity'], name: 'Perplexity', template: 'https://www.perplexity.ai/search?q={query}', category: 'aiSearch' },
   { key: 'metaso', aliases: ['秘塔', '秘塔ai', '秘塔搜索'], name: 'Metaso AI Search', template: 'https://metaso.cn/?q={query}', category: 'aiSearch' },
   { key: 'felo', aliases: ['felo search'], name: 'Felo', template: 'https://felo.ai/search?q={query}', category: 'aiSearch' },

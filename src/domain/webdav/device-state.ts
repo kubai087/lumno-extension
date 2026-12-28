@@ -4,9 +4,10 @@
 // from elsewhere, since they never travel.
 import type { StorageItems } from '../storage-port';
 import type { GroupedShortcutItem, ShortcutGroup } from '../shortcuts/types';
+import { normalizeBookmarkIconMap } from '../bookmark-icons';
 import { decodeImage } from './images';
 import type { ImageCheck } from './images';
-import { GROUPED_STATE_VERSION, KNOWN_KEYS, LOCAL_PREFERENCE_KEYS, MAX_ASSET_BYTES, isObject, needsGroupedState, selectPreferences } from './state-base';
+import { GROUPED_STATE_VERSION, LOCAL_PREFERENCE_KEYS, MAX_ASSET_BYTES, WRITTEN_KEYS, isObject, needsGroupedState, selectPreferences } from './state-base';
 import type { WebDavAssetMime, WebDavState } from './types';
 import { validateState } from './validation';
 
@@ -70,15 +71,16 @@ function createDeviceState(
   version: number
 ): WebDavState {
   return { version, data: selectPreferences({ ...values, ...pickLocalPreferences(local) }),
-    groups, shortcuts: regular, icons: {}, wallpapers: [], assets: {}, keys: [...KNOWN_KEYS] };
+    groups, shortcuts: regular, icons: {}, bookmarkIcons: {}, wallpapers: [], assets: {}, keys: [...WRITTEN_KEYS] };
 }
 
-// Adds the icons of the shortcuts in `ids` and the wallpapers, each checked
-// and hashed, and returns the validated state.
+// Adds the icons of the shortcuts in `ids`, the bookmark icons and the
+// wallpapers, each checked and hashed, and returns the validated state.
 async function addDeviceMedia(
   state: WebDavState,
   icons: unknown,
   ids: ReadonlySet<string>,
+  bookmarkIcons: unknown,
   wallpapers: readonly DeviceWallpaper[],
   ports: MediaPorts
 ): Promise<WebDavState> {
@@ -91,6 +93,10 @@ async function addDeviceMedia(
   }
   for (const [id, dataUrl] of Object.entries(isObject(icons) ? icons : {})) {
     if (ids.has(id)) state.icons[id] = (await addAsset(dataUrl, 'image/png', MAX_ICON_BYTES)).digest;
+  }
+  for (const [key, { source, dataUrl }] of Object.entries(normalizeBookmarkIconMap(bookmarkIcons))) {
+    state.bookmarkIcons[key] = source === 'builtin' ? { source }
+      : { source, image: (await addAsset(dataUrl, 'image/png', MAX_ICON_BYTES)).digest };
   }
   for (const record of wallpapers) {
     // Wallpapers saved before dimensions were recorded read back as 0x0,

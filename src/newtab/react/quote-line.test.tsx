@@ -3,6 +3,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { createQuoteLineView, type QuoteLineModel, type QuoteLineState, type QuoteLineView } from './quote-line';
 import { createViewStore } from '../../shared/react/view-store';
 import { getTag } from '../../../tests/fakes/dom';
+import { createMemorySettings } from '../../../tests/fakes/memory-settings';
 
 let views: QuoteLineView[] = [];
 
@@ -33,7 +34,7 @@ function mount(model: QuoteLineModel = MODEL) {
     onShuffle: vi.fn()
   };
   const store = createViewStore<QuoteLineState>({ model });
-  const view = createQuoteLineView(host, handlers, store);
+  const view = createQuoteLineView(host, { handlers, store, settings: createMemorySettings().store });
   views.push(view);
   return { host, handlers, view, store };
 }

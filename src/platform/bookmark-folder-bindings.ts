@@ -55,7 +55,8 @@ interface FolderBindingRuntime {
   getNode<T extends FolderShortcutLike>(item: T | null | undefined, nodeMap: ReadonlyMap<string, BookmarkNode>): BookmarkNode | null;
   // Gives folder entries a current portable reference.
   reconcile<T extends ShortcutItem>(items: readonly T[], nodeMap: ReadonlyMap<string, BookmarkNode>): Array<T | PortableShortcutFolder>;
-  // The entries to show: folders this device can open, with their local ID.
+  // The entries to show: folders this device can open, with their local
+  // ID, and folders from other devices it cannot open, marked unavailable.
   visibleItems(items: readonly ShortcutItem[], nodeMap: ReadonlyMap<string, BookmarkNode>): VisibleShortcutItem[];
 }
 
@@ -162,11 +163,23 @@ function createRuntime(options: FolderBindingRuntimeOptions): FolderBindingRunti
       };
     });
   }
+  // A folder this device was bound to and no longer has was removed here,
+  // so it stays hidden. One it never had came from another device: its
+  // tile shows that this device cannot open it.
   function visibleItems(items: readonly ShortcutItem[], nodeMap: ReadonlyMap<string, BookmarkNode>): VisibleShortcutItem[] {
     return items.flatMap((item): VisibleShortcutItem[] => {
       if (!isShortcutFolder(item)) return [item];
       const node = getNode(item, nodeMap);
-      return node ? [{ ...item, folderId: String(node.id) }] : [];
+      if (node) return [{ ...item, folderId: String(node.id) }];
+      if (!loaded || !item.folderRef || Object.hasOwn(bindings, item.id)) return [];
+      return [{
+        id: item.id,
+        ...(item.groupId === undefined ? {} : { groupId: item.groupId }),
+        type: 'folder',
+        title: item.title,
+        folderRef: item.folderRef,
+        unavailable: item.folderRef.scope === 'local' ? 'device-only' : 'not-synced'
+      }];
     });
   }
   return { ready, accept, bind, flush, getNode, reconcile, visibleItems };

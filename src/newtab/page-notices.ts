@@ -8,6 +8,8 @@ import * as LumnoMessaging from '../platform/messaging';
 import type { CommunityLinks } from '../domain/community-links';
 import type { Disposition, OpenEvent } from '../domain/navigation-disposition';
 import type { SiteSearchProvider } from '../domain/search/types';
+import { siteSearchSpaceTriggerEnabled } from '../domain/settings/search';
+import type { SettingsStore } from '../platform/settings-store';
 import type { EngagementNoticeController } from '../shared/engagement-notice';
 import type { GraphicsNoticeController } from '../shared/graphics-acceleration-notice';
 import type { Translate } from './newtab-types';
@@ -26,6 +28,7 @@ import type { PageNoticeControllers } from './notice-controllers';
 interface PageNoticesDeps {
   modeActions: SearchModeActions<SiteSearchProvider>;
   locale: Pick<SurfaceLocale, 'store'>;
+  settings: Pick<SettingsStore, 'get' | 'subscribe'>;
   pageSearchParams: URLSearchParams;
   bottomDock: HTMLElement | null;
   t: Translate;
@@ -49,6 +52,7 @@ function createPageNotices(deps: PageNoticesDeps) {
     notices,
     searchBox,
     modeActions,
+    settings,
     pageSearchParams,
     bottomDock,
     t,
@@ -256,7 +260,7 @@ function createPageNotices(deps: PageNoticesDeps) {
     });
   }
   // Above the search input, new installs and people updating to this version learn that the
-  // Help Center answers questions here (lm + Tab). It stays until closed or until they ask one,
+  // Help Center answers questions here (lm + Tab, or Space where that enters a site search). It stays until closed or until they ask one,
   // and only while the Help Center site search is enabled. Resolves to whether it is showing.
   let helpCenterAskProvider: SiteSearchProvider | null = null;
   const helpCenterAskHintSettled = ((): Promise<boolean> => {
@@ -273,6 +277,10 @@ function createPageNotices(deps: PageNoticesDeps) {
       visibilityGate: newtabEntryAnimationReadyPromise,
       initiallyVisible: false,
       t,
+      getText: () => (settings.get(siteSearchSpaceTriggerEnabled) ? {
+        key: 'newtab_help_center_ask_feature_hint_space_text',
+        fallback: 'Not sure how something works? Type lm, press Space and ask the Help Center.'
+      } : null),
       onLinkClick() {
         dismissHelpCenterAskHint();
         if (helpCenterAskProvider) {
@@ -285,6 +293,7 @@ function createPageNotices(deps: PageNoticesDeps) {
     if (!askHint || !askHint.element) {
       return newtabEntryAnimationReadyPromise.then(() => false);
     }
+    settings.subscribe(siteSearchSpaceTriggerEnabled, askHint.updateLanguage);
     // Beside the search plate, anchored to the input, where CSS anchors work: inside it, the plate's
     // own backdrop filter would keep the hint's glass from reaching the wallpaper.
     const helpCenterAskHint = askHint.element;

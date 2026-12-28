@@ -9,7 +9,7 @@ import { bootReadyNewtab } from './boot';
 
 // New Tab's panels, menus, hints and entry motion reveal in place: nothing
 // slides in vertically.
-const VERTICAL_TRANSLATION = /\btranslate(?:Y|3d)?\s*\(|\btranslate\s*:/;
+const VERTICAL_TRANSLATION = /\btranslate(?:Y|3d)?\s*\(|\btranslate\s*:(?!\s*(?:none|unset|initial)\s*(?:;|$))/;
 const newtabCss = parsePageCss('newtab.html');
 const featureHintCss = parseCss(readStylesheet('src/shared/ui/feature-hints.css'));
 const shortcutDialogCss = parseCss(readStylesheet('src/newtab/shortcuts/shortcut-dialog.css'));

@@ -3,6 +3,8 @@ import { resolve } from 'node:path';
 import { describe, expect, it, vi } from 'vitest';
 import { getSiteSearchProviderPageUrl } from '../../domain/favicon/shortcut-favicon/bundled-icons';
 import { SITE_SEARCH_CACHE_OPTIONS, normalizeCacheMap, setCachedIcon } from '../../domain/favicon/shortcut-favicon/persisted';
+import { getBookmarkIconKey } from '../../domain/bookmark-icons';
+import { bookmarkIcons } from '../../domain/settings/bookmarks';
 import { newtabShortcutFaviconCache, newtabShortcutIcons } from '../../domain/settings/newtab-shortcuts';
 import { LEGACY_SITE_SEARCH_ICON_KEYS } from '../../domain/settings/removed';
 import { faviconEnhancedFetchEnabled, siteSearchCustom, siteSearchIconCache } from '../../domain/settings/search';
@@ -141,6 +143,13 @@ describe('site-search provider icons', () => {
     expect(fetchedHosts.has('beta.example.test')).toBe(false);
     expect(localReads(fake)).not.toContain(null);
 
+    // An image kept for Alpha's address, as WebDAV brings, comes before the snapshot.
+    const KEPT_ICON = 'data:image/png;base64,S0VQVA==';
+    fake.storage.local.externalSet({
+      [bookmarkIcons.key]: { [getBookmarkIconKey('https://www.alpha.example.test/')]: { source: 'service', dataUrl: KEPT_ICON } }
+    });
+    await vi.waitFor(() => expect(readProviderIcons(fake)[pageOf('alpha')]).toMatchObject({ dataUrl: KEPT_ICON }), { timeout: 3000 });
+
     // The user switches the Beta shortcut back to the browser cache.
     fake.storage.local.externalSet({ [newtabShortcutIcons.key]: { github: 'data:image/png;base64,R0lUSFVC' } });
     await vi.waitFor(() => {
@@ -149,6 +158,6 @@ describe('site-search provider icons', () => {
     }, { timeout: 3000 });
     await vi.waitFor(() => expect(fetchedHosts.has('beta.example.test')).toBe(true), { timeout: 3000 });
     cache = readProviderIcons(fake);
-    expect(cache[pageOf('alpha')]).toMatchObject({ dataUrl: SERVICE_ICON });
+    expect(cache[pageOf('alpha')]).toMatchObject({ dataUrl: KEPT_ICON });
   });
 });

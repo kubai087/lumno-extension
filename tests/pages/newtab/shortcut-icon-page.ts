@@ -7,9 +7,11 @@ import { onTestFinished, vi } from 'vitest';
 import enMessages from '../../../_locales/en/messages.json';
 import { DEFAULTS } from '../../../src/domain/favicon/favicon-cache';
 import { faviconEnhancedFetchEnabled, faviconRequestBlacklist } from '../../../src/domain/settings';
+import { bookmarkIcons } from '../../../src/domain/settings/bookmarks';
 import { newtabShortcutFaviconCache } from '../../../src/domain/settings/newtab-shortcuts';
 import { createShortcutStoragePlan } from '../../../src/domain/shortcuts/storage-plan';
 import type { ShortcutIconSource } from '../../../src/domain/shortcuts/types';
+import { normalizeBookmarkIconMap, type BookmarkIconMap } from '../../../src/domain/bookmark-icons';
 import { normalizeCacheMap } from '../../../src/domain/favicon/shortcut-favicon/persisted';
 import type { CachedIconMap } from '../../../src/domain/favicon/shortcut-favicon/types';
 import { createBrowserFake, type BrowserFake } from '../../fakes/browser';
@@ -17,6 +19,7 @@ import { getElement, getTag } from '../../fakes/dom';
 import { createFaviconNetwork, type FaviconNetwork, type FaviconNetworkOptions } from '../../fakes/favicon-network';
 import { bootNewtab, settle } from './boot';
 
+const KEPT_KEY = bookmarkIcons.key;
 const SNAPSHOT_KEY = newtabShortcutFaviconCache.key;
 const PERSISTED_DATA_KEY = DEFAULTS.faviconDataPersistStorageKey;
 const CONTEXT_MENU = '#_x_extension_newtab_shortcut_context_menu_2026_unique__menu';
@@ -46,6 +49,8 @@ interface Acquisition {
 interface FrontendOptions {
   iconSource?: ShortcutIconSource;
   initialSnapshots?: CachedIconMap;
+  // The icons kept by address.
+  keptIcons?: BookmarkIconMap;
   persistedEntries?: Record<string, unknown>;
   // Keeps the page favicon cache read waiting until release().
   holdFaviconCache?: boolean;
@@ -159,6 +164,7 @@ async function openFrontend(acquisition: Acquisition, pageUrl: string, options: 
   });
   const local: Record<string, unknown> = {};
   if (options.initialSnapshots) local[SNAPSHOT_KEY] = options.initialSnapshots;
+  if (options.keptIcons) local[KEPT_KEY] = options.keptIcons;
   if (options.persistedEntries) local[PERSISTED_DATA_KEY] = { version: 3, entries: options.persistedEntries };
   const browser: BrowserFake = createBrowserFake({ sync: { ...acquisition.sync, ...shortcuts.payload }, local });
   const fetch = pageFetch(acquisition.network);
@@ -226,6 +232,7 @@ async function openFrontend(acquisition: Acquisition, pageUrl: string, options: 
     messages: () => requests,
     writes: () => localSet.mock.calls.filter(([payload]) => Object.hasOwn(payload, SNAPSHOT_KEY)).length,
     snapshots,
+    keptIcons: (): BookmarkIconMap => normalizeBookmarkIconMap(browser.storage.local.values[KEPT_KEY]),
     tileIcon,
     waitForTileIcon: () => waitFor(() => tileIcon() !== '', 'The shortcut tile shows no saved icon'),
     waitForWrite: () => waitFor(() => localSet.mock.calls.some(([payload]) => Object.hasOwn(payload, SNAPSHOT_KEY)),
@@ -276,6 +283,11 @@ async function openFrontend(acquisition: Acquisition, pageUrl: string, options: 
         await settle();
       }
       await act(async () => click(getElement(document, `${ICON_SOURCE_MENU} [role="option"][data-value="${source}"]`)));
+      await settle(20);
+    },
+    // Choosing another source fetches its icon.
+    async waitForEditorIcon(source: string) {
+      await waitFor(() => requests.some((request) => request.iconSource === source), 'The editor fetched no icon');
       await settle(20);
     },
     async refresh() {

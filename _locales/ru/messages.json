@@ -251,6 +251,9 @@
   "settings_help_center_ask_caption": {
     "message": "На новой вкладке или в панели команд введите lm, нажмите Tab и напишите свой вопрос."
   },
+  "settings_help_center_ask_space_caption": {
+    "message": "На новой вкладке или в панели команд введите lm, нажмите Пробел и напишите свой вопрос."
+  },
   "settings_help_center_ask_demo_query": {
     "message": "как изменить быстрые клавиши"
   },
@@ -380,6 +383,18 @@
   "settings_overlay_open_tabs_default_title": {
     "message": "Показывать все открытые вкладки"
   },
+  "settings_overlay_open_tabs_order_title": {
+    "message": "Порядок открытых вкладок"
+  },
+  "settings_overlay_open_tabs_order_desc": {
+    "message": "Порядок вкладок, показанных до ввода. «Недавно использованные» не показывает текущую вкладку."
+  },
+  "overlay_open_tabs_order_recent": {
+    "message": "Недавно использованные"
+  },
+  "overlay_open_tabs_order_frequent": {
+    "message": "Часто используемые"
+  },
   "settings_favicon_enhanced_fetch_title": {
     "message": "Расширенная загрузка значков и цветов темы"
   },
@@ -442,6 +457,21 @@
   },
   "settings_update_notice_desc": {
     "message": "Показывать новые возможности после обновления Lumno"
+  },
+  "settings_icon_style_title": {
+    "message": "Стиль значков"
+  },
+  "settings_icon_style_remix": {
+    "message": "Remix Icon"
+  },
+  "settings_icon_style_remix_tooltip": {
+    "message": "Зрелая библиотека линейных значков с менее скруглёнными углами"
+  },
+  "settings_icon_style_kubai_line": {
+    "message": "Kubai Icons"
+  },
+  "settings_icon_style_kubai_line_tooltip": {
+    "message": "Библиотека значков с открытым кодом от автора Lumno: округлые и живые, некоторые анимированы"
   },
   "settings_motion_effects_title": {
     "message": "Анимация"
@@ -851,6 +881,12 @@
   "settings_newtab_shortcut_dock_magnification_title": {
     "message": "Увеличение как в Dock macOS"
   },
+  "settings_newtab_shortcut_group_auto_fill_title": {
+    "message": "Заполнять строки группами"
+  },
+  "settings_newtab_shortcut_group_auto_fill_info": {
+    "message": "Группы стоят рядом, если помещаются в одну строку"
+  },
   "settings_newtab_shortcut_width_title": {
     "message": "Ширина ярлыков"
   },
@@ -868,6 +904,12 @@
   },
   "settings_newtab_shortcut_gap_reset": {
     "message": "Сбросить расстояние между ярлыками"
+  },
+  "settings_newtab_shortcut_icon_scale_title": {
+    "message": "Размер значков"
+  },
+  "settings_newtab_shortcut_icon_scale_reset": {
+    "message": "Сбросить размер значков"
   },
   "settings_wallpaper_title": {
     "message": "Обои новой вкладки"
@@ -944,6 +986,15 @@
   "newtab_wallpaper_source_title": {
     "message": "Источник"
   },
+  "newtab_wallpaper_dynamic_section": {
+    "message": "Динамические"
+  },
+  "newtab_wallpaper_mode_shared_tab": {
+    "message": "Общие"
+  },
+  "newtab_wallpaper_dynamic_auto_time": {
+    "message": "Авто"
+  },
   "newtab_wallpaper_builtin_section": {
     "message": "Встроенные"
   },
@@ -958,9 +1009,6 @@
   },
   "newtab_wallpaper_add_local": {
     "message": "Добавить свои обои"
-  },
-  "newtab_wallpaper_mode_sync_title": {
-    "message": "Одни для светлого и темного"
   },
   "newtab_wallpaper_mode_sync_toggle_label": {
     "message": "Использовать одни обои для светлого и темного режима"
@@ -1006,6 +1054,9 @@
   },
   "newtab_help_center_ask_feature_hint_text": {
     "message": "Введите lm, нажмите Tab и задайте вопрос Справочному центру."
+  },
+  "newtab_help_center_ask_feature_hint_space_text": {
+    "message": "Введите lm, нажмите Пробел и задайте вопрос Справочному центру."
   },
   "newtab_help_center_ask_feature_hint_link": {
     "message": "Попробовать"
@@ -1271,6 +1322,9 @@
   "newtab_wallpaper_save_error": {
     "message": "Не удалось сохранить обои"
   },
+  "newtab_wallpaper_dynamic_shared_only": {
+    "message": "Динамические обои применяются к обоим режимам. Переключитесь на «Общие», чтобы использовать их."
+  },
   "newtab_wallpaper_importing": {
     "message": "Импорт обоев…"
   },
@@ -1285,6 +1339,45 @@
   },
   "newtab_wallpaper_delete_error": {
     "message": "Не удалось удалить обои"
+  },
+  "newtab_wallpaper_name_distant_mountains": {
+    "message": "Дальние горы"
+  },
+  "newtab_wallpaper_name_tideline": {
+    "message": "Линия прилива"
+  },
+  "newtab_wallpaper_name_leaf_shadows": {
+    "message": "Тени листвы"
+  },
+  "newtab_wallpaper_period_night": {
+    "message": "Ночь"
+  },
+  "newtab_wallpaper_period_dawn": {
+    "message": "Рассвет"
+  },
+  "newtab_wallpaper_period_morning": {
+    "message": "Утро"
+  },
+  "newtab_wallpaper_period_midday": {
+    "message": "Полдень"
+  },
+  "newtab_wallpaper_period_afternoon": {
+    "message": "День"
+  },
+  "newtab_wallpaper_period_dusk": {
+    "message": "Сумерки"
+  },
+  "newtab_wallpaper_name_solar_gradients": {
+    "message": "Градиенты неба"
+  },
+  "newtab_wallpaper_solar_time_preview": {
+    "message": "Просмотр по времени"
+  },
+  "newtab_wallpaper_solar_local_time": {
+    "message": "Местное время"
+  },
+  "newtab_wallpaper_solar_preview_time": {
+    "message": "Время просмотра"
   },
   "newtab_wallpaper_name_dark_linocut_topographic": {
     "message": "Ночная топография"
@@ -1465,6 +1558,9 @@
   },
   "shortcuts_group_ai_desc": {
     "message": "Введите ключевое слово, нажмите Tab и напишите запрос, чтобы открыть один из этих сайтов ИИ с автоматически заполненным запросом (сначала войдите на сайт)"
+  },
+  "shortcuts_group_ai_space_desc": {
+    "message": "Введите ключевое слово, нажмите Пробел и напишите запрос, чтобы открыть один из этих сайтов ИИ с автоматически заполненным запросом (сначала войдите на сайт)"
   },
   "shortcuts_badge_custom": {
     "message": "Свой"
@@ -1970,6 +2066,9 @@
   "site_search_name_ai_studio": {
     "message": "Google AI Studio"
   },
+  "site_search_name_afu": {
+    "message": "Ant Afu"
+  },
   "site_search_name_zhihu": {
     "message": "Zhihu"
   },
@@ -2089,6 +2188,9 @@
   },
   "search_scope_active_placeholder": {
     "message": "Поиск в этой области; нажмите Tab еще раз, чтобы открыть панель областей…"
+  },
+  "search_scope_active_space_placeholder": {
+    "message": "Поиск в этой области; нажмите Пробел еще раз, чтобы открыть панель областей…"
   },
   "search_scope_group_engines": {
     "message": "Поисковые системы"
@@ -2813,6 +2915,12 @@
   "newtab_shortcuts_folder_missing": {
     "message": "Эта папка закладок больше не существует."
   },
+  "newtab_shortcuts_folder_device_only": {
+    "message": "Эта папка есть только в закладках устройства, на котором её добавили."
+  },
+  "newtab_shortcuts_folder_not_synced": {
+    "message": "Эта папка находится в закладках другого устройства и появится здесь после синхронизации закладок."
+  },
   "newtab_shortcuts_moved_to_bookmarks": {
     "message": "Перемещено в закладки"
   },
@@ -3506,6 +3614,30 @@
   "settings_progress_tracking_desc": {
     "message": "Закрепите сериал или книгу, и карточка будет переходить на следующую серию или главу, чтобы открываться там, где вы остановились"
   },
+  "settings_page_shortcut_menu_title": {
+    "message": "Показывать «Добавить в ярлыки» в контекстном меню страниц"
+  },
+  "settings_newtab_search_prefill_title": {
+    "message": "Поисковая система, заданная в строке поиска"
+  },
+  "settings_newtab_search_prefill_info": {
+    "message": "Новые вкладки и панель команд по умолчанию ищут через неё. Backspace убирает её."
+  },
+  "settings_newtab_search_prefill_off": {
+    "message": "Нет (поиск по умолчанию)"
+  },
+  "settings_last_site_search_prefill_title": {
+    "message": "Открывать строку поиска с последним поиском по сайту"
+  },
+  "settings_site_search_trigger_key_title": {
+    "message": "Клавиша поиска по сайту"
+  },
+  "site_search_tab_key": {
+    "message": "Tab"
+  },
+  "site_search_space_key": {
+    "message": "Пробел"
+  },
   "settings_newtab_open_in_new_tab_title": {
     "message": "Открывать по клику в новой вкладке"
   },
@@ -3850,5 +3982,131 @@
   },
   "popup_recent_unpinned": {
     "message": "Откреплено из недавних"
+  },
+  "read_later_title": {
+    "message": "Прочитать позже"
+  },
+  "context_menu_read_later_page": {
+    "message": "Прочитать эту страницу позже"
+  },
+  "context_menu_read_later_link": {
+    "message": "Прочитать эту ссылку позже"
+  },
+  "read_later_added": {
+    "message": "Добавлено в «Прочитать позже»"
+  },
+  "read_later_limit_reached": {
+    "message": "В списке «Прочитать позже» может быть не более {count} страниц. Сначала удалите часть из них."
+  },
+  "read_later_unsupported": {
+    "message": "Эту страницу нельзя сохранить на потом"
+  },
+  "read_later_group_today": {
+    "message": "Сегодня"
+  },
+  "read_later_group_earlier": {
+    "message": "Ранее"
+  },
+  "read_later_group_opened": {
+    "message": "Открытые"
+  },
+  "read_later_opened_hint": {
+    "message": "Удаляются через 7 дней"
+  },
+  "read_later_clear_opened": {
+    "message": "Удалить все"
+  },
+  "read_later_open_some": {
+    "message": "Открыть {count}"
+  },
+  "read_later_open_all": {
+    "message": "Открыть все"
+  },
+  "read_later_open_all_tooltip": {
+    "message": "Открываются в фоне, в одной группе вкладок"
+  },
+  "read_later_show_all": {
+    "message": "Показать все"
+  },
+  "read_later_removed": {
+    "message": "Удалено из «Прочитать позже»"
+  },
+  "read_later_removed_one": {
+    "message": "Удалено: {title}"
+  },
+  "read_later_removed_many": {
+    "message": "Удалено страниц: {count}"
+  },
+  "read_later_undo": {
+    "message": "Отменить"
+  },
+  "read_later_empty_title": {
+    "message": "Здесь пока нет страниц"
+  },
+  "read_later_empty_text": {
+    "message": "Щёлкните правой кнопкой страницу или ссылку либо нажмите значок Lumno и выберите «Прочитать позже»."
+  },
+  "read_later_done": {
+    "message": "Прочитано, удалить"
+  },
+  "read_later_done_next": {
+    "message": "Прочитано, дальше"
+  },
+  "read_later_more": {
+    "message": "Ещё"
+  },
+  "read_later_reading": {
+    "message": "Сейчас открыто"
+  },
+  "read_later_save_current": {
+    "message": "Добавить эту страницу"
+  },
+  "read_later_mark_unread": {
+    "message": "Пометить непрочитанной"
+  },
+  "read_later_open_background": {
+    "message": "Открыть в фоне"
+  },
+  "read_later_add_bookmark": {
+    "message": "Добавить в закладки"
+  },
+  "read_later_bookmarked": {
+    "message": "Добавлено в закладки"
+  },
+  "command_read_later_save_title": {
+    "message": "Прочитать эту страницу позже"
+  },
+  "command_read_later_save_action": {
+    "message": "Добавить"
+  },
+  "command_read_later_list_title": {
+    "message": "Открыть список «Прочитать позже»"
+  },
+  "command_read_later_list_action": {
+    "message": "Открыть"
+  },
+  "settings_read_later_menu_title": {
+    "message": "Показывать «Прочитать позже» в контекстном меню страницы"
+  },
+  "command_read_later_remove_title": {
+    "message": "Удалить эту страницу из «Прочитать позже»"
+  },
+  "command_read_later_remove_action": {
+    "message": "Удалить"
+  },
+  "read_later_bookmark_folder": {
+    "message": "Папка"
+  },
+  "read_later_bookmark_folder_search": {
+    "message": "Поиск папок"
+  },
+  "read_later_bookmark_folder_none": {
+    "message": "Нет подходящих папок"
+  },
+  "read_later_bookmark_local": {
+    "message": "Только это устройство"
+  },
+  "read_later_bookmark_removed": {
+    "message": "Удалено из закладок"
   }
 }

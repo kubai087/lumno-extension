@@ -33,6 +33,13 @@ describe('Overlay open context', () => {
     });
   });
 
+  it('keeps the browser name the worker sent, or none', () => {
+    expect(readOverlayOpenOptions({ browserName: ' Aside ' }, Date.now()).browserName).toBe('Aside');
+    [undefined, 1, null].forEach((value) => {
+      expect(readOverlayOpenOptions({ browserName: value }, Date.now()).browserName).toBe('');
+    });
+  });
+
   it('offers split views only for a real true', () => {
     expect(readOverlayOpenOptions({ splitViewAvailable: true }, Date.now()).splitViewAvailable).toBe(true);
     [undefined, 'true', 1, null].forEach((value) => {

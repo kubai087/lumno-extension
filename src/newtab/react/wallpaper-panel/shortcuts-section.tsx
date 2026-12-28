@@ -1,5 +1,6 @@
 // The shortcuts section: showing shortcuts, the add tile, dock
-// magnification, and the grid's columns, size and gap.
+// magnification, groups sharing rows, the grid's columns, size and gap, and how much of its
+// plate each icon fills.
 import { ref, Switch, PanelSlider } from './panel-primitives';
 import { SectionTrigger } from './panel-controls';
 import { collapsible, controlVisibility } from './panel-model';
@@ -76,6 +77,16 @@ export function ShortcutsSection({ panel }: { panel: WallpaperPanelContext }) {
                 toggle={{ ...shortcuts.dock.toggle, disabled: shortcutControlsDisabled }}
               />
             </div>
+            <div className="x-nt-appearance-setting-row">
+              <span {...ref('shortcutGroupAutoFillTitle')} className="x-nt-appearance-setting-title">
+                {shortcuts.groupAutoFill.title}
+              </span>
+              <Switch
+                name="shortcutGroupAutoFillToggle"
+                onChange={actions.setShortcutGroupAutoFill}
+                toggle={{ ...shortcuts.groupAutoFill.toggle, disabled: shortcutControlsDisabled }}
+              />
+            </div>
             <div
               {...ref('shortcutColumnsControl')}
               {...controlVisibility(shortcutsOpen)}
@@ -112,6 +123,28 @@ export function ShortcutsSection({ panel }: { panel: WallpaperPanelContext }) {
                   visible: shortcuts.size.resetVisible
                 }}
                 slider={{ ...shortcuts.size, disabled: shortcutControlsDisabled }}
+              />
+            </div>
+            <div
+              {...ref('shortcutIconScaleControl')}
+              {...controlVisibility(shortcutsOpen)}
+              className="x-nt-overlay-control x-nt-shortcut-icon-scale-control"
+            >
+              <PanelSlider
+                bubble={sliderBubble}
+                className="x-nt-overlay-slider-wrap x-nt-shortcut-icon-scale-slider-wrap"
+                inputClass="x-nt-overlay-slider x-nt-shortcut-icon-scale-slider"
+                labelRef="shortcutIconScaleLabel"
+                marks={marks.shortcutIconScale}
+                name="shortcutIconScaleSlider"
+                onChange={actions.setShortcutIconScale}
+                reset={{
+                  label: shortcuts.iconScale.resetLabel,
+                  name: 'shortcutIconScaleResetButton',
+                  onReset: actions.resetShortcutIconScale,
+                  visible: shortcuts.iconScale.resetVisible
+                }}
+                slider={{ ...shortcuts.iconScale, disabled: shortcutControlsDisabled }}
               />
             </div>
             <div

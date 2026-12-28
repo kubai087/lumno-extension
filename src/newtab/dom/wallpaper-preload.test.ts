@@ -9,6 +9,8 @@ import { createBrowserFake } from '../../../tests/fakes/browser';
 import { required } from '../../../tests/fakes/dom';
 import { installImageFake } from '../../../tests/fakes/canvas';
 import { WALLPAPER_DATABASES, installIndexedDb } from '../../../tests/fakes/indexed-db';
+import { createSolarGradient } from '../wallpaper/solar-gradients';
+import { newtabDynamicWallpaperTime } from '../../domain/settings/newtab-wallpaper';
 
 const root = document.documentElement;
 
@@ -30,12 +32,72 @@ afterEach(() => {
   Array.from(root.attributes).forEach((attribute) => root.removeAttribute(attribute.name));
   localStorage.clear();
   Reflect.deleteProperty(globalThis, '__lumnoBoot');
+  vi.useRealTimers();
   vi.unstubAllGlobals();
 });
 
 const shownImage = () => root.style.getPropertyValue('--x-nt-wallpaper-image');
 
 describe('the wallpaper preload', () => {
+  it('hands off the cached dynamic choice and paints the local-time frame once its art is loaded', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(new Date(2026, 11, 4, 0, 7));
+    cacheWallpaperPreload(lightPreloadCache({ id: 'solar-gradients' }, { sameForModes: true }));
+
+    const preload = required(await runWallpaperPreload(), 'the preload state');
+    const frame = createSolarGradient(7);
+    expect(preload.wallpaper?.id).toBe('solar-gradients');
+    expect(await preload.imageReady).toBe(frame.getSampleUrl(window.innerWidth, window.innerHeight));
+    expect(shownImage()).toBe(frame.background);
+  });
+
+  it('paints the time a dynamic choice holds instead of the local time', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(new Date(2026, 11, 4, 0, 7));
+    await chrome.storage.sync.set({ [newtabDynamicWallpaperTime.key]: { minute: 720 } });
+    cacheWallpaperPreload(lightPreloadCache({ id: 'solar-gradients', minute: 720 }, { sameForModes: true }));
+
+    const preload = required(await runWallpaperPreload(), 'the preload state');
+    const frame = createSolarGradient(720);
+    expect(await preload.imageReady).toBe(frame.getSampleUrl(window.innerWidth, window.innerHeight));
+    expect(shownImage()).toBe(frame.background);
+  });
+
+  // Another device changed the time while no New Tab was open here to update the cache.
+  it.each([
+    ['a new held time', { minute: 600 }, 600],
+    ['Auto', undefined, 7]
+  ])('paints the stored time over a cached one another device replaced with %s', async (_name, stored, shown) => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(new Date(2026, 11, 4, 0, 7));
+    if (stored) await chrome.storage.sync.set({ [newtabDynamicWallpaperTime.key]: stored });
+    cacheWallpaperPreload(lightPreloadCache({ id: 'solar-gradients', minute: 1080 }, { sameForModes: true }));
+
+    const preload = required(await runWallpaperPreload(), 'the preload state');
+    const frame = createSolarGradient(shown);
+    expect(await preload.imageReady).toBe(frame.getSampleUrl(window.innerWidth, window.innerHeight));
+    expect(shownImage()).toBe(frame.background);
+  });
+
+  it('keeps the cached time when storage does not answer in time', async () => {
+    vi.useFakeTimers({ toFake: ['Date', 'setTimeout', 'clearTimeout'] });
+    vi.setSystemTime(new Date(2026, 11, 4, 0, 7));
+    vi.spyOn(chrome.storage.sync, 'get').mockImplementation(() => new Promise(() => {}));
+    cacheWallpaperPreload(lightPreloadCache({ id: 'solar-gradients', minute: 1080 }, { sameForModes: true }));
+
+    const preload = required(await runWallpaperPreload(), 'the preload state');
+    await vi.advanceTimersByTimeAsync(200);
+    const frame = createSolarGradient(1080);
+    expect(await preload.imageReady).toBe(frame.getSampleUrl(window.innerWidth, window.innerHeight));
+  });
+
+  it.each(['tidal-shore', 'window-light', 'sandbar', 'shallow-pool'])('preloads the bundled fallback for a retired %s choice', async (id) => {
+    cacheWallpaperPreload(lightPreloadCache({ id }, { sameForModes: true }));
+    await runWallpaperPreload();
+    expect(shownImage()).toContain('lumno-newtab-monet-coastal-white.webp');
+    expect(root.hasAttribute('data-wallpaper-motion-scene')).toBe(false);
+  });
+
   // Nothing is cached before a profile's first New Tab: the theme then follows
   // the system, and the first frame paints a dark system's base, not white.
   it('paints the system scheme\'s base with nothing cached', async () => {

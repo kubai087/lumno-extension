@@ -17,7 +17,9 @@ import {
   newtabShortcutAddVisible,
   newtabShortcutColumns,
   newtabShortcutDockMagnificationEnabled,
+  newtabShortcutGroupAutoFill,
   newtabShortcutGap,
+  newtabShortcutIconScale,
   newtabShortcutSize,
   newtabShortcutsVisible,
   newtabShortcutWidth,
@@ -35,6 +37,7 @@ import {
   simpleModeEnabled
 } from '../../../domain/settings';
 import type { Setting } from '../../../domain/settings/define';
+import { readLaterPages } from '../../../domain/settings/read-later';
 import { customQuotes } from '../../../domain/settings/newtab-quote';
 import {
   overlayEnterAnimation,
@@ -82,15 +85,18 @@ export const APPEARANCE_TAB_SETTINGS: readonly Setting<unknown>[] = [
   newtabShortcutsVisible,
   newtabShortcutAddVisible,
   newtabShortcutDockMagnificationEnabled,
+  newtabShortcutGroupAutoFill,
   newtabShortcutColumns,
   newtabShortcutWidth,
   newtabShortcutSize,
   newtabShortcutGap,
+  newtabShortcutIconScale,
   bookmarkCount,
   bookmarkColumns,
   bookmarkFolderIconsVisible,
   recentCount,
   recentMode,
+  readLaterPages,
   newtabFeedbackButtonVisible,
   newtabAppearanceButtonVisible
 ];

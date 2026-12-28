@@ -19,6 +19,7 @@ import {
 } from '../domain/settings/features';
 import { language } from '../domain/settings/locale';
 import { restrictedAction, restrictedActionAutoBrowserSettingDone } from '../domain/settings/overlay-panel';
+import { readLaterMenuEnabled, readLaterPages, readLaterTabs } from '../domain/settings/read-later';
 import { pinnedRecentSites, progressTrackingEnabled } from '../domain/settings/recent-sites';
 import {
   SHOWN_SEARCH_RESULT_SOURCE_SETTINGS,
@@ -37,11 +38,13 @@ import {
 } from '../domain/settings/search';
 import { webdavStatus } from '../domain/settings/sync-state';
 import { themeMode } from '../domain/settings/appearance';
+import { bookmarkIcons } from '../domain/settings/bookmarks';
 import {
   NEWTAB_SHORTCUT_LIST_SETTINGS,
   newtabShortcutFaviconCache,
   newtabShortcutIcons,
   newtabShortcutsLocalOverflow,
+  pageShortcutMenuEnabled,
   shortcutFolderBindings
 } from '../domain/settings/newtab-shortcuts';
 
@@ -82,8 +85,13 @@ const WORKER_SETTINGS: readonly Setting<unknown>[] = Object.freeze([
   ...NEWTAB_SHORTCUT_LIST_SETTINGS,
   newtabShortcutsLocalOverflow,
   newtabShortcutIcons,
+  bookmarkIcons,
   newtabShortcutFaviconCache,
   shortcutFolderBindings,
+  pageShortcutMenuEnabled,
+  readLaterMenuEnabled,
+  readLaterPages,
+  readLaterTabs,
   webdavStatus
 ]);
 

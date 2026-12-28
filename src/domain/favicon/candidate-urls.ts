@@ -139,6 +139,18 @@ function getRuntimeFaviconUrl(path: string, options?: FaviconUrlOptions | null):
   }
 }
 
+// Whether an extension URL is one of this extension's files. Chrome gives the
+// images web pages may load (use_dynamic_url in the manifest) a host that
+// changes every session, so that a page cannot look for the extension by its
+// id; such a file is recognized by the URL the runtime names it by now.
+function isOwnExtensionAssetUrl(url: URL, ownExtensionId: string, options?: FaviconUrlOptions | null): boolean {
+  if (ownExtensionId && url.hostname === ownExtensionId) {
+    return true;
+  }
+  const runtimeUrl = getRuntimeFaviconUrl(url.pathname.replace(/^\/+/, ''), options);
+  return Boolean(runtimeUrl) && runtimeUrl === `${url.protocol}//${url.host}${url.pathname}`;
+}
+
 function getOwnExtensionRuntimeInfo(
   options: { chromeApi?: FaviconChromeApi | null } | null | undefined,
   getRuntimeUrl: RuntimeUrlGetter | null
@@ -194,8 +206,8 @@ function getOwnExtensionAssetUrl(path: string, runtimeInfo: ExtensionRuntimeInfo
   if (runtimeUrl) {
     try {
       const parsed = new URL(runtimeUrl);
-      if (isBrowserExtensionProtocol(parsed.protocol) &&
-          (!runtimeInfo || !runtimeInfo.id || parsed.hostname === runtimeInfo.id)) {
+      // Not always on the extension's own host (see isOwnExtensionAssetUrl).
+      if (isBrowserExtensionProtocol(parsed.protocol)) {
         return runtimeUrl;
       }
     } catch (e) {
@@ -219,5 +231,6 @@ export {
   getGstaticFaviconUrl,
   getOwnExtensionAssetUrl,
   getOwnExtensionRuntimeInfo,
+  isOwnExtensionAssetUrl,
   getRuntimeFaviconUrl
 };

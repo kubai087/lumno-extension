@@ -53,7 +53,7 @@ import '../shared/pip-main-world';
 import '../domain/progress-match';
 import '../domain/progress-history';
 import './popup-recent-pin';
-import { pageShortcutMenuController, startProgressTracking, startReadLater } from './worker-controllers';
+import { pageShortcutMenuController, readLaterController, startProgressTracking } from './worker-controllers';
 import './overlay-loading-lifecycle';
 import * as DEV_EXTENSION_STARTUP from './dev-extension-startup';
 import { loadFirefoxBrandIcon } from './tab-switcher/appearance';
@@ -120,6 +120,7 @@ import { refreshGraphicsProbe } from './graphics-probe';
 import { FAVICON_MESSAGE_HANDLERS } from './message-handlers/favicon';
 import { LOCALE_AND_PERMISSION_MESSAGE_HANDLERS } from './message-handlers/locale';
 import { POPUP_MESSAGE_HANDLERS } from './message-handlers/toolbar-popup';
+import { READ_LATER_MESSAGE_HANDLERS } from './message-handlers/read-later';
 import { SHORTCUT_MESSAGE_HANDLERS } from './message-handlers/shortcut';
 import { TAB_MESSAGE_HANDLERS } from './message-handlers/tab';
 import * as SettingsStorage from '../platform/settings-storage';
@@ -343,7 +344,9 @@ const handleWebDavMessage: BackgroundHandler<'webdav'> = (message, sender, sendR
 
 // The page context menu item that adds the page to the New Tab shortcuts.
 if (pageShortcutMenuController) pageShortcutMenuController.start();
-startReadLater();
+
+// The read later list's menu items and the tabs its pages are read in.
+readLaterController.start();
 
 // Link preview: Shift+click opens a link in a small window over the page.
 const linkPreviewService = Service.createLinkPreviewService({ chromeApi: chrome, settingsStore: workerSettings });
@@ -370,6 +373,7 @@ export const backgroundMessageRouter = BACKGROUND_MESSAGE_ROUTER.createRouter(
   EXTENSION_PAGE_MESSAGE_HANDLERS,
   GRAPHICS_MESSAGE_HANDLERS,
   POPUP_MESSAGE_HANDLERS,
+  READ_LATER_MESSAGE_HANDLERS,
   FAVICON_MESSAGE_HANDLERS
 );
 
@@ -392,7 +396,8 @@ const WEB_PAGE_MESSAGE_ACTIONS = Object.freeze([
   'linkPreviewPrepare', 'linkPreviewOpen', 'linkPreviewCancel', 'linkPreviewClose', 'linkPreviewOpenInTab',
   'linkPreviewFrameBind', 'linkPreviewFrameNavigating', 'linkPreviewFrameCommitted', 'linkPreviewFrameRefused',
   'getLocaleMessages', 'openOptionsPage', 'openReleasePage', 'createTab', 'openNewTab',
-  'checkGraphicsRendering', 'openGraphicsSettings', 'getFaviconData'
+  'checkGraphicsRendering', 'openGraphicsSettings', 'getFaviconData',
+  'readLaterSavePage', 'readLaterGetPageState', 'readLaterRemovePage', 'openReadLaterList'
 ]);
 
 const backgroundMessageSenderPolicy = BACKGROUND_MESSAGE_ROUTER.createSenderPolicy({
@@ -409,6 +414,8 @@ const backgroundMessageSenderPolicy = BACKGROUND_MESSAGE_ROUTER.createSenderPoli
     linkPreviewOpen: (request) => FrameRules.isPreviewableUrl(request.url),
     linkPreviewOpenInTab: (request) => FrameRules.isPreviewableUrl(request.url),
     linkPreviewFrameNavigating: (request) => FrameRules.isPreviewableUrl(request.url),
+    // A web page saves itself, never the page of another tab.
+    readLaterSavePage: (request) => request.tabId === undefined,
     setWebAppearance: (request) => Boolean(LumnoWebAppearance.normalizeMode(request.mode)),
     runSiteSearchProviderQuery: (request) => {
       const entryUrl = getSiteSearchProviderEntryUrl(readSiteSearchProvider(request.provider), request.query);

@@ -385,6 +385,12 @@ body[data-glass-style] [data-glass-ink-theme="dark"] .x-nt-suggestion-item[data-
 body[data-glass-style] .x-nt-suggestion-item[data-row-state="active"][data-glass-ink-theme="dark"] .x-nt-suggestion-icon-slot[data-favicon="true"] {
   background-color: #FFFFFF;
 }
+/* A favicon drawn in light ink (a white logo) would vanish into that white tile; it keeps the row's own background. */
+body[data-theme="dark"] .x-nt-suggestion-item[data-row-state="active"] .x-nt-suggestion-icon-slot[data-favicon="true"]:has(> [data-favicon-ink="light"]),
+body[data-glass-style] [data-glass-ink-theme="dark"] .x-nt-suggestion-item[data-row-state="active"] .x-nt-suggestion-icon-slot[data-favicon="true"]:has(> [data-favicon-ink="light"]),
+body[data-glass-style] .x-nt-suggestion-item[data-row-state="active"][data-glass-ink-theme="dark"] .x-nt-suggestion-icon-slot[data-favicon="true"]:has(> [data-favicon-ink="light"]) {
+  background-color: transparent;
+}
 body[data-theme="dark"] .x-nt-suggestion-icon-slot[data-emphasis="true"][data-favicon="false"],
 body[data-glass-style] [data-glass-ink-theme="dark"] .x-nt-suggestion-icon-slot[data-emphasis="true"][data-favicon="false"],
 body[data-glass-style] .x-nt-suggestion-icon-slot[data-emphasis="true"][data-favicon="false"][data-glass-ink-theme="dark"] {

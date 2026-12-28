@@ -80,7 +80,7 @@ function createSectionViewsPart(ctx: PageContext, deps: SectionViewsPartDeps) {
     bookmarksRuntime,
     bookmarksShown
   } = deps.bookmarkStore;
-  const { getFolderItemIconUrl, refreshShortcutFolderReferences, shortcutList } = deps.shortcutStore;
+  const { refreshShortcutFolderReferences, shortcutList, siteIcons } = deps.shortcutStore;
   const { navigateToUrl, openUrlFromNewtabCard } = deps.navigation;
   const {
     closeBookmarkCascadeMenu,
@@ -114,6 +114,7 @@ function createSectionViewsPart(ctx: PageContext, deps: SectionViewsPartDeps) {
     recentShown,
     recentSourceReads,
     togglePinnedRecentSite,
+    finishReadLaterPage,
     toggleRecentProgressTracking,
     writeHiddenRecentSites
   } = deps.recentCore;
@@ -193,7 +194,7 @@ function createSectionViewsPart(ctx: PageContext, deps: SectionViewsPartDeps) {
     navigateToUrl,
     openUrlFromNewtabCard,
     dismissStack,
-    getFolderItemIconUrl,
+    siteIcons,
     bookmarksRuntime,
     bookmarkCascadeCopyTooltipController,
     hideTopActionTooltip,
@@ -235,6 +236,7 @@ function createSectionViewsPart(ctx: PageContext, deps: SectionViewsPartDeps) {
     hideCursorTooltip,
     openUrlFromNewtabCard,
     togglePinnedRecentSite,
+    finishReadLaterPage,
     handleRecentCardContextMenu,
     isCardActivationSuppressed,
     getRecentProgressState,

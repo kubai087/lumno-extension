@@ -106,6 +106,7 @@ function createSuggestionsFeature(ctx: OverlayContext, deps: SuggestionsFeatureD
       getThemeForProvider
     }
   });
+  modeActions.events.on('siteSearchCleared', deps.core.lastSiteSearch.forget);
   const {
     syncOpenTabsScrollbarGutter,
     setOpenTabsResultsViewport,
@@ -187,6 +188,8 @@ function createSuggestionsFeature(ctx: OverlayContext, deps: SuggestionsFeatureD
   const {
     getWebAppearanceMode,
     setWebAppearanceState,
+    isPageSavedForLater,
+    setPageSavedForLater,
     getNextWebAppearanceMode,
     setDocumentPipEnabled,
     getCommandMatches,
@@ -211,6 +214,7 @@ function createSuggestionsFeature(ctx: OverlayContext, deps: SuggestionsFeatureD
   const {
     quickNavigation,
     getDirectUrlSuggestion,
+    getPrefilledDirectUrlSuggestion,
     updateSearchSuggestions,
     clearSearchSuggestions
   } = PANEL_SUGGESTION_SOURCES.createSuggestionSources({
@@ -234,6 +238,7 @@ function createSuggestionsFeature(ctx: OverlayContext, deps: SuggestionsFeatureD
     getHostFromUrl,
     isLocalNetworkHost,
     locale,
+    browserName: openOptions.browserName,
     getProviderIcon,
     t,
     isSlashCommandInput,
@@ -361,6 +366,7 @@ function createSuggestionsFeature(ctx: OverlayContext, deps: SuggestionsFeatureD
     isSlashCommandInput,
     modeActions,
     modeMenu,
+    getPrefilledDirectUrlSuggestion,
     quickNavigation,
     renderCachedTabsOrRequest,
     renderTabSuggestions,
@@ -372,6 +378,8 @@ function createSuggestionsFeature(ctx: OverlayContext, deps: SuggestionsFeatureD
     setInputScopedStyle,
     setSiteSearchTabHint,
     setWebAppearanceState,
+    isPageSavedForLater,
+    setPageSavedForLater,
     shouldShowOpenTabsForEmptyQuery,
     syncOpenTabsScrollbarGutter,
     syncSearchModeMenuResultOffset,

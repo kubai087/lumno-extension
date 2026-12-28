@@ -55,6 +55,13 @@
   transition: opacity 170ms ease,
     transform var(--lumno-duration-xl) cubic-bezier(0.22, 1, 0.36, 1);
 }
+.x-nt-wallpaper-grid--built-in,
+.x-nt-wallpaper-grid--dynamic {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 76px), 1fr));
+}
+.x-nt-wallpaper-grid:is(.x-nt-wallpaper-grid--built-in, .x-nt-wallpaper-grid--dynamic) .x-nt-wallpaper-thumb {
+  min-height: 44px;
+}
 .x-nt-wallpaper-file-input {
   display: none;
 }
@@ -127,6 +134,93 @@
   border-radius: inherit;
   transition: filter var(--lumno-duration-xs) ease;
 }
+
+.x-nt-dynamic-select {
+  align-items: flex-start;
+  width: 100%;
+  text-align: start;
+}
+.x-nt-dynamic-tile-name {
+  display: block;
+  margin-top: 5px;
+  color: var(--x-nt-panel-muted-ink);
+  font-size: var(--lumno-font-size-sm);
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+/* With a dynamic wallpaper chosen, its time row unfolds below the tiles like an accordion.
+   Folded, it also takes back the grid gap above it. */
+.x-nt-dynamic-time-preview {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-rows: 0fr;
+  margin-top: calc(-1 * var(--x-nt-panel-grid-gap));
+  opacity: 0;
+  transition:
+    grid-template-rows var(--lumno-duration-sm) ease,
+    margin-top var(--lumno-duration-sm) ease,
+    opacity var(--lumno-duration-sm) ease;
+}
+.x-nt-dynamic-time-preview[data-open="true"] {
+  grid-template-rows: 1fr;
+  margin-top: 0;
+  opacity: 1;
+}
+html[data-lumno-motion-effects="off"] .x-nt-dynamic-time-preview {
+  transition: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .x-nt-dynamic-time-preview {
+    transition: none;
+  }
+}
+.x-nt-dynamic-time-fold {
+  min-height: 0;
+  overflow: hidden;
+}
+.x-nt-dynamic-time-controls {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  min-height: 36px;
+}
+/* The panel's slider rows reserve 30px; here the slider sits on the row's center line. */
+.x-nt-dynamic-time-controls .x-nt-range-slider-row {
+  min-height: 0;
+}
+/* Time and period share one line and one baseline. */
+.x-nt-dynamic-time-controls output {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+  white-space: nowrap;
+  font-size: var(--lumno-font-size-md);
+  line-height: 1.25;
+}
+.x-nt-dynamic-time-clock {
+  font-variant-numeric: tabular-nums;
+}
+.x-nt-dynamic-time-period {
+  display: inline-grid;
+  color: var(--x-nt-panel-muted-ink);
+}
+.x-nt-dynamic-time-period > span {
+  grid-area: 1 / 1;
+}
+.x-nt-dynamic-time-period > span[data-current="false"] {
+  visibility: hidden;
+}
+.x-nt-dynamic-time-auto {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--x-nt-panel-muted-ink);
+  font-size: var(--lumno-font-size-md);
+  line-height: 1.25;
+  white-space: nowrap;
+}
+
 .x-nt-favicon-group {
   min-width: 0;
   display: flex;
@@ -264,7 +358,6 @@
   all: unset;
   position: absolute;
   top: 5px;
-  right: 5px;
   z-index: 4;
   width: 18px;
   height: 18px;
@@ -282,11 +375,13 @@
   pointer-events: none;
   transition: opacity var(--lumno-duration-xs) ease, transform var(--lumno-duration-xs) ease, background-color var(--lumno-duration-xs) ease;
 }
+.x-nt-wallpaper-delete-button {
+  right: 5px;
+}
 .x-nt-wallpaper-delete-button[hidden] {
   display: none;
 }
-.x-nt-wallpaper-delete-button:hover,
-.x-nt-wallpaper-delete-button:focus-visible {
+.x-nt-wallpaper-delete-button:is(:hover, :focus-visible) {
   background: rgba(17, 24, 39, 0.9);
 }
 .x-nt-wallpaper-delete-button:focus-visible {
@@ -324,12 +419,9 @@ body[data-glass-style] .x-nt-wallpaper-delete-button[data-glass-ink-theme="dark"
   box-shadow: 0 4px 10px rgba(0, 0, 0, 0.34),
     inset 0 1px 1px rgba(255, 255, 255, 0.55);
 }
-body[data-theme="dark"] .x-nt-wallpaper-delete-button:hover,
-body[data-theme="dark"] .x-nt-wallpaper-delete-button:focus-visible,
-body[data-glass-style] [data-glass-ink-theme="dark"] .x-nt-wallpaper-delete-button:hover,
-body[data-glass-style] [data-glass-ink-theme="dark"] .x-nt-wallpaper-delete-button:focus-visible,
-body[data-glass-style] .x-nt-wallpaper-delete-button[data-glass-ink-theme="dark"]:hover,
-body[data-glass-style] .x-nt-wallpaper-delete-button[data-glass-ink-theme="dark"]:focus-visible {
+body[data-theme="dark"] .x-nt-wallpaper-delete-button:is(:hover, :focus-visible),
+body[data-glass-style] [data-glass-ink-theme="dark"] .x-nt-wallpaper-delete-button:is(:hover, :focus-visible),
+body[data-glass-style] .x-nt-wallpaper-delete-button[data-glass-ink-theme="dark"]:is(:hover, :focus-visible) {
   background: rgba(255, 255, 255, 0.96);
 }
 body[data-theme="dark"] .x-nt-wallpaper-check::after,

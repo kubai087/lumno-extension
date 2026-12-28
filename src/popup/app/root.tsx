@@ -7,6 +7,8 @@ import * as FeatureSettings from '../../domain/settings/features';
 import * as OverlayPanelSettings from '../../domain/settings/overlay-panel';
 import * as SyncStateSettings from '../../domain/settings/sync-state';
 import { popupSettingsExpanded } from '../../domain/settings/page-cache';
+import { readLaterPages, readLaterTabs } from '../../domain/settings/read-later';
+import { findReadLaterPageInTab } from '../../domain/read-later';
 import type { Setting } from '../../domain/settings/define';
 import type { SettingsStore } from '../../platform/settings-store';
 import { useSetting } from '../../shared/react/use-setting';
@@ -37,6 +39,8 @@ const POPUP_READ_SETTINGS: readonly Setting<unknown>[] = Object.freeze([
   ...Object.values(POPUP_SETTINGS),
   FeatureSettings.documentPipEnabled,
   SyncStateSettings.webdavStatus,
+  readLaterPages,
+  readLaterTabs,
   popupSettingsExpanded
 ]);
 
@@ -73,6 +77,11 @@ function PopupApp({ facts, locale, settingsStore, actions, tooltips, onRendered 
   const documentPipEnabled = useSetting(settingsStore, FeatureSettings.documentPipEnabled);
   const syncStatus = readSyncStatus(useSetting(settingsStore, SyncStateSettings.webdavStatus));
   const settingsExpanded = useSetting(settingsStore, popupSettingsExpanded);
+  const savedForLater = findReadLaterPageInTab(
+    useSetting(settingsStore, readLaterPages),
+    useSetting(settingsStore, readLaterTabs),
+    facts.tab
+  ) !== null;
   const [pipMenuExpanded, setPipMenuExpanded] = useState(false);
   const run = useStore(actions.store);
   useLayoutEffect(() => {
@@ -83,6 +92,7 @@ function PopupApp({ facts, locale, settingsStore, actions, tooltips, onRendered 
     ...facts,
     ...run,
     documentPipEnabled,
+    savedForLater,
     settings,
     settingsExpanded,
     pip: { ...facts.pip, menuExpanded: pipMenuExpanded },
@@ -117,6 +127,7 @@ function PopupApp({ facts, locale, settingsStore, actions, tooltips, onRendered 
       if (expanded && settingsExpanded) void settingsStore.set(popupSettingsExpanded, false);
       tooltips.onHideTooltip();
     },
+    onOpenReadLater: () => actions.openReadLaterList(),
     onLink: (id) => actions.openLink(id)
   };
   return <PopupView handlers={handlers} model={model} />;

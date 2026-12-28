@@ -60,6 +60,19 @@ const bundledSample = {
   height: 1152
 };
 
+it.each(['tidal-shore', 'window-light', 'sandbar', 'shallow-pool'])('resolves a retired %s selection to the bundled default', (id) => {
+  const { sources } = setup();
+  expect(sources.getWallpaperById(id)).toBeNull();
+  expect(sources.normalizeNewtabWallpaperId(id)).toBe('monet-coastal-white');
+});
+
+it('resolves the old single-upload alias only to the legacy record, regardless of the upload order', () => {
+  const { sources, library } = setup();
+  expect(sources.normalizeNewtabWallpaperId('custom-upload')).toBe('');
+  library.setUploads([...library.state.uploads, upload('custom-wallpaper-legacy', { key: 'custom', updatedAt: 10 })]);
+  expect(sources.normalizeNewtabWallpaperId('custom-upload')).toBe('custom-wallpaper-legacy');
+});
+
 describe('the image a wallpaper is sampled from', () => {
   it('is a bundled wallpaper\'s small copy, placed by the built-in size', () => {
     expect(setup().sample('monet-coastal-white')).toEqual(bundledSample);

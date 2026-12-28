@@ -386,6 +386,17 @@ function createBookmarkShortcutTransfer(deps: BookmarkShortcutTransferDeps) {
     }
   }
 
+  // Other devices show a shortcut folder only once its bookmark folder
+  // reaches them, so a new one goes on the bookmarks bar browser sync
+  // carries when the bar this page shows stays on this device.
+  function getNewStackFolderParentId(): string {
+    const rootId = bookmarksRuntime.getRootFolderId();
+    const root = bookmarksRuntime.getNode(rootId);
+    if (!root || root.syncing !== false) return rootId;
+    const syncedBar = FOLDER_REFERENCES.findSyncedBookmarksBar(bookmarksRuntime.getNodeMap());
+    return syncedBar ? String(syncedBar.id) : rootId;
+  }
+
   // Shortcut folders are bookmark folders, so stacking two website shortcuts
   // creates one holding both sites and shows it where the stack target was.
   async function applyShortcutStack(record: ShortcutStackRecord, isUndo: boolean): Promise<boolean> {
@@ -439,13 +450,13 @@ function createBookmarkShortcutTransfer(deps: BookmarkShortcutTransferDeps) {
           record.runtime.currentBookmarkId = '';
           return true;
         }
-        // New folders go to the end of the bookmarks bar shown on this page.
+        // New folders go to the end of the bookmarks bar; redo puts one back where it was.
         const location = record.runtime.location;
         const parent = location ? bookmarksRuntime.getNode(location.parentId) : null;
         const children = parent && !parent.url && Array.isArray(parent.children) ? parent.children : null;
         const title = record.runtime.title || record.snapshot.title;
         const folderNode = await bookmarksRuntime.create({
-          parentId: parent && children ? String(parent.id) : bookmarksRuntime.getRootFolderId(),
+          parentId: parent && children ? String(parent.id) : getNewStackFolderParentId(),
           ...(location && children ? { index: Math.min(location.index, children.length) } : {}),
           title
         });

@@ -1,5 +1,5 @@
 // One row of an open select menu, with the divider or group title above it.
-import { Fragment } from 'react';
+import { Fragment, type CSSProperties } from 'react';
 import { RemixIcon } from '../remix-icon';
 import { getFontPreviewFamily, isValueOption } from './menu-options';
 import type { SelectMenuOption } from './menu-options';
@@ -24,6 +24,16 @@ function getRowRole(option: SelectMenuOption, usesMenuSemantics: boolean, radioI
     return 'menuitemcheckbox';
   }
   return radioItem ? 'menuitemradio' : 'menuitem';
+}
+
+const INDENT_PX = 14;
+
+function getLabelStyle(option: SelectMenuOption): CSSProperties | undefined {
+  if (!option.fontFamily && !option.depth) return undefined;
+  return {
+    ...(option.fontFamily ? { fontFamily: getFontPreviewFamily(option.fontFamily) } : {}),
+    ...(option.depth ? { marginInlineStart: option.depth * INDENT_PX } : {})
+  };
 }
 
 function OptionIcon({ option }: { option: SelectMenuOption }) {
@@ -98,7 +108,7 @@ function SelectOptionRow({ option, index, active, selectedValue, usesMenuSemanti
         <OptionIcon option={option} />
         <span
           className="_x_extension_select_option_label_2026_unique_"
-          style={option.fontFamily ? { fontFamily: getFontPreviewFamily(option.fontFamily) } : undefined}
+          style={getLabelStyle(option)}
         >
           {option.label}
         </span>

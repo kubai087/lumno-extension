@@ -15,6 +15,7 @@ const REMIX_ICON_NAMES = [
   'ri-asterisk',
   'ri-bilibili-fill',
   'ri-book-open-line',
+  'ri-book-shelf-line',
   'ri-bookmark-3-line',
   'ri-bookmark-line',
   'ri-brush-2-line',

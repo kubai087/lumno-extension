@@ -19,14 +19,15 @@ function getRecentSitesSignature(items: RecentSite[]): string {
       : '';
     const visitCount = item?.visitCount ? String(item.visitCount) : '';
     const base = `${index}::${url}::${title}::${siteName}::${lastVisitTime}::${visitCount}`;
-    return `${base}::${Boolean(item._xReadLater)}::${item?.progressTracking === true}`;
+    if (item?.savedForLater) return `${base}::later`;
+    return item?.progressTracking === true ? `${base}::tracking` : base;
   }).join('\n');
 }
 
 
 class RecentSitesShown {
   private sourceItems: RecentSite[] = [];
-  private drawnSignature: string | null = null;
+  private drawnSignature = '';
   private loaded = false;
   // The cards the section draws.
   readonly cards = createViewStore<RecentCardsState>({ items: null });
@@ -46,7 +47,7 @@ class RecentSitesShown {
   // Draws `items` unless they are the cards drawn; true when it drew.
   draw(items: RecentSite[]): boolean {
     const signature = getRecentSitesSignature(items);
-    if (signature === this.drawnSignature && this.cards.getSnapshot().items !== null) {
+    if (signature === this.drawnSignature) {
       return false;
     }
     this.drawnSignature = signature;
@@ -61,7 +62,7 @@ class RecentSitesShown {
 
   // The next draw redraws every card.
   forgetSignature(): void {
-    this.drawnSignature = null;
+    this.drawnSignature = '';
   }
 
   markLoaded(): void {

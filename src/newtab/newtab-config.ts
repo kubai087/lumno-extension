@@ -69,13 +69,17 @@ const NEWTAB_SEARCH_SETTINGS = [
   SearchSettings.searchResultDisplayLimit,
   SearchSettings.numberShortcutInstantEnabled,
   SearchSettings.macosCtrlSuggestionNavigationEnabled,
+  SearchSettings.siteSearchSpaceTriggerEnabled,
   SearchSettings.tabRankScoreDebug,
   SearchSettings.searchBlacklist,
   SearchSettings.faviconRequestBlacklist,
   SearchSettings.faviconEnhancedFetchEnabled,
   LumnoSettings.overlayTabPriority,
   LumnoSettings.simpleModeEnabled,
-  LumnoSettings.newtabOpenInNewTab
+  LumnoSettings.newtabOpenInNewTab,
+  SearchSettings.searchPrefill,
+  SearchSettings.lastSiteSearchPrefillEnabled,
+  SearchSettings.lastSiteSearch
 ];
 
 const SYNCED_PAGE_STORAGE_KEYS: readonly string[] = Object.freeze([
@@ -85,6 +89,7 @@ const SYNCED_PAGE_STORAGE_KEYS: readonly string[] = Object.freeze([
   LumnoSettings.recentCount.key,
   LumnoSettings.newtabWidthMode.key,
   LumnoSettings.newtabSearchWidth.key,
+  SearchSettings.searchPrefill.key,
   LumnoSettings.newtabInputAutoFocusEnabled.key,
   LumnoSettings.newtabQuotePrefs.key,
   LumnoSettings.newtabFeedbackButtonVisible.key,
@@ -129,6 +134,7 @@ const SYNCED_PAGE_STORAGE_KEYS: readonly string[] = Object.freeze([
   LumnoSettings.newtabShortcutsVisible.key,
   LumnoSettings.newtabShortcutAddVisible.key,
   LumnoSettings.newtabShortcutDockMagnificationEnabled.key,
+  LumnoSettings.newtabShortcutGroupAutoFill.key,
   LumnoSettings.newtabShortcutWidth.key,
   LumnoSettings.newtabShortcutColumns.key,
   LumnoSettings.newtabShortcutSize.key,

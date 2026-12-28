@@ -1,4 +1,4 @@
-// Tab and Backspace on the mode: a double Tab in the empty input opens the
+// Tab, Space and Backspace on the mode: a double Tab in the empty input opens the
 // mode menu, Tab on a mode tag opens it for that mode, and Backspace in the
 // empty input removes the tag (asking once more while the menu is open).
 // The keys read the menu and the tag through queries and let go of a
@@ -177,6 +177,16 @@ class ModeTabKeys {
     }
     preventKeyDefault(event);
     this.doubleTab.reset();
+    return true;
+  }
+
+  // So does Space, only while the input is empty.
+  shouldOpenMenuForActiveModeOnSpace(event: ModeKeyEvent | null | undefined): boolean {
+    if (this.queries.isDestroyed() || !event || event.key !== ' ' || event.defaultPrevented || hasModifier(event) || event.repeat ||
+        !this.queries.hasModeTag() || this.queries.inputValue() !== '' || this.queries.isMenuOpenOrPending()) {
+      return false;
+    }
+    preventKeyDefault(event);
     return true;
   }
 

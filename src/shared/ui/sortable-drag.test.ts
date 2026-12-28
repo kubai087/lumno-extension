@@ -148,9 +148,9 @@ describe('sortable drag', () => {
     pointer(window, 'pointermove', 10, 20);
     // The tile after the open slot leans away sideways; the first slot has
     // none before it.
-    expect(first.style.getPropertyValue('translate')).toBe('6px 0px');
+    expect(first.style.getPropertyValue('translate')).toBe('6px');
     pointer(window, 'pointerup', 10, 20);
-    expect(third.style.getPropertyValue('transform')).toMatch(/translate\(-180px, 0px\)/);
+    expect(third.style.getPropertyValue('transform')).toMatch(/translate\(-180px\)/);
     pointer(second, 'pointerdown', 110, 20);
     pointer(window, 'pointermove', 10, 20);
     // No new drag starts while the last one settles.

@@ -17,6 +17,22 @@ const themeMode = defineSetting({
   schema: oneOf(THEME_MODES, 'system')
 });
 
+// The icon set: the Kubai Icons line style, with Remix drawing what it has
+// no counterpart for, or Remix Icon alone.
+type IconStyle = 'remix' | 'kubai-line';
+
+const ICON_STYLES: readonly IconStyle[] = Object.freeze(['remix', 'kubai-line']);
+
+// The attribute a page or panel carries with its icon style.
+const ICON_STYLE_ATTRIBUTE = 'data-lumno-icons';
+
+const iconStyle = defineSetting({
+  key: '_x_extension_icon_style_2026_unique_',
+  area: 'preferences',
+  sync: 'browser',
+  schema: oneOf(ICON_STYLES, 'kubai-line')
+});
+
 const motionEffectsEnabled = defineSetting({
   key: '_x_extension_motion_effects_enabled_2026_unique_',
   area: 'preferences',
@@ -41,11 +57,14 @@ function normalizeThemePreference(value: unknown): ThemePreference {
 }
 
 export {
+  ICON_STYLE_ATTRIBUTE,
+  ICON_STYLES,
   THEME_MODES,
   createGlobalThemeModeStorageUpdate,
+  iconStyle,
   motionEffectsEnabled,
   normalizeThemePreference,
   simpleModeEnabled,
   themeMode
 };
-export type { ThemeMode, ThemePreference };
+export type { IconStyle, ThemeMode, ThemePreference };

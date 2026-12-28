@@ -43,7 +43,8 @@ describe('New Tab clock', () => {
     expect(clock().getAttribute('data-time-font')).toBe('jetbrains-mono');
     expect(clock().getAttribute('data-show-seconds')).toBe('true');
     expect(clock().getAttribute('datetime')).toMatch(/^\d\d:\d\d:\d\d$/);
-    expect(clock().getAttribute('style') || '').toContain(font.family.split(',')[0]);
+    const firstFamily = (value: string) => value.split(',')[0].trim().replace(/^"|"$/g, '');
+    expect(firstFamily(clock().style.fontFamily)).toBe(firstFamily(font.family));
     expect(clock().getAttribute('style') || '').toMatch(/font-weight: 600/);
 
     await act(async () => browser.storage.sync.externalSet({ [newtabTimeSecondsVisible.key]: false }));

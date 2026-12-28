@@ -252,7 +252,8 @@ function createFaviconViewRuntime(options?: FaviconViewRuntimeOptions | null) {
 
   // The fallback tile takes the size of the image it stands in for.
   function sizeFallbackNode(img: FaviconImage, node: HTMLElement): void {
-    if (!node.classList.contains('x-nt-favicon-fallback')) {
+    if (!node.classList.contains('x-nt-favicon-fallback') ||
+        img.getAttribute('data-fallback-size-fixed') === 'true') {
       return;
     }
     const isSearchSuggestionIcon = img.getAttribute('data-x-nt-suggestion-icon') === '1';
@@ -632,8 +633,11 @@ function createFaviconViewRuntime(options?: FaviconViewRuntimeOptions | null) {
     }
     clearThemeAwareCandidateLoadTimer(img);
 
-    if (isOwnExtensionUrl(url) && chromeApi.runtime && typeof chromeApi.runtime.getURL === 'function') {
-      const ownIconUrl = chromeApi.runtime.getURL('assets/images/lumno.png');
+    const ownIconUrl = chromeApi.runtime && typeof chromeApi.runtime.getURL === 'function'
+      ? chromeApi.runtime.getURL('assets/images/lumno.png')
+      : '';
+    // Lumno's pages, and the icon itself, whose URL changes every session.
+    if (ownIconUrl && (isOwnExtensionUrl(url) || url === ownIconUrl)) {
       setFaviconSrcWithAnimation(img, ownIconUrl, { persist: false });
       return;
     }

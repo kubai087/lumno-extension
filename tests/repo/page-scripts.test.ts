@@ -12,7 +12,8 @@ const PAGES = [
   { page: 'newtab.html', entry: 'newtab', preloads: ['newtab-preload', 'cjk-font-faces', 'wallpaper-effect-preload'] },
   { page: 'src/options/options.html', entry: 'options', preloads: ['options-preload', 'cjk-font-faces'] },
   { page: 'src/onboarding/onboarding.html', entry: 'onboarding', preloads: ['onboarding-preload', 'cjk-font-faces'] },
-  { page: 'src/popup/popup.html', entry: 'popup', preloads: ['cjk-font-faces', 'popup-preload'] }
+  { page: 'src/popup/popup.html', entry: 'popup', preloads: ['cjk-font-faces', 'popup-preload'] },
+  { page: 'src/read-later-page/read-later.html', entry: 'read-later', preloads: ['cjk-font-faces', 'read-later-preload'] }
 ];
 
 function parseHtml(html: string): Document {

@@ -6,6 +6,7 @@ import { parseCss, parsePageCss, readRepoFile, readStylesheet, type CssCondition
 
 const newtabCss = parsePageCss('newtab.html');
 const searchInputCss = parseCss(readStylesheet('src/shared/search/search-input.css'));
+const remoteContentCss = parseCss(readRepoFile('src/newtab/remote-content.css'));
 const featureHintsCss = parseCss(readRepoFile('src/shared/ui/feature-hints.css'));
 
 function expectRule(selector: string, expected: Record<string, string | RegExp>, condition?: CssCondition, sheet: ParsedCss = newtabCss): void {
@@ -61,6 +62,12 @@ describe('the New Tab entrance', () => {
     expectRule('body[data-nt-enter="run"] #_x_extension_newtab_recent_sites_2024_unique_[data-visible="true"]', {
       animation: /40ms both$/
     });
+  });
+
+  it('gives a quote and icons that come after a press during startup no motion', () => {
+    expectRule('body[data-nt-ready="1"][data-nt-entry-interrupted="true"] .x-nt-quote', { animation: 'none' }, undefined, remoteContentCss);
+    expectRule('body[data-nt-entry-interrupted="true"] img[data-favicon-load-state]', { transition: 'none', filter: 'none', opacity: '1' });
+    expectRule('body[data-nt-entry-interrupted="true"] .x-nt-shortcut-icon', { transition: 'none' });
   });
 
   it('raises a visible appearance-button hint above the feedback button', () => {

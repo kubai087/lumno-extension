@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { isFaviconIsUrl, isFaviconProxyUrl, isSafeVirtualFaviconRequestUrl, normalizeFaviconHost } from './url-kinds';
+import { isFaviconIsUrl, isFaviconProxyUrl, isFetchableFaviconSourceUrl, isSafeVirtualFaviconRequestUrl, normalizeFaviconHost } from './url-kinds';
 
 describe('favicon URL kinds', () => {
   it('normalizes a host to its site', () => {
@@ -38,5 +38,13 @@ describe('favicon URL kinds', () => {
     expect(isSafeVirtualFaviconRequestUrl('chrome://favicon2/?pageUrl=https%3A%2F%2Fexample.com%2F')).toBe(true);
     expect(isSafeVirtualFaviconRequestUrl('https://t2.gstatic.cn/faviconV2?url=https%3A%2F%2Fexample.com%2F')).toBe(false);
     expect(isSafeVirtualFaviconRequestUrl('https://example.com/favicon.ico')).toBe(false);
+  });
+
+  it('leaves the browser\'s chrome:// favicon pages out of what fetch can read', () => {
+    expect(isFetchableFaviconSourceUrl('chrome://favicon2/?pageUrl=chrome%3A%2F%2Fwelcome%2F&size=32')).toBe(false);
+    expect(isFetchableFaviconSourceUrl('chrome-extension://abc/_favicon/?pageUrl=chrome%3A%2F%2Fwelcome%2F')).toBe(true);
+    expect(isFetchableFaviconSourceUrl('https://t2.gstatic.cn/faviconV2?url=https%3A%2F%2Fexample.com%2F')).toBe(true);
+    expect(isFetchableFaviconSourceUrl('data:image/png;base64,AAAA')).toBe(true);
+    expect(isFetchableFaviconSourceUrl('not a url')).toBe(false);
   });
 });

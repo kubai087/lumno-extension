@@ -158,6 +158,14 @@
       "submitStrategy": "aiStudioPrompt"
     },
     {
+      "key": "af",
+      "aliases": ["afu", "antafu", "ant afu", "阿福", "蚂蚁阿福"],
+      "name": "蚂蚁阿福",
+      "template": "https://chat.antafu.com/",
+      "action": "openAndSubmit",
+      "submitStrategy": "afuPrompt"
+    },
+    {
       "key": "pplx",
       "aliases": ["perplexity"],
       "name": "Perplexity",

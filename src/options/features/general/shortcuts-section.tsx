@@ -1,12 +1,15 @@
 // The General tab's Shortcuts section: the way to the browser's shortcuts
 // page, the search shortcut's chip, what the shortcut does on restricted
-// pages, and the list of shortcuts.
+// pages, which key enters a typed site search trigger, and the list of
+// shortcuts.
 import { useMemo } from 'react';
 import { restrictedAction, restrictedActionAutoBrowserSettingDone } from '../../../domain/settings';
+import { siteSearchSpaceTriggerEnabled } from '../../../domain/settings/search';
 import * as LumnoMessaging from '../../../platform/messaging';
 import { useSetting } from '../../../shared/react/use-setting';
 import { useStore } from '../../../shared/react/use-store';
 import { useMessages, useOptionsPage } from '../../app/context';
+import { saveSetting } from '../../app/save-setting';
 import {
   GeneralShortcutsSection as GeneralShortcutsView,
   type GeneralShortcutsSectionHandlers
@@ -17,6 +20,7 @@ export function GeneralShortcutsSection() {
   const { settingsStore, commands, isMacPlatform, showToast } = useOptionsPage();
   const t = useMessages();
   const action = useSetting(settingsStore, restrictedAction);
+  const spaceTrigger = useSetting(settingsStore, siteSearchSpaceTriggerEnabled);
   const commandsState = useStore(commands.store);
 
   const handlers = useMemo<GeneralShortcutsSectionHandlers>(() => ({
@@ -33,6 +37,9 @@ export function GeneralShortcutsSection() {
         [restrictedAction, restrictedAction.parse(value)],
         [restrictedActionAutoBrowserSettingDone, true]
       ]).catch(() => {});
+    },
+    onSiteSearchKey(value) {
+      saveSetting(settingsStore, siteSearchSpaceTriggerEnabled, value === 'space');
     }
   }), [settingsStore, showToast, t]);
 
@@ -71,6 +78,17 @@ export function GeneralShortcutsSection() {
               { value: 'none', labelKey: 'restricted_action_none', label: t('restricted_action_none', '遵循浏览器设置') }
             ],
             select: { id: '_x_extension_restricted_action_select_2024_unique_' }
+          }
+        },
+        siteSearchKey: {
+          title: t('settings_site_search_trigger_key_title', '站内搜索触发键'),
+          segmented: {
+            activeValue: spaceTrigger ? 'space' : 'tab',
+            dataAttribute: 'data-site-search-trigger-key',
+            items: [
+              { value: 'tab', labelKey: 'site_search_tab_key', label: t('site_search_tab_key', 'Tab') },
+              { value: 'space', labelKey: 'site_search_space_key', label: t('site_search_space_key', '空格') }
+            ]
           }
         },
         referenceLabel: t('shortcut_reference_title', '快捷键列表'),

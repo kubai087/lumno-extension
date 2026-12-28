@@ -2,13 +2,16 @@ import { describe, expect, it } from 'vitest';
 import {
   aggregateSearchAutoGroupEnabled,
   faviconEnhancedFetchEnabled,
+  lastSiteSearchPrefillEnabled,
   macosCtrlSuggestionNavigationEnabled,
   numberShortcutInstantEnabled,
   searchFuzzyPinyinEnabled,
+  searchPrefill,
   searchResultDisplayLimit,
   searchResultPriority,
   getShownSearchResultSourceTypes,
   searchResultSourceTypes,
+  siteSearchSpaceTriggerEnabled,
   tabRankScoreDebug
 } from './search';
 import { newtabPresentationMode } from './newtab-page';
@@ -19,11 +22,22 @@ describe('search settings', () => {
     expect([undefined, false, true].map((value) => aggregateSearchAutoGroupEnabled.parse(value))).toEqual([true, false, true]);
   });
 
-  it('keeps instant number shortcuts, fuzzy pinyin, Control navigation on macOS and rank debugging off unless turned on', () => {
-    [numberShortcutInstantEnabled, searchFuzzyPinyinEnabled, macosCtrlSuggestionNavigationEnabled, tabRankScoreDebug].forEach((setting) => {
+  it('keeps instant number shortcuts, fuzzy pinyin, Control navigation on macOS, entering a site search with Space, opening with the last site search and rank debugging off unless turned on', () => {
+    [
+      numberShortcutInstantEnabled,
+      searchFuzzyPinyinEnabled,
+      macosCtrlSuggestionNavigationEnabled,
+      siteSearchSpaceTriggerEnabled,
+      lastSiteSearchPrefillEnabled,
+      tabRankScoreDebug
+    ].forEach((setting) => {
       expect([true, false, undefined, 'true'].map((value) => setting.parse(value))).toEqual([true, false, false, false]);
     });
     expect(macosCtrlSuggestionNavigationEnabled.key).toBe('_x_extension_macos_ctrl_suggestion_navigation_enabled_2026_unique_');
+  });
+
+  it('opens the search box without an engine unless one is chosen', () => {
+    expect([undefined, 'builtin:bi', { key: 'bi' }, null].map((value) => searchPrefill.parse(value))).toEqual(['', 'builtin:bi', '', '']);
   });
 
   it('fetches favicons the enhanced way unless turned off', () => {

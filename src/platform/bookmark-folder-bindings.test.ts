@@ -116,19 +116,41 @@ describeTests('shortcut folder bindings', () => {
     expect(restarted.getNode(item, homeMap)?.id).toBe('42');
   });
 
-  it('hides an entry this device cannot open, in place, and binds it on this device only once it can', async () => {
+  it('marks an entry this device cannot open yet, in place, and binds it on this device only once it can', async () => {
     const device = createDevice();
     const runtime = createRuntime({ settingsStore: settingsOf(device) });
     await runtime.ready;
     const item = folderEntry();
     const complete = [site('before', 'https://before.example/'), item, site('after', 'https://after.example/')];
 
-    expect(runtime.visibleItems(complete, new Map()).map((row) => row.id)).toEqual(['before', 'after']);
+    expect(runtime.visibleItems(complete, new Map())).toMatchObject([
+      { id: 'before' }, { id: item.id, type: 'folder', unavailable: 'not-synced' }, { id: 'after' }
+    ]);
     expect(complete.map((row) => row.id)).toEqual(['before', item.id, 'after']);
     expect(runtime.visibleItems(complete, otherMap).map((row) => row.id)).toEqual(['before', item.id, 'after']);
     await runtime.flush();
     expect(device.local.values[shortcutFolderBindings.key]).toEqual({ [item.id]: { folderId: '117' } });
     expect(Object.keys(device.sync.values)).not.toContain(shortcutFolderBindings.key);
+  });
+
+  it('says a folder kept only in another device’s own bookmarks cannot reach this one', async () => {
+    const runtime = createRuntime({ settingsStore: settingsOf(createDevice()) });
+    await runtime.ready;
+    const localTree = folderTree();
+    barOf(localTree).syncing = false;
+    const item = required(createShortcutRecord({
+      id: 'entry-local', type: 'folder', title: '灵感', folderRef: describe('42', buildNodeMap(localTree))
+    }, { now: 1 }), 'the device-only folder entry');
+    expect(runtime.visibleItems([item], otherMap)).toMatchObject([{ id: item.id, unavailable: 'device-only' }]);
+  });
+
+  it('keeps a folder removed on this device hidden, rather than marking it unavailable', async () => {
+    const runtime = createRuntime({ settingsStore: settingsOf(createDevice()) });
+    await runtime.ready;
+    const item = folderEntry();
+    runtime.bind(item.id, '42');
+    expect(runtime.visibleItems([item], homeMap)).toMatchObject([{ id: item.id, folderId: '42' }]);
+    expect(runtime.visibleItems([item], buildNodeMap([{ id: '0', children: [] }]))).toEqual([]);
   });
 
   it('follows edits of the bound folder without a new choice, and never attaches to a replacement folder', async () => {

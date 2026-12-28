@@ -9,6 +9,7 @@
 import type { KeyDescriptor } from './shortcut-key-matcher';
 import type { SearchSourceType, SiteSearchProvider, SuggestionLike } from './search/types';
 import type { ThemeColorConfidence, ThemeRgb } from './favicon/types';
+import type { ReadLaterPage } from './read-later';
 import type { HelpSearchResult } from './search/help-center/types';
 
 // A message that carries nothing besides its action.
@@ -86,6 +87,8 @@ interface OverlayLoadingSession {
   selectionEnd: number;
   selectionDirection: 'forward' | 'backward' | 'none';
   focused: boolean;
+  // The search engine's tag the overlay opened with is still there.
+  sitePrefilled: boolean;
 }
 
 interface ShortcutFaviconData {
@@ -117,6 +120,14 @@ interface RecentPinStatus {
 }
 
 type RecentPinToggleStatus = 'invalid' | 'pinned' | 'unpinned' | 'limit' | 'failed';
+
+interface ReadLaterSaveResult {
+  status: 'added' | 'limit' | 'invalid' | 'failed';
+  // The toast text shown in the page.
+  message: string;
+  error?: boolean;
+  toastShown?: boolean;
+}
 
 interface PageShortcutResult {
   status: 'added' | 'exists' | 'limit' | 'invalid' | 'failed';
@@ -244,7 +255,7 @@ interface BackgroundMessages {
     reply: OkReply;
   };
   updateOverlayLoadingSession: { request: { session: OverlayLoadingSession }; reply: OkReply & { tracked: boolean } };
-  getTabsForOverlay: { request: { currentTabId?: number | null }; reply: { tabs: OverlayTab[]; currentTabId: number | null } };
+  getTabsForOverlay: { request: { currentTabId?: number | null; sortByRecency?: boolean }; reply: { tabs: OverlayTab[]; currentTabId: number | null } };
   trackSearchTab: { request: { tabId: number }; reply: OkReply };
   closeOtherTabsForOverlay: { request: NoFields; reply: OkReply & { closedCount?: number } };
   getShowSearchShortcut: { request: NoFields; reply: { shortcut: string } };
@@ -311,7 +322,23 @@ interface BackgroundMessages {
   popupShowSearch: { request: PopupTabRequest; reply: OkReply };
   popupShowPageToast: { request: PopupTabRequest & { message: string }; reply: OkReply };
   popupAddPageShortcut: { request: PopupTabRequest; reply: PageShortcutResult };
-  readLaterAdd: { request: PopupTabRequest; reply: { status: 'added' | 'limit' | 'failed' } };
+  // The page the popup names, or the one the overlay is on.
+  readLaterSavePage: { request: PopupTabRequest; reply: ReadLaterSaveResult };
+  // For the overlay, about the page it is on: whether the list has it, and
+  // taking it out.
+  readLaterGetPageState: { request: NoFields; reply: { saved: boolean } };
+  readLaterRemovePage: { request: NoFields; reply: OkReply };
+  readLaterOpen: { request: { url: string; windowId?: number; disposition?: OpenDisposition }; reply: OkReply };
+  readLaterOpenAll: { request: { windowId?: number }; reply: OkReply & { openedCount: number } };
+  readLaterRemove: { request: { urls: string[] }; reply: OkReply };
+  // Puts removed pages back as they were.
+  readLaterRestore: { request: { pages: ReadLaterPage[] }; reply: OkReply };
+  readLaterMarkUnread: { request: { url: string }; reply: OkReply };
+  // Removes the page and shows the next unread one in the tab.
+  readLaterNext: { request: { url: string; tabId: number }; reply: OkReply & { nextUrl?: string } };
+  // Keeps a saved page among the New Tab shortcuts.
+  readLaterAddShortcut: { request: { url: string; title: string }; reply: PageShortcutResult };
+  openReadLaterList: { request: NoFields; reply: OkReply };
   popupGetRecentPin: { request: PopupTabRequest; reply: RecentPinStatus };
   // tracking: the pinned page's progress is followed too.
   popupToggleRecentPin: { request: PopupTabRequest; reply: { status: RecentPinToggleStatus; tracking?: boolean } };
@@ -433,6 +460,9 @@ interface OverlayOpenContext {
   loadingSessionTracked: boolean;
   // The input to restore after the page loaded under the overlay.
   loadingSession: OverlayLoadingSession | null;
+  // The browser's name as the worker knows it; the page may not see what
+  // tells it (see browser-profile.ts).
+  browserName: string;
 }
 
 interface TabSwitcherThumbnailUpdate {
@@ -512,6 +542,7 @@ export type {
   PipOwnershipReply,
   PipReleaseReply,
   PopupTabRequest,
+  ReadLaterSaveResult,
   RecentPinStatus,
   RecentPinToggleStatus,
   SearchContext,

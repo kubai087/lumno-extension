@@ -1,10 +1,20 @@
 // The icon a shortcut shows, and site-search icons shared with shortcuts to
 // the same site.
+import { getBookmarkIconKey, getOnlineIconImage, isOnlineIconSource } from '../../bookmark-icons';
+import type { BookmarkIconMap } from '../../bookmark-icons';
 import type { ShortcutIconMap } from '../../shortcut-icon-map';
 import { getSiteSearchPinnedIconAssetPath, getSiteSearchProviderPageUrl } from './bundled-icons';
 import { getCacheKey, getCachedIconSource, normalizeCacheMap, normalizeDataUrl, normalizePageUrl } from './persisted';
 import type { CachedIconMap, IconProvider } from './types';
 import type { ShortcutItem, ShortcutLink } from '../../shortcuts/types';
+
+// The stored images of shortcut icons: uploaded ones by shortcut id, those
+// kept by address, and the snapshots by page.
+interface ShortcutIconSources {
+  shortcutIcons: ShortcutIconMap;
+  addressIcons: BookmarkIconMap;
+  shortcutFavicons: CachedIconMap;
+}
 
 function getShortcutHomeHost(url: unknown): string {
   const page = normalizePageUrl(url);
@@ -17,23 +27,25 @@ function getShortcutHomeHost(url: unknown): string {
 }
 
 // The image a home-page shortcut shows when its icon was chosen by hand: an
-// uploaded icon, or the Gstatic / Favicon.is snapshot it saved. The browser
-// cache and built-in choices match what site search already uses.
-function getShortcutChosenIcon(
-  shortcut: ShortcutLink,
-  shortcutIcons: ShortcutIconMap | null | undefined,
-  shortcutFavicons: CachedIconMap | null | undefined
-): string {
+// uploaded icon, or the Gstatic / Favicon.is image kept for its address or
+// saved as a snapshot. The browser cache and built-in choices match what site
+// search already uses.
+function getShortcutChosenIcon(shortcut: ShortcutLink, sources: ShortcutIconSources): string {
+  const { shortcutIcons, addressIcons, shortcutFavicons } = sources;
   const id = String(shortcut.id || '').trim();
-  const uploaded = id && shortcutIcons ? String(shortcutIcons[id] || '') : '';
+  const uploaded = id ? String(shortcutIcons[id] || '') : '';
   if (uploaded) {
     return uploaded;
   }
   const source = shortcut.iconSource;
-  if (source !== 'service' && source !== 'favicon-is') {
+  if (!isOnlineIconSource(source)) {
     return '';
   }
-  const entry = shortcutFavicons ? shortcutFavicons[getCacheKey(shortcut.url)] : null;
+  const kept = getOnlineIconImage(addressIcons[getBookmarkIconKey(shortcut.url)], source);
+  if (kept) {
+    return kept;
+  }
+  const entry = shortcutFavicons[getCacheKey(shortcut.url)];
   return entry && entry.dataUrl && getCachedIconSource(entry) === source ? String(entry.dataUrl) : '';
 }
 
@@ -43,8 +55,7 @@ function getShortcutChosenIcon(
 function getSiteSearchShortcutIcons(
   providers: readonly IconProvider[] | null | undefined,
   shortcuts: readonly ShortcutItem[] | null | undefined,
-  shortcutIcons: ShortcutIconMap | null | undefined,
-  shortcutFavicons: CachedIconMap | null | undefined
+  sources: ShortcutIconSources
 ): ShortcutIconMap {
   const links = (shortcuts || []).filter((shortcut): shortcut is ShortcutLink => shortcut.type !== 'folder');
   const result: ShortcutIconMap = {};
@@ -57,7 +68,7 @@ function getSiteSearchShortcutIcons(
     const host = getShortcutHomeHost(pageUrl);
     const dataUrl = links.reduce((found, shortcut) => found || (
       getShortcutHomeHost(shortcut.url) === host
-        ? getShortcutChosenIcon(shortcut, shortcutIcons, shortcutFavicons) : ''
+        ? getShortcutChosenIcon(shortcut, sources) : ''
     ), '');
     if (dataUrl) {
       result[key] = dataUrl;
@@ -109,3 +120,4 @@ export {
   getShortcutHomeHost,
   getSiteSearchShortcutIcons
 };
+export type { ShortcutIconSources };

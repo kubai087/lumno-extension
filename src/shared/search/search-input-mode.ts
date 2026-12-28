@@ -20,7 +20,7 @@ import { getDocument, getWindow, setStyle } from './input-mode/page';
 import type { InputModeWindow } from './input-mode/page';
 import { InputPlaceholder } from './input-mode/placeholder';
 import { ModeTag } from './input-mode/tag';
-import type { ModeTagEvents, ModeTagOptions } from './input-mode/tag';
+import type { ModeTagEvents, ModeTagOptions, TabHintKey } from './input-mode/tag';
 import type { InputModeProvider, InputModeTheme } from './input-mode/types';
 
 // The surface's cursor tooltip for cut-off menu labels, or one the menu
@@ -286,6 +286,8 @@ function createInputModeApi(mode: InputMode, listeners: ModeListeners) {
     ),
     clearProviderPrefix: () => tag.clear(),
     setTabHintVisible: (visible: boolean, provider?: InputModeProvider | null) => tag.setTabHintVisible(visible, provider),
+    setTabHintKey: (key: TabHintKey) => tag.setTabHintKey(key),
+    setSpaceOpensModeMenu: (opens: boolean) => mode.placeholder.setSpaceOpensMenu(opens),
     hasActiveModeTag: () => tag.isActive(),
     openModeMenu: (focusTarget?: ModeMenuFocusTarget) => menu.open(focusTarget),
     refreshModeMenu: (preferredModeId?: string) => menu.refresh(preferredModeId),
@@ -307,6 +309,7 @@ function createInputModeApi(mode: InputMode, listeners: ModeListeners) {
     shouldOpenModeMenuOnDoubleTab: (event: ModeKeyEvent | null | undefined) => keys.shouldOpenMenuOnDoubleTab(event),
     shouldCompleteModeMenuDoubleTab: (event: ModeKeyEvent | null | undefined) => keys.shouldCompleteMenuDoubleTab(event),
     shouldOpenModeMenuForActiveModeOnTab: (event: ModeKeyEvent | null | undefined) => keys.shouldOpenMenuForActiveModeOnTab(event),
+    shouldOpenModeMenuForActiveModeOnSpace: (event: ModeKeyEvent | null | undefined) => keys.shouldOpenMenuForActiveModeOnSpace(event),
     shouldRemoveModeTagOnBackspace: (event?: ModeKeyEvent | null) => keys.shouldRemoveTagOnBackspace(event),
     updateLayout: () => updateLayout(mode),
     destroy: () => destroyInputMode(mode, listeners)

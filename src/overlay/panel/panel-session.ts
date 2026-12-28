@@ -2,6 +2,7 @@
 // session's panel from a stale one, the mount host and its visibility, wheel
 // isolation, telling the background about loading and closing, and removing
 // the panel.
+import type { SearchMode } from '../../shared/search-panel/search-mode';
 import type { SuggestionSource } from '../../shared/search-panel/suggestion-source';
 import * as LumnoMessaging from '../../platform/messaging';
 import * as OverlayLifecycle from '../dom/lifecycle';
@@ -31,6 +32,7 @@ interface PanelSessionDeps {
   loadingSessionTrackingActive: boolean;
   elements: Pick<OverlayPanelElements, 'inputParts' | 'releaseInputControllers'>;
   notices: Pick<OverlayNotices, 'destroy'>;
+  searchMode: Pick<SearchMode<unknown>, 'sitePrefilled'>;
 }
 
 interface RemoveOverlayOptions {
@@ -68,6 +70,7 @@ function createPanelSession(deps: PanelSessionDeps) {
     overlayNoticeLayer,
     overlaySessionCleanups,
     settings,
+    searchMode,
     pauseOverlayAntiTranslateObserverForScroll,
     clearOverlayEnterAnimationFrames,
     clearOverlayPanelEnterCleanup,
@@ -335,7 +338,8 @@ function createPanelSession(deps: PanelSessionDeps) {
             input.selectionDirection === 'forward'
             ? input.selectionDirection
             : 'none',
-          focused: isOverlayInputFocused(input)
+          focused: isOverlayInputFocused(input),
+          sitePrefilled: searchMode.sitePrefilled
         }
       }, (response) => {
         if (chrome.runtime.lastError) {

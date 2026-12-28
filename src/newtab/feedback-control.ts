@@ -6,6 +6,7 @@ import type { Disposition } from '../domain/navigation-disposition';
 import * as LumnoNewtabDismissStack from './dismiss-stack';
 import type { Translate } from './newtab-types';
 import type { FeedbackControlController, FeedbackControlModel } from './react/feedback';
+import type { SettingSource } from '../shared/react/use-setting';
 import type { SurfaceLocale } from '../shared/i18n/surface-locale';
 import * as COMMUNITY_LINKS from '../platform/community-links';
 import { createFeedbackControlController } from './react/feedback';
@@ -15,6 +16,7 @@ import * as COMMUNITY_QR_DIALOG from '../shared/ui/community-qr-dialog';
 
 
 interface FeedbackControlDeps {
+  settings: SettingSource;
   locale: Pick<SurfaceLocale, 'store'>;
   t: Translate;
   openExternalNewTabUrl(url: string, disposition: Disposition): boolean;
@@ -24,6 +26,7 @@ interface FeedbackControlDeps {
 
 function createFeedbackControlRuntime(deps: FeedbackControlDeps) {
   const {
+    settings,
     locale,
     t,
     openExternalNewTabUrl,
@@ -224,6 +227,7 @@ function createFeedbackControlRuntime(deps: FeedbackControlDeps) {
       createFeedbackControlController(
         control,
         {
+          settings,
           onHideTooltip() {
             clearFeedbackRefreshResultTooltipTimer();
             hideTopActionTooltip();

@@ -13,7 +13,6 @@ import type { RecentSite } from '../../../domain/recent-sites-store';
 import type { SettingPreview } from '../../setting-preview';
 import type { SettingsStore } from '../../../platform/settings-store';
 import { bookmarkCount } from '../../../domain/settings/bookmarks';
-import { recentMode } from '../../../domain/settings/recent-sites';
 import { isRecord } from '../../../platform/storage-call';
 import { FAVICON_CACHE_BOOT_WAIT_MS, MAX_PINNED_RECENT_SITES } from '../../newtab-config';
 import type { AppliedThemeMode } from '../../theme/applied-theme-mode';
@@ -25,6 +24,7 @@ import type { DragSessions } from '../../drag-sessions';
 import { bookmarkSectionEvents } from '../../bookmarks/bookmark-section-events';
 import type { SurfaceLocale } from '../../../shared/i18n/surface-locale';
 import { recentEvents } from '../../recent/recent-events';
+import { getShownRecentMode, listReadLaterCards } from '../../recent/read-later-cards';
 
 interface SectionLoadOptions {
   force?: boolean;
@@ -114,6 +114,10 @@ function createSectionLoaders(deps: SectionLoadersDeps) {
   // stays hidden when it would cover shortcuts: the shortcut area would
   // then shrink and scroll under the pointer.
   function renderRecentSites(items: RecentSite[] | null | undefined): void {
+    if (getShownRecentMode(settings) === 'readLater') {
+      drawRecentCards(listReadLaterCards(settings).slice(0, getRecentLimit()));
+      return;
+    }
     const sourceItems = Array.isArray(items) ? items : [];
     const resolvedHiddenUrls = new Set<string>();
     sourceItems.forEach((item) => {
@@ -144,11 +148,13 @@ function createSectionLoaders(deps: SectionLoadersDeps) {
         return !shouldExcludeFromRecentSites(url) && !isRecentSiteHidden(item);
       });
     recentShown.setItems(normalizedSourceItems.slice());
-    const mergedItems = mergeRecentSitesWithPinned(normalizedSourceItems, getRecentLimit());
-    recentShown.draw(mergedItems);
-    // An empty saved list must keep its mode switch available.
-    setContentSectionVisible(recentSection, getRecentLimit() > 0 &&
-      (mergedItems.length > 0 || settings.get(recentMode) === 'readLater'));
+    drawRecentCards(mergeRecentSitesWithPinned(normalizedSourceItems, getRecentLimit()));
+  }
+
+  // A section without cards is hidden.
+  function drawRecentCards(cards: RecentSite[]): void {
+    recentShown.draw(cards);
+    setContentSectionVisible(recentSection, cards.length > 0);
     updateBookmarkSectionPosition();
   }
 
@@ -286,7 +292,15 @@ function createSectionLoaders(deps: SectionLoadersDeps) {
       updateBookmarkSectionPosition();
       return Promise.resolve();
     }
-    return getRecentSites(recentSourceLimit + MAX_PINNED_RECENT_SITES, settings.get(recentMode)).then((items) => {
+    const mode = getShownRecentMode(settings);
+    // The read later list is already here; it reads no browser source.
+    if (mode === 'readLater') {
+      renderRecentSites(recentShown.items);
+      recentDataDirty = false;
+      recentShown.markLoaded();
+      return Promise.resolve();
+    }
+    return getRecentSites(recentSourceLimit + MAX_PINNED_RECENT_SITES, mode).then((items) => {
       if (requestToken !== recentLoadToken ||
           requestedSectionDataRevision !== sectionDataRevision) {
         return;

@@ -25,6 +25,9 @@ interface SitePlayerProfile {
     requiresPlaying?: boolean;
   };
   reloadsJingxuanModal?: boolean;
+  // The site must not hear that a picture-in-picture auto PiP opened was
+  // opened or closed.
+  hidesAutoPipEvents?: boolean;
 }
 
 const IQIYI_PLAYER_PROFILE: Omit<SitePlayerProfile, 'test'> = {
@@ -80,7 +83,10 @@ const SITE_PROFILES: Readonly<Record<string, SitePlayerProfile>> = {
     },
     // The Jingxuan feed's video modal can lose its player while in PiP;
     // reloading the modal URL is the only reliable way back.
-    reloadsJingxuanModal: true
+    reloadsJingxuanModal: true,
+    // The feed takes any closed picture-in-picture for its own small window
+    // and closes the video's modal with it, which stops the playback.
+    hidesAutoPipEvents: true
   },
   bilibili: {
     test: /(^|\.)bilibili\.com$/,

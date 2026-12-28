@@ -250,7 +250,7 @@ describe('Search scope menu: glyphs, themes and the chip', () => {
     expect(parts.modePrefixCurrent.style.flex).toBe('0 0 auto');
     expect(parts.modePrefixChevron.style.flex).toBe('0 0 auto');
     expect(parts.modePrefix.getAttribute('data-menu-open')).toBe('false');
-    expect(parts.modePrefixCurrent.style.background).toBe('');
+    expect(parts.modePrefixCurrent.style.background).toBe('unset');
     controller.destroy();
   });
 
@@ -295,7 +295,7 @@ describe('Search scope menu: glyphs, themes and the chip', () => {
     prefixAnimation.emitFinish();
     animatePrefix.mockClear();
     expect(parts.modePrefixCurrent.textContent).toBe('当前');
-    expect(parts.modePrefixCurrent.style.opacity).toBe('');
+    expect(parts.modePrefixCurrent.style.opacity).toBe('unset');
     expect(parts.modePrefix.getAttribute('data-menu-open')).toBe('false');
 
     parts.modePrefix.focus();
@@ -312,7 +312,7 @@ describe('Search scope menu: glyphs, themes and the chip', () => {
 
     expect(prefixAnimation.cancel).not.toHaveBeenCalled();
     expect(parts.modePrefix.getAttribute('data-menu-open')).toBe('true');
-    expect(parts.modePrefixCurrent.style.opacity).toBe('');
+    expect(parts.modePrefixCurrent.style.opacity).toBe('unset');
 
     parts.modePrefix.click();
 
@@ -320,7 +320,7 @@ describe('Search scope menu: glyphs, themes and the chip', () => {
     expect(document.activeElement).toBe(parts.modePrefix);
     expect(parts.modePrefix.style.zIndex).toBe('1');
     expect(parts.modePrefix.getAttribute('data-menu-open')).toBe('false');
-    expect(parts.modePrefixCurrent.style.opacity).toBe('');
+    expect(parts.modePrefixCurrent.style.opacity).toBe('unset');
     controller.destroy();
   });
 

@@ -1,30 +1,6 @@
-// The popup document's own state: its theme, which follows the theme setting
-// and, under the system setting, the system's preference; and whether it
-// scrolls, which follows its height.
-import * as AppearanceSettings from '../../domain/settings/appearance';
-import * as PageCacheSettings from '../../domain/settings/page-cache';
-import type { SettingsStore } from '../../platform/settings-store';
+// Whether the popup document scrolls, which follows its height.
 
 const OVERFLOW_TOLERANCE_PX = 2;
-
-// Applies the theme setting now and whenever it or the system's preference
-// changes. The next popup paints the same theme before extension storage
-// answers, from a page cached copy.
-function followTheme(settingsStore: SettingsStore, doc: Document, win: Window): void {
-  const darkQuery = win.matchMedia('(prefers-color-scheme: dark)');
-  function apply(): void {
-    const mode = settingsStore.get(AppearanceSettings.themeMode);
-    const resolved = mode === 'system' ? (darkQuery.matches ? 'dark' : 'light') : mode;
-    doc.body.setAttribute('data-theme', resolved);
-    doc.documentElement.style.colorScheme = resolved;
-    void settingsStore.set(PageCacheSettings.optionsThemePreload, mode);
-  }
-  apply();
-  settingsStore.subscribe(AppearanceSettings.themeMode, apply);
-  darkQuery.addEventListener('change', () => {
-    if (settingsStore.get(AppearanceSettings.themeMode) === 'system') apply();
-  });
-}
 
 // The browser sizes the popup to the page, up to 600px tall. Fractional
 // line heights can leave the page a pixel taller than that window, which
@@ -44,4 +20,4 @@ function followOverflow(host: HTMLElement, doc: Document, win: Window): void {
   });
 }
 
-export { followOverflow, followTheme, syncOverflow };
+export { followOverflow, syncOverflow };

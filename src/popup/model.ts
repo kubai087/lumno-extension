@@ -19,6 +19,7 @@ type Translate = (key: string, fallback: string) => string;
 // The tab the popup was opened on.
 interface PopupTab {
   id: number;
+  windowId?: number;
   url: string;
   title: string;
   favIconUrl?: string;
@@ -64,6 +65,8 @@ interface PopupState {
   // Formatted key chords.
   shortcuts: { search: string; copy: string };
   recentPin: PopupRecentPin | null;
+  // The page is in the read later list.
+  savedForLater: boolean;
   settings: PopupSettingValues;
   // The settings disclosure is open.
   settingsExpanded: boolean;
@@ -240,6 +243,16 @@ function buildPinAction(state: PopupState, t: Translate, canSaveToNewTab: boolea
   };
 }
 
+// Saves the page for later, or takes it out once read.
+function buildLaterAction(state: PopupState, t: Translate, canSave: boolean, unavailable: string): Omit<PopupActionModel, 'id'> {
+  return {
+    label: state.savedForLater ? t('read_later_done', 'Done, remove') : t('read_later_title', 'Read later'),
+    tooltip: canSave ? '' : unavailable,
+    iconName: state.savedForLater ? 'ri-check-line' : 'ri-book-open-line',
+    disabled: !canSave
+  };
+}
+
 function buildActions(state: PopupState, t: Translate): PopupActionModel[] {
   const tab = state.tab;
   const url = tab ? String(tab.url || '') : '';
@@ -274,12 +287,7 @@ function buildActions(state: PopupState, t: Translate): PopupActionModel[] {
       disabled: !canSaveToNewTab
     }),
     action('pin', buildPinAction(state, t, canSaveToNewTab, unavailable)),
-    action('readLater', {
-      label: t('read_later_add', 'Add to Read later'),
-      tooltip: canSaveToNewTab ? t('read_later_add', 'Add to Read later') : unavailable,
-      iconName: 'ri-time-line',
-      disabled: !canSaveToNewTab
-    })
+    action('later', buildLaterAction(state, t, canSaveToNewTab, unavailable))
   ];
   // Web clip is a Labs feature: it only shows once it is turned on.
   if (state.documentPipSupported === true && state.documentPipEnabled === true) {
@@ -389,6 +397,7 @@ function buildModel(state: PopupState, t: Translate): PopupModel {
       iconUrl: tab ? String(tab.iconUrl || '') : '',
       iconName: (tab && tab.iconName) || 'ri-global-line'
     },
+    readLaterLabel: t('command_read_later_list_title', 'Open the Read later list'),
     actionsLabel: t('popup_actions_label', 'Page actions'),
     actions: buildActions(state, t),
     actionPanel: buildActionPanel(state, t),

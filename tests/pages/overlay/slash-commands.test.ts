@@ -8,7 +8,8 @@ import { getElement, required } from '../../fakes/dom';
 const COMMAND_TYPE = /^(command|modeSwitch|zenSwitch|webAppearanceSwitch)/;
 const DOCUMENT_PIP_KEY = '_x_extension_document_pip_enabled_2026_unique_';
 const THEME_KEY = '_x_extension_theme_mode_2024_unique_';
-const COMMANDS = ['commandNewTab', 'commandSettings', 'modeSwitch', 'commandOpenTabs', 'commandCopyUrl', 'commandDocumentPip'];
+const COMMANDS = ['commandNewTab', 'commandSettings', 'modeSwitch', 'commandOpenTabs', 'commandCopyUrl',
+  'commandReadLaterSave', 'commandReadLaterList', 'commandDocumentPip'];
 
 const opened: OverlayPage[] = [];
 
@@ -116,6 +117,35 @@ describe('Overlay slash commands', () => {
     expect(overlay.getAttribute('data-theme')).not.toBe(theme);
     expect(page.root()).not.toBeNull();
     expect(root.activeElement).toBe(page.input());
+  });
+
+  it('saves the page with /later and closes', async () => {
+    const { page } = await openOverlay();
+    expect(await rowsFor(page, '/later')).toEqual(['commandReadLaterSave']);
+    page.press('Enter');
+    await settle(100);
+    expect(actions(page)).toContain('readLaterSavePage');
+    expect(actions(page)).not.toContain('openReadLaterList');
+    expect(page.root()).toBeNull();
+  });
+
+  it('takes a saved page out with /later', async () => {
+    const { page } = await openOverlay(true, { respond: (message) => (message.action === 'readLaterGetPageState' ? { saved: true } : undefined) });
+    expect(await rowsFor(page, '/later')).toEqual(['commandReadLaterRemove']);
+    page.press('Enter');
+    await settle(100);
+    expect(actions(page)).toContain('readLaterRemovePage');
+    expect(actions(page)).not.toContain('readLaterSavePage');
+    expect(page.root()).toBeNull();
+  });
+
+  it('opens the list with /list', async () => {
+    const { page } = await openOverlay();
+    expect(await rowsFor(page, '/list')).toEqual(['commandReadLaterList']);
+    page.press('Enter');
+    await settle(100);
+    expect(actions(page)).toContain('openReadLaterList');
+    expect(actions(page)).not.toContain('readLaterSavePage');
   });
 
   it('leaves out only /clip while web clipping is off', async () => {

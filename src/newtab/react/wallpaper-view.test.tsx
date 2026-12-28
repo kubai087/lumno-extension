@@ -21,9 +21,10 @@ import {
   type WallpaperViewController
 } from './wallpaper-view';
 import { createViewStore } from '../../shared/react/view-store';
-import type { Store } from '../../shared/state/store';
+import { createStore, type Store } from '../../shared/state/store';
 import { expectElement, expectTag, getElement, getElements, getTag, getTags, required } from '../../../tests/fakes/dom';
 import { queryHtmlElement, queryHtmlTag } from '../../shared/dom-lookup';
+import { createMemorySettings } from '../../../tests/fakes/memory-settings';
 
 let controller: WallpaperViewController | null = null;
 
@@ -79,7 +80,7 @@ function mount(state: WallpaperPanelState, model: WallpaperPanelModel = MODEL) {
   const stateStore = createViewStore<WallpaperPanelStateSlot>({ state });
   panelState = stateStore;
   act(() => {
-    controller = createWallpaperViewController({ documentObj: document, model, state: stateStore });
+    controller = createWallpaperViewController({ documentObj: document, model, settings: createMemorySettings().store, state: stateStore });
   });
   if (!controller) {
     throw new Error('Expected wallpaper view controller');
@@ -296,7 +297,7 @@ describe('New Tab React wallpaper view', () => {
     expect(refs().effectSelectHost.closest('.x-nt-appearance-setting-row'))
       .toBe(refs().effectLabel.parentElement);
     const sliderRows = getElements(view.control, '.x-nt-range-slider-row');
-    expect(sliderRows).toHaveLength(20);
+    expect(sliderRows).toHaveLength(21);
     sliderRows.forEach((row) => {
       const slider = queryHtmlTag(row, 'input[type="range"]', 'input');
       const valueInput = queryHtmlTag(row, 'input[type="number"]', 'input');
@@ -465,8 +466,8 @@ describe('New Tab React wallpaper view', () => {
     expect(actions.selectCuratedCategory).toHaveBeenCalledWith('city');
     act(() => (expectTag(refs().enabledToggle, 'input')).click());
     expect(actions.setWallpaperEnabled).toHaveBeenCalledWith(false);
-    act(() => (expectTag(refs().modeSyncToggle, 'input')).click());
-    expect(actions.setModeSync).toHaveBeenCalledWith(false);
+    act(() => (expectTag(refs().darkModeTab, 'button')).click());
+    expect(actions.selectWallpaperMode).toHaveBeenCalledWith('dark');
     act(() => (expectTag(refs().bingDailyToggle, 'input')).click());
     expect(actions.setBingDaily).toHaveBeenCalledWith(true);
     act(() => (expectTag(refs().bingRefresh, 'button')).click());
@@ -492,6 +493,85 @@ describe('New Tab React wallpaper view', () => {
     expect(actions.importWallpaperFile).toHaveBeenCalledWith(file);
     act(() => refs().appearanceInfoButton.focus());
     expect(actions.showTooltip).toHaveBeenLastCalledWith(refs().appearanceInfoButton, state.theme.infoTooltip);
+  });
+
+  it('selects a dynamic wallpaper from the whole card, with no separate time button', async () => {
+    const { actions, state } = createState((draft) => {
+      draft.open = true;
+      draft.wallpaper.activeTab = 'dynamic';
+    });
+    await act(async () => {
+      mount(state);
+      await import('./wallpaper-panel/dynamic-time-preview');
+    });
+    const select = getTag(refs().panel, '[data-wallpaper-id="solar-gradients"]', 'button');
+    expect(select.getAttribute('aria-label')).toBe('Select Solar Gradients');
+    expect(select.getAttribute('aria-pressed')).toBe('false');
+    expect(refs().panel.querySelector('[data-wallpaper-action="preview"]')).toBeNull();
+    act(() => getElement(select, '.x-nt-dynamic-tile-name').click());
+    expect(actions.selectWallpaper).toHaveBeenCalledExactlyOnceWith('solar-gradients');
+  });
+
+  it('unfolds a time row below the tiles while a dynamic wallpaper is chosen', async () => {
+    const time = createStore({ minute: 0, previewing: false });
+    const { actions, state } = createState((draft) => {
+      draft.open = true;
+      draft.wallpaper.activeTab = 'dynamic';
+      const dynamic = required(draft.wallpaper.dynamic, 'dynamic wallpapers');
+      dynamic.preview.time = time;
+      dynamic.tiles = [...dynamic.tiles, {
+        id: 'distant-mountains', name: 'Distant Mountains', label: 'Select Distant Mountains',
+        thumbnailUrl: '/distant-mountains.png', selected: false
+      }];
+    });
+    const choose = (id: string | null) => {
+      const dynamic = required(state.wallpaper.dynamic, 'dynamic wallpapers');
+      rerender({ ...state, wallpaper: { ...state.wallpaper, dynamic: {
+        ...dynamic, tiles: dynamic.tiles.map((tile) => ({ ...tile, selected: tile.id === id }))
+      } } });
+    };
+    await act(async () => {
+      mount(state);
+      await import('./wallpaper-panel/dynamic-time-preview');
+    });
+    const row = getElement(refs().panel, '[data-wallpaper-ref="dynamicTimeRow"]');
+    expect(row.parentElement?.classList.contains('x-nt-wallpaper-grid--dynamic')).toBe(true);
+    expect([row.dataset.open, row.hasAttribute('inert')]).toEqual(['false', true]);
+
+    choose('solar-gradients');
+    expect([row.dataset.open, row.hasAttribute('inert')]).toEqual(['true', false]);
+    expect(getElement(row, 'output').textContent).toBe('00:00Night');
+    const auto = getTag(row, '[data-wallpaper-ref="dynamicPreviewAuto"]', 'input');
+    expect([auto.checked, auto.getAttribute('aria-label')]).toEqual([true, 'Auto']);
+
+    // Off holds the time shown; on returns to the clock. Both save at once.
+    act(() => auto.click());
+    expect(actions.setDynamicPreviewMinute).toHaveBeenLastCalledWith(0, { final: true });
+    act(() => time.setState({ minute: 1336, previewing: true }));
+    expect([auto.checked, getElement(row, '.x-nt-dynamic-time-clock').textContent]).toEqual([false, '22:16']);
+    act(() => auto.click());
+    expect(actions.setDynamicPreviewMinute).toHaveBeenLastCalledWith(null, { final: true });
+
+    // The slider previews while it moves and saves once it is released.
+    const slider = getTag(row, 'input[type="range"]', 'input');
+    act(() => {
+      Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')?.set?.call(slider, '540');
+      slider.dispatchEvent(new Event('input', { bubbles: true }));
+    });
+    expect(actions.setDynamicPreviewMinute).toHaveBeenLastCalledWith(540);
+    // The runtime moves the clock to the previewed time.
+    act(() => time.setState({ minute: 540, previewing: true }));
+    act(() => slider.dispatchEvent(new Event('change', { bubbles: true })));
+    expect(actions.setDynamicPreviewMinute).toHaveBeenLastCalledWith(540, { final: true });
+
+    // The time is a setting: another dynamic wallpaper keeps it, and folding the row leaves it.
+    act(() => time.setState({ minute: 1336, previewing: true }));
+    actions.setDynamicPreviewMinute.mockClear();
+    choose('distant-mountains');
+    expect(row.dataset.open).toBe('true');
+    choose(null);
+    expect(row.dataset.open).toBe('false');
+    expect(actions.setDynamicPreviewMinute).not.toHaveBeenCalled();
   });
 
   it('marks the photo whose context menu is open', () => {
@@ -589,6 +669,7 @@ describe('New Tab React wallpaper view', () => {
     expect(refs().tabs.getAttribute('role')).toBe('tablist');
     expect(tabs.map((tab) => [tab.dataset.wallpaperTab, tab.tabIndex, tab.getAttribute('aria-selected')])).toEqual([
       ['built-in', 0, 'true'],
+      ['dynamic', -1, 'false'],
       ['local', -1, 'false'],
       ['bing', -1, 'false'],
       ['curated', -1, 'false']
@@ -602,11 +683,11 @@ describe('New Tab React wallpaper view', () => {
     expect(refs().bingPanel.getAttribute('aria-hidden')).toBe('true');
 
     key(tabs[0], 'ArrowRight');
-    expect(actions.selectSourceTab).toHaveBeenLastCalledWith('local');
+    expect(actions.selectSourceTab).toHaveBeenLastCalledWith('dynamic');
     expect(document.activeElement).toBe(tabs[1]);
     key(tabs[0], 'ArrowLeft');
     expect(actions.selectSourceTab).toHaveBeenLastCalledWith('curated');
-    expect(document.activeElement).toBe(tabs[3]);
+    expect(document.activeElement).toBe(tabs[4]);
     key(tabs[0], 'End');
     expect(actions.selectSourceTab).toHaveBeenLastCalledWith('curated');
     const callsBeforeHome = actions.selectSourceTab.mock.calls.length;
@@ -620,7 +701,7 @@ describe('New Tab React wallpaper view', () => {
       draft.wallpaper.source.tabs.active = 'bing';
     });
     rerender(next);
-    expect(tabs.map((tab) => tab.tabIndex)).toEqual([-1, -1, 0, -1]);
+    expect(tabs.map((tab) => tab.tabIndex)).toEqual([-1, -1, -1, 0, -1]);
     expect(refs().body.dataset.activeTab).toBe('bing');
     expect(refs().bingPanel.getAttribute('aria-hidden')).toBe('false');
     expect(refs().builtInGrid.getAttribute('aria-hidden')).toBe('true');
@@ -630,7 +711,7 @@ describe('New Tab React wallpaper view', () => {
     // jsdom has no layout: give each source tab a box from its position in the row.
     const rect = vi.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(function (this: Element) {
       const tab = (expectElement(this)).dataset?.wallpaperTab;
-      const index = ['built-in', 'local', 'bing', 'curated'].indexOf(tab || '');
+      const index = ['built-in', 'dynamic', 'local', 'bing', 'curated'].indexOf(tab || '');
       const left = index >= 0 ? 10 + index * 60 : 0;
       const width = index >= 0 ? 56 : 300;
       return new DOMRect(left, 0, width, 30);
@@ -647,30 +728,28 @@ describe('New Tab React wallpaper view', () => {
       draft.wallpaper.source.tabs.active = 'bing';
     });
     rerender(next);
-    expect(indicator.style.transform).toBe('translateX(130px)');
+    expect(indicator.style.transform).toBe('translateX(190px)');
     rect.mockRestore();
     offsetWidth.mockRestore();
   });
 
-  it('shows the light and dark tabs only for separate wallpapers, with keyboard support', () => {
+  it('shows all three mode controls and moves keyboard focus without applying another mode', () => {
     const { actions, state } = createState();
     mount(state);
-    expect(refs().modeRow.dataset.visible).toBe('false');
+    expect(refs().sharedModeTab.getAttribute('aria-pressed')).toBe('true');
+    expect(refs().lightModeTab.getAttribute('aria-pressed')).toBe('false');
     const { state: split } = createState((draft) => {
-      draft.wallpaper.mode.visible = true;
       draft.wallpaper.mode.tabs.active = 'dark';
-      draft.wallpaper.modeSync.toggle = { checked: false, label: 'Same wallpaper' };
     });
     split.actions = actions;
     rerender(split);
-    expect(refs().modeRow.dataset.visible).toBe('true');
-    expect(refs().modeRow.getAttribute('aria-hidden')).toBe('false');
-    expect((expectTag(refs().modeSyncToggle, 'input')).checked).toBe(false);
-    expect(refs().darkModeTab.getAttribute('aria-selected')).toBe('true');
-    expect(refs().darkModeTab.tabIndex).toBe(0);
-    expect(refs().lightModeTab.tabIndex).toBe(-1);
+    expect(refs().darkModeTab.getAttribute('aria-pressed')).toBe('true');
+    act(() => refs().darkModeTab.focus());
     key(refs().darkModeTab, 'ArrowRight');
-    expect(actions.selectWallpaperMode).toHaveBeenCalledWith('light');
+    expect(document.activeElement).toBe(refs().sharedModeTab);
+    expect(actions.selectWallpaperMode).not.toHaveBeenCalled();
+    key(refs().sharedModeTab, 'Enter');
+    expect(actions.selectWallpaperMode).toHaveBeenCalledWith('shared');
   });
 
   it('reports slider moves, drags and typed values', () => {
@@ -792,6 +871,8 @@ describe('New Tab React wallpaper view', () => {
     expect((expectTag(refs().shortcutColumnsSlider, 'input')).disabled).toBe(false);
     act(() => (expectTag(refs().shortcutAddToggle, 'input')).click());
     expect(actions.setShortcutAddVisible).toHaveBeenCalledWith(false);
+    act(() => (expectTag(refs().shortcutGroupAutoFillToggle, 'input')).click());
+    expect(actions.setShortcutGroupAutoFill).toHaveBeenCalledWith(true);
     const sizeReset = expectTag(refs().shortcutSizeResetButton, 'button');
     expect(sizeReset.disabled).toBe(true);
     expect(sizeReset.parentElement?.classList.contains('x-range-slider-field-label')).toBe(true);
@@ -1025,6 +1106,21 @@ describe('New Tab React wallpaper view', () => {
     expect(closed).toBe(true);
     expect(refs().effectSelectHost.dataset.open).toBe('false');
     expect(document.activeElement).toBe(refs().effectSelectHost.querySelector('button'));
+  });
+
+  it('shows the icon size as a share of the plate and resets it to the default', () => {
+    const { actions, state } = createState((draft) => {
+      draft.shortcuts.iconScale = { ...draft.shortcuts.iconScale, value: 80, resetVisible: true };
+    });
+    mount(state);
+    act(() => expectTag(refs().shortcutsAccordionTrigger, 'button').click());
+    expect((expectTag(refs().shortcutIconScaleSlider, 'input')).value).toBe('80');
+    expect((expectTag(refs().shortcutIconScaleSlider, 'input')).min).toBe('30');
+    expect((expectTag(refs().shortcutIconScaleSlider, 'input')).max).toBe('100');
+    const reset = expectTag(refs().shortcutIconScaleResetButton, 'button');
+    expect(reset.disabled).toBe(false);
+    act(() => reset.click());
+    expect(actions.resetShortcutIconScale).toHaveBeenCalled();
   });
 
   it('preserves zero as an explicit shortcut spacing value', () => {

@@ -70,6 +70,14 @@ const newtabWallpaperEffect = defineSetting({
   schema: opaque()
 });
 
+// A time the dynamic wallpapers hold, as { minute } from midnight; none follows the clock.
+const newtabDynamicWallpaperTime = defineSetting({
+  key: '_x_extension_newtab_dynamic_wallpaper_time_2026_unique_',
+  area: 'preferences',
+  sync: 'browser',
+  schema: opaque()
+});
+
 const newtabFavicon = defineSetting({
   key: '_x_extension_newtab_favicon_2026_unique_',
   area: 'preferences',
@@ -122,6 +130,7 @@ export {
   bingWallpaperMeta,
   newtabCuratedMixExcluded,
   newtabDailyWallpaperPicks,
+  newtabDynamicWallpaperTime,
   newtabFavicon,
   newtabFaviconPreload,
   newtabGlassInkHint,

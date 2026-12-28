@@ -251,6 +251,9 @@
   "settings_help_center_ask_caption": {
     "message": "Dans le Nouvel onglet ou la barre de commandes, saisissez lm, appuyez sur Tab, puis écrivez votre question."
   },
+  "settings_help_center_ask_space_caption": {
+    "message": "Dans le Nouvel onglet ou la barre de commandes, saisissez lm, appuyez sur Espace, puis écrivez votre question."
+  },
   "settings_help_center_ask_demo_query": {
     "message": "comment modifier un raccourci"
   },
@@ -380,6 +383,18 @@
   "settings_overlay_open_tabs_default_title": {
     "message": "Afficher par défaut tous les onglets ouverts"
   },
+  "settings_overlay_open_tabs_order_title": {
+    "message": "Ordre des onglets ouverts"
+  },
+  "settings_overlay_open_tabs_order_desc": {
+    "message": "Ordre des onglets affichés avant la saisie. «\u00a0Utilisés récemment\u00a0» omet l’onglet actuel."
+  },
+  "overlay_open_tabs_order_recent": {
+    "message": "Utilisés récemment"
+  },
+  "overlay_open_tabs_order_frequent": {
+    "message": "Les plus utilisés"
+  },
   "settings_favicon_enhanced_fetch_title": {
     "message": "Récupération avancée des icônes et couleurs de thème"
   },
@@ -442,6 +457,21 @@
   },
   "settings_update_notice_desc": {
     "message": "Afficher les nouveautés après la mise à jour de Lumno"
+  },
+  "settings_icon_style_title": {
+    "message": "Style des icônes"
+  },
+  "settings_icon_style_remix": {
+    "message": "Remix Icon"
+  },
+  "settings_icon_style_remix_tooltip": {
+    "message": "Une bibliothèque éprouvée d’icônes au trait, aux angles moins arrondis"
+  },
+  "settings_icon_style_kubai_line": {
+    "message": "Kubai Icons"
+  },
+  "settings_icon_style_kubai_line_tooltip": {
+    "message": "Bibliothèque d’icônes open source de l’auteur de Lumno : ronde et vivante, avec quelques icônes animées"
   },
   "settings_motion_effects_title": {
     "message": "Animations"
@@ -851,6 +881,12 @@
   "settings_newtab_shortcut_dock_magnification_title": {
     "message": "Agrandissement façon Dock de macOS"
   },
+  "settings_newtab_shortcut_group_auto_fill_title": {
+    "message": "Remplir les lignes avec les groupes"
+  },
+  "settings_newtab_shortcut_group_auto_fill_info": {
+    "message": "Les groupes s’affichent côte à côte s’ils tiennent sur une ligne"
+  },
   "settings_newtab_shortcut_width_title": {
     "message": "Largeur des raccourcis"
   },
@@ -868,6 +904,12 @@
   },
   "settings_newtab_shortcut_gap_reset": {
     "message": "Réinitialiser l’espacement des raccourcis"
+  },
+  "settings_newtab_shortcut_icon_scale_title": {
+    "message": "Taille des icônes"
+  },
+  "settings_newtab_shortcut_icon_scale_reset": {
+    "message": "Réinitialiser la taille des icônes"
   },
   "settings_wallpaper_title": {
     "message": "Fond d’écran du Nouvel onglet"
@@ -944,6 +986,15 @@
   "newtab_wallpaper_source_title": {
     "message": "Source"
   },
+  "newtab_wallpaper_dynamic_section": {
+    "message": "Dynamiques"
+  },
+  "newtab_wallpaper_mode_shared_tab": {
+    "message": "Commun"
+  },
+  "newtab_wallpaper_dynamic_auto_time": {
+    "message": "Automatique"
+  },
   "newtab_wallpaper_builtin_section": {
     "message": "Intégrés"
   },
@@ -958,9 +1009,6 @@
   },
   "newtab_wallpaper_add_local": {
     "message": "Ajouter un fond d’écran local"
-  },
-  "newtab_wallpaper_mode_sync_title": {
-    "message": "Identique en mode clair et sombre"
   },
   "newtab_wallpaper_mode_sync_toggle_label": {
     "message": "Utiliser le même fond d’écran en mode clair et sombre"
@@ -1006,6 +1054,9 @@
   },
   "newtab_help_center_ask_feature_hint_text": {
     "message": "Saisissez lm, appuyez sur Tab et posez votre question au centre d’aide."
+  },
+  "newtab_help_center_ask_feature_hint_space_text": {
+    "message": "Saisissez lm, appuyez sur Espace et posez votre question au centre d’aide."
   },
   "newtab_help_center_ask_feature_hint_link": {
     "message": "Essayer"
@@ -1271,6 +1322,9 @@
   "newtab_wallpaper_save_error": {
     "message": "Échec de l’enregistrement du fond d’écran"
   },
+  "newtab_wallpaper_dynamic_shared_only": {
+    "message": "Les fonds dynamiques s’appliquent aux deux modes. Passez en « Commun » pour en utiliser un."
+  },
   "newtab_wallpaper_importing": {
     "message": "Importation du fond d’écran…"
   },
@@ -1285,6 +1339,45 @@
   },
   "newtab_wallpaper_delete_error": {
     "message": "Échec de la suppression du fond d’écran"
+  },
+  "newtab_wallpaper_name_distant_mountains": {
+    "message": "Montagnes lointaines"
+  },
+  "newtab_wallpaper_name_tideline": {
+    "message": "Ligne de marée"
+  },
+  "newtab_wallpaper_name_leaf_shadows": {
+    "message": "Ombres de feuilles"
+  },
+  "newtab_wallpaper_period_night": {
+    "message": "Nuit"
+  },
+  "newtab_wallpaper_period_dawn": {
+    "message": "Aube"
+  },
+  "newtab_wallpaper_period_morning": {
+    "message": "Matin"
+  },
+  "newtab_wallpaper_period_midday": {
+    "message": "Midi"
+  },
+  "newtab_wallpaper_period_afternoon": {
+    "message": "Après-midi"
+  },
+  "newtab_wallpaper_period_dusk": {
+    "message": "Crépuscule"
+  },
+  "newtab_wallpaper_name_solar_gradients": {
+    "message": "Dégradés solaires"
+  },
+  "newtab_wallpaper_solar_time_preview": {
+    "message": "Aperçu horaire"
+  },
+  "newtab_wallpaper_solar_local_time": {
+    "message": "Heure locale"
+  },
+  "newtab_wallpaper_solar_preview_time": {
+    "message": "Heure de l’aperçu"
   },
   "newtab_wallpaper_name_dark_linocut_topographic": {
     "message": "Topographie nocturne"
@@ -1465,6 +1558,9 @@
   },
   "shortcuts_group_ai_desc": {
     "message": "Saisissez un mot-clé, appuyez sur Tab, puis tapez votre prompt pour ouvrir l’un de ces sites d’IA et le remplir automatiquement (connectez-vous d’abord au site)"
+  },
+  "shortcuts_group_ai_space_desc": {
+    "message": "Saisissez un mot-clé, appuyez sur Espace, puis tapez votre prompt pour ouvrir l’un de ces sites d’IA et le remplir automatiquement (connectez-vous d’abord au site)"
   },
   "shortcuts_badge_custom": {
     "message": "Personnalisé"
@@ -1970,6 +2066,9 @@
   "site_search_name_ai_studio": {
     "message": "Google AI Studio"
   },
+  "site_search_name_afu": {
+    "message": "Ant Afu"
+  },
   "site_search_name_zhihu": {
     "message": "Zhihu"
   },
@@ -2089,6 +2188,9 @@
   },
   "search_scope_active_placeholder": {
     "message": "Recherchez dans cette portée\u00a0; appuyez à nouveau sur Tab pour ouvrir le panneau des portées…"
+  },
+  "search_scope_active_space_placeholder": {
+    "message": "Recherchez dans cette portée\u00a0; appuyez à nouveau sur Espace pour ouvrir le panneau des portées…"
   },
   "search_scope_group_engines": {
     "message": "Moteurs de recherche"
@@ -2813,6 +2915,12 @@
   "newtab_shortcuts_folder_missing": {
     "message": "Ce dossier de favoris n’existe plus."
   },
+  "newtab_shortcuts_folder_device_only": {
+    "message": "Ce dossier se trouve uniquement dans les favoris de l’appareil où il a été ajouté."
+  },
+  "newtab_shortcuts_folder_not_synced": {
+    "message": "Ce dossier se trouve dans les favoris d’un autre appareil et apparaîtra ici une fois les favoris synchronisés."
+  },
   "newtab_shortcuts_moved_to_bookmarks": {
     "message": "Déplacé vers les favoris"
   },
@@ -3506,6 +3614,30 @@
   "settings_progress_tracking_desc": {
     "message": "Épinglez une série ou un roman\u00a0: sa carte vous suit jusqu’à l’épisode ou au chapitre suivant, pour reprendre là où vous en étiez"
   },
+  "settings_page_shortcut_menu_title": {
+    "message": "Afficher « Ajouter aux raccourcis » dans le menu contextuel des pages"
+  },
+  "settings_newtab_search_prefill_title": {
+    "message": "Moteur présélectionné dans le champ de recherche"
+  },
+  "settings_newtab_search_prefill_info": {
+    "message": "Les nouveaux onglets et la barre de commandes l’utilisent par défaut. Retour arrière le retire."
+  },
+  "settings_newtab_search_prefill_off": {
+    "message": "Aucun (moteur par défaut)"
+  },
+  "settings_last_site_search_prefill_title": {
+    "message": "Rouvrir le champ avec la dernière recherche sur site"
+  },
+  "settings_site_search_trigger_key_title": {
+    "message": "Touche de recherche sur site"
+  },
+  "site_search_tab_key": {
+    "message": "Tab"
+  },
+  "site_search_space_key": {
+    "message": "Espace"
+  },
   "settings_newtab_open_in_new_tab_title": {
     "message": "Ouvrir dans un nouvel onglet au clic"
   },
@@ -3850,5 +3982,131 @@
   },
   "popup_recent_unpinned": {
     "message": "Retiré des récents épinglés"
+  },
+  "read_later_title": {
+    "message": "À lire plus tard"
+  },
+  "context_menu_read_later_page": {
+    "message": "Lire cette page plus tard"
+  },
+  "context_menu_read_later_link": {
+    "message": "Lire ce lien plus tard"
+  },
+  "read_later_added": {
+    "message": "Ajoutée à « À lire plus tard »"
+  },
+  "read_later_limit_reached": {
+    "message": "« À lire plus tard » contient au maximum {count} pages. Retirez-en d’abord."
+  },
+  "read_later_unsupported": {
+    "message": "Cette page ne peut pas être enregistrée pour plus tard"
+  },
+  "read_later_group_today": {
+    "message": "Aujourd’hui"
+  },
+  "read_later_group_earlier": {
+    "message": "Plus tôt"
+  },
+  "read_later_group_opened": {
+    "message": "Ouvertes"
+  },
+  "read_later_opened_hint": {
+    "message": "Retirées 7 jours après l’ouverture"
+  },
+  "read_later_clear_opened": {
+    "message": "Tout retirer"
+  },
+  "read_later_open_some": {
+    "message": "Ouvrir {count} pages"
+  },
+  "read_later_open_all": {
+    "message": "Tout ouvrir"
+  },
+  "read_later_open_all_tooltip": {
+    "message": "Ouvre en arrière-plan, dans un même groupe d’onglets"
+  },
+  "read_later_show_all": {
+    "message": "Tout afficher"
+  },
+  "read_later_removed": {
+    "message": "Retirée de « À lire plus tard »"
+  },
+  "read_later_removed_one": {
+    "message": "Retirée : {title}"
+  },
+  "read_later_removed_many": {
+    "message": "{count} pages retirées"
+  },
+  "read_later_undo": {
+    "message": "Annuler"
+  },
+  "read_later_empty_title": {
+    "message": "Aucune page à lire plus tard"
+  },
+  "read_later_empty_text": {
+    "message": "Faites un clic droit sur une page ou un lien, ou cliquez sur l’icône Lumno, puis choisissez « À lire plus tard »."
+  },
+  "read_later_done": {
+    "message": "Lue, retirer"
+  },
+  "read_later_done_next": {
+    "message": "Lue, suivante"
+  },
+  "read_later_more": {
+    "message": "Plus"
+  },
+  "read_later_reading": {
+    "message": "En cours de lecture"
+  },
+  "read_later_save_current": {
+    "message": "Ajouter cette page"
+  },
+  "read_later_mark_unread": {
+    "message": "Marquer comme non lue"
+  },
+  "read_later_open_background": {
+    "message": "Ouvrir en arrière-plan"
+  },
+  "read_later_add_bookmark": {
+    "message": "Ajouter aux favoris"
+  },
+  "read_later_bookmarked": {
+    "message": "Ajoutée aux favoris"
+  },
+  "command_read_later_save_title": {
+    "message": "Lire cette page plus tard"
+  },
+  "command_read_later_save_action": {
+    "message": "Ajouter"
+  },
+  "command_read_later_list_title": {
+    "message": "Ouvrir la liste « À lire plus tard »"
+  },
+  "command_read_later_list_action": {
+    "message": "Ouvrir"
+  },
+  "settings_read_later_menu_title": {
+    "message": "Afficher « À lire plus tard » dans le menu contextuel des pages"
+  },
+  "command_read_later_remove_title": {
+    "message": "Retirer cette page de « À lire plus tard »"
+  },
+  "command_read_later_remove_action": {
+    "message": "Retirer"
+  },
+  "read_later_bookmark_folder": {
+    "message": "Dossier"
+  },
+  "read_later_bookmark_folder_search": {
+    "message": "Rechercher un dossier"
+  },
+  "read_later_bookmark_folder_none": {
+    "message": "Aucun dossier correspondant"
+  },
+  "read_later_bookmark_local": {
+    "message": "Cet appareil uniquement"
+  },
+  "read_later_bookmark_removed": {
+    "message": "Retirée des favoris"
   }
 }

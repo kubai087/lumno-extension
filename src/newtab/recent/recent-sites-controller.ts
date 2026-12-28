@@ -20,11 +20,13 @@ import * as RecentSitesMerge from '../../domain/recent-sites-merge';
 import * as RecentSitesStore from '../../domain/recent-sites-store';
 import type { SettingsStore } from '../../platform/settings-store';
 import { progressTrackingEnabled } from '../../domain/settings/recent-sites';
+import { readLaterPages } from '../../domain/settings/read-later';
 import { NEWTAB_CONTEXT_MENU_OPEN_VALUE } from '../menu-values';
 import { MAX_PINNED_RECENT_SITES } from '../newtab-config';
 import type { SurfaceLocale } from '../../shared/i18n/surface-locale';
 import type { RecentSitesShown } from './recent-sites-shown';
 import { recentEvents } from './recent-events';
+import { openReadLaterCard, removeReadLaterCard } from './read-later-cards';
 import { createRecentHistoryDialog } from '../react/recent-history-dialog-lazy';
 
 
@@ -112,14 +114,20 @@ function createRecentSitesController(deps: RecentSitesControllerDeps) {
     hiddenSites = normalizeHiddenRecentSites(settings.get(RecentSiteSettings.hiddenRecentSites));
   }
 
+  // A redraw that fails leaves the cards as they were; it never fails the
+  // change that was already saved, so no error toast follows a saved change.
   function redrawRecentSites(): void {
-    recentEvents.emit('cardsStale', null);
+    try {
+      recentEvents.emit('cardsStale', null);
+    } catch (error) {
+      console.warn('[Lumno] Failed to redraw the recent sites', error);
+    }
   }
 
   // Follows the stored lists, redrawing the cards when the sites change;
   // settles once they are read.
   function followStoredSites(): Promise<void> {
-    const sites = [RecentSiteSettings.pinnedRecentSites, RecentSiteSettings.hiddenRecentSites, RecentSiteSettings.readLaterPages];
+    const sites = [RecentSiteSettings.pinnedRecentSites, RecentSiteSettings.hiddenRecentSites];
     settings.subscribe(sites, () => {
       readStoredSiteLists();
       redrawRecentSites();
@@ -127,7 +135,8 @@ function createRecentSitesController(deps: RecentSitesControllerDeps) {
     settings.subscribe(RecentSiteSettings.progressHistory, () => {
       historyMap = progressHistory.normalizeHistoryMap(settings.get(RecentSiteSettings.progressHistory));
     });
-    return settings.include([...sites, RecentSiteSettings.progressHistory]).then(() => {
+    // The read later list too: it may be what the cards show.
+    return settings.include([...sites, RecentSiteSettings.progressHistory, readLaterPages]).then(() => {
       readStoredSiteLists();
       historyMap = progressHistory.normalizeHistoryMap(settings.get(RecentSiteSettings.progressHistory));
       if (recentShown.items.length > 0) {
@@ -183,12 +192,23 @@ function createRecentSitesController(deps: RecentSitesControllerDeps) {
       {
         action: RECENT_CONTEXT_MENU_REMOVE_VALUE,
         value: RECENT_CONTEXT_MENU_REMOVE_VALUE,
-        label: target && target.item
-          ? getRecentDismissTooltip(target.item)
-          : t('recent_dismiss_tooltip', 'Remove'),
+        label: getRemoveLabel(target && target.item),
         dividerBefore: true
       }
     ];
+  }
+
+  function getRemoveLabel(item: RecentSite | null | undefined): string {
+    if (!item) return t('recent_dismiss_tooltip', 'Remove');
+    return item.savedForLater ? t('read_later_done', 'Done, remove') : getRecentDismissTooltip(item);
+  }
+
+  // A read page leaves the list; the cards follow the stored list.
+  function finishReadLaterPage(item: RecentSite): Promise<void> {
+    return removeReadLaterCard(item.url).then((removed) => {
+      if (removed) showToast(t('read_later_removed', 'Removed from Read later'), false);
+      else showToast(t('toast_error', '操作失败，请重试。'), true);
+    });
   }
 
   function isRecentContextMenuOpen(): boolean {
@@ -242,10 +262,7 @@ function createRecentSitesController(deps: RecentSitesControllerDeps) {
   }
 
   function removeRecentSiteFromContextMenu(item: RecentSite): Promise<void> {
-    const removeSaved = item._xReadLater
-      ? settings.set(RecentSiteSettings.readLaterPages, settings.get(RecentSiteSettings.readLaterPages).filter((page) => page.url !== item.url))
-      : Promise.resolve();
-    return removeSaved.then(() => hideRecentSiteTemporarily(item)).then((result) => {
+    return hideRecentSiteTemporarily(item).then((result) => {
       if (!result.hidden) {
         return;
       }
@@ -261,7 +278,8 @@ function createRecentSitesController(deps: RecentSitesControllerDeps) {
           ),
         false
       );
-    }).catch(() => {
+    }).catch((error: unknown) => {
+      console.warn('[Lumno] Failed to remove a recent site', error);
       showToast(t('toast_error', '操作失败，请重试。'), true);
     });
   }
@@ -274,7 +292,8 @@ function createRecentSitesController(deps: RecentSitesControllerDeps) {
       return;
     }
     if (action === NEWTAB_CONTEXT_MENU_OPEN_VALUE) {
-      openExternalNewTabUrl(target.item.url, 'newTab');
+      if (target.item.savedForLater) openReadLaterCard(target.item.url, 'newTab');
+      else openExternalNewTabUrl(target.item.url, 'newTab');
       return;
     }
     if (action === RECENT_CONTEXT_MENU_ADD_SHORTCUT_VALUE) {
@@ -293,7 +312,8 @@ function createRecentSitesController(deps: RecentSitesControllerDeps) {
     if (action !== RECENT_CONTEXT_MENU_REMOVE_VALUE) {
       return;
     }
-    void removeRecentSiteFromContextMenu(target.item);
+    if (target.item.savedForLater) void finishReadLaterPage(target.item);
+    else void removeRecentSiteFromContextMenu(target.item);
   }
 
   function handleRecentContextMenuActionClick(event: MouseEvent): void {
@@ -346,6 +366,14 @@ function createRecentSitesController(deps: RecentSitesControllerDeps) {
       options: getRecentContextMenuOptions(),
       onAction(payload) {
         handleRecentContextMenuAction(payload && payload.action);
+      },
+      // The menu also closes itself (focus moving away); the card it was
+      // opened on stops showing it.
+      onClose() {
+        if (recentContextMenuTarget) {
+          setRecentContextMenuSite(null);
+          recentContextMenuTarget = null;
+        }
       }
     });
     if (!created) {
@@ -459,7 +487,7 @@ function createRecentSitesController(deps: RecentSitesControllerDeps) {
       ? writePinnedRecentSites(nextPinnedItems)
       : Promise.resolve(pinnedSites.slice());
     return persistPinned.then(() => writeHiddenRecentSites(nextHiddenItems)).then(() => {
-      recentEvents.emit('cardsStale', null);
+      redrawRecentSites();
       return { hidden: true, wasPinned };
     });
   }
@@ -501,12 +529,13 @@ function createRecentSitesController(deps: RecentSitesControllerDeps) {
   }
 
   function mergeRecentSitesWithPinned(items: unknown, limit: number): RecentSite[] {
-    const saved = settings.get(RecentSiteSettings.readLaterPages);
-    const source = settings.get(RecentSiteSettings.recentMode) === 'readLater' ? saved : items;
-    // Pinned cards, their limit, ordering and matching remain the original behavior.
     return RecentSitesMerge.mergeRecentSitesWithPinned(
-      source, pinnedSites, hiddenSites, limit, getRecentStoreOptions()
-    ).map((item) => ({ ...item, _xReadLater: saved.some((page) => page.url === item.url) }));
+      items,
+      pinnedSites,
+      hiddenSites,
+      limit,
+      getRecentStoreOptions()
+    );
   }
 
   function togglePinnedRecentSite(item: RecentSite): Promise<PinToggleResult> {
@@ -557,7 +586,7 @@ function createRecentSitesController(deps: RecentSitesControllerDeps) {
     if (existingIndex >= 0) {
       const nextItems = pinnedSites.filter((_, index) => index !== existingIndex);
       return writePinnedRecentSites(nextItems).then((savedItems) => {
-        recentEvents.emit('cardsStale', null);
+        redrawRecentSites();
         return {
           pinned: false,
           limitReached: false,
@@ -578,7 +607,7 @@ function createRecentSitesController(deps: RecentSitesControllerDeps) {
     };
     const nextItems = [pinned].concat(pinnedSites);
     return writePinnedRecentSites(nextItems).then((savedItems) => {
-      recentEvents.emit('cardsStale', null);
+      redrawRecentSites();
       if (autoTrack) {
         showToast(t('recent_progress_auto_toast', '已置顶，并开始跟踪进度。点击卡片上的雷达图标可停止。'), false);
       }
@@ -617,7 +646,7 @@ function createRecentSitesController(deps: RecentSitesControllerDeps) {
   // 'tracking' or 'available' for pinned cards, so the card can offer the
   // switch; '' where tracking does not apply.
   function getRecentProgressState(item: RecentSite | null | undefined): RecentProgressState {
-    if (!settings.get(progressTrackingEnabled) || !item) return '';
+    if (!settings.get(progressTrackingEnabled) || !item || item.savedForLater) return '';
     const index = findPinnedIndex(item);
     if (index < 0) return '';
     return pinnedSites[index].progressTracking === true ? 'tracking' : 'available';
@@ -643,7 +672,7 @@ function createRecentSitesController(deps: RecentSitesControllerDeps) {
   }
 
   function getProgressContextMenuOptions(item: RecentSite | null | undefined): SelectMenuOption[] {
-    if (!settings.get(progressTrackingEnabled) || !item) return [];
+    if (!settings.get(progressTrackingEnabled) || !item || item.savedForLater) return [];
     const tracked = Boolean(getTrackedPinnedItem(item));
     const options: SelectMenuOption[] = [{
       action: tracked ? RECENT_CONTEXT_MENU_STOP_PROGRESS_VALUE : RECENT_CONTEXT_MENU_TRACK_PROGRESS_VALUE,
@@ -698,7 +727,7 @@ function createRecentSitesController(deps: RecentSitesControllerDeps) {
       nextItems = [tracked].concat(pinnedSites);
     }
     return writePinnedRecentSites(nextItems).then(() => {
-      recentEvents.emit('cardsStale', null);
+      redrawRecentSites();
       showToast(enabled
         ? t('recent_progress_track_toast', '已开始跟踪，看下一集或下一章时卡片会自动更新')
         : t('recent_progress_stop_toast', '已停止跟踪进度'), false);
@@ -753,7 +782,7 @@ function createRecentSitesController(deps: RecentSitesControllerDeps) {
     return writeProgressHistory(restored.map).then(() => {
       return writePinnedRecentSites(nextItems);
     }).then(() => {
-      recentEvents.emit('cardsStale', null);
+      redrawRecentSites();
       return true;
     }).catch(() => {
       showToast(t('recent_history_restore_failed', '无法恢复此版本'), true);
@@ -840,6 +869,7 @@ function createRecentSitesController(deps: RecentSitesControllerDeps) {
     isRecentSitePinned,
     mergeRecentSitesWithPinned,
     togglePinnedRecentSite,
+    finishReadLaterPage,
     getRecentProgressState,
     toggleRecentProgressTracking,
     setProgressTracking,

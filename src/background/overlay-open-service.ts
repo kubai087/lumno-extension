@@ -48,6 +48,7 @@ import {
 } from './overlay-loading-service';
 import { scheduleSiteSearchProviderIconWarmup } from './favicon/site-search-icons';
 import { canSplitBeside } from '../domain/split-view';
+import * as LumnoBrowserProfile from '../platform/browser-profile';
 
 // The overlay being opened on a tab; a second open meanwhile is ignored.
 interface OverlayOpening {
@@ -265,7 +266,8 @@ function buildOverlayContext(
     siteSearchProviders: Array.isArray(siteSearchCache) ? siteSearchCache : [],
     ensureOpen: options.ensureOpen === true,
     loadingSessionTracked: Boolean(loadingRecord),
-    loadingSession: loadingRecord && loadingRecord.session ? loadingRecord.session : null
+    loadingSession: loadingRecord && loadingRecord.session ? loadingRecord.session : null,
+    browserName: LumnoBrowserProfile.getBrowserInternalProfile(navigator).name
   };
 }
 

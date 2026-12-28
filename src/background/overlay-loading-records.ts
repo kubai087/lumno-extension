@@ -43,6 +43,7 @@ function readStoredSession(value: unknown): OverlaySessionState | null {
     selectionEnd: value.selectionEnd,
     selectionDirection: direction === 'forward' || direction === 'backward' ? direction : 'none',
     focused: value.focused,
+    sitePrefilled: value.sitePrefilled === true,
     revision: value.revision,
     updatedAt: value.updatedAt
   };

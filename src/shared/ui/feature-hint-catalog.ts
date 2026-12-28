@@ -93,6 +93,8 @@ interface FeatureHintOptions {
   id?: string;
   hint?: FeatureHintDefinition | string | null;
   t?: Translate | null;
+  // The hint's text where it is not the definition's; read again by updateLanguage().
+  getText?(): { key: string; fallback: string } | null;
   arrowSide?: string;
   arrowAlign?: string;
   dismissStorage?: string;

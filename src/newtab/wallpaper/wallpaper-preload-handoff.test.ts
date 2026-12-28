@@ -193,7 +193,7 @@ describe('the runtime after the preload painted an upload', () => {
     };
     useLocalLibrary({ records: [library], reads });
     const { runtime } = await createRuntime({
-      sync: { [STORAGE_KEYS.wallpaper]: 'custom-upload' },
+      sync: { [STORAGE_KEYS.wallpaper]: id },
       local: { [STORAGE_KEYS.localWallpaper]: id }
     });
     await runtime.bootstrapInitialWallpaper();

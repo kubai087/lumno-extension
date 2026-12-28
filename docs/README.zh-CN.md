@@ -63,7 +63,7 @@
 
 ### 站内搜索与 AI 搜索
 
-输入前缀即可在站内搜索：YouTube、Bilibili、GitHub、Google、Bing、百度、知乎、豆瓣、掘金、淘宝、X、Reddit、Wikipedia 等。也可直接向 AI 提问：ChatGPT、Gemini、Google AI Studio、Copilot、Grok、DeepSeek、Kimi、豆包、千问、Qwen Chat、元宝、MiniMax。支持自定义搜索模板和别名。
+输入前缀即可在站内搜索：YouTube、Bilibili、GitHub、Google、Bing、百度、知乎、豆瓣、掘金、淘宝、X、Reddit、Wikipedia 等。也可直接向 AI 提问：ChatGPT、Gemini、Google AI Studio、Copilot、Grok、DeepSeek、Kimi、豆包、千问、Qwen Chat、元宝、MiniMax、蚂蚁阿福。支持自定义搜索模板和别名。
 
 ### 聚合搜索：一次搜索多个引擎
 
@@ -283,7 +283,7 @@ npm run lint
 
 - 日文本地化：感谢 [Humi](https://github.com/Hum1Tab) 参与日文翻译与校对。
 - macOS `Ctrl+N` / `Ctrl+P` 结果导航实验功能：基于 [wanghanzhen](https://github.com/wanghanzhen) 在 [PR #38](https://github.com/kubai087/lumno-extension/pull/38) 中的贡献。
-- 内置图标集：[Remix Icon](https://remixicon.com/) 4.9.1，适用 [Remix Icon License v1.0](../assets/remixicon/LICENSE.txt)，不适用 GPL
+- 内置图标集：[Remix Icon](https://remixicon.com/) 4.9.1，适用 [Remix Icon License v1.0](../assets/remixicon/LICENSE.txt)，不适用 GPL；[Kubai Icons](https://icons.kubai.design/) 0.33.1，由 Lumno 作者开发，适用 [MIT 许可证](../assets/kubai-icons/LICENSE)
 - 内置字体：Open Sans；[霞鹜文楷](https://github.com/lxgw/LxgwWenKai)（SIL OFL 1.1，子集化后用于每日一言）
 
 ## 许可证

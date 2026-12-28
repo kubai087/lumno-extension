@@ -29,6 +29,7 @@ const GROUPED_STATE_VERSION = 3;
 const LEGACY_MAX_SHORTCUTS = 60;
 const MAX_SHORTCUTS = ShortcutConstants.DEFAULT_MAX_SHORTCUTS;
 const ICONS_KEY = newtabShortcutIcons.key;
+const BOOKMARK_ICONS_KEY = settings.bookmarkIcons.key;
 const WALLPAPER_KEY = settings.newtabWallpaper.key;
 const LOCAL_WALLPAPER_KEY = settings.newtabLocalWallpaper.key;
 // Browser sync stores the link list as one item of at most 8 KB.
@@ -41,6 +42,9 @@ const LOCAL_PREFERENCE_KEYS: readonly string[] = [LOCAL_WALLPAPER_KEY, ...settin
 // know whenever it saves. States without the list were written by 1.0.0 or
 // earlier, which knew every key except these.
 const KNOWN_KEYS: readonly string[] = Object.freeze([...PREFERENCE_KEYS, ...LOCAL_PREFERENCE_KEYS]);
+// What this version lists as `keys`: the preferences, and the bookmark
+// icons, which travel beside them as assets.
+const WRITTEN_KEYS: readonly string[] = Object.freeze([...KNOWN_KEYS, BOOKMARK_ICONS_KEY]);
 const KEYS_UNKNOWN_TO_LEGACY_WRITERS: readonly string[] = Object.freeze([
   settings.newtabGlassStyle.key,
   settings.newtabGlassAdaptive.key,
@@ -52,7 +56,8 @@ const KEYS_UNKNOWN_TO_LEGACY_WRITERS: readonly string[] = Object.freeze([
   settings.searchSourceOrder.key,
   settings.bookmarkTopbarLayout.key,
   customQuotes.key,
-  settings.readLaterPages.key
+  settings.readLaterPages.key,
+  BOOKMARK_ICONS_KEY
 ]);
 const FIELD_MERGE_KEYS: readonly string[] = [settings.newtabQuotePrefs.key,
   settings.bookmarkFolderColorRefs.key];
@@ -136,9 +141,20 @@ function selectPreferences(values: unknown): StorageItems {
     .filter((key) => own(source, key)).map((key) => [key, source[key]]));
 }
 
+// The bookmark icons a state holds, or `fallback` when its writer never knew
+// them.
+function sideBookmarkIcons(
+  state: Pick<WebDavState, 'keys' | 'bookmarkIcons'>,
+  fallback: WebDavState['bookmarkIcons']
+): WebDavState['bookmarkIcons'] {
+  return writerKnows(state, BOOKMARK_ICONS_KEY) ? state.bookmarkIcons : fallback;
+}
+
 // The assets the icons and wallpapers refer to, and no others.
 function collectAssets(state: Omit<WebDavState, 'groups' | 'shortcuts' | 'data'>): Record<string, WebDavAsset> {
-  const refs = [...Object.values(state.icons), ...state.wallpapers.flatMap((wallpaper) => [wallpaper.image, wallpaper.thumbnail])];
+  const refs = [...Object.values(state.icons),
+    ...Object.values(state.bookmarkIcons).flatMap((icon) => (icon.image ? [icon.image] : [])),
+    ...state.wallpapers.flatMap((wallpaper) => [wallpaper.image, wallpaper.thumbnail])];
   return Object.fromEntries([...new Set(refs)].sort().map((hash) => [hash, state.assets[hash]]));
 }
 
@@ -151,6 +167,7 @@ function isWholeNumber(value: unknown): value is number {
 }
 
 export {
+  BOOKMARK_ICONS_KEY,
   FIELD_MERGE_KEYS,
   GROUPED_STATE_VERSION,
   HASH_PATTERN,
@@ -169,6 +186,7 @@ export {
   SHORTCUT_KEYS,
   SHORTCUT_SYNC_KEYS,
   WALLPAPER_KEY,
+  WRITTEN_KEYS,
   WebDavContractError,
   asRecord,
   byteLength,
@@ -186,6 +204,7 @@ export {
   readShortcutState,
   sameContent,
   selectPreferences,
+  sideBookmarkIcons,
   sideValue,
   writerKnows
 };

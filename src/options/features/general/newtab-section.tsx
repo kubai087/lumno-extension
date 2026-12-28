@@ -1,8 +1,9 @@
-// The General tab's New Tab section: progress tracking for pinned series
-// and which New Tab surfaces open their links in a new tab. Both are shown
-// as stored; Options never rewrites them on its own.
+// The General tab's New Tab section: progress tracking for pinned series,
+// the page menu items that add a page to the shortcuts or to Read later, and which New Tab
+// surfaces open their links in a new tab. All are shown as stored; Options
+// never rewrites them on its own.
 import { useMemo } from 'react';
-import { newtabOpenInNewTab, progressTrackingEnabled } from '../../../domain/settings';
+import { newtabOpenInNewTab, pageShortcutMenuEnabled, progressTrackingEnabled, readLaterMenuEnabled } from '../../../domain/settings';
 import type { NewtabOpenInNewTabSurface } from '../../../domain/settings/newtab-page';
 import { useSetting } from '../../../shared/react/use-setting';
 import { useMessages, useOptionsPage } from '../../app/context';
@@ -35,11 +36,17 @@ export function GeneralNewtabSection() {
   const { settingsStore } = useOptionsPage();
   const t = useMessages();
   const progressTracking = useSetting(settingsStore, progressTrackingEnabled);
+  const pageShortcutMenu = useSetting(settingsStore, pageShortcutMenuEnabled);
+  const readLaterMenu = useSetting(settingsStore, readLaterMenuEnabled);
   const surfaces = useSetting(settingsStore, newtabOpenInNewTab);
   const handlers = useMemo<SettingsRowsHandlers>(() => ({
     onToggle(key, checked) {
       if (key === progressTrackingEnabled.key) {
         saveSetting(settingsStore, progressTrackingEnabled, checked);
+      } else if (key === pageShortcutMenuEnabled.key) {
+        saveSetting(settingsStore, pageShortcutMenuEnabled, checked);
+      } else if (key === readLaterMenuEnabled.key) {
+        saveSetting(settingsStore, readLaterMenuEnabled, checked);
       }
     },
     onCheck(key, values) {
@@ -61,6 +68,18 @@ export function GeneralNewtabSection() {
           key: progressTrackingEnabled.key,
           title: { text: t('settings_progress_tracking_title', '置顶剧集、小说时自动更新进度'), badge: 'Beta' },
           toggle: { id: '_x_extension_progress_tracking_toggle_2026_unique_', checked: progressTracking }
+        },
+        {
+          type: 'toggle',
+          key: pageShortcutMenuEnabled.key,
+          title: { text: t('settings_page_shortcut_menu_title', '在网页右键菜单中显示「添加到快捷方式」') },
+          toggle: { id: '_x_extension_page_shortcut_menu_toggle_2026_unique_', checked: pageShortcutMenu }
+        },
+        {
+          type: 'toggle',
+          key: readLaterMenuEnabled.key,
+          title: { text: t('settings_read_later_menu_title', '在网页右键菜单中显示「稍后再读」') },
+          toggle: { id: '_x_extension_read_later_menu_toggle_2026_unique_', checked: readLaterMenu }
         },
         {
           type: 'checkbox-group',

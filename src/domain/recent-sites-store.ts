@@ -14,9 +14,10 @@ interface RecentSite {
   // A pinned card that follows the episodes of one work (Labs).
   progressTracking?: true;
   progressId?: string;
+  // A page of the read later list, shown as a card.
+  savedForLater?: true;
   // Set on merged lists: the card is one of the pinned ones.
   _xPinned?: boolean;
-  _xReadLater?: boolean;
 }
 
 // A site hidden until a visit later than the one it was hidden at.

@@ -34,6 +34,7 @@ interface SearchSnapshot {
   savedAt: number;
   rawQuery: string;
   siteSearchId: string;
+  sitePrefilled: boolean;
   localSourceType: SearchSourceType | '';
   suggestions: Suggestion[];
   selectedIndex: number;
@@ -87,6 +88,7 @@ function readSearchSnapshot(value: unknown): SearchSnapshot | null {
     savedAt: Number(value.savedAt),
     rawQuery: typeof value.rawQuery === 'string' ? value.rawQuery : '',
     siteSearchId: typeof value.siteSearchId === 'string' ? value.siteSearchId : '',
+    sitePrefilled: value.sitePrefilled === true,
     localSourceType: isSearchSourceType(value.localSourceType) ? value.localSourceType : '',
     suggestions: suggestions.filter(isSavedSuggestion),
     selectedIndex: typeof selectedIndex === 'number' && Number.isInteger(selectedIndex) ? selectedIndex : -1
@@ -181,6 +183,7 @@ function createFocusResume(deps: FocusResumeDeps) {
       savedAt: Date.now(),
       rawQuery: typed && value.startsWith(typed) ? typed : value,
       siteSearchId: searchMode.site ? getSiteSearchSnapshotId(searchMode.site) : '',
+      sitePrefilled: searchMode.sitePrefilled,
       localSourceType: searchMode.local ? searchMode.local.sourceType : '',
       suggestions: searchResults.lastResponse || [],
       selectedIndex: Number.isInteger(searchResults.selectedIndex) ? searchResults.selectedIndex : -1
@@ -207,7 +210,11 @@ function createFocusResume(deps: FocusResumeDeps) {
     } else if (snapshot.siteSearchId) {
       const provider = findSiteSearchBySnapshotId(snapshot.siteSearchId);
       if (provider) {
-        modeActions.activateSiteSearch(provider, { preserveResults: true, animatePrefix: false });
+        modeActions.activateSiteSearch(provider, {
+          preserveResults: true,
+          animatePrefix: false,
+          prefilled: snapshot.sitePrefilled
+        });
       }
     }
     const rawQuery = String(snapshot.rawQuery || '');

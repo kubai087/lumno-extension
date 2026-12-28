@@ -4,6 +4,7 @@ import { getRuntimeUrl } from './runtime';
 function getOverlayStyleUrls() {
   return {
     remixIconCssUrl: getRuntimeUrl(chrome, 'assets/remixicon/fonts/remixicon.css'),
+    kubaiLineIconCssUrl: getRuntimeUrl(chrome, 'assets/kubai-icons/line.css'),
     searchInputCssUrl: getRuntimeUrl(chrome, 'src/shared/search/search-input.css'),
     featureHintsCssUrl: getRuntimeUrl(chrome, 'src/shared/ui/feature-hints.css'),
     tooltipCssUrl: getRuntimeUrl(chrome, 'src/shared/ui/tooltip.css'),

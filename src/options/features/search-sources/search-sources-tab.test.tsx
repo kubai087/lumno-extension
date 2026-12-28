@@ -172,6 +172,16 @@ describe('Options Search sources tab', () => {
     expect(cleared?.[Settings.aggregateSearches.key]).toEqual(serializeAggregateSearches([]));
   });
 
+  it('names the key that enters a site search in the AI group tooltip', async () => {
+    const { host, settings } = setUp({ [AUTO_GROUP_KEY]: true });
+    await settings.settle();
+    const tooltips = () => getElements(host, '[data-tooltip]').map((element) => element.dataset.tooltip || '')
+      .filter((text) => text.includes('Prompt'));
+    expect(tooltips()).toEqual([expect.stringContaining('按下 Tab')]);
+    await settings.change(Settings.siteSearchSpaceTriggerEnabled, true);
+    expect(tooltips()).toEqual([expect.stringContaining('按下空格')]);
+  });
+
   it('puts the auto-group switch with the aggregate searches, before their list, under a title that leaves out the section name', () => {
     const { host } = setUp();
     const toggle = getTag(host, `#${AUTO_GROUP_TOGGLE}`, 'input');

@@ -44,7 +44,7 @@ function createPanelFeature(ctx: OverlayContext, deps: PanelFeatureDeps) {
     pauseOverlayAntiTranslateObserverForScroll,
     stopOverlayAntiTranslateObserver
   } = deps.core;
-  const { colorScheme, siteSearchIconCache, siteSearchRunner, suggestionSource } = deps.core;
+  const { colorScheme, searchMode, siteSearchIconCache, siteSearchRunner, suggestionSource } = deps.core;
 
   const logOverlayFaviconDecision = FaviconDecisionLog.createFaviconDecisionLogger({ surface: 'overlay' });
 
@@ -120,6 +120,7 @@ function createPanelFeature(ctx: OverlayContext, deps: PanelFeatureDeps) {
     overlayNoticeLayer,
     overlaySessionCleanups,
     settings,
+    searchMode,
     pauseOverlayAntiTranslateObserverForScroll,
     clearOverlayEnterAnimationFrames,
     clearOverlayPanelEnterCleanup,
@@ -146,7 +147,7 @@ function createPanelFeature(ctx: OverlayContext, deps: PanelFeatureDeps) {
     detectPageTheme,
     invalidatePageTheme,
     syncOverlayPageThemeObservation,
-    applyOverlayFontFamily,
+    applyOverlayPanelLook,
     applyOverlayThemeVariables,
     isOverlayDarkMode,
     getThemeForMode,
@@ -232,7 +233,7 @@ function createPanelFeature(ctx: OverlayContext, deps: PanelFeatureDeps) {
     claimPage,
     panelLook,
     applyMarkVariables,
-    applyOverlayFontFamily,
+    applyOverlayPanelLook,
     applyOverlayThemeVariables,
     applyThemeVariables,
     attachKeyRouter,

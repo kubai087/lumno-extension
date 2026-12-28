@@ -252,6 +252,9 @@ function normalizeSessionState(value: unknown, previousSession: OverlaySessionSt
     selectionEnd,
     selectionDirection,
     focused: input.focused !== false,
+    sitePrefilled: typeof input.sitePrefilled === 'boolean'
+      ? input.sitePrefilled
+      : Boolean(previous && previous.sitePrefilled),
     revision: Math.max(0, Number(previous && previous.revision) || 0) + 1,
     updatedAt
   };

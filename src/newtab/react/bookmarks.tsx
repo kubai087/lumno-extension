@@ -6,6 +6,7 @@ import type { CursorTooltipOptions } from '../../shared/ui/cursor-tooltip-model'
 import type { ThemeVariant } from '../../shared/favicon/favicon-theme';
 import { EmptyStateArt } from '../../shared/react/empty-state-art';
 import { FaviconFallback, FolderPreviewFaviconFallback } from '../../shared/react/favicon-fallback';
+import { isMonochromeBundledIconUrl } from '../../domain/favicon/shortcut-favicon/bundled-icons';
 import { useStore } from '../../shared/react/use-store';
 import { createStore } from '../../shared/state/store';
 import type { Store } from '../../shared/state/store';
@@ -86,6 +87,10 @@ export interface BookmarksViewOptions {
   content?: Store<BookmarkGridState>;
   // The bookmark whose context menu is open, as the menu sets it.
   contextMenuBookmark?: Store<{ id: string | null }>;
+  // The icons chosen for bookmarks; cards draw again when they change.
+  icons?: Store<object>;
+  // The icon chosen for a bookmark; '' for its favicon.
+  getIconUrl?: (bookmarkId: string, url: string) => string;
   cardElementCache?: Map<string, BookmarkCardElement>;
   folderIconsVisible?: boolean;
   t?: (key: string, fallback: string) => string;
@@ -171,6 +176,8 @@ interface NormalizedBookmarksOptions {
   cardElementCache: Map<string, BookmarkCardElement>;
   content: Store<BookmarkGridState>;
   contextMenuBookmark: Store<{ id: string | null }>;
+  icons: Store<object>;
+  getIconUrl: NonNullable<BookmarksViewOptions['getIconUrl']>;
   folderIconsVisible: { current: boolean };
   t: NonNullable<BookmarksViewOptions['t']>;
   formatMessage: NonNullable<BookmarksViewOptions['formatMessage']>;
@@ -296,6 +303,10 @@ function normalizeOptions(
     cards: Array.isArray(rawOptions.cards) ? rawOptions.cards : [],
     content: rawOptions.content || createStore<BookmarkGridState>({ content: null }),
     contextMenuBookmark: rawOptions.contextMenuBookmark || createStore<{ id: string | null }>({ id: null }),
+    icons: rawOptions.icons || createStore({}),
+    getIconUrl: typeof rawOptions.getIconUrl === 'function'
+      ? rawOptions.getIconUrl
+      : () => '',
     cardElementCache:
       rawOptions.cardElementCache instanceof Map
         ? rawOptions.cardElementCache
@@ -519,6 +530,8 @@ function BookmarkCard({
   const isFolder = item.type === 'folder';
   const contextMenuBookmark = useStore(options.contextMenuBookmark).id;
   const contextMenuOpen = contextMenuBookmark !== null && contextMenuBookmark === String(item.id || '');
+  useStore(options.icons);
+  const iconUrl = !isFolder && item.url ? options.getIconUrl(String(item.id || ''), String(item.url)) : '';
   const folderIconId = String(item.id || `folder-${index}`);
   const themeUrl = String(item.themeUrl || item.url || '');
   const host = String(item.host || options.getHostFromUrl(themeUrl) || '');
@@ -835,6 +848,7 @@ function BookmarkCard({
   }, [
     host,
     index,
+    iconUrl,
     isFolder,
     isTopbarMode,
     item,
@@ -963,6 +977,18 @@ function BookmarkCard({
         >
           <FolderIcon idSuffix={`bookmark-${folderIconId}`} folderId={item.id === undefined ? undefined : String(item.id)} />
         </span>
+      ) : iconUrl ? (
+        <img
+          key="chosen"
+          className="x-nt-bookmark-icon"
+          src={iconUrl}
+          alt={siteName || options.t('site_icon_alt', '站点')}
+          width={22}
+          height={22}
+          data-builtin-monochrome={isMonochromeBundledIconUrl(iconUrl) ? 'true' : undefined}
+          decoding="async"
+          draggable={false}
+        />
       ) : (
         <>
           <img
@@ -971,6 +997,7 @@ function BookmarkCard({
             alt={siteName || options.t('site_icon_alt', '站点')}
             width={22}
             height={22}
+            data-fallback-size-fixed={isTopbarMode ? 'true' : undefined}
             decoding="async"
             loading={index < 4 ? 'eager' : 'lazy'}
             fetchPriority={index < 4 ? 'high' : undefined}

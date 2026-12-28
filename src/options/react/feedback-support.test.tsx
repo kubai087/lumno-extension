@@ -175,6 +175,7 @@ describe('Options feedback support', () => {
         ask: {
           caption: '输入 lm，按 Tab，再写下你的问题。',
           captionKey: 'settings_help_center_ask_caption',
+          keyLabel: 'Tab',
           descriptionTemplate: '用法都在这里，也可以{ask}。',
           iconUrl: 'chrome-extension://id/assets/images/site-search/glyph-lm.png',
           label: '在搜索框里直接提问',
@@ -263,6 +264,7 @@ describe('Options feedback support', () => {
         ask: {
           caption: '',
           captionKey: 'settings_help_center_ask_caption',
+          keyLabel: 'Tab',
           descriptionTemplate: 'Feature guides.',
           iconUrl: '',
           label: 'ask from the search box',

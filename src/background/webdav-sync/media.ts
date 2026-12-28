@@ -9,7 +9,7 @@ import type { WebDavClient } from '../webdav-client/types';
 import type { WebDavAsset, WebDavAssetMime, WebDavState } from '../../domain/webdav/types';
 import { addDeviceMedia } from '../../domain/webdav/device-state';
 import { checkImage } from '../../domain/webdav/images';
-import { ICONS_KEY, equal } from '../../domain/webdav/state-base';
+import { BOOKMARK_ICONS_KEY, ICONS_KEY, equal } from '../../domain/webdav/state-base';
 
 async function hash(conn: Connection, bytes: Uint8Array<ArrayBuffer>): Promise<string> {
   const digest = await conn.ports.crypto.subtle.digest('SHA-256', bytes);
@@ -26,7 +26,7 @@ async function collectMedia(
   ids: ReadonlySet<string>
 ): Promise<{ validated: WebDavState; records: WallpaperRecord[] }> {
   const records = await conn.ports.wallpaperStore.readAll();
-  const validated = await addDeviceMedia(state, local[ICONS_KEY], ids, records, {
+  const validated = await addDeviceMedia(state, local[ICONS_KEY], ids, local[BOOKMARK_ICONS_KEY], records, {
     digest: (bytes) => hash(conn, bytes),
     // Binary cache and credentials live in extension-origin IndexedDB,
     // never in content-script-accessible chrome.storage.local.

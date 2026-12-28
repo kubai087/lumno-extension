@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import * as settings from '../settings';
 import { createShortcutRecord } from '../shortcuts/normalize';
 import { adoptRemote, mergeInitialWallpapers, mergeStates } from './merge';
-import { KNOWN_KEYS, LOCAL_WALLPAPER_KEY, WALLPAPER_KEY, sameContent } from './state-base';
+import { BOOKMARK_ICONS_KEY, KNOWN_KEYS, LOCAL_WALLPAPER_KEY, WALLPAPER_KEY, WRITTEN_KEYS, sameContent } from './state-base';
 import type { WebDavState } from './types';
 import { validateState } from './validation';
 
@@ -216,5 +216,84 @@ describe('merging wallpapers on a first join', () => {
     const bigLinks = Array.from({ length: 40 }, (_, index) => ({ id: `link-big${index}xx`, url: `https://big.example/${'x'.repeat(200)}/${index}.jpg`, addedAt: index }));
 
     expect(() => mergeInitialWallpapers(empty({ [links]: bigLinks.slice(20) }), empty({ [links]: bigLinks.slice(0, 20) }))).toThrow(/merge-too-large/);
+  });
+});
+
+describe('icons chosen for bookmarks', () => {
+  const [a, b] = ['a'.repeat(16), 'b'.repeat(16)];
+  const asset = (character: string) => ({ [hashOf(character)]: { mime: 'image/png', size: 10 } });
+  const picked = (character: string) => ({ source: 'custom', image: hashOf(character) });
+  const own = (bookmarkIcons: Record<string, unknown>, assets: Record<string, unknown> = {}) => state({ bookmarkIcons, assets, keys: WRITTEN_KEYS });
+
+  it('merge one by one, with the images they use', () => {
+    const base = own({});
+    const merged = mergeStates(base, own({ [a]: picked('1') }, asset('1')), own({ [b]: picked('2') }, asset('2')));
+
+    expect(merged.conflicts).toEqual([]);
+    expect(merged.state.bookmarkIcons).toEqual({ [a]: picked('1'), [b]: picked('2') });
+    expect(Object.keys(merged.state.assets).sort()).toEqual([hashOf('1'), hashOf('2')]);
+  });
+
+  it('go away where one side removed them', () => {
+    const base = own({ [a]: picked('1') }, asset('1'));
+    const merged = mergeStates(base, base, own({}));
+
+    expect(merged.state.bookmarkIcons).toEqual({});
+    expect(merged.state.assets).toEqual({});
+  });
+
+  it('conflict only when both sides changed the same one apart', () => {
+    const base = own({ [a]: picked('1') }, asset('1'));
+    const local = own({ [a]: picked('2') }, asset('2'));
+    const remote = own({ [a]: { source: 'builtin' } });
+
+    expect(mergeStates(base, local, remote).conflicts).toEqual([BOOKMARK_ICONS_KEY]);
+    expect(mergeStates(base, local, remote, 'remote').state.bookmarkIcons).toEqual({ [a]: { source: 'builtin' } });
+    expect(mergeStates(base, local, remote, 'local').state.bookmarkIcons).toEqual({ [a]: picked('2') });
+  });
+
+  it('stay when an older version, which does not know them, wrote the server\'s state', () => {
+    const mine = own({ [a]: picked('1') }, asset('1'));
+    const legacy = state({ data: { [theme]: 'dark' }, keys: KNOWN_KEYS });
+
+    for (const result of [mergeStates(mine, mine, legacy).state, adoptRemote(mine, legacy)]) {
+      expect(result.bookmarkIcons).toEqual({ [a]: picked('1') });
+      expect(result.assets).toEqual(asset('1'));
+      expect(result.data[theme]).toBe('dark');
+    }
+  });
+
+  it('are refused when malformed or without their image', () => {
+    expect(() => own({ [a]: picked('1') })).toThrow();
+    expect(() => own({ [a]: { source: 'custom' } })).toThrow();
+    expect(() => own({ nope: { source: 'builtin' } })).toThrow();
+  });
+});
+
+describe('merging the read later lists', () => {
+  const key = settings.readLaterPages.key;
+  // Written by this version, which knows the list.
+  const saved = (data: Record<string, unknown> = {}) => state({ data, keys: WRITTEN_KEYS });
+  const page = (url: string, addedAt: number) => ({ [url]: { url, title: url, addedAt, openedAt: 0 } });
+  const one = page('https://a.example/1', 1);
+  const two = page('https://a.example/2', 2);
+  const three = page('https://a.example/3', 3);
+
+  it('never asks the person to choose', () => {
+    const merged = mergeStates(saved({ [key]: one }), saved({ [key]: { ...one, ...two } }), saved({ [key]: three }));
+
+    expect(merged.conflicts).toEqual([]);
+    expect(merged.state.data[key]).toEqual({ ...two, ...three });
+  });
+
+  it('leaves the list out when neither side has one', () => {
+    expect(mergeStates(saved(), saved(), saved()).state.data).not.toHaveProperty(key);
+  });
+
+  it('keeps a list the server’s older version never knew, and joins both on the first sync', () => {
+    const older = state({ data: {}, keys: KNOWN_KEYS.filter((known) => known !== key) });
+
+    expect(mergeStates(saved({ [key]: one }), saved({ [key]: one }), older).state.data[key]).toEqual(one);
+    expect(mergeInitialWallpapers(saved({ [key]: one }), saved({ [key]: two })).data[key]).toEqual({ ...one, ...two });
   });
 });

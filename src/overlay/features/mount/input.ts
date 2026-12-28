@@ -21,7 +21,8 @@ import { createSearchInput } from '../../../shared/react/search-input';
 import {
   searchInputHistory,
   searchSourceOrder,
-  siteSearchIconCache as siteSearchIconCacheSetting
+  siteSearchIconCache as siteSearchIconCacheSetting,
+  siteSearchSpaceTriggerEnabled
 } from '../../../domain/settings/search';
 import { createSettingPort } from '../../../platform/settings-store';
 import * as BundledIcons from '../../../domain/favicon/shortcut-favicon/bundled-icons';
@@ -72,7 +73,7 @@ function createInputPart(ctx: OverlayContext, deps: InputPartDeps) {
     suggestionModifiers
   } = deps.core;
   const {
-    applyOverlayFontFamily,
+    applyOverlayPanelLook,
     attachKeyRouter,
     closeOverlayWithMotion,
     createOverlayWheelIsolationHandler,
@@ -125,7 +126,9 @@ function createInputPart(ctx: OverlayContext, deps: InputPartDeps) {
     handleTabKey,
     isSearchInputActive,
     openDocumentPipPickerFromOverlay,
+    runReadLaterCommand,
     openOverlayCommunityQrDialog,
+    spaceKey,
     syncLiveSearchInputFromEvent,
     syncSearchTriggerHintFromInput
   } = deps.controls;
@@ -257,6 +260,7 @@ function createInputPart(ctx: OverlayContext, deps: InputPartDeps) {
     removeOverlay,
     activateOpenTabsSearchMode,
     openDocumentPipPickerFromOverlay,
+    runReadLaterCommand,
     openOverlayCommunityQrDialog,
     applyThemeModeChange,
     applyWebAppearanceMode,
@@ -455,7 +459,7 @@ function createInputPart(ctx: OverlayContext, deps: InputPartDeps) {
     requestTabsAndRender,
     clearDefaultOpenTabsSuggestions,
     documentPipSupported,
-    applyOverlayFontFamily
+    applyOverlayPanelLook
   });
 
   elements.mountModeController(SEARCH_INPUT_MODE.createInputModeController(inputParts, {
@@ -604,12 +608,23 @@ function createInputPart(ctx: OverlayContext, deps: InputPartDeps) {
   inputParts.container.addEventListener('compositionstart', handleSearchInputCompositionStart, true);
   inputParts.container.addEventListener('compositionend', handleSearchInputCompositionEnd, true);
   inputParts.container.addEventListener('input', handleSearchInputEvent, true);
+  addOverlaySessionCleanup(spaceKey.follow(inputParts.container));
+  settings.follow(siteSearchSpaceTriggerEnabled, spaceKey.syncHint);
   const handleOverlayLoadingSessionSelection = (event: Event): void => {
     notifyOverlayLoadingSession(syncLiveSearchInputFromEvent(event));
   };
   inputParts.container.addEventListener('select', handleOverlayLoadingSessionSelection, true);
   inputParts.container.addEventListener('focusin', handleOverlayLoadingSessionSelection, true);
   inputParts.container.addEventListener('pointerup', handleOverlayLoadingSessionSelection, true);
+  // Removing the tag the overlay came with fires no input event.
+  let sitePrefilled = searchMode.sitePrefilled;
+  addOverlaySessionCleanup(searchMode.store.subscribe(() => {
+    const removed = sitePrefilled && !searchMode.sitePrefilled;
+    sitePrefilled = searchMode.sitePrefilled;
+    if (removed) {
+      notifyOverlayLoadingSession(elements.searchInput);
+    }
+  }));
 
   // Add click outside to close functionality
   const clickOutsideHandler = function(event: MouseEvent): void {

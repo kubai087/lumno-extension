@@ -95,6 +95,19 @@ function isBrowserInternalPageUrl(url: unknown): boolean {
     lower.startsWith('about:');
 }
 
+// Whether fetch() can read a favicon source. The browser's own chrome://
+// favicon pages load only as images on browser pages; fetching one from the
+// worker fails with a console error.
+function isFetchableFaviconSourceUrl(url: unknown): boolean {
+  try {
+    const protocol = new URL(String(url || '').trim()).protocol;
+    return protocol === 'https:' || protocol === 'http:' || protocol === 'data:' ||
+      isBrowserExtensionProtocol(protocol);
+  } catch (e) {
+    return false;
+  }
+}
+
 function isBrowserExtensionProtocol(protocol: unknown): boolean {
   const normalized = String(protocol || '').toLowerCase();
   return normalized === 'chrome-extension:' ||
@@ -109,6 +122,7 @@ export {
   isChromeMonogramFaviconUrl,
   isExtensionFaviconEndpointUrl,
   isFaviconIsUrl,
+  isFetchableFaviconSourceUrl,
   isFaviconProxyUrl,
   isOriginScopedFaviconProxyUrl,
   isSafeVirtualFaviconRequestUrl,

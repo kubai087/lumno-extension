@@ -19,6 +19,9 @@ interface QuickNavigationOptions {
   locale: Pick<SearchLocale, 'formatMessage'>;
   // The icon the surface shows for a page.
   getFaviconUrl(pageUrl: string): string;
+  // The browser's name, from the worker, where this page cannot tell it (a
+  // content script does not see the browser's own extension APIs).
+  browserName?: string;
 }
 
 class QuickNavigation {
@@ -42,8 +45,9 @@ class QuickNavigation {
           return;
         }
         const url = `${scheme}${rule.path}`;
-        rows.push(this.row('browserPage', url, browserProfile.name
-          ? this.options.locale.formatMessage('open_browser_url', '打开 {browser}：{url}', { browser: browserProfile.name, url })
+        const browserName = this.options.browserName || browserProfile.name;
+        rows.push(this.row('browserPage', url, browserName
+          ? this.options.locale.formatMessage('open_browser_url', '打开 {browser}：{url}', { browser: browserName, url })
           : ''));
       } else if (rule.type === 'url' && rule.url) {
         rows.push(this.row('browserPage', rule.url));

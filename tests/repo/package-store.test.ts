@@ -97,7 +97,8 @@ describe('store package', () => {
     ['newtab.html', 'newtab'],
     ['src/options/options.html', 'options'],
     ['src/onboarding/onboarding.html', 'onboarding'],
-    ['src/popup/popup.html', 'popup']
+    ['src/popup/popup.html', 'popup'],
+    ['src/read-later-page/read-later.html', 'read-later']
   ])('ships %s as written, loading its page entry as a module', (page, entry) => {
     const sourceHtml = readRepoText(page);
 
@@ -106,6 +107,8 @@ describe('store package', () => {
   });
 
   it('keeps the wallpaper effect preload as the first body script of newtab.html', () => {
-    expect(readArchive('newtab.html')).toMatch(/<body\b[^>]*>\s*<script src="\.\.\/\.\.\/build\/wallpaper-effect-preload\.js"><\/script>/);
+    // Markup may precede it; no other script may, so the preload still runs before the page's own code.
+    const body = readArchive('newtab.html').split(/<body\b[^>]*>/)[1] || '';
+    expect(body.match(/<script\b[^>]*>/)?.[0]).toBe('<script src="../../build/wallpaper-effect-preload.js">');
   });
 });

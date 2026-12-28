@@ -9,6 +9,7 @@ import { newtabOpenInNewTab } from '../domain/settings/newtab-page';
 import type { SettingsStore } from '../platform/settings-store';
 import * as NAVIGATION_DISPOSITION from '../domain/navigation-disposition';
 import * as SearchDirectNavigation from '../domain/search/utils/direct-navigation';
+import { openReadLaterCard } from './recent/read-later-cards';
 
 // A shortcut as the page opens it: a site, or a bookmark folder.
 
@@ -102,13 +103,19 @@ function createPageNavigation(deps: PageNavigationDeps) {
   // navigating away or staying behind.
   function openUrlFromNewtabCard(
     url: string | null | undefined,
-    options?: (SurfaceOpenKeys & { surface?: string }) | null
+    options?: (SurfaceOpenKeys & { surface?: string; readLater?: boolean }) | null
   ): Disposition | '' {
     if (!url) {
       return '';
     }
     const config = options && typeof options === 'object' ? options : {};
     const disposition = getSurfaceOpenDisposition(config.surface, config);
+    // The worker opens a page of the read later list, in this tab too, to
+    // know when it was read.
+    if (config.readLater) {
+      openReadLaterCard(url, disposition);
+      return disposition;
+    }
     if (disposition !== 'currentTab' &&
         chrome && chrome.runtime && typeof chrome.runtime.sendMessage === 'function') {
       LumnoMessaging.sendBackgroundMessage(chrome.runtime, {

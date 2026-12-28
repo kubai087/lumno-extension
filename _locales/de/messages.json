@@ -251,6 +251,9 @@
   "settings_help_center_ask_caption": {
     "message": "Geben Sie auf der Neuer-Tab-Seite oder in der Befehlsleiste lm ein, drücken Sie Tab und schreiben Sie dann Ihre Frage."
   },
+  "settings_help_center_ask_space_caption": {
+    "message": "Geben Sie auf der Neuer-Tab-Seite oder in der Befehlsleiste lm ein, drücken Sie die Leertaste und schreiben Sie dann Ihre Frage."
+  },
   "settings_help_center_ask_demo_query": {
     "message": "wie ändere ich eine Tastenkombination"
   },
@@ -380,6 +383,18 @@
   "settings_overlay_open_tabs_default_title": {
     "message": "Standardmäßig alle offenen Tabs anzeigen"
   },
+  "settings_overlay_open_tabs_order_title": {
+    "message": "Reihenfolge offener Tabs"
+  },
+  "settings_overlay_open_tabs_order_desc": {
+    "message": "Reihenfolge der Tabs, die vor der Eingabe angezeigt werden. „Zuletzt verwendet“ lässt den aktuellen Tab weg."
+  },
+  "overlay_open_tabs_order_recent": {
+    "message": "Zuletzt verwendet"
+  },
+  "overlay_open_tabs_order_frequent": {
+    "message": "Am häufigsten verwendet"
+  },
   "settings_favicon_enhanced_fetch_title": {
     "message": "Erweiterter Abruf von Symbolen und Designfarben"
   },
@@ -442,6 +457,21 @@
   },
   "settings_update_notice_desc": {
     "message": "Nach einem Update von Lumno die Neuerungen anzeigen"
+  },
+  "settings_icon_style_title": {
+    "message": "Symbolstil"
+  },
+  "settings_icon_style_remix": {
+    "message": "Remix Icon"
+  },
+  "settings_icon_style_remix_tooltip": {
+    "message": "Eine ausgereifte Bibliothek mit Linien-Icons und weniger runden Ecken"
+  },
+  "settings_icon_style_kubai_line": {
+    "message": "Kubai Icons"
+  },
+  "settings_icon_style_kubai_line_tooltip": {
+    "message": "Open-Source-Icon-Bibliothek des Lumno-Entwicklers: rund und lebendig, einige Icons sind animiert"
   },
   "settings_motion_effects_title": {
     "message": "Animationen"
@@ -851,6 +881,12 @@
   "settings_newtab_shortcut_dock_magnification_title": {
     "message": "Vergrößerung wie im macOS-Dock"
   },
+  "settings_newtab_shortcut_group_auto_fill_title": {
+    "message": "Zeilen mit Gruppen auffüllen"
+  },
+  "settings_newtab_shortcut_group_auto_fill_info": {
+    "message": "Gruppen stehen nebeneinander, wenn sie in eine Zeile passen"
+  },
   "settings_newtab_shortcut_width_title": {
     "message": "Breite der Verknüpfungen"
   },
@@ -868,6 +904,12 @@
   },
   "settings_newtab_shortcut_gap_reset": {
     "message": "Abstand zurücksetzen"
+  },
+  "settings_newtab_shortcut_icon_scale_title": {
+    "message": "Symbolgröße"
+  },
+  "settings_newtab_shortcut_icon_scale_reset": {
+    "message": "Symbolgröße zurücksetzen"
   },
   "settings_wallpaper_title": {
     "message": "Hintergrundbild für neuen Tab"
@@ -944,6 +986,15 @@
   "newtab_wallpaper_source_title": {
     "message": "Quelle"
   },
+  "newtab_wallpaper_dynamic_section": {
+    "message": "Dynamisch"
+  },
+  "newtab_wallpaper_mode_shared_tab": {
+    "message": "Gemeinsam"
+  },
+  "newtab_wallpaper_dynamic_auto_time": {
+    "message": "Automatisch"
+  },
   "newtab_wallpaper_builtin_section": {
     "message": "Integriert"
   },
@@ -958,9 +1009,6 @@
   },
   "newtab_wallpaper_add_local": {
     "message": "Lokales Hintergrundbild hinzufügen"
-  },
-  "newtab_wallpaper_mode_sync_title": {
-    "message": "Hell und Dunkel gleich"
   },
   "newtab_wallpaper_mode_sync_toggle_label": {
     "message": "Dasselbe Hintergrundbild für hellen und dunklen Modus verwenden"
@@ -1006,6 +1054,9 @@
   },
   "newtab_help_center_ask_feature_hint_text": {
     "message": "Geben Sie lm ein, drücken Sie Tab und fragen Sie das Hilfe-Center."
+  },
+  "newtab_help_center_ask_feature_hint_space_text": {
+    "message": "Geben Sie lm ein, drücken Sie die Leertaste und fragen Sie das Hilfe-Center."
   },
   "newtab_help_center_ask_feature_hint_link": {
     "message": "Ausprobieren"
@@ -1271,6 +1322,9 @@
   "newtab_wallpaper_save_error": {
     "message": "Hintergrundbild konnte nicht gespeichert werden"
   },
+  "newtab_wallpaper_dynamic_shared_only": {
+    "message": "Dynamische Hintergrundbilder gelten für beide Modi. Wechsle zu „Gemeinsam“, um eines zu verwenden."
+  },
   "newtab_wallpaper_importing": {
     "message": "Hintergrundbild wird importiert…"
   },
@@ -1285,6 +1339,45 @@
   },
   "newtab_wallpaper_delete_error": {
     "message": "Hintergrundbild konnte nicht gelöscht werden"
+  },
+  "newtab_wallpaper_name_distant_mountains": {
+    "message": "Ferne Berge"
+  },
+  "newtab_wallpaper_name_tideline": {
+    "message": "Gezeitenlinie"
+  },
+  "newtab_wallpaper_name_leaf_shadows": {
+    "message": "Blätterschatten"
+  },
+  "newtab_wallpaper_period_night": {
+    "message": "Nacht"
+  },
+  "newtab_wallpaper_period_dawn": {
+    "message": "Morgengrauen"
+  },
+  "newtab_wallpaper_period_morning": {
+    "message": "Morgen"
+  },
+  "newtab_wallpaper_period_midday": {
+    "message": "Mittag"
+  },
+  "newtab_wallpaper_period_afternoon": {
+    "message": "Nachmittag"
+  },
+  "newtab_wallpaper_period_dusk": {
+    "message": "Abenddämmerung"
+  },
+  "newtab_wallpaper_name_solar_gradients": {
+    "message": "Himmelsverlauf"
+  },
+  "newtab_wallpaper_solar_time_preview": {
+    "message": "Zeitvorschau"
+  },
+  "newtab_wallpaper_solar_local_time": {
+    "message": "Ortszeit"
+  },
+  "newtab_wallpaper_solar_preview_time": {
+    "message": "Vorschauzeit"
   },
   "newtab_wallpaper_name_dark_linocut_topographic": {
     "message": "Nächtliche Topografie"
@@ -1465,6 +1558,9 @@
   },
   "shortcuts_group_ai_desc": {
     "message": "Geben Sie ein Kürzel ein, drücken Sie Tab und tippen Sie dann Ihren Prompt, um eine dieser KI-Websites zu öffnen und ihn automatisch einzufügen (melden Sie sich vorher auf der Website an)"
+  },
+  "shortcuts_group_ai_space_desc": {
+    "message": "Geben Sie ein Kürzel ein, drücken Sie die Leertaste und tippen Sie dann Ihren Prompt, um eine dieser KI-Websites zu öffnen und ihn automatisch einzufügen (melden Sie sich vorher auf der Website an)"
   },
   "shortcuts_badge_custom": {
     "message": "Benutzerdefiniert"
@@ -1970,6 +2066,9 @@
   "site_search_name_ai_studio": {
     "message": "Google AI Studio"
   },
+  "site_search_name_afu": {
+    "message": "Ant Afu"
+  },
   "site_search_name_zhihu": {
     "message": "Zhihu"
   },
@@ -2089,6 +2188,9 @@
   },
   "search_scope_active_placeholder": {
     "message": "In diesem Bereich suchen; erneut Tab öffnet die Bereichsauswahl…"
+  },
+  "search_scope_active_space_placeholder": {
+    "message": "In diesem Bereich suchen; erneut Leertaste öffnet die Bereichsauswahl…"
   },
   "search_scope_group_engines": {
     "message": "Suchmaschinen"
@@ -2813,6 +2915,12 @@
   "newtab_shortcuts_folder_missing": {
     "message": "Dieser Lesezeichenordner ist nicht mehr vorhanden."
   },
+  "newtab_shortcuts_folder_device_only": {
+    "message": "Dieser Ordner ist nur in den Lesezeichen des Geräts gespeichert, auf dem er hinzugefügt wurde."
+  },
+  "newtab_shortcuts_folder_not_synced": {
+    "message": "Dieser Ordner liegt in den Lesezeichen eines anderen Geräts und erscheint hier, sobald die Lesezeichen synchronisiert sind."
+  },
   "newtab_shortcuts_moved_to_bookmarks": {
     "message": "Zu Lesezeichen verschoben"
   },
@@ -3506,6 +3614,30 @@
   "settings_progress_tracking_desc": {
     "message": "Pinnen Sie eine Serie oder einen Roman an, folgt die Karte Ihnen zur nächsten Folge oder zum nächsten Kapitel und öffnet dort, wo Sie aufgehört haben"
   },
+  "settings_page_shortcut_menu_title": {
+    "message": "„Zu Verknüpfungen hinzufügen“ im Kontextmenü von Webseiten anzeigen"
+  },
+  "settings_newtab_search_prefill_title": {
+    "message": "Vorausgewählte Suchmaschine im Suchfeld"
+  },
+  "settings_newtab_search_prefill_info": {
+    "message": "Neue Tabs und die Befehlsleiste suchen standardmäßig damit. Rücktaste entfernt sie."
+  },
+  "settings_newtab_search_prefill_off": {
+    "message": "Keine (Standardsuchmaschine)"
+  },
+  "settings_last_site_search_prefill_title": {
+    "message": "Suchfeld mit der letzten Websitesuche öffnen"
+  },
+  "settings_site_search_trigger_key_title": {
+    "message": "Taste für die Websitesuche"
+  },
+  "site_search_tab_key": {
+    "message": "Tab"
+  },
+  "site_search_space_key": {
+    "message": "Leertaste"
+  },
   "settings_newtab_open_in_new_tab_title": {
     "message": "Beim Klicken in neuem Tab öffnen"
   },
@@ -3850,5 +3982,131 @@
   },
   "popup_recent_unpinned": {
     "message": "Von „Zuletzt besucht“ losgelöst"
+  },
+  "read_later_title": {
+    "message": "Später lesen"
+  },
+  "context_menu_read_later_page": {
+    "message": "Diese Seite später lesen"
+  },
+  "context_menu_read_later_link": {
+    "message": "Diesen Link später lesen"
+  },
+  "read_later_added": {
+    "message": "Zu „Später lesen“ hinzugefügt"
+  },
+  "read_later_limit_reached": {
+    "message": "„Später lesen“ fasst höchstens {count} Seiten. Entfernen Sie zuerst einige."
+  },
+  "read_later_unsupported": {
+    "message": "Diese Seite kann nicht zum späteren Lesen gespeichert werden"
+  },
+  "read_later_group_today": {
+    "message": "Heute"
+  },
+  "read_later_group_earlier": {
+    "message": "Früher"
+  },
+  "read_later_group_opened": {
+    "message": "Geöffnet"
+  },
+  "read_later_opened_hint": {
+    "message": "Nach 7 Tagen entfernt"
+  },
+  "read_later_clear_opened": {
+    "message": "Alle entfernen"
+  },
+  "read_later_open_some": {
+    "message": "{count} öffnen"
+  },
+  "read_later_open_all": {
+    "message": "Alle öffnen"
+  },
+  "read_later_open_all_tooltip": {
+    "message": "Öffnet im Hintergrund in einer Tabgruppe"
+  },
+  "read_later_show_all": {
+    "message": "Alle anzeigen"
+  },
+  "read_later_removed": {
+    "message": "Aus „Später lesen“ entfernt"
+  },
+  "read_later_removed_one": {
+    "message": "Entfernt: {title}"
+  },
+  "read_later_removed_many": {
+    "message": "{count} Seiten entfernt"
+  },
+  "read_later_undo": {
+    "message": "Rückgängig"
+  },
+  "read_later_empty_title": {
+    "message": "Noch keine Seiten zum späteren Lesen"
+  },
+  "read_later_empty_text": {
+    "message": "Klicken Sie mit der rechten Maustaste auf eine Seite oder einen Link oder klicken Sie auf das Lumno-Symbol und wählen Sie „Später lesen“."
+  },
+  "read_later_done": {
+    "message": "Gelesen, entfernen"
+  },
+  "read_later_done_next": {
+    "message": "Gelesen, nächste"
+  },
+  "read_later_more": {
+    "message": "Mehr"
+  },
+  "read_later_reading": {
+    "message": "Aktuelle Seite"
+  },
+  "read_later_save_current": {
+    "message": "Diese Seite hinzufügen"
+  },
+  "read_later_mark_unread": {
+    "message": "Als ungelesen markieren"
+  },
+  "read_later_open_background": {
+    "message": "Im Hintergrund öffnen"
+  },
+  "read_later_add_bookmark": {
+    "message": "Zu Lesezeichen hinzufügen"
+  },
+  "read_later_bookmarked": {
+    "message": "Zu Lesezeichen hinzugefügt"
+  },
+  "command_read_later_save_title": {
+    "message": "Diese Seite später lesen"
+  },
+  "command_read_later_save_action": {
+    "message": "Hinzufügen"
+  },
+  "command_read_later_list_title": {
+    "message": "Liste „Später lesen“ öffnen"
+  },
+  "command_read_later_list_action": {
+    "message": "Öffnen"
+  },
+  "settings_read_later_menu_title": {
+    "message": "„Später lesen“ im Kontextmenü von Seiten anzeigen"
+  },
+  "command_read_later_remove_title": {
+    "message": "Diese Seite aus „Später lesen“ entfernen"
+  },
+  "command_read_later_remove_action": {
+    "message": "Entfernen"
+  },
+  "read_later_bookmark_folder": {
+    "message": "Ordner"
+  },
+  "read_later_bookmark_folder_search": {
+    "message": "Ordner suchen"
+  },
+  "read_later_bookmark_folder_none": {
+    "message": "Keine passenden Ordner"
+  },
+  "read_later_bookmark_local": {
+    "message": "Nur dieses Gerät"
+  },
+  "read_later_bookmark_removed": {
+    "message": "Aus Lesezeichen entfernt"
   }
 }

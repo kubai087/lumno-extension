@@ -8,6 +8,7 @@ import type { SiteSearchProvider, SuggestionLike } from '../../domain/search/typ
 import * as LumnoMessaging from '../../platform/messaging';
 import { isHtmlTag } from '../../shared/dom-guards';
 import type { createSearchInput } from '../../shared/react/search-input';
+import { createHoverMotionIconRenderer } from '../../shared/react/hover-motion-icon';
 import type {
   OpenTabSuggestion,
   Suggestion,
@@ -28,6 +29,7 @@ import type { SearchMode } from '../../shared/search-panel/search-mode';
 import type { SearchResults } from '../../shared/search-panel/search-results';
 import { getSiteSearchDisplayName } from '../../shared/search-panel/labels';
 import type { SearchModeActions } from '../../shared/search-panel/mode-actions';
+import type { SearchSpaceKey } from '../../shared/search-panel/space-key';
 import type { SuggestionModifiers } from '../../shared/search-panel/suggestion-modifiers';
 import { pageColorScheme } from '../theme/page-color-scheme';
 import type { SuggestionSource } from '../../shared/search-panel/suggestion-source';
@@ -51,7 +53,7 @@ interface SearchBoxDeps {
   searchAutocomplete: SearchAutocomplete;
   searchQuery: SearchQuery;
   locale: Pick<SurfaceLocale, 'store' | 't' | 'formatMessage'>;
-  settings: Pick<SettingsStore, 'get'>;
+  settings: Pick<SettingsStore, 'get' | 'getStored' | 'include' | 'subscribe'>;
   suggestionItems: ViewOption<'items'>;
   t: Translate;
   formatMessage: FormatMessage;
@@ -112,13 +114,14 @@ interface SearchBoxDeps {
   submitSearchQuery(query: string, event: KeyboardEvent): unknown;
   root: HTMLElement | null;
   dismissSearchSuggestionsFromBackground(): void;
-  finishNewtabEntryAnimation(): void;
+  interruptNewtabEntry(): void;
   handleGlobalTypingFocus(event: KeyboardEvent): void;
   refreshFallbackShortcut(force: boolean): void;
   restoreDismissedSearchSuggestions(): void;
   // Lets results show again after a click on the background hid them.
   forgetSuggestionsDismissal(): void;
   handleSearchTabKey(event: KeyboardEvent): unknown;
+  spaceKey: Pick<SearchSpaceKey, 'handle' | 'leaveMode'>;
   hideSearchInputCursorTooltip(): void;
   modeMenu: Pick<SearchModeMenu, 'openFromDoubleTab'>;
   bindSearchInputCursorTooltip: BindCursorTooltip;
@@ -210,12 +213,13 @@ function createSearchBox(deps: SearchBoxDeps) {
     submitSearchQuery,
     root,
     dismissSearchSuggestionsFromBackground,
-    finishNewtabEntryAnimation,
+    interruptNewtabEntry,
     handleGlobalTypingFocus,
     refreshFallbackShortcut,
     restoreDismissedSearchSuggestions,
     forgetSuggestionsDismissal,
     handleSearchTabKey,
+    spaceKey,
     hideSearchInputCursorTooltip,
     modeMenu,
     bindSearchInputCursorTooltip
@@ -394,6 +398,7 @@ function createSearchBox(deps: SearchBoxDeps) {
         '--x-ext-input-icon-hover': 'var(--x-nt-settings-action-hover-color, #4B5563)'
       }
     },
+    renderIcon: createHoverMotionIconRenderer(settings),
     secondaryAction: {
       id: '_x_extension_newtab_close_other_tabs_2026_unique_',
       className: 'x-nt-close-other-tabs',
@@ -463,6 +468,10 @@ function createSearchBox(deps: SearchBoxDeps) {
     },
     onKeyDown: function(event) {
       suggestionModifiers.syncFromEvent(event);
+      // Before the shown completion is dropped, which moves the caret.
+      if (spaceKey.handle(event)) {
+        return;
+      }
       searchAutocomplete.dismissOnKey(event);
       const suggestionNavigationKey =
         SUGGESTION_NAVIGATION.getSuggestionNavigationKey(event, {
@@ -513,15 +522,17 @@ function createSearchBox(deps: SearchBoxDeps) {
         if (!shouldRemoveSearchModeTagOnBackspace(event)) {
           return;
         }
-        modeActions.clearSiteSearch();
+        spaceKey.leaveMode(event, modeActions.clearSiteSearch);
         return;
       }
       if (event.key === 'Backspace' && searchMode.local && !input.value) {
         if (!shouldRemoveSearchModeTagOnBackspace(event)) {
           return;
         }
-        modeActions.clearLocalSearchScope();
-        clearSearchSuggestions();
+        spaceKey.leaveMode(event, () => {
+          modeActions.clearLocalSearchScope();
+          clearSearchSuggestions();
+        });
         return;
       }
       if (isImeCompositionEvent(event)) {
@@ -608,8 +619,8 @@ function createSearchBox(deps: SearchBoxDeps) {
     }
   });
 
-  window.addEventListener('keydown', finishNewtabEntryAnimation, true);
-  window.addEventListener('pointerdown', finishNewtabEntryAnimation, true);
+  window.addEventListener('keydown', interruptNewtabEntry, true);
+  window.addEventListener('pointerdown', interruptNewtabEntry, true);
   window.addEventListener('keydown', handleGlobalTypingFocus, true);
   window.addEventListener('focus', () => refreshFallbackShortcut(true), true);
   document.addEventListener('visibilitychange', () => {

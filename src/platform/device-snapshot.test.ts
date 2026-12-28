@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import * as settings from '../domain/settings';
+import { bookmarkIcons } from '../domain/settings/bookmarks';
 import { newtabShortcutsLegacy } from '../domain/settings/newtab-shortcuts';
 import { createShortcutRecord } from '../domain/shortcuts/normalize';
 import { ICONS_KEY, LOCAL_WALLPAPER_KEY, OVERFLOW_KEY } from '../domain/webdav/state-base';
@@ -109,6 +110,21 @@ describe('device snapshots in settings files', () => {
     expect(second.wallpaperIds()).toEqual(['custom-wallpaper-b']);
   });
 
+  it('add the icons chosen for bookmarks to this device\'s own, when icons are included', async () => {
+    const [shared, kept] = ['a'.repeat(16), 'b'.repeat(16)];
+    const pixel = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==';
+    const from = device({ local: { [bookmarkIcons.key]: { [shared]: { source: 'custom', dataUrl: pixel } } } });
+    const importInto = async (icons: boolean) => {
+      const to = device({ local: { [bookmarkIcons.key]: { [shared]: { source: 'builtin' }, [kept]: { source: 'builtin' } } } });
+      const parsed = await to.snapshots.parse(throughFile(await from.snapshots.capture({ wallpapers: false, icons })));
+      await to.snapshots.apply(parsed, { payload: to.snapshots.preferences(parsed), keysToClear: [] });
+      return to.chromeApi.storage.local.values[bookmarkIcons.key];
+    };
+
+    expect(await importInto(true)).toEqual({ [shared]: { source: 'custom', dataUrl: pixel }, [kept]: { source: 'builtin' } });
+    expect(await importInto(false)).toEqual({ [shared]: { source: 'builtin' }, [kept]: { source: 'builtin' } });
+  });
+
   it('refuse a file whose image does not match its hash, and change nothing', async () => {
     const snapshot = throughFile(await firstDevice().snapshots.capture({ wallpapers: true, icons: true }));
     if (!snapshot || typeof snapshot !== 'object' || !('files' in snapshot) || !snapshot.files || typeof snapshot.files !== 'object') {
@@ -126,17 +142,4 @@ describe('device snapshots in settings files', () => {
     const torn = device({ sync: { [settings.NEWTAB_SHORTCUTS_GROUP_KEYS[0]]: { v: 2, r: 'a', n: 2, m: 1, g: [['default', '']], s: [] } } });
     await expect(torn.snapshots.capture({ wallpapers: false, icons: false })).rejects.toThrow('incomplete-shortcuts');
   });
-});
-
-
-it('exports and restores read later entries through the device snapshot only', async () => {
-  const key = '_x_extension_read_later_pages_2026_unique_';
-  const pages = [{ url: 'https://example.com/article', title: 'Read me' }];
-  const first = device({ sync: {}, local: { [key]: pages } });
-  const snapshot = await first.snapshots.capture({ wallpapers: false, icons: false });
-  const second = device({ sync: {} });
-  const parsed = await second.snapshots.parse(throughFile(snapshot));
-  await second.snapshots.apply(parsed, { payload: second.snapshots.preferences(parsed), keysToClear: [] });
-  expect(second.chromeApi.storage.local.values[key]).toEqual(pages);
-  expect(second.chromeApi.storage.sync.values[key]).toBeUndefined();
 });

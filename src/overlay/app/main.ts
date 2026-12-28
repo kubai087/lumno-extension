@@ -33,6 +33,7 @@ function toggleSearchOverlay(requestedTabs: unknown, openContext: unknown): void
     languageReady: mount.initialLanguageReady,
     styleGate: mount.overlayRevealGate.waitUntilReady(),
     settingsApplied: mount.settingsApplied,
+    prefillSearchEngine: reveal.prefillInitialEngine,
     placeInitialInput: reveal.placeInitialInput,
     showOpenTabs: suggestions.requestTabsAndRender,
     reveal: reveal.revealPanel

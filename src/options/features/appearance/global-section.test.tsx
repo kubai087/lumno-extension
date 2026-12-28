@@ -36,6 +36,19 @@ describe('Options Appearance global section', () => {
       .toBe('移除更多提示元素，使搜索框更简洁');
   });
 
+  it('names the two icon libraries and explains each in its tooltip', () => {
+    const { host } = setUp();
+    const buttons = getTags(host, 'button[data-icon-style]', 'button');
+    expect(buttons.map((button) => [button.querySelector('[data-i18n]')?.textContent, button.dataset.tooltip])).toEqual([
+      ['Remix Icon', '成熟的图标库，圆角较小'],
+      ['Kubai Icons', 'Lumno 作者的开源图标库，圆润活泼，部分图标带动效']
+    ]);
+    buttons.forEach((button) => {
+      expect(host.ownerDocument.getElementById(button.getAttribute('aria-describedby') || '')?.textContent)
+        .toBe(button.dataset.tooltip);
+    });
+  });
+
   it('saves a switched setting', async () => {
     const { host, writes, settings } = setUp();
     act(() => getTag(host, `#${SIMPLE}`, 'input').click());

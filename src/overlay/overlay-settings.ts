@@ -2,7 +2,7 @@
 // content script world shares. What the session follows is released when it
 // closes, so a closed overlay leaves no storage listener behind.
 import type { Setting } from '../domain/settings/define';
-import { motionEffectsEnabled, simpleModeEnabled, themeMode } from '../domain/settings/appearance';
+import { iconStyle, motionEffectsEnabled, simpleModeEnabled, themeMode } from '../domain/settings/appearance';
 import { documentPipEnabled } from '../domain/settings/features';
 import { language } from '../domain/settings/locale';
 import {
@@ -11,6 +11,7 @@ import {
   overlayFontFamily,
   overlayOpenInCurrentTab,
   overlayOpenTabsDefaultVisible,
+  overlayOpenTabsOrder,
   overlayPageThemeAdaptationEnabled,
   overlaySizeMode,
   overlayTabPriority,
@@ -21,15 +22,19 @@ import {
   defaultSearchEngine,
   faviconEnhancedFetchEnabled,
   faviconRequestBlacklist,
+  lastSiteSearch,
+  lastSiteSearchPrefillEnabled,
   macosCtrlSuggestionNavigationEnabled,
   numberShortcutInstantEnabled,
   searchBlacklist,
+  searchPrefill,
   searchResultDisplayLimit,
   SHOWN_SEARCH_RESULT_SOURCE_SETTINGS,
   searchResultPriority,
   searchSourceOrder,
   siteSearchCustom,
   siteSearchDisabled,
+  siteSearchSpaceTriggerEnabled,
   tabRankScoreDebug
 } from '../domain/settings/search';
 import { createSettingsStore, getContextSettingsStore } from '../platform/settings-store';
@@ -40,6 +45,7 @@ import type { SettingsListener } from '../platform/setting-values';
 const OVERLAY_SETTINGS: readonly Setting<unknown>[] = Object.freeze([
   themeMode,
   language,
+  iconStyle,
   motionEffectsEnabled,
   simpleModeEnabled,
   documentPipEnabled,
@@ -48,6 +54,7 @@ const OVERLAY_SETTINGS: readonly Setting<unknown>[] = Object.freeze([
   overlayFontFallback,
   overlayOpenInCurrentTab,
   overlayOpenTabsDefaultVisible,
+  overlayOpenTabsOrder,
   overlayPageThemeAdaptationEnabled,
   overlaySizeMode,
   overlayTabPriority,
@@ -56,15 +63,19 @@ const OVERLAY_SETTINGS: readonly Setting<unknown>[] = Object.freeze([
   defaultSearchEngine,
   faviconEnhancedFetchEnabled,
   faviconRequestBlacklist,
+  lastSiteSearch,
+  lastSiteSearchPrefillEnabled,
   macosCtrlSuggestionNavigationEnabled,
   numberShortcutInstantEnabled,
   searchBlacklist,
+  searchPrefill,
   searchResultDisplayLimit,
   searchResultPriority,
   ...SHOWN_SEARCH_RESULT_SOURCE_SETTINGS,
   searchSourceOrder,
   siteSearchCustom,
   siteSearchDisabled,
+  siteSearchSpaceTriggerEnabled,
   tabRankScoreDebug
 ]);
 

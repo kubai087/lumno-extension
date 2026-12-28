@@ -145,7 +145,7 @@ describe('New Tab select menu React island', () => {
     expect(instance.menu.style.top).toBe('398px');
     expect(instance.menu.style.maxHeight).toBe(`${window.innerHeight - 8 - 398}px`);
     expect(instance.menu.style.overflowY).toBe('auto');
-    expect(instance.menu.style.transformOrigin).toBe('top left');
+    expect(instance.menu.style.transformOrigin).toBe('left top');
   });
 
   it('anchors an upward opening animation at the bottom edge beside its trigger', () => {
@@ -154,7 +154,7 @@ describe('New Tab select menu React island', () => {
     vi.spyOn(instance.trigger, 'getBoundingClientRect').mockReturnValue(new DOMRect(40, 640, 372, 36));
     act(() => controller.setOpen(instance.wrapper, true));
     expect(instance.menu.style.top).toBe('454px');
-    expect(instance.menu.style.transformOrigin).toBe('bottom left');
+    expect(instance.menu.style.transformOrigin).toBe('left bottom');
   });
 
   it('visually closes after selection even inside an open modal', () => {
@@ -186,6 +186,20 @@ describe('New Tab select menu React island', () => {
     act(() => input.focus());
     expect(controller.isOpen(instance.wrapper)).toBe(false);
     expect(document.activeElement).toBe(input);
+  });
+
+  // A context menu opened on a focused card: the window coming to the front
+  // again gives the card focus back, which must not close the menu (#151).
+  it('stays open when focus comes back to the element that held it as the menu opened', () => {
+    const { controller, instance } = createMenu();
+    const card = document.body.appendChild(document.createElement('div'));
+    card.tabIndex = 0;
+    const other = document.body.appendChild(document.createElement('input'));
+    act(() => { card.focus(); controller.setOpen(instance.wrapper, true); });
+    act(() => { card.blur(); card.focus(); });
+    expect(controller.isOpen(instance.wrapper)).toBe(true);
+    act(() => other.focus());
+    expect(controller.isOpen(instance.wrapper)).toBe(false);
   });
 
   it('preserves the custom-select DOM and synchronous controller contract', () => {

@@ -36,11 +36,15 @@ const SHORTCUT_MESSAGES = [
   'settings_newtab_shortcuts_title',
   'settings_newtab_shortcut_add_title',
   'settings_newtab_shortcut_dock_magnification_title',
+  'settings_newtab_shortcut_group_auto_fill_title',
+  'settings_newtab_shortcut_group_auto_fill_info',
   'settings_newtab_shortcut_columns_title',
   'settings_newtab_shortcut_size_title',
   'settings_newtab_shortcut_gap_title',
   'settings_newtab_shortcut_size_reset',
   'settings_newtab_shortcut_gap_reset',
+  'settings_newtab_shortcut_icon_scale_title',
+  'settings_newtab_shortcut_icon_scale_reset',
   'shortcuts_edit',
   'shortcuts_remove'
 ];

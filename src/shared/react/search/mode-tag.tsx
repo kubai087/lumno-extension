@@ -48,7 +48,7 @@ export function createModeTagStore(): ModeTagStore {
 }
 
 export function createTabHintStore(): TabHintStore {
-  return createViewStore<TabHintModel>({ visible: false, label: '', title: '' });
+  return createViewStore<TabHintModel>({ visible: false, keyLabel: 'Tab', label: '', title: '' });
 }
 
 const ICON_SIZE = '20px';
@@ -325,8 +325,8 @@ export function ModeTag({ store, prefixId }: { store: ModeTagStore; prefixId: st
   );
 }
 
-// "Tab" and what it does now (search with the matched site). Its distance
-// from the input's right edge is the controller's.
+// "Tab" (or "Space") and what it does now (search with the matched site). Its
+// distance from the input's right edge is the controller's.
 export function TabHint({ store, id, surface }: { store: TabHintStore; id: string; surface: ModeSurface }) {
   const model = useSyncExternalStore(store.subscribe, store.getSnapshot);
   const vars = SURFACE_VARS[surface];
@@ -391,7 +391,7 @@ export function TabHint({ store, id, surface }: { store: TabHintStore; id: strin
           flex: '0 0 auto'
         }}
       >
-        {model.visible ? 'Tab' : ''}
+        {model.visible ? model.keyLabel : ''}
       </span>
       <span
         {...NO_TRANSLATE}

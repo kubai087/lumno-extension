@@ -359,4 +359,19 @@ describe('auto PiP core', () => {
     expect(state.managedPiP).toBe(false);
     expect(recoveries).toHaveLength(1);
   });
+
+  it('leaves the ownership and the recovery to maybeExitPiP when that closed PiP', async () => {
+    const { core, state, recoveries } = createHarness();
+    await answered(core.requestPiPOwnership('video'));
+    setVisibility('visible', false);
+    state.managedPiP = true;
+    state.exitingPiP = true;
+    core.onLeavePictureInPicture();
+    expect(state.managedPiP).toBe(false);
+    expect(recoveries).toHaveLength(0);
+    expect(core.hasOwnership()).toBe(true);
+    state.exitingPiP = false;
+    core.onLeavePictureInPicture();
+    expect(core.hasOwnership()).toBe(false);
+  });
 });

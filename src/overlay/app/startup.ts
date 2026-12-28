@@ -1,8 +1,9 @@
 // The overlay's startup order once its panel is in the page: the input the
-// opening carried goes back in once the settings are read (with nothing to
-// put back, the open tabs show once the language is in too), and the panel
-// is revealed once both its stylesheets and its settings are applied. A
-// step that fails holds back neither chain.
+// opening carried goes back in once the settings are read and the chosen
+// search engine's tag is in place (with nothing to put back, the open tabs
+// show once the language is in too), and the panel is revealed once its
+// stylesheets, its settings and that tag are applied. A step that fails
+// holds back neither chain.
 
 // What the style gate answered; null when it failed.
 interface StyleGateAnswer {
@@ -14,6 +15,8 @@ interface OverlayStartupPlan {
   languageReady: Promise<unknown>;
   styleGate: Promise<StyleGateAnswer>;
   settingsApplied: Promise<unknown>;
+  // Puts the chosen search engine's tag in the field, when one is chosen.
+  prefillSearchEngine(): Promise<unknown>;
   // Puts the opening's input in the field: 'placed', 'empty' with none to
   // put, or 'closed' when the panel has gone.
   placeInitialInput(): 'placed' | 'empty' | 'closed';
@@ -22,7 +25,8 @@ interface OverlayStartupPlan {
 }
 
 function runOverlayStartup(plan: OverlayStartupPlan): Promise<void> {
-  const input = plan.settingsLoaded.then(() => {
+  const prefilled = plan.settingsLoaded.then(() => plan.prefillSearchEngine()).catch(() => {});
+  const input = prefilled.then(() => {
     if (plan.placeInitialInput() !== 'empty') {
       return undefined;
     }
@@ -30,7 +34,8 @@ function runOverlayStartup(plan: OverlayStartupPlan): Promise<void> {
   }).catch(() => {});
   const shown = Promise.all([
     plan.styleGate.catch(() => null),
-    plan.settingsApplied.catch(() => {})
+    plan.settingsApplied.catch(() => {}),
+    prefilled
   ]).then(([styleGate]) => plan.reveal(styleGate));
   return Promise.all([input, shown]).then(() => {});
 }

@@ -35,7 +35,8 @@ const SELECTION_PROVIDERS: ReadonlyArray<{ value: string; labelKey: string; fall
   { value: 'cp', labelKey: 'site_search_name_copilot', fallback: 'Copilot' },
   { value: 'grok', labelKey: 'site_search_name_grok', fallback: 'Grok' },
   { value: 'qwen', labelKey: 'site_search_name_qwen_chat', fallback: 'Qwen Chat' },
-  { value: 'ais', labelKey: 'site_search_name_ai_studio', fallback: 'Google AI Studio' }
+  { value: 'ais', labelKey: 'site_search_name_ai_studio', fallback: 'Google AI Studio' },
+  { value: 'af', labelKey: 'site_search_name_afu', fallback: 'Ant Afu' }
 ];
 
 // Picture-in-picture for web pages needs requestPictureInPicture, which Firefox lacks.

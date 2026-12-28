@@ -1,9 +1,12 @@
 // Tab in the search input: moves focus into and out of the mode menu, takes
 // the row the arrows show as typed text or its address to edit, opens the
 // menu for the active mode or on a double Tab, turns a typed trigger into
-// its site search or local scope, or takes the inline completion.
+// its site search or local scope (unless the setting gives that to Space),
+// or takes the inline completion.
 import type { SuggestionInputPreview } from '../../domain/search/suggestion-input-preview';
-import type { SiteSearchProvider, SuggestionLike } from '../../domain/search/types';
+import type { LocalSearchScope, SiteSearchProvider, SuggestionLike } from '../../domain/search/types';
+import { siteSearchSpaceTriggerEnabled } from '../../domain/settings/search';
+import type { SettingsStore } from '../../platform/settings-store';
 import type { InputModeController } from '../search/search-input-mode';
 import type { SearchAutocomplete } from './autocomplete';
 import type { SearchMatching } from './matching';
@@ -31,6 +34,7 @@ interface SearchTabKeySurface {
 }
 
 interface SearchTabKeyOptions {
+  settings: Pick<SettingsStore, 'get'>;
   query: SearchQuery;
   mode: SearchMode<SiteSearchProvider>;
   results: Pick<SearchResults<SuggestionLike>, 'rows'>;
@@ -43,6 +47,9 @@ interface SearchTabKeyOptions {
   surface: SearchTabKeySurface;
 }
 
+// The mode a typed trigger enters.
+type SearchTrigger = { provider: SiteSearchProvider } | { scope: LocalSearchScope };
+
 class SearchTabKey {
   private readonly options: SearchTabKeyOptions;
 
@@ -52,7 +59,7 @@ class SearchTabKey {
 
   // True when Tab was used.
   readonly handle = (event: KeyboardEvent | null): boolean => {
-    const { query, mode, autocomplete, actions, modeMenu, preview, surface } = this.options;
+    const { query, mode, modeMenu, preview, surface } = this.options;
     const input = surface.getInput();
     if (!event || event.defaultPrevented || !input) {
       return false;
@@ -97,51 +104,73 @@ class SearchTabKey {
       }
       return event.defaultPrevented;
     }
-    const siteTrigger = mode.siteTrigger;
-    if (siteTrigger && siteTrigger.rawInput === triggerInput && siteTrigger.provider) {
-      event.preventDefault();
-      actions.activateSiteSearch(siteTrigger.provider);
+    event.preventDefault();
+    if (this.options.settings.get(siteSearchSpaceTriggerEnabled)) {
+      this.acceptCompletion();
       return true;
     }
-    const scopeTrigger = mode.localTrigger;
-    if (scopeTrigger && scopeTrigger.rawInput === triggerInput && scopeTrigger.scope) {
-      event.preventDefault();
-      return actions.activateLocalSearchScope(scopeTrigger.scope);
+    const trigger = this.findTrigger(triggerInput);
+    if (trigger) {
+      return this.enterTrigger(trigger);
     }
-    event.preventDefault();
-    if (!this.activateTrigger(triggerInput, getLoadedShortcutRules(), false)) {
-      const { catalog } = this.options;
-      void Promise.all([catalog.loadProviders(), catalog.loadAggregates(), loadShortcutRules()]).then(([, , rules]) => {
-        // The input or the mode may have changed while the lists loaded.
-        const liveInput = surface.getInput();
-        if (!liveInput || mode.site || mode.local || mode.openTabs ||
-            String(liveInput.value || '').trim() !== triggerInput) {
-          return;
-        }
-        if (!this.activateTrigger(triggerInput, rules, true) && autocomplete.state && autocomplete.state.completion) {
-          autocomplete.accept();
-        }
-      });
-    }
+    const { catalog } = this.options;
+    void Promise.all([catalog.loadProviders(), catalog.loadAggregates(), loadShortcutRules()]).then(([, , rules]) => {
+      // The input or the mode may have changed while the lists loaded.
+      const liveInput = surface.getInput();
+      if (!liveInput || mode.site || mode.local || mode.openTabs ||
+          String(liveInput.value || '').trim() !== triggerInput) {
+        return;
+      }
+      const loadedTrigger = this.matchTrigger(triggerInput, rules, true);
+      if (loadedTrigger) {
+        this.enterTrigger(loadedTrigger);
+      } else {
+        this.acceptCompletion();
+      }
+    });
     return true;
   };
 
-  // Starts the site search or local scope the typed text names; a scope
-  // only once the site searches are known, unless `loaded`.
-  private activateTrigger(triggerInput: string, rules: ReturnType<typeof getLoadedShortcutRules>, loaded: boolean): boolean {
-    const { results, matching, catalog, actions } = this.options;
+  // The site search or local scope the typed text names, from what is
+  // loaded now: the one the hint shows, else the rows' and the lists' match.
+  readonly findTrigger = (triggerInput: string): SearchTrigger | null => {
+    const { siteTrigger, localTrigger } = this.options.mode;
+    if (siteTrigger && siteTrigger.rawInput === triggerInput && siteTrigger.provider) {
+      return { provider: siteTrigger.provider };
+    }
+    if (localTrigger && localTrigger.rawInput === triggerInput && localTrigger.scope) {
+      return { scope: localTrigger.scope };
+    }
+    return this.matchTrigger(triggerInput, getLoadedShortcutRules(), false);
+  };
+
+  // False when the scope's source is off.
+  readonly enterTrigger = (trigger: SearchTrigger): boolean => {
+    const { actions } = this.options;
+    if ('scope' in trigger) {
+      return actions.activateLocalSearchScope(trigger.scope);
+    }
+    actions.activateSiteSearch(trigger.provider);
+    return true;
+  };
+
+  // A scope only once the site searches are known, unless `loaded`.
+  private matchTrigger(triggerInput: string, rules: ReturnType<typeof getLoadedShortcutRules>, loaded: boolean): SearchTrigger | null {
+    const { results, matching, catalog } = this.options;
     const topSiteMatch = matching.getTopSiteMatchCandidate(results.rows, triggerInput);
     const provider = matching.getSiteSearchTriggerCandidate(triggerInput, catalog.triggerProviders, topSiteMatch);
     if (provider) {
-      actions.activateSiteSearch(provider);
-      return true;
+      return { provider };
     }
     const scope = matching.getLocalSearchScopeCandidate(triggerInput, rules);
-    if (scope && (loaded || catalog.loadedProviders)) {
-      actions.activateLocalSearchScope(scope);
-      return true;
+    return scope && (loaded || catalog.loadedProviders) ? { scope } : null;
+  }
+
+  private acceptCompletion(): void {
+    const { autocomplete } = this.options;
+    if (autocomplete.state && autocomplete.state.completion) {
+      autocomplete.accept();
     }
-    return false;
   }
 
   private takeInputText(event: KeyboardEvent, input: HTMLInputElement): boolean {
@@ -153,4 +182,4 @@ class SearchTabKey {
 }
 
 export { SearchTabKey };
-export type { SearchTabKeySurface };
+export type { SearchTabKeySurface, SearchTrigger };

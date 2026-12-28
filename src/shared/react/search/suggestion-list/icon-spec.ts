@@ -17,6 +17,9 @@ const GLYPH_ICONS: Readonly<Record<string, RemixIconName>> = {
   commandNewTab: 'ri-add-line',
   commandSettings: 'ri-settings-3-line',
   commandDocumentPip: 'ri-scissors-cut-line',
+  commandReadLaterSave: 'ri-book-open-line',
+  commandReadLaterRemove: 'ri-check-line',
+  commandReadLaterList: 'ri-book-shelf-line',
   webAppearanceSwitch: 'ri-contrast-2-line'
 };
 

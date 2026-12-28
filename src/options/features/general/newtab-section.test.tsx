@@ -17,7 +17,7 @@ function setUp() {
 afterEach(cleanUpOptionsViews);
 
 describe('Options General New Tab section', () => {
-  it('shows both settings as stored and never rewrites them on its own', async () => {
+  it('shows its settings as stored and never rewrites them on its own', async () => {
     const { settings } = setUp();
     await settings.settle();
     expect(settings.writes).toEqual([]);
@@ -26,6 +26,15 @@ describe('Options General New Tab section', () => {
   it('turns progress tracking on by default', () => {
     const { host } = setUp();
     expect(getTag(host, '#_x_extension_progress_tracking_toggle_2026_unique_', 'input').checked).toBe(true);
+  });
+
+  it('shows the page menu item by default and saves turning it off', async () => {
+    const { host, writes, settings } = setUp();
+    const toggle = getTag(host, '#_x_extension_page_shortcut_menu_toggle_2026_unique_', 'input');
+    expect(toggle.checked).toBe(true);
+    act(() => toggle.click());
+    await settings.settle();
+    expect(writes).toEqual([{ [Settings.pageShortcutMenuEnabled.key]: false }]);
   });
 
   it('saves every surface together when one of them changes', async () => {

@@ -10,13 +10,14 @@ const links = {
   licenses: 'https://example.com/notices'
 };
 
-function buildModel(webLocale: string, helpCenterSearchEnabled: boolean, from = links) {
+function buildModel(webLocale: string, helpCenterSearchEnabled: boolean, from = links, spaceEntersSiteSearch = false) {
   return buildFeedbackSupportModel({
     communityLinks: COMMUNITY_LINKS,
     getMessage: (key, fallback) => `${key}|${fallback}`,
     helpCenterSearchEnabled,
     helpIconUrl: 'icon.png',
     links: from,
+    spaceEntersSiteSearch,
     webLocale
   });
 }
@@ -49,6 +50,15 @@ describe('Options feedback support model', () => {
 
   it('leaves out the ask-in-the-search-box demo while the Help Center site search is off', () => {
     expect(buildModel('en', false).help?.ask).toBeNull();
+  });
+
+  it('names the key that enters a site search in the demo', () => {
+    const readKey = (space: boolean) => {
+      const ask = buildModel('en', true, links, space).help?.ask;
+      return [ask?.captionKey, ask?.keyLabel];
+    };
+    expect(readKey(false)).toEqual(['settings_help_center_ask_caption', 'site_search_tab_key|Tab']);
+    expect(readKey(true)).toEqual(['settings_help_center_ask_space_caption', 'site_search_space_key|空格']);
   });
 
   it('opens the review page of the store this copy came from', () => {

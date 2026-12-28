@@ -16,6 +16,7 @@ import * as ShortcutConstants from '../../domain/shortcuts/constants';
 import * as NEWTAB_BOOKMARKS_STORE from '../bookmarks/bookmarks-store';
 import { BOOKMARK_CONTEXT_MENU_OPEN_GROUP_VALUE, FOLDER_COLOR_CONTEXT_MENU_VALUE, NEWTAB_CONTEXT_MENU_OPEN_VALUE, SHORTCUT_CONTEXT_MENU_EDIT_VALUE, SHORTCUT_CONTEXT_MENU_HIDE_ADD_VALUE, SHORTCUT_CONTEXT_MENU_REMOVE_VALUE, SHORTCUT_GROUP_MENU_VALUES } from '../menu-values';
 import { DEFAULT_MAX_SHORTCUTS } from '../../domain/shortcuts/constants';
+import type { SiteIcons } from './site-icons';
 import type { ShortcutList } from './shortcut-list';
 import type { ShortcutData } from './shortcut-data';
 import type { ShortcutDialogActions } from './shortcut-dialog-actions';
@@ -26,6 +27,7 @@ interface ShortcutPageActionsDeps {
   getShortcutGroups(): ShortcutGroup[];
   bookmarksRuntime: BookmarksRuntime;
   getShortcutFolderId: ShortcutData['getShortcutFolderId'];
+  getUnavailableFolderMessage: ShortcutData['getUnavailableFolderMessage'];
   getShortcutById: ShortcutData['getShortcutById'];
   showToast: ShowToast;
   openBookmarkCascadeMenu: BookmarkCascadeActions['openBookmarkCascadeMenu'];
@@ -34,7 +36,7 @@ interface ShortcutPageActionsDeps {
   // The tiles drawn now, kept in DOM order.
   openBookmarkEditor(target: BookmarkEditTarget): void;
   getShortcutTitle(shortcut: ShortcutItem): string;
-  getShortcutIconDataUrl(shortcutId: string): string;
+  siteIcons: Pick<SiteIcons, 'getShortcutEditIcon'>;
   shortcutList: Pick<ShortcutList, 'items'>;
   shortcutGrid: HTMLElement;
 }
@@ -47,6 +49,7 @@ function createShortcutPageActions(deps: ShortcutPageActionsDeps) {
     getShortcutGroups,
     bookmarksRuntime,
     getShortcutFolderId,
+    getUnavailableFolderMessage,
     getShortcutById,
     showToast,
     openBookmarkCascadeMenu,
@@ -54,7 +57,7 @@ function createShortcutPageActions(deps: ShortcutPageActionsDeps) {
     openShortcutDialog,
     openBookmarkEditor,
     getShortcutTitle,
-    getShortcutIconDataUrl
+    siteIcons
   } = deps;
 
   function getShortcutContextMenuOptions(target?: ShortcutContextTarget | null): SelectMenuOption[] {
@@ -106,6 +109,11 @@ function createShortcutPageActions(deps: ShortcutPageActionsDeps) {
       ];
     }
     const shortcut = target && target.kind === 'shortcut' ? getShortcutById(target.shortcutId) : null;
+    // A folder this device does not have can only be removed.
+    if (shortcut && isShortcutFolder(shortcut) && !getShortcutFolderId(shortcut)) {
+      return [{ action: SHORTCUT_CONTEXT_MENU_REMOVE_VALUE, value: SHORTCUT_CONTEXT_MENU_REMOVE_VALUE,
+        label: t('shortcuts_remove', 'Remove') }];
+    }
     if (shortcut && isShortcutFolder(shortcut)) {
       return [
         { action: NEWTAB_CONTEXT_MENU_OPEN_VALUE, value: NEWTAB_CONTEXT_MENU_OPEN_VALUE,
@@ -151,8 +159,13 @@ function createShortcutPageActions(deps: ShortcutPageActionsDeps) {
 
 
   // Tiles are dragged by pointer events, never natively.
-  // A link opens its site; a folder opens its bookmarks in the folder menu.
+  // A link opens its site; a folder opens its bookmarks in the folder menu,
+  // or says why this device cannot open it.
   function openShortcutUrl(shortcut: ShortcutItem | VisibleShortcutItem | null | undefined, event?: OpenEvent | null): void {
+    if (shortcut && shortcut.type === 'folder' && 'unavailable' in shortcut && shortcut.unavailable) {
+      showToast(getUnavailableFolderMessage(shortcut.unavailable));
+      return;
+    }
     if (shortcut && shortcut.type === 'folder') {
       const tile = getShortcutTileById(shortcutGrid, shortcut.id);
       void bookmarksRuntime.ensureReady(false).then((ready) => {
@@ -188,12 +201,12 @@ function createShortcutPageActions(deps: ShortcutPageActionsDeps) {
         title: getShortcutTitle(shortcut), element: sourceElement });
       return;
     }
+    const { iconPreviewUrl, ...icon } = siteIcons.getShortcutEditIcon(shortcut);
     openShortcutDialog({
       mode: 'edit',
-      shortcut: {
-        ...shortcut,
-        iconDataUrl: getShortcutIconDataUrl(shortcut.id)
-      },
+      iconPreviewUrl,
+      automaticIcon: true,
+      shortcut: { ...shortcut, ...icon },
       sourceElement
     });
   }

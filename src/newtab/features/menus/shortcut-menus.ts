@@ -37,14 +37,14 @@ function createShortcutMenusPart(ctx: PageContext, deps: ShortcutMenusPartDeps) 
     getShortcutById,
     getShortcutFolderId,
     getShortcutGroups,
-    getShortcutIconDataUrl,
     getShortcutTitle,
     moveShortcutGroup,
     openShortcutAddDialog,
     openShortcutDialog,
     openShortcutGroupDialog,
     removeShortcutById,
-    shortcutList
+    shortcutList,
+    siteIcons
   } = deps.shortcutStore;
   const { openExternalNewTabUrl, openUrlFromNewtabCard } = deps.navigation;
   const {
@@ -69,11 +69,12 @@ function createShortcutMenusPart(ctx: PageContext, deps: ShortcutMenusPartDeps) 
     getShortcutGroups,
     bookmarksRuntime,
     getShortcutFolderId,
+    getUnavailableFolderMessage: deps.shortcutStore.shortcutData.getUnavailableFolderMessage,
     getShortcutById,
     openShortcutDialog,
     openBookmarkEditor,
     getShortcutTitle,
-    getShortcutIconDataUrl
+    siteIcons
   });
 
   const {

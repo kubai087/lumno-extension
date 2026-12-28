@@ -1,5 +1,5 @@
 import { expect } from 'vitest';
-import { defineFlows, delay, focusTab, NEWTAB_INPUT_ID } from './flow';
+import { defineFlows, delay, focusNewtabSearch, focusTab, NEWTAB_INPUT_ID } from './flow';
 
 const flow = defineFlows();
 flow('does not temporarily combine old and new query rows on backspacing', async ({ browser }) => {
@@ -24,7 +24,7 @@ flow('does not temporarily combine old and new query rows on backspacing', async
       rows:Array.from(container.querySelectorAll('.x-nt-suggestion-item'), n => n.textContent || ''), height:container.offsetHeight }))
       .observe(container, { childList:true, subtree:true, characterData:true });
   })()`);
-  await page.evaluate(`document.getElementById('${NEWTAB_INPUT_ID}').focus()`);
+  await focusNewtabSearch(page);
   await page.type('你好');
   await page.waitFor(`window.__searchRepro.received.includes('你好')`, { timeout:10000 });
   await page.type('啊');
@@ -66,7 +66,7 @@ flow('keeps existing rows bounded while the next query gains local results', asy
       rows:Array.from(container.querySelectorAll('.x-nt-suggestion-item'), n => n.textContent || '') }))
       .observe(container, { childList:true, subtree:true, characterData:true });
   })()`);
-  await page.evaluate(`document.getElementById('${NEWTAB_INPUT_ID}').focus()`);
+  await focusNewtabSearch(page);
   await page.type('早餐');
   await page.waitFor(`window.__searchRepro.received.includes('早餐')`, { timeout:10000 });
   await delay(150);

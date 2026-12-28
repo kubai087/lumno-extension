@@ -1,4 +1,4 @@
-import { useRef, type KeyboardEvent } from 'react';
+import { useId, useRef, type KeyboardEvent } from 'react';
 import { useSegmentedIndicator } from '../../shared/react/segmented-indicator';
 import { queryHtmlTags } from '../../shared/dom-lookup';
 import type { RemixIconName } from '../../shared/ui/remix-icon';
@@ -8,6 +8,9 @@ export interface SegmentedControlItemModel {
   iconName?: RemixIconName;
   label: string;
   labelKey: string;
+  // What the option means, in the floating tooltip.
+  tooltip?: string;
+  tooltipKey?: string;
   value: string;
 }
 
@@ -31,6 +34,7 @@ export function SegmentedControl({
   onSelect(value: string): void;
 }) {
   const indicatorRef = useRef<HTMLSpanElement>(null);
+  const descriptionId = useId();
   const hasActiveItem = model.items.some((item) => item.value === model.activeValue);
   const itemSignature = model.items
     .map((item) => `${item.value}\u0000${item.label}`)
@@ -91,8 +95,13 @@ export function SegmentedControl({
           <button
             {...dataProps}
             aria-checked={active}
-            className="_x_extension_theme_option_2024_unique_"
+            aria-describedby={item.tooltip ? `${descriptionId}-${item.value}` : undefined}
+            className={item.tooltip
+              ? '_x_extension_theme_option_2024_unique_ _x_extension_tooltip_host_2026_unique_'
+              : '_x_extension_theme_option_2024_unique_'}
             data-active={active ? 'true' : 'false'}
+            data-i18n-tooltip={item.tooltipKey}
+            data-tooltip={item.tooltip}
             disabled={model.disabled}
             key={item.value}
             onClick={() => onSelect(item.value)}
@@ -103,6 +112,7 @@ export function SegmentedControl({
           >
             {item.iconName ? <RemixIcon name={item.iconName} /> : null}
             <span data-i18n={item.labelKey}>{item.label}</span>
+            {item.tooltip ? <span hidden id={`${descriptionId}-${item.value}`}>{item.tooltip}</span> : null}
           </button>
         );
       })}

@@ -19,6 +19,7 @@ function state(overrides: Partial<PopupState> = {}): PopupState {
     documentPipEnabled: false,
     shortcuts: { search: '⇧⌘K', copy: '⇧⌘C' },
     recentPin: null,
+    savedForLater: false,
     settings: {
       selectionQuickActions: true,
       overlaySize: 'standard',
@@ -65,7 +66,7 @@ describe('Popup model on a web page', () => {
   it('shows the page and every page action, web clip left out while it is off in Labs', () => {
     const model = buildModel(state(), t);
     expect(model.page).toEqual({ title: 'Kyoto walk', host: 'www.bilibili.com', iconUrl: 'icon.png', iconName: 'ri-global-line' });
-    expect(model.actions.map((each) => each.id)).toEqual(['search', 'copy', 'shortcut', 'pin', 'readLater', 'pip']);
+    expect(model.actions.map((each) => each.id)).toEqual(['search', 'copy', 'shortcut', 'pin', 'later', 'pip']);
     // Only the video action, without a video, is off.
     expect(model.actions.filter((each) => each.disabled).map((each) => each.id)).toEqual(['pip']);
     expect(model.notice).toBeNull();
@@ -111,11 +112,19 @@ describe('Popup model on a web page', () => {
 describe('Popup actions by state', () => {
   it('adds web clip as its own action once Labs turns it on and the browser has it', () => {
     const model = buildModel(state({ documentPipEnabled: true }), t);
-    expect(model.actions.map((each) => each.id)).toEqual(['search', 'copy', 'shortcut', 'pin', 'readLater', 'clip', 'pip']);
+    expect(model.actions.map((each) => each.id)).toEqual(['search', 'copy', 'shortcut', 'pin', 'later', 'clip', 'pip']);
     expect([action(model, 'clip').label, action(model, 'clip').tooltip]).toEqual(['网页剪裁', '剪下网页局部，放进置顶小窗']);
     // Tooltips fit one or two lines of the popup.
     model.actions.forEach((each) => expect(each.tooltip.length, each.id).toBeLessThanOrEqual(16));
     expect(actions(buildModel(state({ documentPipEnabled: true, documentPipSupported: false }), t)).clip).toBeUndefined();
+  });
+
+  it('offers to save the page for later, or to take a saved one out, and names the list apart', () => {
+    const model = buildModel(state(), t);
+    const unsaved = action(model, 'later');
+    expect(model.readLaterLabel).toBe('打开稍后再读列表');
+    expect(unsaved).toMatchObject({ label: '稍后再读', disabled: false });
+    expect(action(buildModel(state({ savedForLater: true }), t), 'later')).toMatchObject({ label: '读完，移除', iconName: 'ri-check-line' });
   });
 
   it('offers to unpin a pinned page, and turns the pin off with a reason once the list is full', () => {

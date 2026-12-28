@@ -1,17 +1,15 @@
 // Bookmark actions started from the page: editing a bookmark in the
 // shortcut dialog, opening a folder as a tab group after confirmation, and
 // the bookmark context menu's copy.
-import { isShortcutFolderAnchor } from '../dom/shortcut-tiles';
 import type { BookmarkTabGroupReply } from '../../domain/messages';
 import * as LumnoMessaging from '../../platform/messaging';
 import type { FormatMessage, ShowToast, Translate } from '../newtab-types';
 import type { ShortcutDialogOpenOptions } from '../react/shortcut-dialog';
 import type { BookmarkContextTarget } from './bookmark-context-menu';
+import type { SiteIcons } from '../shortcuts/site-icons';
 import type { BookmarksRuntime } from './bookmarks-runtime';
-import type { FolderItemIcon } from './folder-item-icons';
 import * as NEWTAB_BOOKMARKS_STORE from './bookmarks-store';
 import { SHORTCUT_DIALOG_ITEM_BOOKMARK, SHORTCUT_DIALOG_ITEM_FOLDER } from '../menu-values';
-import type { BookmarkSectionParts } from './bookmark-section-parts';
 
 // The bookmark an action is for, as far as the actions read it.
 type BookmarkEditTarget = Pick<BookmarkContextTarget, 'bookmarkId' | 'isFolder' | 'title'> &
@@ -24,24 +22,19 @@ interface BookmarkActionsDeps {
   openShortcutDialog(options: ShortcutDialogOpenOptions): unknown;
   formatMessage: FormatMessage;
   showToast: ShowToast;
-  getFolderItemIcon(bookmarkId: string): FolderItemIcon | null;
-  getFolderItemIconUrl(bookmarkId: string, url: string): string;
-  getBrowserPageFaviconUrl(url: string): string;
-  bookmarkParts: Pick<BookmarkSectionParts, 'cascade'>;
+  siteIcons: Pick<SiteIcons, 'getBookmarkIcon' | 'getBookmarkIconUrl'>;
 }
 
 function createBookmarkActions(deps: BookmarkActionsDeps) {
   const {
-    bookmarkParts,
     t,
     bookmarksRuntime,
     openShortcutDialog,
     formatMessage,
     showToast,
-    getFolderItemIcon,
-    getFolderItemIconUrl,
-    getBrowserPageFaviconUrl
+    siteIcons
   } = deps;
+  const { getBookmarkIcon, getBookmarkIconUrl } = siteIcons;
 
 
   function requestBookmarkFolderTabGroup(folderId: string, title: string): Promise<BookmarkTabGroupReply> {
@@ -118,23 +111,20 @@ function createBookmarkActions(deps: BookmarkActionsDeps) {
     const node = bookmarksRuntime.getNode(target.bookmarkId);
     const isFolder = Boolean(target.isFolder);
     const url = isFolder ? '' : String((node && node.url) || target.url || '');
-    // Websites in a folder opened from a shortcut choose an icon like shortcuts.
-    const cascadeRuntime = bookmarkParts.cascade;
-    const iconEditable = !isFolder && target.sourceKind === 'cascade' && cascadeRuntime !== null &&
-      isShortcutFolderAnchor(cascadeRuntime.getAnchor());
-    const icon = iconEditable ? getFolderItemIcon(target.bookmarkId) : null;
+    const icon = isFolder ? null : getBookmarkIcon(target.bookmarkId, url);
+    const imageUrl = isFolder ? '' : getBookmarkIconUrl(target.bookmarkId, url);
     openShortcutDialog({
       mode: 'edit',
       itemType: isFolder ? SHORTCUT_DIALOG_ITEM_FOLDER : SHORTCUT_DIALOG_ITEM_BOOKMARK,
-      iconEditable,
-      iconPreviewUrl: iconEditable
-        ? getFolderItemIconUrl(target.bookmarkId, url) || getBrowserPageFaviconUrl(url) : '',
+      iconEditable: !isFolder,
+      ...(isFolder ? {} : { automaticIcon: true, iconPreviewUrl: imageUrl }),
       shortcut: {
         id: String(target.bookmarkId),
         title: String((node && node.title) || target.title || ''),
         url,
-        ...(icon && icon.iconSource ? { iconSource: icon.iconSource } : {}),
-        ...(icon && icon.iconSource === 'custom' ? { iconDataUrl: icon.dataUrl } : {})
+        // Without a choice a bookmark shows the browser's icon.
+        ...(isFolder ? {} : { iconSource: (icon && icon.iconSource) || 'cache' }),
+        ...(icon && icon.iconSource === 'custom' ? { iconDataUrl: imageUrl } : {})
       },
       sourceElement: target.element
     });

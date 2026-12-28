@@ -1,5 +1,5 @@
 import { describe, expect } from 'vitest';
-import { NEWTAB_INPUT_ID, defineFlows, delay, elementCenter, focusTab, readNumbers, readPoint, type Session } from './flow';
+import { NEWTAB_INPUT_ID, defineFlows, delay, elementCenter, focusNewtabSearch, focusTab, readNumbers, readPoint, type Session } from './flow';
 
 const flow = defineFlows();
 
@@ -87,8 +87,7 @@ describe('New Tab search', () => {
   flow('closes the scope menu on Escape with the results framed, and leaves the scope on a second Escape', async ({ browser }) => {
     const newtab = await browser.openPage(browser.extensionUrl('newtab.html'));
     await focusTab(browser, newtab);
-    await newtab.waitFor(`Boolean(document.getElementById('${NEWTAB_INPUT_ID}'))`, { message: 'no search box' });
-    await newtab.evaluate(`document.getElementById('${NEWTAB_INPUT_ID}').focus()`);
+    await focusNewtabSearch(newtab);
     await newtab.type('gemini');
     await delay(500);
     await newtab.press('Tab');

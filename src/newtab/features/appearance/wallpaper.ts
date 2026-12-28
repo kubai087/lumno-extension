@@ -6,6 +6,8 @@ import * as NEWTAB_ENTRY_MOTION from '../../entry-motion';
 import * as LumnoNewtabSectionPanelSettings from '../../section-panel-settings';
 import * as NEWTAB_WALLPAPER_PAGE from '../../wallpaper/wallpaper-page';
 import { bookmarkColumns, bookmarkCount, bookmarkFolderIconsVisible, bookmarkViewMode, recentCount, recentMode } from '../../../domain/settings';
+import { readLaterPages } from '../../../domain/settings/read-later';
+import { hasReadLaterCards } from '../../recent/read-later-cards';
 import { BOOKMARK_TOPBAR_LAYOUT_ACTION, BOOKMARK_TOPBAR_PICK_COLOR_ACTION, BOOKMARK_TOPBAR_SURFACE_MODE_ACTION } from '../../menu-values';
 import type { PageContext } from '../../app/context';
 import type { ServicesPart } from '../shell/services';
@@ -82,6 +84,7 @@ function createWallpaperPart(ctx: PageContext, deps: WallpaperPartDeps) {
       bookmarkColumns.key,
       bookmarkFolderIconsVisible.key,
       recentMode.key,
+      readLaterPages.key,
       recentCount.key,
       ...bookmarkTopbarStorageKeys
     ],
@@ -108,6 +111,7 @@ function createWallpaperPart(ctx: PageContext, deps: WallpaperPartDeps) {
     ),
     pickBookmarkTopbarSurfaceColor: () => handleBookmarkModeMenuAction(BOOKMARK_TOPBAR_PICK_COLOR_ACTION),
     getRecentMode: () => settings.get(recentMode),
+    hasReadLater: () => hasReadLaterCards(settings),
     setRecentMode: (mode) => void settings.set(recentMode, recentMode.parse(mode)).catch(() => {}),
     getRecentCount: () => preview.get(recentCount),
     setRecentCount: (value, options) => {
@@ -190,7 +194,7 @@ function createWallpaperPart(ctx: PageContext, deps: WallpaperPartDeps) {
 
 
   const {
-    finishNewtabEntryAnimation,
+    interruptNewtabEntry,
     markNewtabReady
   } = NEWTAB_ENTRY_MOTION.createEntryMotion({
     getWallpaperShownAt,
@@ -206,7 +210,7 @@ function createWallpaperPart(ctx: PageContext, deps: WallpaperPartDeps) {
   });
 
   return {
-    finishNewtabEntryAnimation,
+    interruptNewtabEntry,
     initialAppearanceReadyTask,
     markNewtabReady,
     wallpaperRuntime

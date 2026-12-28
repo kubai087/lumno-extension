@@ -391,10 +391,10 @@ describe('Search scope menu: layout, icons and reordering', () => {
     expect(parts.modePrefixIconFrame.style.width).toBe('20px');
     expect(parts.modePrefixIconFrame.style.height).toBe('20px');
     expect(parts.modePrefixIconFrame.style.borderRadius).toBe('6px');
-    expect(parts.modePrefixIconFrame.style.clipPath).toBe('inset(0 round 6px)');
+    expect(parts.modePrefixIconFrame.style.clipPath).toBe('inset(0px round 6px)');
     expect(parts.modePrefixIconFrame.style.isolation).toBe('isolate');
     expect(parts.modePrefixIcon.style.borderRadius).toBe('6px');
-    expect(parts.modePrefixIcon.style.clipPath).toBe('inset(0 round 6px)');
+    expect(parts.modePrefixIcon.style.clipPath).toBe('inset(0px round 6px)');
     expect(parts.modePrefixIcon.style.overflow).toBe('hidden');
     controller.destroy();
   });

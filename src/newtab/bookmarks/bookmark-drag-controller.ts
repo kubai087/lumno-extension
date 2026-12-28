@@ -3,7 +3,7 @@
 import { getBookmarkElementDropTarget, isBookmarkCascadeSurfaceAtPoint, isBookmarkCopyAction } from '../dom/bookmark-drop-targets';
 import type { ShortcutAreaScroll } from '../dom/shortcut-area-scroll';
 import type { BookmarkCascadeActions } from './bookmark-cascade-actions';
-import { getShortcutInsertionSlotAt, getShortcutReorderTiles, getShortcutTileId, getShortcutTileLayoutRect, placeShortcutDragTile } from '../dom/shortcut-tiles';
+import { getShortcutInsertionSlotAt, getShortcutReorderTiles, getShortcutTileGroupId, getShortcutTileId, getShortcutTileLayoutRect, placeShortcutDragTile } from '../dom/shortcut-tiles';
 import { getBookmarkCardFromNode, getBookmarkCardId, getBookmarkCardLayoutRect, getBookmarkReorderCards } from '../dom/bookmark-cards';
 import { BOOKMARK_REORDER_EASING } from '../dom/bookmark-layout-animation';
 import type { BookmarkLayoutAnimation } from '../dom/bookmark-layout-animation';
@@ -11,6 +11,7 @@ import { isHtmlElement, isEditableElement } from '../../shared/dom-guards';
 import { createSvgElement } from '../../shared/ui/svg-tree';
 import type { BlockedDropTarget, DragDropTarget, FolderDropTarget, GridInsertionTarget, ShortcutInsertionTarget, SurfaceDragState } from '../cross-surface-drag';
 import * as LumnoNewtabDragClickGuard from '../drag-click-guard';
+import * as LumnoNewtabTouchDragHold from '../touch-drag-hold';
 import type { BookmarkCardElement } from '../react/bookmarks';
 import type { BookmarkCascadeRuntime, CascadeItemEventDetail } from '../dom/bookmark-cascade-menu';
 import type { BookmarkDragSession, BookmarkDragSource, BookmarkLayoutItem } from '../dom/bookmark-drag';
@@ -134,6 +135,9 @@ function createBookmarkDragController(deps: BookmarkDragControllerDeps) {
 
 
   const BOOKMARK_DRAG_START_THRESHOLD_PX = 10;
+  // A touch press waits for a hold before it drags (touch-drag-hold.ts).
+  // Made now, so its touch listener is in place before the first touch.
+  const touchDragHold = LumnoNewtabTouchDragHold.getTouchDragHold();
   const BOOKMARK_DROP_ANIMATION_MS = 210;
   const BOOKMARK_DRAG_PAGE_SWITCH_DELAY_MS = 640;
   const BOOKMARK_DRAG_FOLDER_SWITCH_DELAY_MS = 640;
@@ -156,10 +160,6 @@ function createBookmarkDragController(deps: BookmarkDragControllerDeps) {
       }
     });
     return items;
-  }
-
-  function getBookmarkCardInsertionIndex(card: HTMLElement): number {
-    return getBookmarkReorderCards(bookmarkGrid).findIndex((item) => item === card);
   }
 
   function getBookmarkPageStartIndex(): number {
@@ -494,9 +494,11 @@ function createBookmarkDragController(deps: BookmarkDragControllerDeps) {
     );
   }
 
+  // Two shortcut groups can share a row; the gap opens within one.
   function isSameLayoutRow(element: HTMLElement, anchor: HTMLElement): boolean {
     const height = Math.min(element.offsetHeight, anchor.offsetHeight) || 1;
-    return Math.abs(element.offsetTop - anchor.offsetTop) < height / 2;
+    return Math.abs(element.offsetTop - anchor.offsetTop) < height / 2 &&
+      getShortcutTileGroupId(element) === getShortcutTileGroupId(anchor);
   }
 
   function getInsertLineNeighbors(
@@ -1000,11 +1002,27 @@ function createBookmarkDragController(deps: BookmarkDragControllerDeps) {
     if (!bookmarkGrid || !card || !dragSessions.bookmark || dragSessions.bookmark.card !== card) {
       return;
     }
-    dragSessions.bookmark.isDragging = true;
+    const state = dragSessions.bookmark;
+    state.isDragging = true;
+    const reorderCards = getBookmarkReorderCards(bookmarkGrid);
+    state.originalAllItems = bookmarksShown.allItems.slice();
+    state.originalPageCardIds = reorderCards.map((reorderCard) => getBookmarkCardId(reorderCard));
+    const pageIndex = state.sourceKind === 'cascade' ? -1 : reorderCards.findIndex((item: HTMLElement) => item === card);
+    state.originalPageIndex = pageIndex;
+    state.pageIndex = pageIndex;
+    const rect = state.sourceKind === 'cascade'
+      ? card.getBoundingClientRect()
+      : getBookmarkCardLayoutRect(card) || card.getBoundingClientRect();
+    state.grabOffsetX = state.startX - rect.left;
+    state.grabOffsetY = state.startY - rect.top;
+    state.baseLeft = rect.left;
+    state.baseTop = rect.top;
     if (document.body) {
       document.body.setAttribute('data-drag-source', 'bookmark');
     }
     hideCursorTooltip();
+    // A touch long-press may have opened the card's menu before it moved.
+    closeBookmarkContextMenu();
     const activeElement = document.activeElement;
     if (isHtmlElement(activeElement) && isEditableElement(activeElement)) {
       activeElement.blur();
@@ -1090,6 +1108,7 @@ function createBookmarkDragController(deps: BookmarkDragControllerDeps) {
     }
     const state = dragSessions.bookmark;
     detachBookmarkDragDocumentListeners();
+    touchDragHold.release(state.pointerId);
     if (state.isDragging && state.moveFrameId) {
       cancelBookmarkDragMoveFrame(state);
       processBookmarkDragMove(state);
@@ -1211,27 +1230,20 @@ function createBookmarkDragController(deps: BookmarkDragControllerDeps) {
     if (sourceKind !== 'cascade' && !isOpenCascadeAnchor) {
       closeBookmarkCascadeMenu();
     }
-    const pageIndex = sourceKind === 'cascade' ? -1 : getBookmarkCardInsertionIndex(card);
     const session = NEWTAB_BOOKMARK_DRAG.createSession({
-      allItems: bookmarksShown.allItems,
+      allItems: [],
       bookmarkItem,
       card,
       event,
       bookmarkId,
       parentId,
-      pageIndex,
-      pageCardIds: getBookmarkReorderCards(bookmarkGrid).map((reorderCard) => getBookmarkCardId(reorderCard)),
+      pageIndex: -1,
+      pageCardIds: [],
       sourceKind
     });
     dragSessions.setBookmark(session);
+    touchDragHold.press(event, card);
     attachBookmarkDragDocumentListeners();
-    const rect = sourceKind === 'cascade'
-      ? card.getBoundingClientRect()
-      : getBookmarkCardLayoutRect(card) || card.getBoundingClientRect();
-    session.grabOffsetX = Number(event.clientX) - rect.left;
-    session.grabOffsetY = Number(event.clientY) - rect.top;
-    session.baseLeft = rect.left;
-    session.baseTop = rect.top;
     if (typeof card._xDeactivateBookmarkHoverVisual === 'function') {
       card._xDeactivateBookmarkHoverVisual();
     }
@@ -1267,6 +1279,17 @@ function createBookmarkDragController(deps: BookmarkDragControllerDeps) {
     const pointerY = Number(event.clientY);
     if (!Number.isFinite(pointerX) || !Number.isFinite(pointerY)) {
       return;
+    }
+    if (!dragSessions.bookmark.isDragging) {
+      const touch = touchDragHold.move(event);
+      if (touch === 'release') {
+        // The finger is scrolling the page; the press was never a drag.
+        finishBookmarkDrag(null, { canceled: true });
+        return;
+      }
+      if (touch === 'wait') {
+        return;
+      }
     }
     const dx = pointerX - dragSessions.bookmark.startX;
     const dy = pointerY - dragSessions.bookmark.startY;

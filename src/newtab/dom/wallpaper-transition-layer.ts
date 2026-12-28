@@ -18,8 +18,7 @@ function createWallpaperTransitionLayer(document: Document, window: Window): HTM
   layer.style.backgroundColor = computedStyle.backgroundColor;
   if (document.body.getAttribute('data-wallpaper-effect') === 'blur') {
     layer.setAttribute('data-wallpaper-effect', 'blur');
-    layer.style.backgroundImage =
-      computedStyle.getPropertyValue('--x-nt-wallpaper-image').trim() || 'none';
+    layer.style.backgroundImage = getTransitionWallpaperImage(document, computedStyle);
     layer.style.backgroundSize =
       computedStyle.getPropertyValue('--x-nt-wallpaper-size').trim() || 'cover';
     layer.style.backgroundPosition =
@@ -40,11 +39,27 @@ function createWallpaperTransitionLayer(document: Document, window: Window): HTM
     layer.style.backgroundImage = computedStyle.backgroundImage;
     layer.style.backgroundSize = computedStyle.backgroundSize;
     layer.style.backgroundPosition = computedStyle.backgroundPosition;
+    if (document.documentElement.matches('[data-wallpaper-motion-scene], [data-wallpaper-tideline]')) {
+      const mask = computedStyle.getPropertyValue('--x-nt-wallpaper-overlay').trim() || 'none';
+      const image = getTransitionWallpaperImage(document, computedStyle);
+      layer.style.backgroundImage = `${mask}, ${image}`;
+      layer.style.backgroundSize = `cover, ${computedStyle.getPropertyValue('--x-nt-wallpaper-size').trim() || 'cover'}`;
+      layer.style.backgroundPosition = `center, ${computedStyle.getPropertyValue('--x-nt-wallpaper-position').trim() || 'center'}`;
+    }
   }
   layer.style.backgroundRepeat = computedStyle.backgroundRepeat;
   layer.style.backgroundAttachment = 'fixed';
   document.body.insertBefore(layer, document.body.firstChild);
   return layer;
+}
+
+function getTransitionWallpaperImage(document: Document, computedStyle: CSSStyleDeclaration): string {
+  const still = computedStyle.getPropertyValue('--x-nt-wallpaper-image').trim();
+  // Under a live scene the visible background leaves out what the scene layer draws (the canopy
+  // of Leaf Shadows, the mist and twinkling stars of Distant Mountains). The complete still has
+  // them, so they fade with the rest when the scene layer is removed.
+  if (still && document.documentElement.hasAttribute('data-wallpaper-motion-scene')) return still;
+  return computedStyle.getPropertyValue('--x-nt-wallpaper-visible-image').trim() || still || 'none';
 }
 
 function releaseWallpaperTransitionLayer(window: Window, layer: HTMLElement | null | undefined): void {

@@ -1,14 +1,18 @@
 // The rows of the New Tab layout in the Appearance tab, from their values:
-// whether the search box takes focus, the shortcuts and their size, the
+// whether the search box takes focus, the shortcuts, their size and their
+// icons' size, the
 // bookmark rows, the recent site cards and the page buttons.
+import type { RecentMode } from '../../../domain/settings/recent-sites';
 import {
   newtabInputAutoFocusEnabled,
   newtabShortcutsVisible,
   newtabShortcutAddVisible,
   newtabShortcutDockMagnificationEnabled,
+  newtabShortcutGroupAutoFill,
   newtabShortcutColumns,
   newtabShortcutSize,
   newtabShortcutGap,
+  newtabShortcutIconScale,
   bookmarkCount,
   bookmarkColumns,
   bookmarkFolderIconsVisible,
@@ -21,7 +25,10 @@ import {
   NEWTAB_SHORTCUT_SIZE_DEFAULT,
   NEWTAB_SHORTCUT_GAP_MIN,
   NEWTAB_SHORTCUT_GAP_MAX,
-  NEWTAB_SHORTCUT_GAP_DEFAULT
+  NEWTAB_SHORTCUT_GAP_DEFAULT,
+  NEWTAB_SHORTCUT_ICON_SCALE_MIN,
+  NEWTAB_SHORTCUT_ICON_SCALE_MAX,
+  NEWTAB_SHORTCUT_ICON_SCALE_DEFAULT
 } from '../../../domain/settings';
 import type { GetMessage } from '../../options-types';
 import type { RecentSitesRowModel } from '../../react/appearance-newtab-layout-section';
@@ -32,14 +39,18 @@ interface NewtabLayoutValues {
   shortcutsVisible: boolean;
   shortcutAdd: boolean;
   shortcutDock: boolean;
+  shortcutGroupAutoFill: boolean;
   shortcutColumns: number;
   shortcutSize: number;
   shortcutGap: number;
+  shortcutIconScale: number;
   bookmarkCount: number;
   bookmarkColumns: number;
   folderIcons: boolean;
   recentCount: number;
-  recentMode: 'latest' | 'most' | 'readLater';
+  recentMode: RecentMode;
+  // The read later list has pages, so the cards may show it.
+  hasReadLater: boolean;
   feedbackButton: boolean;
   appearanceButton: boolean;
 }
@@ -53,6 +64,7 @@ function getShortcutRows(t: GetMessage, values: NewtabLayoutValues): SettingsRow
   const shortcutsTitle = t('settings_newtab_shortcuts_title', '快捷方式');
   const addTitle = t('settings_newtab_shortcut_add_title', '展示「+」');
   const dockTitle = t('settings_newtab_shortcut_dock_magnification_title', '仿 macOS Dock 程序坞缩放效果');
+  const autoFillTitle = t('settings_newtab_shortcut_group_auto_fill_title', '分组自动补齐');
   return [
     {
       type: 'toggle',
@@ -93,6 +105,24 @@ function getShortcutRows(t: GetMessage, values: NewtabLayoutValues): SettingsRow
         disabled,
         ariaLabel: dockTitle,
         ariaLabelKey: 'settings_newtab_shortcut_dock_magnification_title'
+      }
+    },
+    {
+      type: 'toggle',
+      key: newtabShortcutGroupAutoFill.key,
+      rowId: '_x_extension_newtab_shortcut_group_auto_fill_row_2026_unique_',
+      subrow: true,
+      disabled,
+      title: {
+        text: autoFillTitle,
+        info: t('settings_newtab_shortcut_group_auto_fill_info', '一行放得下时，多个分组并排显示')
+      },
+      toggle: {
+        id: '_x_extension_newtab_shortcut_group_auto_fill_toggle_2026_unique_',
+        checked: values.shortcutGroupAutoFill,
+        disabled,
+        ariaLabel: autoFillTitle,
+        ariaLabelKey: 'settings_newtab_shortcut_group_auto_fill_title'
       }
     },
     {
@@ -144,6 +174,37 @@ function getShortcutRows(t: GetMessage, values: NewtabLayoutValues): SettingsRow
         ],
         value: values.shortcutSize,
         valueSuffix: ' px'
+      }
+    },
+    {
+      type: 'slider',
+      key: newtabShortcutIconScale.key,
+      rowId: '_x_extension_newtab_shortcut_icon_scale_setting_row_2026_unique_',
+      subrow: true,
+      disabled,
+      title: { text: t('settings_newtab_shortcut_icon_scale_title', '图标大小') },
+      hostId: '_x_extension_newtab_shortcut_icon_scale_control_2026_unique_',
+      slider: {
+        ariaLabel: t('settings_newtab_shortcut_icon_scale_title', 'Icon size'),
+        defaultValue: NEWTAB_SHORTCUT_ICON_SCALE_DEFAULT,
+        disabled,
+        id: '_x_extension_newtab_shortcut_icon_scale_slider_2026_unique_',
+        min: NEWTAB_SHORTCUT_ICON_SCALE_MIN,
+        max: NEWTAB_SHORTCUT_ICON_SCALE_MAX,
+        resetAriaLabel: t('settings_newtab_shortcut_icon_scale_reset', 'Reset icon size'),
+        resetButtonId: '_x_extension_newtab_shortcut_icon_scale_reset_2026_unique_',
+        step: 1,
+        ticks: [
+          { align: 'start', label: `${NEWTAB_SHORTCUT_ICON_SCALE_MIN}%`, percent: 0 },
+          {
+            label: `${NEWTAB_SHORTCUT_ICON_SCALE_DEFAULT}%`,
+            percent: ((NEWTAB_SHORTCUT_ICON_SCALE_DEFAULT - NEWTAB_SHORTCUT_ICON_SCALE_MIN) /
+              (NEWTAB_SHORTCUT_ICON_SCALE_MAX - NEWTAB_SHORTCUT_ICON_SCALE_MIN)) * 100
+          },
+          { align: 'end', label: `${NEWTAB_SHORTCUT_ICON_SCALE_MAX}%`, percent: 100 }
+        ],
+        value: values.shortcutIconScale,
+        valueSuffix: '%'
       }
     },
     {
@@ -276,7 +337,9 @@ function getRecentRow(t: GetMessage, values: NewtabLayoutValues): RecentSitesRow
         items: [
           { value: 'latest', labelKey: 'recent_mode_latest', label: t('recent_mode_latest', '最近访问') },
           { value: 'most', labelKey: 'recent_mode_most', label: t('recent_mode_most', '最常访问') },
-          { value: 'readLater', labelKey: 'read_later_title', label: t('read_later_title', 'Read later') }
+          ...(values.hasReadLater || values.recentMode === 'readLater'
+            ? [{ value: 'readLater', labelKey: 'read_later_title', label: t('read_later_title', '稍后再读') }]
+            : [])
         ],
         select: { id: '_x_extension_recent_mode_select_2024_unique_' }
       }

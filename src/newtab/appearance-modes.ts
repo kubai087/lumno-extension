@@ -46,7 +46,7 @@ interface AppearanceModesDeps extends
   removeMediaQueryChangeListener(queryList: MediaQueryList, listener: (event: MediaQueryListEvent) => void): void;
   searchBox: Pick<SearchBoxParts, 'inputParts' | 'modeController'>;
   notices: Pick<PageNoticeControllers, 'updateLanguage'>;
-  appliedTheme: Pick<AppliedThemeMode, 'firstApplied' | 'markApplied' | 'mode' | 'set'>;
+  appliedTheme: Pick<AppliedThemeMode, 'applied' | 'firstApplied' | 'markApplied' | 'mode' | 'set'>;
   bookmarkParts: Pick<BookmarkSectionParts, 'topbar'>;
   faviconParts: Pick<FaviconParts, 'view'>;
 }
@@ -219,7 +219,9 @@ function createAppearanceModes(deps: AppearanceModesDeps) {
   }
 
   function syncSystemThemeMode(): void {
-    if (appliedTheme.mode !== 'system') {
+    // Until the theme settings are read, the mode is only a default: the
+    // system's theme would show for a moment on a page set to the other one.
+    if (!appliedTheme.applied || appliedTheme.mode !== 'system') {
       return;
     }
     const resolved = resolveTheme('system');

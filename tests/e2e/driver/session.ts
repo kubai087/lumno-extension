@@ -7,12 +7,22 @@ const KEYS: Record<string, { code: string; keyCode: number }> = {
   Escape: { code: 'Escape', keyCode: 27 },
   Tab: { code: 'Tab', keyCode: 9 },
   Backspace: { code: 'Backspace', keyCode: 8 },
+  ' ': { code: 'Space', keyCode: 32 },
   ArrowDown: { code: 'ArrowDown', keyCode: 40 },
   ArrowUp: { code: 'ArrowUp', keyCode: 38 },
+  ArrowLeft: { code: 'ArrowLeft', keyCode: 37 },
+  ArrowRight: { code: 'ArrowRight', keyCode: 39 },
   Alt: { code: 'AltLeft', keyCode: 18 },
   Shift: { code: 'ShiftLeft', keyCode: 16 },
   q: { code: 'KeyQ', keyCode: 81 },
   K: { code: 'KeyK', keyCode: 75 }
+};
+
+// The signs in a typed address. Their character codes are other keys' codes:
+// 46 is Delete.
+const SIGN_KEYS: Record<string, { code: string; keyCode: number } | undefined> = {
+  '.': { code: 'Period', keyCode: 190 },
+  '/': { code: 'Slash', keyCode: 191 }
 };
 
 // CDP modifier bits.
@@ -36,6 +46,9 @@ export const delay = (ms: number) => new Promise((resolve) => setTimeout(resolve
 
 const modifierBits = (modifiers: Modifier[] = []) => modifiers.reduce((sum, name) => sum + MODIFIERS[name], 0);
 const keyOf = (key: string) => KEYS[key] || { code: key, keyCode: 0 };
+// What a key types, which is what makes the browser's own activation run: a button is pressed by
+// Enter's keypress, so a keyDown without this text leaves a focused button unpressed.
+const KEY_TEXT: Record<string, string> = { Enter: '\r', ' ': ' ' };
 
 function describeException(details: unknown): string {
   const exception = recordAt(details, 'exception');
@@ -102,7 +115,8 @@ export function createSession(cdp: CdpConnection, sessionId: string) {
   }
 
   async function press(key: string, options: InputOptions = {}): Promise<void> {
-    await dispatchKey('keyDown', key, options);
+    const text = options.modifiers?.length ? '' : KEY_TEXT[key] || '';
+    await dispatchKey('keyDown', key, options, text ? { text } : {});
     await dispatchKey('keyUp', key, options);
   }
 
@@ -116,7 +130,12 @@ export function createSession(cdp: CdpConnection, sessionId: string) {
   // Types lowercase letters as key presses, so key listeners see each one.
   async function typeKeys(text: string): Promise<void> {
     for (const key of text) {
-      const base = { key, code: `Key${key.toUpperCase()}`, windowsVirtualKeyCode: key.toUpperCase().charCodeAt(0) };
+      const sign = SIGN_KEYS[key];
+      const base = {
+        key,
+        code: sign ? sign.code : `Key${key.toUpperCase()}`,
+        windowsVirtualKeyCode: sign ? sign.keyCode : key.toUpperCase().charCodeAt(0)
+      };
       await cdp.send('Input.dispatchKeyEvent', { type: 'keyDown', ...base, text: key }, sessionId);
       await cdp.send('Input.dispatchKeyEvent', { type: 'keyUp', ...base }, sessionId);
     }
