@@ -4,6 +4,7 @@
 // carries what WebDAV carries and is checked by the same rules; its images
 // travel inside it instead of beside it.
 import { normalizeBookmarkIconMap } from '../domain/bookmark-icons';
+import { mergeReadLaterPages } from '../domain/read-later';
 import * as LumnoSettings from '../domain/settings';
 import type { StorageAreaLike, StorageItems } from '../domain/storage-port';
 import type { GroupedShortcutItem } from '../domain/shortcuts/types';
@@ -84,6 +85,17 @@ function limitToIncludes(state: WebDavState, includes: SnapshotIncludes): WebDav
     bookmarkIcons: includes.icons ? state.bookmarkIcons : {},
     wallpapers: includes.wallpapers ? state.wallpapers : [],
     assets: {}
+  };
+}
+
+// What the snapshot sets in local storage. Its read later pages join the ones
+// this device has, so none saved since the export is lost.
+function localPreferences(state: WebDavState, stored: StorageItems): StorageItems {
+  const { key } = LumnoSettings.readLaterPages;
+  const imported = state.data[key];
+  return {
+    ...pick(state.data, LOCAL_PREFERENCE_KEYS),
+    ...(imported ? { [key]: mergeReadLaterPages(undefined, stored[key], imported) } : {})
   };
 }
 
@@ -193,7 +205,7 @@ function createDeviceSnapshots(options: DeviceSnapshotOptions) {
     if (includes.wallpapers) await writeWallpapers(state, images);
     const folders = await writeShortcuts(state);
     const local: StorageItems = {
-      ...pick(state.data, LOCAL_PREFERENCE_KEYS),
+      ...localPreferences(state, await read(localArea, [LumnoSettings.readLaterPages.key])),
       ...(includes.icons ? await importedIcons(state, images, folders) : {}),
       ...(includes.icons || includes.wallpapers ? { [LumnoSettings.assetRevision.key]: crypto.randomUUID() } : {})
     };

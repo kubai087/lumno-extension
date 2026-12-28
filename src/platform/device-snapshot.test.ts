@@ -125,6 +125,24 @@ describe('device snapshots in settings files', () => {
     expect(await importInto(false)).toEqual({ [shared]: { source: 'builtin' }, [kept]: { source: 'builtin' } });
   });
 
+  it('add their read later pages to the ones this device has', async () => {
+    const { key } = settings.readLaterPages;
+    const page = (name: string, addedAt: number, openedAt = 0) => ({ url: `https://example.com/${name}`, title: name, addedAt, openedAt });
+    const list = (...pages: Array<ReturnType<typeof page>>) => Object.fromEntries(pages.map((item) => [item.url, item]));
+    const exported = list(page('old', 100), page('both', 200));
+    const importInto = async (from: Record<string, unknown>, local: Record<string, unknown>) => {
+      const to = device({ local });
+      const parsed = await to.snapshots.parse(throughFile(await device({ local: from }).snapshots.capture({ wallpapers: false, icons: false })));
+      await to.snapshots.apply(parsed, { payload: to.snapshots.preferences(parsed), keysToClear: [] });
+      return to.chromeApi.storage.local.values[key];
+    };
+
+    const saved = list(page('both', 300, 400), page('new', 500));
+    expect(await importInto({ [key]: exported }, { [key]: saved })).toEqual(list(page('old', 100), page('both', 300, 400), page('new', 500)));
+    expect(await importInto({ [key]: exported }, {})).toEqual(exported);
+    expect(await importInto({}, { [key]: saved })).toEqual(saved);
+  });
+
   it('refuse a file whose image does not match its hash, and change nothing', async () => {
     const snapshot = throughFile(await firstDevice().snapshots.capture({ wallpapers: true, icons: true }));
     if (!snapshot || typeof snapshot !== 'object' || !('files' in snapshot) || !snapshot.files || typeof snapshot.files !== 'object') {
