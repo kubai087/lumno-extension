@@ -8,6 +8,9 @@ const flow = defineFlows();
 const PREFIX = '[data-search-input-mode-prefix]';
 const ROWS = '.x-nt-suggestion-item';
 const INPUT = `document.getElementById('${NEWTAB_INPUT_ID}')`;
+// A document that is still loading has neither an input nor an active element,
+// so the input has to exist first.
+const INPUT_FOCUSED = `Boolean(${INPUT}) && document.activeElement === ${INPUT}`;
 const RESULTS_OPEN = `Array.from(document.querySelectorAll('${ROWS}')).some((row) => row.checkVisibility({ opacityProperty: true, visibilityProperty: true }))`;
 const ROW_TYPES = `Array.from(document.querySelectorAll('${ROWS}')).map((row) => row._xSuggestion?.type).join()`;
 const HAS_TAG = `document.querySelector('${PREFIX}')?.checkVisibility() === true`;
@@ -54,7 +57,7 @@ async function openNewtab(browser: Browser): Promise<PageSession> {
   await browser.cdp.send('Page.bringToFront', {}, page.sessionId);
   await browser.cdp.send('Page.addScriptToEvaluateOnNewDocument', { source: NOTE_FRAMES }, page.sessionId);
   await page.goto(browser.extensionUrl('newtab.html'));
-  await page.waitFor(`document.activeElement === ${INPUT}`, { message: 'the search box did not take focus' });
+  await page.waitFor(INPUT_FOCUSED, { message: 'the search box did not take focus' });
   return page;
 }
 
@@ -162,7 +165,7 @@ describe('New Tab search engine prefill', () => {
     // and puts the results away once there are some.
     await page.evaluate(`${INPUT}.blur()`);
     await page.click(12, 400);
-    await page.waitFor(`document.activeElement === ${INPUT}`, { message: 'a click on the page did not focus the box' });
+    await page.waitFor(INPUT_FOCUSED, { message: 'a click on the page did not focus the box' });
     expect(await page.evaluate(`document.querySelectorAll('${ROWS}').length`)).toBe(0);
     await page.typeKeys('lumno');
     await page.waitFor(RESULTS_OPEN, { message: 'typing listed nothing' });
