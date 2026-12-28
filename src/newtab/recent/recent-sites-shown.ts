@@ -19,6 +19,7 @@ function getRecentSitesSignature(items: RecentSite[]): string {
       : '';
     const visitCount = item?.visitCount ? String(item.visitCount) : '';
     const base = `${index}::${url}::${title}::${siteName}::${lastVisitTime}::${visitCount}`;
+    if (item?.savedForLater) return `${base}::later`;
     return item?.progressTracking === true ? `${base}::tracking` : base;
   }).join('\n');
 }

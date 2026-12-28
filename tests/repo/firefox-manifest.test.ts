@@ -8,6 +8,7 @@ interface FirefoxManifest {
   permissions: string[];
   background: { scripts: string[] };
   web_accessible_resources: Array<{ resources: string[] }>;
+  sidebar_action?: { default_panel: string; open_at_install: boolean };
 }
 
 type ToFirefoxManifest = (chromeManifest: unknown, options: { lazyBackgroundDeps: string[]; importShim: string }) => FirefoxManifest;
@@ -33,6 +34,14 @@ describe('the Firefox manifest', () => {
   it('asks for browserSettings, which the Chromium package does not', () => {
     expect(manifest.permissions).not.toContain('browserSettings');
     expect(toFirefox([]).permissions).toContain('browserSettings');
+  });
+
+  // Chrome's side panel is Firefox's sidebar, closed until the person opens it.
+  it('shows the read later list in the sidebar', () => {
+    const firefox = toFirefox([]);
+    expect(firefox.sidebar_action).toMatchObject({ default_panel: manifest.side_panel.default_path, open_at_install: false });
+    expect(firefox).not.toHaveProperty('side_panel');
+    expect(firefox.permissions).not.toContain('sidePanel');
   });
 
   // Firefox warns about the key; its extension hosts are random already.

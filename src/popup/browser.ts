@@ -4,22 +4,14 @@
 // PopupPorts, so tests run them against stand-ins.
 import * as LumnoMessaging from '../platform/messaging';
 import type { BackgroundAction, BackgroundReply, BackgroundRequest } from '../domain/messages';
+import { openReadLaterPanel } from '../platform/read-later-panel';
 import { isRecord } from './model';
 
-// The worker's reply, or null when it did not answer.
 function sendMessage<A extends BackgroundAction>(
   chromeApi: typeof chrome,
   payload: BackgroundRequest<A>
 ): Promise<BackgroundReply<A> | null> {
-  return new Promise((resolve) => {
-    try {
-      LumnoMessaging.sendBackgroundMessage(chromeApi.runtime, payload, (reply) => {
-        resolve(chromeApi.runtime.lastError || reply === undefined ? null : reply);
-      });
-    } catch (error) {
-      resolve(null);
-    }
-  });
+  return LumnoMessaging.requestBackground(chromeApi.runtime, payload);
 }
 
 function queryActiveTab(chromeApi: typeof chrome): Promise<chrome.tabs.Tab | null> {
@@ -78,6 +70,8 @@ interface PopupPorts {
   sendMessage<A extends BackgroundAction>(payload: BackgroundRequest<A>): Promise<BackgroundReply<A> | null>;
   executeInTab(tabId: number, details: ScriptDetails): Promise<Record<string, unknown> | null>;
   writeClipboard(text: string): Promise<void>;
+  // The read later list, in the side panel of the window.
+  openReadLaterList(windowId: number | undefined): Promise<boolean>;
   closePopup(): void;
 }
 
@@ -86,6 +80,7 @@ function createPopupPorts(chromeApi: typeof chrome, win: Window): PopupPorts {
     sendMessage: (payload) => sendMessage(chromeApi, payload),
     executeInTab: (tabId, details) => executeInTab(chromeApi, tabId, details),
     writeClipboard: (text) => win.navigator.clipboard.writeText(text),
+    openReadLaterList: (windowId) => openReadLaterPanel(chromeApi, windowId),
     closePopup: () => win.close()
   };
 }

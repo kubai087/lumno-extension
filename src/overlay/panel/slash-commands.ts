@@ -14,7 +14,9 @@ type SlashCommandType =
   | 'webAppearanceSwitch'
   | 'commandOpenTabs'
   | 'commandCopyUrl'
-  | 'commandDocumentPip';
+  | 'commandDocumentPip'
+  | 'commandReadLaterSave'
+  | 'commandReadLaterList';
 
 interface SlashCommand {
   type: SlashCommandType;
@@ -77,6 +79,17 @@ function createSlashCommands(deps: SlashCommandsDeps) {
     documentPipEnabled = enabled;
   }
 
+  // Whether the read later list has this page: /later then takes it out.
+  let savedForLater = false;
+
+  function isPageSavedForLater(): boolean {
+    return savedForLater;
+  }
+
+  function setPageSavedForLater(saved: boolean): void {
+    savedForLater = saved;
+  }
+
   function getThemeModeLabel(mode: string): string {
     if (mode === 'dark') {
       return t('theme_label_dark', '深色');
@@ -118,6 +131,16 @@ function createSlashCommands(deps: SlashCommandsDeps) {
       type: 'commandCopyUrl',
       primary: '/copy',
       aliases: ['/c']
+    },
+    {
+      type: 'commandReadLaterSave',
+      primary: '/later',
+      aliases: ['/readlater']
+    },
+    {
+      type: 'commandReadLaterList',
+      primary: '/list',
+      aliases: ['/readlist']
     },
     {
       type: 'commandDocumentPip',
@@ -194,6 +217,15 @@ function createSlashCommands(deps: SlashCommandsDeps) {
         commandAliases: command.aliases || []
       };
     }
+    if (command.type === 'commandReadLaterSave' && savedForLater) {
+      return {
+        type: 'commandReadLaterRemove',
+        title: t('command_read_later_remove_title', '从稍后再读移除当前页面'),
+        url: '',
+        commandText: command.primary,
+        commandAliases: command.aliases || []
+      };
+    }
     let titleText = '';
     if (command.type === 'commandSettings') {
       titleText = formatMessage('command_settings', '打开设置', {
@@ -203,6 +235,10 @@ function createSlashCommands(deps: SlashCommandsDeps) {
       titleText = t('command_tabs_title', '仅搜索已打开的标签页');
     } else if (command.type === 'commandCopyUrl') {
       titleText = t('command_copy_title', '复制当前页面链接');
+    } else if (command.type === 'commandReadLaterSave') {
+      titleText = t('command_read_later_save_title', '稍后再读当前页面');
+    } else if (command.type === 'commandReadLaterList') {
+      titleText = t('command_read_later_list_title', '打开稍后再读列表');
     } else if (command.type === 'commandDocumentPip') {
       titleText = t('document_pip_command_title', '开启网页剪裁');
     } else {
@@ -332,6 +368,8 @@ function createSlashCommands(deps: SlashCommandsDeps) {
     isModeCommand,
     buildModeSuggestion,
     getWebAppearanceMode,
+    isPageSavedForLater,
+    setPageSavedForLater,
     setWebAppearanceState,
     getNextWebAppearanceMode
   };

@@ -31,13 +31,15 @@ class PopupActions {
   private readonly facts: Pick<PopupPageFacts, 'tab' | 'pip' | 'recentPin'>;
   private readonly t: Translate;
   private readonly toast: PopupToastLike;
+  private readonly getSavedPageUrl: () => string;
   private closeTimer = 0;
 
-  constructor(ports: PopupPorts, facts: Pick<PopupPageFacts, 'tab' | 'pip' | 'recentPin'>, t: Translate, toast: PopupToastLike) {
+  constructor(ports: PopupPorts, facts: Pick<PopupPageFacts, 'tab' | 'pip' | 'recentPin'>, t: Translate, toast: PopupToastLike, getSavedPageUrl: () => string) {
     this.ports = ports;
     this.facts = facts;
     this.t = t;
     this.toast = toast;
+    this.getSavedPageUrl = getSavedPageUrl;
     this.store = createStore<PopupActionsState>({ busyAction: '', notice: null, recentPin: facts.recentPin });
   }
 
@@ -59,7 +61,16 @@ class PopupActions {
       await this.togglePin(tab);
     } else if (id === 'shortcut') {
       await this.addShortcut(tab);
+    } else if (id === 'later') {
+      await this.toggleReadLater(tab);
     }
+  }
+
+  // The browser opens the side panel only from the click itself, so nothing
+  // is awaited before.
+  openReadLaterList(): void {
+    const tab = this.facts.tab;
+    this.ports.openReadLaterList(tab ? tab.windowId : undefined).then(() => this.ports.closePopup());
   }
 
   openLink(id: PopupLinkId): void {
@@ -128,6 +139,20 @@ class PopupActions {
       return;
     }
     this.showError((result && result.message) || this.t('toast_error', 'Action failed. Try again.'));
+  }
+
+  // A saved page is taken out of the list, any other is saved.
+  private async toggleReadLater(tab: PopupTab): Promise<void> {
+    const savedUrl = this.getSavedPageUrl();
+    if (savedUrl) {
+      const reply = await this.ports.sendMessage({ action: 'readLaterRemove', urls: [savedUrl] });
+      if (reply && reply.ok) await this.announceInPage(tab, this.t('read_later_removed', 'Removed from Read later'));
+      else this.showError(this.t('toast_error', 'Action failed. Try again.'));
+      return;
+    }
+    const result = await this.ports.sendMessage({ action: 'readLaterSavePage', tabId: tab.id });
+    if (result && result.status === 'added') this.announceSuccess(result.message, result.toastShown === true);
+    else this.showError((result && result.message) || this.t('toast_error', 'Action failed. Try again.'));
   }
 
   // Asks the page to show the toast, then tells the success either way.

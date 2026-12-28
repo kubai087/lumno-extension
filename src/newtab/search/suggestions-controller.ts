@@ -226,6 +226,10 @@ function createSuggestionsController(deps: SuggestionsControllerDeps) {
       LumnoMessaging.sendBackgroundMessage(chrome.runtime, { action: 'openOptionsPage' });
       return;
     }
+    if (suggestion.type === 'commandReadLaterList') {
+      LumnoMessaging.sendBackgroundMessage(chrome.runtime, { action: 'openReadLaterList' });
+      return;
+    }
     if (suggestion.type === 'siteSearchPrompt' && isSiteSearchProvider(suggestion.provider)) {
       modeActions.activateSiteSearch(suggestion.provider);
       searchBox.focusInput();

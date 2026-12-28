@@ -37,6 +37,7 @@ import {
   simpleModeEnabled
 } from '../../../domain/settings';
 import type { Setting } from '../../../domain/settings/define';
+import { readLaterPages } from '../../../domain/settings/read-later';
 import { customQuotes } from '../../../domain/settings/newtab-quote';
 import {
   overlayEnterAnimation,
@@ -95,6 +96,7 @@ export const APPEARANCE_TAB_SETTINGS: readonly Setting<unknown>[] = [
   bookmarkFolderIconsVisible,
   recentCount,
   recentMode,
+  readLaterPages,
   newtabFeedbackButtonVisible,
   newtabAppearanceButtonVisible
 ];

@@ -41,6 +41,23 @@
 .x-nt-recent-header-bar .x-nt-section-mode-select ._x_extension_select_trigger_2024_unique_ {
   color: var(--x-nt-recent-heading-color, #000000);
 }
+/* Opens the whole list the cards come from. */
+.x-nt-recent-link {
+  flex: 0 0 auto;
+  margin-left: auto;
+  padding: 4px 8px;
+  border: 0;
+  border-radius: var(--lumno-radius-md);
+  background: transparent;
+  color: var(--x-nt-recent-heading-color, #000000);
+  font: inherit;
+  font-size: var(--lumno-font-size-sm);
+  cursor: pointer;
+  opacity: 0.6;
+}
+.x-nt-recent-link:is(:hover, :focus-visible) {
+  opacity: 1;
+}
 /* The recent heading is its own display mode switch: at rest only the current mode's name
    shows, flush with the section edge; pointed at, focused or tapped, the other modes grow
    in to its right on a rounded track with a raised, sliding pill. */

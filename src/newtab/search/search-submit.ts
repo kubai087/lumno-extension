@@ -98,6 +98,10 @@ function createSearchSubmit(deps: SearchSubmitDeps) {
         LumnoMessaging.sendBackgroundMessage(chrome.runtime, { action: 'openOptionsPage' });
         return;
       }
+      if (commandMatch.command.type === 'commandReadLaterList') {
+        LumnoMessaging.sendBackgroundMessage(chrome.runtime, { action: 'openReadLaterList' });
+        return;
+      }
     }
     if (!searchMode.local && isModeCommand(query)) {
       setVisibleThemeMode(getNextThemeMode(appliedTheme.mode));
@@ -138,6 +142,10 @@ function createSearchSubmit(deps: SearchSubmitDeps) {
       }
       if (selectedSuggestion.type === 'commandSettings') {
         LumnoMessaging.sendBackgroundMessage(chrome.runtime, { action: 'openOptionsPage' });
+        return true;
+      }
+      if (selectedSuggestion.type === 'commandReadLaterList') {
+        LumnoMessaging.sendBackgroundMessage(chrome.runtime, { action: 'openReadLaterList' });
         return true;
       }
       if (selectedSuggestion.type === 'siteSearchPrompt' && isSiteSearchProvider(selectedSuggestion.provider)) {

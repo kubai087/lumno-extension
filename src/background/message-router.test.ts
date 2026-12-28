@@ -108,6 +108,8 @@ describe('the sender policy', () => {
 // Every runtime message the extension's pages and content scripts send must
 // keep reaching a background handler.
 const EXPECTED_BACKGROUND_ACTIONS = [
+  'readLaterSavePage', 'readLaterGetPageState', 'readLaterRemovePage', 'readLaterOpen', 'readLaterOpenAll', 'readLaterRemove', 'readLaterRestore',
+  'readLaterMarkUnread', 'readLaterNext', 'readLaterAddShortcut', 'openReadLaterList',
   'webdav',
   'switchToTab', 'closeTabFromTabSwitcher', 'notifyTopFrameDocumentStarted', 'notifyOverlayClosed',
   'updateOverlayLoadingSession', 'getTabsForOverlay', 'trackSearchTab', 'closeOtherTabsForOverlay',
@@ -175,7 +177,9 @@ describe("the worker's message routes", () => {
   it.each([
     'webdav', 'openBookmarkManager', 'getShortcutFaviconData', 'resolveFaviconCandidates', 'openExtensionDetailsPage',
     'swapNewtabForFocus', 'trackSearchTab', 'getFileSchemeAccessStatus', 'popupOpenDocumentPipPicker', 'popupShowSearch',
-    'popupAddPageShortcut', 'popupShowPageToast', 'popupGetRecentPin', 'popupToggleRecentPin'
+    'popupAddPageShortcut', 'popupShowPageToast', 'popupGetRecentPin', 'popupToggleRecentPin',
+    'readLaterOpen', 'readLaterOpenAll', 'readLaterRemove', 'readLaterRestore', 'readLaterMarkUnread', 'readLaterNext',
+    'readLaterAddShortcut'
   ])('refuses %s from a web page', async (action) => {
     const fake = await bootRoutes();
 

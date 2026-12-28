@@ -55,10 +55,21 @@ function toFirefoxManifest(chromeManifest, options) {
     delete entry.use_dynamic_url;
   });
 
-  // Chrome-only: the _favicon service permission and the font list the
-  // overlay font picker reads. Firefox lists neither.
+  // Firefox shows the read later list in its sidebar, which stays closed
+  // until the person opens it.
+  const listPage = ffManifest.side_panel.default_path;
+  delete ffManifest.side_panel;
+  ffManifest.sidebar_action = {
+    default_panel: listPage,
+    default_title: ffManifest.name,
+    default_icon: ffManifest.icons['48'],
+    open_at_install: false
+  };
+
+  // Chrome-only: the _favicon service permission, the font list the
+  // overlay font picker reads and the side panel. Firefox lists none of them.
   ffManifest.permissions = ffManifest.permissions.filter(
-    (permission) => permission !== 'favicon' && permission !== 'fontSettings');
+    (permission) => !['favicon', 'fontSettings', 'sidePanel'].includes(permission));
   // Lets the New Tab focus swap drop the replaced tab from recently closed.
   ffManifest.permissions.push('sessions');
   // Lets the /appearance command switch Firefox's website appearance setting.

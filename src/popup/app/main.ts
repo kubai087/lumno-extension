@@ -3,17 +3,20 @@
 // then draws the popup once; from there the view follows its stores.
 import * as LocaleSettings from '../../domain/settings/locale';
 import * as PageCacheSettings from '../../domain/settings/page-cache';
+import { readLaterPages, readLaterTabs } from '../../domain/settings/read-later';
+import { findReadLaterPageInTab } from '../../domain/read-later';
 import { getContextSettingsStore } from '../../platform/settings-store';
 import { isElementTextTruncated } from '../../shared/react/text-overflow';
 import * as LumnoCursorTooltip from '../../shared/ui/cursor-tooltip';
 import * as LumnoTooltip from '../../shared/ui/tooltip';
 import { isHtmlElement } from '../../shared/dom-guards';
+import { TopToast } from '../../shared/dom/top-toast';
+import { followTheme } from '../../shared/page-theme';
 import { PopupActions } from '../actions';
 import { createPopupPorts } from '../browser';
-import { PopupToast } from '../dom/toast';
 import { loadPopupLocale } from '../locale';
 import { loadPageFacts } from '../page-facts';
-import { followOverflow, followTheme, syncOverflow } from './document-state';
+import { followOverflow, syncOverflow } from './document-state';
 import { POPUP_READ_SETTINGS, mountPopup } from './root';
 import type { PopupTooltips } from './root';
 import { PortalHost } from '../../shared/react/portal-host';
@@ -70,7 +73,10 @@ async function start(chromeApi: typeof chrome, host: HTMLElement): Promise<void>
     facts,
     locale,
     settingsStore,
-    actions: new PopupActions(createPopupPorts(chromeApi, window), facts, locale.t, new PopupToast(doc, window)),
+    actions: new PopupActions(createPopupPorts(chromeApi, window), facts, locale.t, new TopToast(doc, window), () => {
+      const page = findReadLaterPageInTab(settingsStore.get(readLaterPages), settingsStore.get(readLaterTabs), facts.tab);
+      return page ? page.url : '';
+    }),
     tooltips: createTooltips(doc, window, portals),
     onRendered: () => {
       window.requestAnimationFrame(() => syncOverflow(doc, window));

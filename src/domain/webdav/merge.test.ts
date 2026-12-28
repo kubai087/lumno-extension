@@ -269,3 +269,31 @@ describe('icons chosen for bookmarks', () => {
     expect(() => own({ nope: { source: 'builtin' } })).toThrow();
   });
 });
+
+describe('merging the read later lists', () => {
+  const key = settings.readLaterPages.key;
+  // Written by this version, which knows the list.
+  const saved = (data: Record<string, unknown> = {}) => state({ data, keys: WRITTEN_KEYS });
+  const page = (url: string, addedAt: number) => ({ [url]: { url, title: url, addedAt, openedAt: 0 } });
+  const one = page('https://a.example/1', 1);
+  const two = page('https://a.example/2', 2);
+  const three = page('https://a.example/3', 3);
+
+  it('never asks the person to choose', () => {
+    const merged = mergeStates(saved({ [key]: one }), saved({ [key]: { ...one, ...two } }), saved({ [key]: three }));
+
+    expect(merged.conflicts).toEqual([]);
+    expect(merged.state.data[key]).toEqual({ ...two, ...three });
+  });
+
+  it('leaves the list out when neither side has one', () => {
+    expect(mergeStates(saved(), saved(), saved()).state.data).not.toHaveProperty(key);
+  });
+
+  it('keeps a list the server’s older version never knew, and joins both on the first sync', () => {
+    const older = state({ data: {}, keys: KNOWN_KEYS.filter((known) => known !== key) });
+
+    expect(mergeStates(saved({ [key]: one }), saved({ [key]: one }), older).state.data[key]).toEqual(one);
+    expect(mergeInitialWallpapers(saved({ [key]: one }), saved({ [key]: two })).data[key]).toEqual({ ...one, ...two });
+  });
+});

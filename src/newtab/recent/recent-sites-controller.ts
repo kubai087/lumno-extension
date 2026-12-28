@@ -20,11 +20,13 @@ import * as RecentSitesMerge from '../../domain/recent-sites-merge';
 import * as RecentSitesStore from '../../domain/recent-sites-store';
 import type { SettingsStore } from '../../platform/settings-store';
 import { progressTrackingEnabled } from '../../domain/settings/recent-sites';
+import { readLaterPages } from '../../domain/settings/read-later';
 import { NEWTAB_CONTEXT_MENU_OPEN_VALUE } from '../menu-values';
 import { MAX_PINNED_RECENT_SITES } from '../newtab-config';
 import type { SurfaceLocale } from '../../shared/i18n/surface-locale';
 import type { RecentSitesShown } from './recent-sites-shown';
 import { recentEvents } from './recent-events';
+import { openReadLaterCard, removeReadLaterCard } from './read-later-cards';
 import { createRecentHistoryDialog } from '../react/recent-history-dialog-lazy';
 
 
@@ -133,7 +135,8 @@ function createRecentSitesController(deps: RecentSitesControllerDeps) {
     settings.subscribe(RecentSiteSettings.progressHistory, () => {
       historyMap = progressHistory.normalizeHistoryMap(settings.get(RecentSiteSettings.progressHistory));
     });
-    return settings.include([...sites, RecentSiteSettings.progressHistory]).then(() => {
+    // The read later list too: it may be what the cards show.
+    return settings.include([...sites, RecentSiteSettings.progressHistory, readLaterPages]).then(() => {
       readStoredSiteLists();
       historyMap = progressHistory.normalizeHistoryMap(settings.get(RecentSiteSettings.progressHistory));
       if (recentShown.items.length > 0) {
@@ -189,12 +192,23 @@ function createRecentSitesController(deps: RecentSitesControllerDeps) {
       {
         action: RECENT_CONTEXT_MENU_REMOVE_VALUE,
         value: RECENT_CONTEXT_MENU_REMOVE_VALUE,
-        label: target && target.item
-          ? getRecentDismissTooltip(target.item)
-          : t('recent_dismiss_tooltip', 'Remove'),
+        label: getRemoveLabel(target && target.item),
         dividerBefore: true
       }
     ];
+  }
+
+  function getRemoveLabel(item: RecentSite | null | undefined): string {
+    if (!item) return t('recent_dismiss_tooltip', 'Remove');
+    return item.savedForLater ? t('read_later_done', 'Done, remove') : getRecentDismissTooltip(item);
+  }
+
+  // A read page leaves the list; the cards follow the stored list.
+  function finishReadLaterPage(item: RecentSite): Promise<void> {
+    return removeReadLaterCard(item.url).then((removed) => {
+      if (removed) showToast(t('read_later_removed', 'Removed from Read later'), false);
+      else showToast(t('toast_error', '操作失败，请重试。'), true);
+    });
   }
 
   function isRecentContextMenuOpen(): boolean {
@@ -278,7 +292,8 @@ function createRecentSitesController(deps: RecentSitesControllerDeps) {
       return;
     }
     if (action === NEWTAB_CONTEXT_MENU_OPEN_VALUE) {
-      openExternalNewTabUrl(target.item.url, 'newTab');
+      if (target.item.savedForLater) openReadLaterCard(target.item.url, 'newTab');
+      else openExternalNewTabUrl(target.item.url, 'newTab');
       return;
     }
     if (action === RECENT_CONTEXT_MENU_ADD_SHORTCUT_VALUE) {
@@ -297,7 +312,8 @@ function createRecentSitesController(deps: RecentSitesControllerDeps) {
     if (action !== RECENT_CONTEXT_MENU_REMOVE_VALUE) {
       return;
     }
-    void removeRecentSiteFromContextMenu(target.item);
+    if (target.item.savedForLater) void finishReadLaterPage(target.item);
+    else void removeRecentSiteFromContextMenu(target.item);
   }
 
   function handleRecentContextMenuActionClick(event: MouseEvent): void {
@@ -630,7 +646,7 @@ function createRecentSitesController(deps: RecentSitesControllerDeps) {
   // 'tracking' or 'available' for pinned cards, so the card can offer the
   // switch; '' where tracking does not apply.
   function getRecentProgressState(item: RecentSite | null | undefined): RecentProgressState {
-    if (!settings.get(progressTrackingEnabled) || !item) return '';
+    if (!settings.get(progressTrackingEnabled) || !item || item.savedForLater) return '';
     const index = findPinnedIndex(item);
     if (index < 0) return '';
     return pinnedSites[index].progressTracking === true ? 'tracking' : 'available';
@@ -656,7 +672,7 @@ function createRecentSitesController(deps: RecentSitesControllerDeps) {
   }
 
   function getProgressContextMenuOptions(item: RecentSite | null | undefined): SelectMenuOption[] {
-    if (!settings.get(progressTrackingEnabled) || !item) return [];
+    if (!settings.get(progressTrackingEnabled) || !item || item.savedForLater) return [];
     const tracked = Boolean(getTrackedPinnedItem(item));
     const options: SelectMenuOption[] = [{
       action: tracked ? RECENT_CONTEXT_MENU_STOP_PROGRESS_VALUE : RECENT_CONTEXT_MENU_TRACK_PROGRESS_VALUE,
@@ -853,6 +869,7 @@ function createRecentSitesController(deps: RecentSitesControllerDeps) {
     isRecentSitePinned,
     mergeRecentSitesWithPinned,
     togglePinnedRecentSite,
+    finishReadLaterPage,
     getRecentProgressState,
     toggleRecentProgressTracking,
     setProgressTracking,

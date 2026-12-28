@@ -84,6 +84,8 @@ function createControlsFeature(ctx: OverlayContext, deps: ControlsFeatureDeps) {
     scrollSelectedSuggestionIntoView,
     setSiteSearchTabHint,
     setWebAppearanceState,
+    isPageSavedForLater,
+    setPageSavedForLater,
     updateModeBadge,
     updatePendingSearchSuggestions,
     updateSearchSuggestions
@@ -92,6 +94,7 @@ function createControlsFeature(ctx: OverlayContext, deps: ControlsFeatureDeps) {
   const {
     openOverlayCommunityQrDialog,
     openDocumentPipPickerFromOverlay,
+    runReadLaterCommand,
     applyThemeModeChange,
     applyWebAppearanceMode,
     applyNextWebAppearanceMode
@@ -103,6 +106,8 @@ function createControlsFeature(ctx: OverlayContext, deps: ControlsFeatureDeps) {
     updateModeBadge,
     getWebAppearanceMode,
     setWebAppearanceState,
+    isPageSavedForLater,
+    setPageSavedForLater,
     getNextWebAppearanceMode,
     settings,
     overlayThemeChoice,
@@ -150,6 +155,7 @@ function createControlsFeature(ctx: OverlayContext, deps: ControlsFeatureDeps) {
     applyWebAppearanceMode,
     applyNextWebAppearanceMode,
     openDocumentPipPickerFromOverlay,
+    runReadLaterCommand,
     isModeCommand,
     openOverlayCommunityQrDialog,
     openSiteSearchProviderQuery,
@@ -295,6 +301,7 @@ function createControlsFeature(ctx: OverlayContext, deps: ControlsFeatureDeps) {
     handleTabKey,
     isSearchInputActive,
     openDocumentPipPickerFromOverlay,
+    runReadLaterCommand,
     openOverlayCommunityQrDialog,
     spaceKey,
     startOverlayViewportSizeSync,

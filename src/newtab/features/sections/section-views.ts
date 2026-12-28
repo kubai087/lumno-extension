@@ -114,6 +114,7 @@ function createSectionViewsPart(ctx: PageContext, deps: SectionViewsPartDeps) {
     recentShown,
     recentSourceReads,
     togglePinnedRecentSite,
+    finishReadLaterPage,
     toggleRecentProgressTracking,
     writeHiddenRecentSites
   } = deps.recentCore;
@@ -235,6 +236,7 @@ function createSectionViewsPart(ctx: PageContext, deps: SectionViewsPartDeps) {
     hideCursorTooltip,
     openUrlFromNewtabCard,
     togglePinnedRecentSite,
+    finishReadLaterPage,
     handleRecentCardContextMenu,
     isCardActivationSuppressed,
     getRecentProgressState,

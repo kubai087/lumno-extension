@@ -97,7 +97,8 @@ describe('store package', () => {
     ['newtab.html', 'newtab'],
     ['src/options/options.html', 'options'],
     ['src/onboarding/onboarding.html', 'onboarding'],
-    ['src/popup/popup.html', 'popup']
+    ['src/popup/popup.html', 'popup'],
+    ['src/read-later-page/read-later.html', 'read-later']
   ])('ships %s as written, loading its page entry as a module', (page, entry) => {
     const sourceHtml = readRepoText(page);
 

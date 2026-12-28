@@ -1,5 +1,7 @@
 // The layout of New Tab in the Appearance tab. A column count never saved
 // shows the one inferred from the older width setting, without saving it.
+import { listReadLaterPages } from '../../../domain/read-later';
+import { readLaterPages } from '../../../domain/settings/read-later';
 import { useMemo } from 'react';
 import {
   bookmarkColumns,
@@ -64,6 +66,7 @@ export function NewtabLayoutSection() {
     folderIcons: useSetting(settingsStore, bookmarkFolderIconsVisible),
     recentCount: useSetting(settingsStore, recentCount),
     recentMode: useSetting(settingsStore, recentMode),
+    hasReadLater: listReadLaterPages(useSetting(settingsStore, readLaterPages), Date.now()).unread.length > 0,
     feedbackButton: useSetting(settingsStore, newtabFeedbackButtonVisible),
     appearanceButton: useSetting(settingsStore, newtabAppearanceButtonVisible)
   };

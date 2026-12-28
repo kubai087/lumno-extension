@@ -61,6 +61,7 @@ interface PanelKeysDeps {
   applyWebAppearanceMode(mode: WebAppearanceMode): void;
   applyNextWebAppearanceMode(): void;
   openDocumentPipPickerFromOverlay(): void;
+  runReadLaterCommand(type: string | undefined): boolean;
   isModeCommand(input: string): boolean;
   openOverlayCommunityQrDialog(qrUrl: string): void;
   openSiteSearchProviderQuery(provider: InputModeProvider | null, query: string, event: ActivationEvent | null): boolean;
@@ -128,6 +129,7 @@ function createPanelKeys(deps: PanelKeysDeps) {
     applyWebAppearanceMode,
     applyNextWebAppearanceMode,
     openDocumentPipPickerFromOverlay,
+    runReadLaterCommand,
     isModeCommand,
     openOverlayCommunityQrDialog,
     openSiteSearchProviderQuery,
@@ -465,6 +467,8 @@ function createPanelKeys(deps: PanelKeysDeps) {
           LumnoMessaging.sendBackgroundMessage(chrome.runtime, { action: 'copyCurrentPageUrl' });
         } else if (commandMatch.command.type === 'commandDocumentPip') {
           openDocumentPipPickerFromOverlay();
+        } else if (runReadLaterCommand(commandMatch.command.type)) {
+          return;
         }
         removeOverlay(elements.overlay);
         return;
@@ -527,6 +531,9 @@ function createPanelKeys(deps: PanelKeysDeps) {
           if (selectedSuggestion.type === 'commandDocumentPip') {
             openDocumentPipPickerFromOverlay();
             removeOverlay(elements.overlay);
+            return;
+          }
+          if (runReadLaterCommand(selectedSuggestion.type)) {
             return;
           }
           if (selectedSuggestion.type === 'siteSearchPrompt' && selectedSuggestion.provider) {

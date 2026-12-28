@@ -138,7 +138,10 @@ export function getActionLabel(
     commandNewTab: ['command_newtab', '新建标签页'],
     commandOpenTabs: ['command_tabs_action', '搜索标签页'],
     commandCopyUrl: ['command_copy_action', '复制链接'],
-    commandDocumentPip: ['document_pip_command_action', '开始剪裁']
+    commandDocumentPip: ['document_pip_command_action', '开始剪裁'],
+    commandReadLaterSave: ['command_read_later_save_action', '添加'],
+    commandReadLaterRemove: ['command_read_later_remove_action', '移除'],
+    commandReadLaterList: ['command_read_later_list_action', '打开']
   };
   if (action === 'commandSettings') {
     return options.formatMessage(

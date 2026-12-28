@@ -24,7 +24,7 @@ const extensionGlobals = {
 // extension API wrappers), shared (UI and page runtime used by several
 // surfaces), then the surfaces themselves. A module may import its own layer
 // and the ones below it; a surface may not import another surface.
-const SURFACES = ['background', 'content', 'overlay', 'newtab', 'options', 'onboarding', 'popup'];
+const SURFACES = ['background', 'content', 'overlay', 'newtab', 'options', 'onboarding', 'popup', 'read-later-page'];
 
 function importsFrom(directories) {
   return {

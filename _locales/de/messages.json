@@ -3982,5 +3982,131 @@
   },
   "popup_recent_unpinned": {
     "message": "Von „Zuletzt besucht“ losgelöst"
+  },
+  "read_later_title": {
+    "message": "Später lesen"
+  },
+  "context_menu_read_later_page": {
+    "message": "Diese Seite später lesen"
+  },
+  "context_menu_read_later_link": {
+    "message": "Diesen Link später lesen"
+  },
+  "read_later_added": {
+    "message": "Zu „Später lesen“ hinzugefügt"
+  },
+  "read_later_limit_reached": {
+    "message": "„Später lesen“ fasst höchstens {count} Seiten. Entfernen Sie zuerst einige."
+  },
+  "read_later_unsupported": {
+    "message": "Diese Seite kann nicht zum späteren Lesen gespeichert werden"
+  },
+  "read_later_group_today": {
+    "message": "Heute"
+  },
+  "read_later_group_earlier": {
+    "message": "Früher"
+  },
+  "read_later_group_opened": {
+    "message": "Geöffnet"
+  },
+  "read_later_opened_hint": {
+    "message": "Nach 7 Tagen entfernt"
+  },
+  "read_later_clear_opened": {
+    "message": "Alle entfernen"
+  },
+  "read_later_open_some": {
+    "message": "{count} öffnen"
+  },
+  "read_later_open_all": {
+    "message": "Alle öffnen"
+  },
+  "read_later_open_all_tooltip": {
+    "message": "Öffnet im Hintergrund in einer Tabgruppe"
+  },
+  "read_later_show_all": {
+    "message": "Alle anzeigen"
+  },
+  "read_later_removed": {
+    "message": "Aus „Später lesen“ entfernt"
+  },
+  "read_later_removed_one": {
+    "message": "Entfernt: {title}"
+  },
+  "read_later_removed_many": {
+    "message": "{count} Seiten entfernt"
+  },
+  "read_later_undo": {
+    "message": "Rückgängig"
+  },
+  "read_later_empty_title": {
+    "message": "Noch keine Seiten zum späteren Lesen"
+  },
+  "read_later_empty_text": {
+    "message": "Klicken Sie mit der rechten Maustaste auf eine Seite oder einen Link oder klicken Sie auf das Lumno-Symbol und wählen Sie „Später lesen“."
+  },
+  "read_later_done": {
+    "message": "Gelesen, entfernen"
+  },
+  "read_later_done_next": {
+    "message": "Gelesen, nächste"
+  },
+  "read_later_more": {
+    "message": "Mehr"
+  },
+  "read_later_reading": {
+    "message": "Aktuelle Seite"
+  },
+  "read_later_save_current": {
+    "message": "Diese Seite hinzufügen"
+  },
+  "read_later_mark_unread": {
+    "message": "Als ungelesen markieren"
+  },
+  "read_later_open_background": {
+    "message": "Im Hintergrund öffnen"
+  },
+  "read_later_add_bookmark": {
+    "message": "Zu Lesezeichen hinzufügen"
+  },
+  "read_later_bookmarked": {
+    "message": "Zu Lesezeichen hinzugefügt"
+  },
+  "command_read_later_save_title": {
+    "message": "Diese Seite später lesen"
+  },
+  "command_read_later_save_action": {
+    "message": "Hinzufügen"
+  },
+  "command_read_later_list_title": {
+    "message": "Liste „Später lesen“ öffnen"
+  },
+  "command_read_later_list_action": {
+    "message": "Öffnen"
+  },
+  "settings_read_later_menu_title": {
+    "message": "„Später lesen“ im Kontextmenü von Seiten anzeigen"
+  },
+  "command_read_later_remove_title": {
+    "message": "Diese Seite aus „Später lesen“ entfernen"
+  },
+  "command_read_later_remove_action": {
+    "message": "Entfernen"
+  },
+  "read_later_bookmark_folder": {
+    "message": "Ordner"
+  },
+  "read_later_bookmark_folder_search": {
+    "message": "Ordner suchen"
+  },
+  "read_later_bookmark_folder_none": {
+    "message": "Keine passenden Ordner"
+  },
+  "read_later_bookmark_local": {
+    "message": "Nur dieses Gerät"
+  },
+  "read_later_bookmark_removed": {
+    "message": "Aus Lesezeichen entfernt"
   }
 }

@@ -614,6 +614,10 @@
 .x-nt-shortcuts-accordion-details .x-nt-appearance-setting-row {
   margin-top: 0;
 }
+/* Three modes do not fit beside the label in every language: they go below. */
+.x-nt-appearance-setting-row:has([data-recent-mode="readLater"]) {
+  flex-wrap: wrap;
+}
 .x-nt-range-slider-row {
   --x-range-slider-controls-width: var(--x-nt-row-control-width);
   min-width: 0;

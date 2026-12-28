@@ -3982,5 +3982,131 @@
   },
   "popup_recent_unpinned": {
     "message": "Откреплено из недавних"
+  },
+  "read_later_title": {
+    "message": "Прочитать позже"
+  },
+  "context_menu_read_later_page": {
+    "message": "Прочитать эту страницу позже"
+  },
+  "context_menu_read_later_link": {
+    "message": "Прочитать эту ссылку позже"
+  },
+  "read_later_added": {
+    "message": "Добавлено в «Прочитать позже»"
+  },
+  "read_later_limit_reached": {
+    "message": "В списке «Прочитать позже» может быть не более {count} страниц. Сначала удалите часть из них."
+  },
+  "read_later_unsupported": {
+    "message": "Эту страницу нельзя сохранить на потом"
+  },
+  "read_later_group_today": {
+    "message": "Сегодня"
+  },
+  "read_later_group_earlier": {
+    "message": "Ранее"
+  },
+  "read_later_group_opened": {
+    "message": "Открытые"
+  },
+  "read_later_opened_hint": {
+    "message": "Удаляются через 7 дней"
+  },
+  "read_later_clear_opened": {
+    "message": "Удалить все"
+  },
+  "read_later_open_some": {
+    "message": "Открыть {count}"
+  },
+  "read_later_open_all": {
+    "message": "Открыть все"
+  },
+  "read_later_open_all_tooltip": {
+    "message": "Открываются в фоне, в одной группе вкладок"
+  },
+  "read_later_show_all": {
+    "message": "Показать все"
+  },
+  "read_later_removed": {
+    "message": "Удалено из «Прочитать позже»"
+  },
+  "read_later_removed_one": {
+    "message": "Удалено: {title}"
+  },
+  "read_later_removed_many": {
+    "message": "Удалено страниц: {count}"
+  },
+  "read_later_undo": {
+    "message": "Отменить"
+  },
+  "read_later_empty_title": {
+    "message": "Здесь пока нет страниц"
+  },
+  "read_later_empty_text": {
+    "message": "Щёлкните правой кнопкой страницу или ссылку либо нажмите значок Lumno и выберите «Прочитать позже»."
+  },
+  "read_later_done": {
+    "message": "Прочитано, удалить"
+  },
+  "read_later_done_next": {
+    "message": "Прочитано, дальше"
+  },
+  "read_later_more": {
+    "message": "Ещё"
+  },
+  "read_later_reading": {
+    "message": "Сейчас открыто"
+  },
+  "read_later_save_current": {
+    "message": "Добавить эту страницу"
+  },
+  "read_later_mark_unread": {
+    "message": "Пометить непрочитанной"
+  },
+  "read_later_open_background": {
+    "message": "Открыть в фоне"
+  },
+  "read_later_add_bookmark": {
+    "message": "Добавить в закладки"
+  },
+  "read_later_bookmarked": {
+    "message": "Добавлено в закладки"
+  },
+  "command_read_later_save_title": {
+    "message": "Прочитать эту страницу позже"
+  },
+  "command_read_later_save_action": {
+    "message": "Добавить"
+  },
+  "command_read_later_list_title": {
+    "message": "Открыть список «Прочитать позже»"
+  },
+  "command_read_later_list_action": {
+    "message": "Открыть"
+  },
+  "settings_read_later_menu_title": {
+    "message": "Показывать «Прочитать позже» в контекстном меню страницы"
+  },
+  "command_read_later_remove_title": {
+    "message": "Удалить эту страницу из «Прочитать позже»"
+  },
+  "command_read_later_remove_action": {
+    "message": "Удалить"
+  },
+  "read_later_bookmark_folder": {
+    "message": "Папка"
+  },
+  "read_later_bookmark_folder_search": {
+    "message": "Поиск папок"
+  },
+  "read_later_bookmark_folder_none": {
+    "message": "Нет подходящих папок"
+  },
+  "read_later_bookmark_local": {
+    "message": "Только это устройство"
+  },
+  "read_later_bookmark_removed": {
+    "message": "Удалено из закладок"
   }
 }

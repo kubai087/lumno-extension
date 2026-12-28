@@ -13,7 +13,7 @@ interface BookmarkTabGroupChromeApi {
   bookmarks?: { getSubTree?(id: string, callback: (nodes: BookmarkNodeLike[]) => void): void };
   tabs?: {
     create?(createProperties: chrome.tabs.CreateProperties, callback: (tab: chrome.tabs.Tab) => void): void;
-    group?(options: { tabIds: [number, ...number[]] }, callback: (groupId: number) => void): void;
+    group?(options: { tabIds: [number, ...number[]]; groupId?: number }, callback: (groupId: number) => void): void;
   };
   tabGroups?: { update?(groupId: number, updateProperties: { title: string }, callback: () => void): void };
   runtime?: { lastError?: { message?: string } | null };
@@ -24,17 +24,27 @@ interface ReadyChromeApi extends BookmarkTabGroupChromeApi {
   bookmarks: { getSubTree(id: string, callback: (nodes: BookmarkNodeLike[]) => void): void };
   tabs: {
     create(createProperties: chrome.tabs.CreateProperties, callback: (tab: chrome.tabs.Tab) => void): void;
-    group(options: { tabIds: [number, ...number[]] }, callback: (groupId: number) => void): void;
+    group(options: { tabIds: [number, ...number[]]; groupId?: number }, callback: (groupId: number) => void): void;
   };
   tabGroups: { update(groupId: number, updateProperties: { title: string }, callback: () => void): void };
 }
 
-interface BookmarkTabGroupOptions {
-  folderId?: unknown;
-  title?: unknown;
+// What opening and grouping tabs needs of it.
+type TabGroupApi = Pick<ReadyChromeApi, 'tabs' | 'tabGroups' | 'runtime'>;
+
+// Where the opened tabs go.
+interface TabPosition {
   windowId?: number;
   // Where the first tab goes; the rest follow it.
   insertIndex?: number;
+}
+
+// A tab that opened, and the link it was opened for.
+type OpenedTab = chrome.tabs.Tab & { id: number; requestedUrl: string };
+
+interface BookmarkTabGroupOptions extends TabPosition {
+  folderId?: unknown;
+  title?: unknown;
 }
 
 interface BookmarkTabGroupResult extends BookmarkTabGroupReply {
@@ -60,7 +70,7 @@ function collectBookmarkUrls(node: BookmarkNodeLike | null | undefined, collecte
   return urls;
 }
 
-function getLastErrorMessage(chromeApi: BookmarkTabGroupChromeApi, fallback: string): string {
+function getLastErrorMessage(chromeApi: Pick<BookmarkTabGroupChromeApi, 'runtime'>, fallback: string): string {
   const runtime = chromeApi && chromeApi.runtime;
   return runtime && runtime.lastError
     ? String(runtime.lastError.message || fallback)
@@ -93,7 +103,7 @@ function getBookmarkSubTree(chromeApi: ReadyChromeApi, folderId: string): Promis
   });
 }
 
-function createBackgroundTab(chromeApi: ReadyChromeApi, createProperties: chrome.tabs.CreateProperties): Promise<chrome.tabs.Tab | null> {
+function createBackgroundTab(chromeApi: Pick<TabGroupApi, 'tabs' | 'runtime'>, createProperties: chrome.tabs.CreateProperties): Promise<chrome.tabs.Tab | null> {
   return new Promise((resolve) => {
     try {
       chromeApi.tabs.create(createProperties, (tab) => {
@@ -110,10 +120,10 @@ function createBackgroundTab(chromeApi: ReadyChromeApi, createProperties: chrome
   });
 }
 
-function createTabGroup(chromeApi: ReadyChromeApi, tabIds: [number, ...number[]]): Promise<number> {
+function createTabGroup(chromeApi: TabGroupApi, tabIds: [number, ...number[]], intoGroupId?: number): Promise<number> {
   return new Promise((resolve, reject) => {
     try {
-      chromeApi.tabs.group({ tabIds }, (groupId) => {
+      chromeApi.tabs.group(intoGroupId === undefined ? { tabIds } : { tabIds, groupId: intoGroupId }, (groupId) => {
         const error = getLastErrorMessage(chromeApi, 'tab-group-failed');
         if (error || typeof groupId !== 'number') {
           reject(new Error(error || 'tab-group-failed'));
@@ -127,7 +137,7 @@ function createTabGroup(chromeApi: ReadyChromeApi, tabIds: [number, ...number[]]
   });
 }
 
-function updateTabGroupTitle(chromeApi: ReadyChromeApi, groupId: number, title: string): Promise<boolean> {
+function updateTabGroupTitle(chromeApi: TabGroupApi, groupId: number, title: string): Promise<boolean> {
   return new Promise((resolve, reject) => {
     try {
       chromeApi.tabGroups.update(groupId, { title }, () => {
@@ -170,15 +180,15 @@ async function readFolder(
   }
 }
 
-// Opens the folder's links in order, in the background, at the position asked.
-async function openFolderTabs(
-  chromeApi: ReadyChromeApi,
+// Opens the links in order, in the background, at the position asked.
+async function openBackgroundTabs(
+  chromeApi: Pick<TabGroupApi, 'tabs' | 'runtime'>,
   urls: readonly string[],
-  options: BookmarkTabGroupOptions
-): Promise<Array<chrome.tabs.Tab & { id: number }>> {
+  options: TabPosition
+): Promise<OpenedTab[]> {
   const windowId = Number(options.windowId);
   const insertIndex = Number(options.insertIndex);
-  const openedTabs: Array<chrome.tabs.Tab & { id: number }> = [];
+  const openedTabs: OpenedTab[] = [];
   for (let index = 0; index < urls.length; index += 1) {
     const createProperties: chrome.tabs.CreateProperties = {
       url: urls[index],
@@ -193,23 +203,25 @@ async function openFolderTabs(
     const tab = await createBackgroundTab(chromeApi, createProperties);
     const tabId = tab && tab.id;
     if (tab && typeof tabId === 'number') {
-      openedTabs.push({ ...tab, id: tabId });
+      openedTabs.push({ ...tab, id: tabId, requestedUrl: urls[index] });
     }
   }
   return openedTabs;
 }
 
-// Groups the opened tabs under the folder's title; the reason says what failed.
-async function groupFolderTabs(
-  chromeApi: ReadyChromeApi,
-  tabIds: number[],
-  title: string
+// Groups the opened tabs under the title, or adds them to a group that is
+// already open; the reason says what failed.
+async function groupTabs(
+  chromeApi: TabGroupApi,
+  tabIds: readonly number[],
+  title: string,
+  intoGroupId?: number
 ): Promise<{ groupId: number | null; reason: string }> {
   let groupId: number | null = null;
   try {
     const [first, ...others] = tabIds;
-    groupId = await createTabGroup(chromeApi, [first, ...others]);
-    await updateTabGroupTitle(chromeApi, groupId, title);
+    groupId = await createTabGroup(chromeApi, [first, ...others], intoGroupId);
+    if (intoGroupId === undefined) await updateTabGroupTitle(chromeApi, groupId, title);
     return { groupId, reason: '' };
   } catch (error) {
     return { groupId, reason: error instanceof Error && error.message ? error.message : 'tab-group-failed' };
@@ -252,7 +264,7 @@ async function openBookmarkFolderInNewTabGroup(
     return createResult({ reason: 'empty-folder' });
   }
 
-  const openedTabs = await openFolderTabs(api, urls, options);
+  const openedTabs = await openBackgroundTabs(api, urls, options);
   const openedCount = openedTabs.length;
   const failedCount = requestedCount - openedCount;
   if (!openedTabs.length) {
@@ -263,7 +275,7 @@ async function openBookmarkFolderInNewTabGroup(
     });
   }
 
-  const grouped = await groupFolderTabs(api, openedTabs.map((tab) => tab.id), String(options.title || folderNode.title || '').trim());
+  const grouped = await groupTabs(api, openedTabs.map((tab) => tab.id), String(options.title || folderNode.title || '').trim());
   if (grouped.reason) {
     return createResult({ requestedCount, openedCount, failedCount, groupId: grouped.groupId, reason: grouped.reason });
   }
@@ -278,5 +290,5 @@ async function openBookmarkFolderInNewTabGroup(
   });
 }
 
-export { collectBookmarkUrls, openBookmarkFolderInNewTabGroup };
+export { collectBookmarkUrls, groupTabs, openBackgroundTabs, openBookmarkFolderInNewTabGroup };
 export type { BookmarkNodeLike, BookmarkTabGroupChromeApi, BookmarkTabGroupOptions, BookmarkTabGroupResult };

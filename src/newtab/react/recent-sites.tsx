@@ -119,6 +119,8 @@ export interface RecentSitesViewOptions {
   togglePinned?: (
     item: RecentSite
   ) => PinResult | null | Promise<PinResult | null>;
+  // Takes a page of the read later list out of it, once read.
+  finishReadLater?: (item: RecentSite) => void | Promise<void>;
   onItemContextMenu?: (payload: {
     event: MouseEvent;
     item: RecentSite;
@@ -199,6 +201,7 @@ interface NormalizedRecentSitesOptions {
     RecentSitesViewOptions['hideCursorTooltip']
   >;
   togglePinned: NonNullable<RecentSitesViewOptions['togglePinned']>;
+  finishReadLater: NonNullable<RecentSitesViewOptions['finishReadLater']>;
   onItemContextMenu: NonNullable<
     RecentSitesViewOptions['onItemContextMenu']
   >;
@@ -376,6 +379,10 @@ function normalizeOptions(
       typeof rawOptions.togglePinned === 'function'
         ? rawOptions.togglePinned
         : () => Promise.resolve(null),
+    finishReadLater:
+      typeof rawOptions.finishReadLater === 'function'
+        ? rawOptions.finishReadLater
+        : () => {},
     onItemContextMenu:
       typeof rawOptions.onItemContextMenu === 'function'
         ? rawOptions.onItemContextMenu
@@ -445,7 +452,9 @@ function RecentSiteCard({
     : (itemTitle || siteName || itemUrl);
   const safeTitleText = options.sanitizeDisplayText(titleText);
   const shouldEager = index < options.getCurrentRecentCount();
-  const initiallyPinned = options.isPinned(item);
+  // A page of the read later list has no pin; its button takes it out.
+  const savedForLater = item.savedForLater === true;
+  const initiallyPinned = !savedForLater && options.isPinned(item);
   const contextMenuSite = useStore(options.contextMenuSite).url;
   const contextMenuOpen = contextMenuSite !== null && contextMenuSite === String(item.url || '');
   const progressState = options.getProgressState(item);
@@ -489,8 +498,8 @@ function RecentSiteCard({
   const pinned = currentPinOutcome ? currentPinOutcome.pinned : initiallyPinned;
   const pinLimitReached = currentPinOutcome
     ? currentPinOutcome.limitReached
-    : !initiallyPinned && options.getPinnedCount() >= options.getMaxPinnedCount();
-  const pinLabel = pinned
+    : !savedForLater && !initiallyPinned && options.getPinnedCount() >= options.getMaxPinnedCount();
+  const pinLabel = savedForLater ? options.t('read_later_done', '读完，移除') : pinned
     ? options.t('recent_pin_remove', '取消置顶')
     : (pinLimitReached
       ? options.t('recent_pin_limit', '最多置顶 3 个')
@@ -658,6 +667,11 @@ function RecentSiteCard({
   async function handlePin(): Promise<void> {
     const card = cardRef.current;
     if (!card) {
+      return;
+    }
+    if (savedForLater) {
+      options.hideTopActionTooltip();
+      await options.finishReadLater(item);
       return;
     }
     if (
@@ -938,7 +952,7 @@ function RecentSiteCard({
             ref={pinButtonRef}
             aria-busy={pinAction.pending}
             aria-label={pinLabel}
-            aria-pressed={pinned}
+            aria-pressed={savedForLater ? undefined : pinned}
             data-tooltip={pinLabel}
             disabled={pinAction.pending}
             type="button"
@@ -963,7 +977,7 @@ function RecentSiteCard({
             onFocus={showPinTooltip}
             onBlur={options.hideTopActionTooltip}
           >
-            <RemixIcon name={pinned ? 'ri-pushpin-fill' : 'ri-pushpin-line'} size={16} />
+            <RemixIcon name={savedForLater ? 'ri-check-line' : pinned ? 'ri-pushpin-fill' : 'ri-pushpin-line'} size={16} />
           </button>
         </div>
       </div>

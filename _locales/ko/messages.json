@@ -3982,5 +3982,131 @@
   },
   "popup_recent_unpinned": {
     "message": "최근 방문에서 고정 해제됨"
+  },
+  "read_later_title": {
+    "message": "나중에 읽기"
+  },
+  "context_menu_read_later_page": {
+    "message": "이 페이지 나중에 읽기"
+  },
+  "context_menu_read_later_link": {
+    "message": "이 링크 나중에 읽기"
+  },
+  "read_later_added": {
+    "message": "나중에 읽기에 추가했습니다"
+  },
+  "read_later_limit_reached": {
+    "message": "나중에 읽기에는 최대 {count}개 페이지를 저장할 수 있습니다. 먼저 일부를 제거하세요."
+  },
+  "read_later_unsupported": {
+    "message": "이 페이지는 나중에 읽기에 추가할 수 없습니다"
+  },
+  "read_later_group_today": {
+    "message": "오늘"
+  },
+  "read_later_group_earlier": {
+    "message": "이전"
+  },
+  "read_later_group_opened": {
+    "message": "열어본 페이지"
+  },
+  "read_later_opened_hint": {
+    "message": "열고 7일 후 제거됨"
+  },
+  "read_later_clear_opened": {
+    "message": "모두 제거"
+  },
+  "read_later_open_some": {
+    "message": "{count}개 열기"
+  },
+  "read_later_open_all": {
+    "message": "모두 열기"
+  },
+  "read_later_open_all_tooltip": {
+    "message": "백그라운드에서 하나의 탭 그룹으로 엽니다"
+  },
+  "read_later_show_all": {
+    "message": "모두 보기"
+  },
+  "read_later_removed": {
+    "message": "나중에 읽기에서 제거했습니다"
+  },
+  "read_later_removed_one": {
+    "message": "제거됨: {title}"
+  },
+  "read_later_removed_many": {
+    "message": "{count}개 페이지 제거됨"
+  },
+  "read_later_undo": {
+    "message": "실행 취소"
+  },
+  "read_later_empty_title": {
+    "message": "나중에 읽을 페이지가 없습니다"
+  },
+  "read_later_empty_text": {
+    "message": "페이지나 링크를 마우스 오른쪽 버튼으로 클릭하거나 Lumno 아이콘을 클릭한 다음 나중에 읽기를 선택하세요."
+  },
+  "read_later_done": {
+    "message": "다 읽음, 제거"
+  },
+  "read_later_done_next": {
+    "message": "다 읽음, 다음"
+  },
+  "read_later_more": {
+    "message": "더보기"
+  },
+  "read_later_reading": {
+    "message": "읽는 중"
+  },
+  "read_later_save_current": {
+    "message": "현재 페이지 추가"
+  },
+  "read_later_mark_unread": {
+    "message": "읽지 않음으로 표시"
+  },
+  "read_later_open_background": {
+    "message": "백그라운드에서 열기"
+  },
+  "read_later_add_bookmark": {
+    "message": "북마크에 추가"
+  },
+  "read_later_bookmarked": {
+    "message": "북마크에 추가했습니다"
+  },
+  "command_read_later_save_title": {
+    "message": "현재 페이지 나중에 읽기"
+  },
+  "command_read_later_save_action": {
+    "message": "추가"
+  },
+  "command_read_later_list_title": {
+    "message": "나중에 읽기 목록 열기"
+  },
+  "command_read_later_list_action": {
+    "message": "열기"
+  },
+  "settings_read_later_menu_title": {
+    "message": "페이지 우클릭 메뉴에 ‘나중에 읽기’ 표시"
+  },
+  "command_read_later_remove_title": {
+    "message": "나중에 읽기에서 현재 페이지 제거"
+  },
+  "command_read_later_remove_action": {
+    "message": "제거"
+  },
+  "read_later_bookmark_folder": {
+    "message": "폴더"
+  },
+  "read_later_bookmark_folder_search": {
+    "message": "폴더 검색"
+  },
+  "read_later_bookmark_folder_none": {
+    "message": "일치하는 폴더가 없습니다"
+  },
+  "read_later_bookmark_local": {
+    "message": "이 기기만"
+  },
+  "read_later_bookmark_removed": {
+    "message": "북마크에서 제거했습니다"
   }
 }

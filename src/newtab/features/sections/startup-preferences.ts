@@ -6,7 +6,9 @@ import type { SectionLoaders } from './section-loaders';
 import type { SettingsStore } from '../../../platform/settings-store';
 import { newtabSearchWidth, newtabWidthMode } from '../../../domain/settings/newtab-page';
 import { bookmarkColumns, bookmarkCount, bookmarkFolderIconsVisible } from '../../../domain/settings/bookmarks';
+import { readLaterPages } from '../../../domain/settings/read-later';
 import { progressTrackingEnabled, recentCount, recentMode } from '../../../domain/settings/recent-sites';
+import { getShownRecentMode } from '../../recent/read-later-cards';
 import type { SettingPreview } from '../../setting-preview';
 import type { RecentSitesShown } from '../../recent/recent-sites-shown';
 import type { BookmarksShown } from '../../bookmarks/bookmarks-shown';
@@ -87,7 +89,7 @@ function createStartupPreferences(deps: StartupPreferencesDeps) {
   function readSectionPreferences() {
     return {
       recentCount: preview.get(recentCount),
-      recentMode: settings.get(recentMode),
+      recentMode: getShownRecentMode(settings),
       bookmarkCount: preview.get(bookmarkCount),
       bookmarkColumns: preview.get(bookmarkColumns),
       bookmarkFolderIconsVisible: preview.get(bookmarkFolderIconsVisible),
@@ -130,6 +132,11 @@ function createStartupPreferences(deps: StartupPreferencesDeps) {
     }
   }
   settings.subscribe(SECTION_SETTINGS, () => applySectionPreferences(false));
+  // The read later list changes the cards that show it, and whether they do.
+  settings.subscribe(readLaterPages, () => {
+    applySectionPreferences(false);
+    if (shown.recentMode === 'readLater') renderRecentSites(recentShown.items);
+  });
   preview.store.subscribe(() => applySectionPreferences(false));
   void settings.include(SECTION_SETTINGS).then(() => applySectionPreferences(true));
 

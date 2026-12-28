@@ -188,6 +188,8 @@ function createSuggestionsFeature(ctx: OverlayContext, deps: SuggestionsFeatureD
   const {
     getWebAppearanceMode,
     setWebAppearanceState,
+    isPageSavedForLater,
+    setPageSavedForLater,
     getNextWebAppearanceMode,
     setDocumentPipEnabled,
     getCommandMatches,
@@ -376,6 +378,8 @@ function createSuggestionsFeature(ctx: OverlayContext, deps: SuggestionsFeatureD
     setInputScopedStyle,
     setSiteSearchTabHint,
     setWebAppearanceState,
+    isPageSavedForLater,
+    setPageSavedForLater,
     shouldShowOpenTabsForEmptyQuery,
     syncOpenTabsScrollbarGutter,
     syncSearchModeMenuResultOffset,

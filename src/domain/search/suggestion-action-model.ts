@@ -109,7 +109,10 @@ const COMMAND_SUGGESTION_TYPES = new Set([
   'webAppearanceSwitch',
   'commandOpenTabs',
   'commandCopyUrl',
-  'commandDocumentPip'
+  'commandDocumentPip',
+  'commandReadLaterSave',
+  'commandReadLaterRemove',
+  'commandReadLaterList'
 ]);
 
 const PRIMARY_ACTION_REASONS = new Set<string>([

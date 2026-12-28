@@ -1,7 +1,8 @@
 // What the commands and help rows that act at once do: switch the
 // overlay's theme and save it, ask the background to switch the pages'
 // color scheme, then draw the command row and the badge again; open the
-// web clip picker, or the community QR code.
+// web clip picker, or the community QR code; save the page for later or
+// open that list.
 import type { OverlayThemeMode } from './overlay-theme-mode';
 import type { WebAppearanceMode } from '../../domain/messages';
 import { themeMode } from '../../domain/settings/appearance';
@@ -15,7 +16,7 @@ import * as COMMUNITY_LINKS from '../../platform/community-links';
 
 interface CommandActionsDeps extends Pick<SlashCommands,
   'isModeCommand' | 'isSlashCommandInput' | 'updateModeBadge' | 'getWebAppearanceMode' | 'setWebAppearanceState' |
-  'getNextWebAppearanceMode'> {
+  'getNextWebAppearanceMode' | 'isPageSavedForLater' | 'setPageSavedForLater'> {
   settings: Pick<OverlaySettings, 'set'>;
   overlayThemeChoice: Pick<OverlayThemeMode, 'apply'>;
   // Called with no rows: the list rebuilds from the typed command.
@@ -33,6 +34,8 @@ function createCommandActions(deps: CommandActionsDeps) {
     getWebAppearanceMode,
     setWebAppearanceState,
     getNextWebAppearanceMode,
+    isPageSavedForLater,
+    setPageSavedForLater,
     settings,
     overlayThemeChoice,
     updateSearchSuggestions,
@@ -61,6 +64,23 @@ function createCommandActions(deps: CommandActionsDeps) {
     LumnoMessaging.sendBackgroundMessage(chrome.runtime, { action: 'openDocumentPipPicker' });
   }
 
+  // The read later commands: the worker saves the page, or takes a saved one
+  // out, and says so in it; or it opens the list, whose panel the browser
+  // opens only from this key press or click. False for any other command.
+  function runReadLaterCommand(type: string | undefined): boolean {
+    if (type === 'commandReadLaterList') {
+      LumnoMessaging.sendBackgroundMessage(chrome.runtime, { action: 'openReadLaterList' });
+    } else if (type === 'commandReadLaterSave' || type === 'commandReadLaterRemove') {
+      LumnoMessaging.sendBackgroundMessage(chrome.runtime, {
+        action: isPageSavedForLater() ? 'readLaterRemovePage' : 'readLaterSavePage'
+      });
+    } else {
+      return false;
+    }
+    removeOverlay(elements.overlay);
+    return true;
+  }
+
   function applyThemeModeChange(mode: string): void {
     const nextMode = themeMode.parse(mode);
     void settings.set(themeMode, nextMode).catch(() => {});
@@ -71,7 +91,7 @@ function createCommandActions(deps: CommandActionsDeps) {
     }
   }
 
-  function refreshWebAppearanceCommand(): void {
+  function refreshCommandRows(): void {
     const rawValue = elements.searchInput ? (elements.searchInput.value || '') : '';
     updateModeBadge(rawValue);
     if (isSlashCommandInput(rawValue)) {
@@ -84,7 +104,7 @@ function createCommandActions(deps: CommandActionsDeps) {
       return;
     }
     setWebAppearanceState({ supported: true, mode: response.mode });
-    refreshWebAppearanceCommand();
+    refreshCommandRows();
   }
 
   function loadWebAppearanceState(): void {
@@ -99,10 +119,23 @@ function createCommandActions(deps: CommandActionsDeps) {
     });
   }
 
+  function loadReadLaterState(): void {
+    if (typeof chrome === 'undefined' || !chrome.runtime || typeof chrome.runtime.sendMessage !== 'function') {
+      return;
+    }
+    LumnoMessaging.sendBackgroundMessage(chrome.runtime, { action: 'readLaterGetPageState' }, (response) => {
+      if (chrome.runtime.lastError || !response || response.saved !== true) {
+        return;
+      }
+      setPageSavedForLater(true);
+      refreshCommandRows();
+    });
+  }
+
   function applyWebAppearanceMode(mode: WebAppearanceMode): void {
     // Show the choice at once; the reply carries what Firefox kept.
     setWebAppearanceState({ supported: true, mode });
-    refreshWebAppearanceCommand();
+    refreshCommandRows();
     LumnoMessaging.sendBackgroundMessage(chrome.runtime, { action: 'setWebAppearance', mode }, (response) => {
       if (!chrome.runtime.lastError && response && typeof response.mode === 'string') {
         applyWebAppearanceState(response);
@@ -117,10 +150,12 @@ function createCommandActions(deps: CommandActionsDeps) {
   }
 
   loadWebAppearanceState();
+  loadReadLaterState();
 
   return {
     openOverlayCommunityQrDialog,
     openDocumentPipPickerFromOverlay,
+    runReadLaterCommand,
     applyThemeModeChange,
     applyWebAppearanceMode,
     applyNextWebAppearanceMode

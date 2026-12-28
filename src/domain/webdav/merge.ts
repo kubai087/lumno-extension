@@ -1,4 +1,5 @@
 // Merging two WebDAV states against the last one both shared.
+import { mergeReadLaterPages } from '../read-later';
 import * as settings from '../settings';
 import type { StorageItems } from '../storage-port';
 import { BOOKMARK_ICONS_KEY, KNOWN_KEYS, MAX_LINK_WALLPAPERS_BYTES, WRITTEN_KEYS, asRecord, byteLength, equal, fail, fieldMergeable, fieldNames, isObject, own, sideBookmarkIcons, sideValue, writerKnows } from './state-base';
@@ -6,7 +7,7 @@ import type { MergeResolution, MergeResult, WebDavState } from './types';
 import { isWebDavContractError, validateState } from './validation';
 
 // A first join that merges keeps the server's settings and selection, and adds this
-// device's wallpapers to them: uploads not already on the server (the same image
+// device's saved pages and wallpapers to them: uploads not already on the server (the same image
 // counts once) and links to new addresses. Nothing is dropped to fit; a merge
 // past the sync limits fails with merge-too-large and changes nothing.
 function mergeInitialWallpapers(local: WebDavState, remote: WebDavState): WebDavState {
@@ -20,6 +21,8 @@ function mergeInitialWallpapers(local: WebDavState, remote: WebDavState): WebDav
   const localLinkValue = local.data[settings.newtabLinkWallpapers.key];
   const remoteLinks: unknown[] = Array.isArray(remoteLinkValue) ? remoteLinkValue : [];
   const localLinks: unknown[] = Array.isArray(localLinkValue) ? localLinkValue : [];
+  const savedPages = local.data[settings.readLaterPages.key];
+  if (savedPages) data[settings.readLaterPages.key] = mergeReadLaterPages(undefined, savedPages, data[settings.readLaterPages.key]);
   const linkUrls = new Set(remoteLinks.map((item) => asRecord(item).url));
   const linkIds = new Set(remoteLinks.map((item) => asRecord(item).id));
   const links = remoteLinks.concat(localLinks.filter((item) => isObject(item) && !linkUrls.has(item.url) && !linkIds.has(item.id)));
@@ -77,6 +80,10 @@ function mergeStates(savedBase: unknown, local: WebDavState, remote: WebDavState
     const previous = own(base.data, key) ? base.data[key] : sideValue(base, key, local.data[key]);
     const left = local.data[key];
     const right = sideValue(remote, key, previous);
+    if (key === settings.readLaterPages.key && (left || right)) {
+      data[key] = mergeReadLaterPages(previous, left, right);
+      return;
+    }
     const value = fieldMergeable(key, previous, left, right)
       ? chooseFields(key, previous, left, right)
       : choose<unknown>(key, previous, left, right);

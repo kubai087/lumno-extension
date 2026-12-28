@@ -46,6 +46,7 @@ body[data-wallpaper-active="true"] .x-nt-bookmarks-title-wrap .x-nt-section-mode
 body[data-wallpaper-active="true"] .x-nt-bookmarks-title-wrap .x-nt-bookmarks-crumb[aria-current="page"],
 body[data-wallpaper-active="true"] .x-nt-bookmarks-pager .x-nt-bookmarks-pager-btn,
 body[data-wallpaper-active="true"] .x-nt-recent-heading,
+body[data-wallpaper-active="true"] .x-nt-recent-link,
 body[data-wallpaper-active="true"] .x-nt-recent-mode-switch,
 body[data-wallpaper-active="true"] .x-nt-feedback-button:not([data-wallpaper-overlay-cover="true"]),
 body[data-wallpaper-active="true"] .x-nt-bookmark-cascade-debug-button:not([data-wallpaper-overlay-cover="true"]),

@@ -5,6 +5,7 @@ import {
   newtabOpenInNewTab,
   overlayTabPriority,
   pageShortcutMenuEnabled,
+  readLaterMenuEnabled,
   pinnedTabRecoveryEnabled,
   progressTrackingEnabled,
   restrictedAction,
@@ -57,6 +58,7 @@ export const GENERAL_TAB_SETTINGS: readonly Setting<unknown>[] = [
   overlayOpenTabsOrder,
   progressTrackingEnabled,
   pageShortcutMenuEnabled,
+  readLaterMenuEnabled,
   newtabOpenInNewTab,
   restrictedAction,
   overlayTabPriority

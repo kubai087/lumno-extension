@@ -3982,5 +3982,131 @@
   },
   "popup_recent_unpinned": {
     "message": "Unpinned from Recent"
+  },
+  "read_later_title": {
+    "message": "Read later"
+  },
+  "context_menu_read_later_page": {
+    "message": "Read this page later"
+  },
+  "context_menu_read_later_link": {
+    "message": "Read this link later"
+  },
+  "read_later_added": {
+    "message": "Added to Read later"
+  },
+  "read_later_limit_reached": {
+    "message": "Read later holds up to {count} pages. Remove some first."
+  },
+  "read_later_unsupported": {
+    "message": "This page can’t be saved for later"
+  },
+  "read_later_group_today": {
+    "message": "Today"
+  },
+  "read_later_group_earlier": {
+    "message": "Earlier"
+  },
+  "read_later_group_opened": {
+    "message": "Opened"
+  },
+  "read_later_opened_hint": {
+    "message": "Removed 7 days after opening"
+  },
+  "read_later_clear_opened": {
+    "message": "Remove all"
+  },
+  "read_later_open_some": {
+    "message": "Open {count}"
+  },
+  "read_later_open_all": {
+    "message": "Open all"
+  },
+  "read_later_open_all_tooltip": {
+    "message": "Opens in the background, in one tab group"
+  },
+  "read_later_show_all": {
+    "message": "Show all"
+  },
+  "read_later_removed": {
+    "message": "Removed from Read later"
+  },
+  "read_later_removed_one": {
+    "message": "Removed: {title}"
+  },
+  "read_later_removed_many": {
+    "message": "Removed {count} pages"
+  },
+  "read_later_undo": {
+    "message": "Undo"
+  },
+  "read_later_empty_title": {
+    "message": "Nothing to read later"
+  },
+  "read_later_empty_text": {
+    "message": "Right-click a page or a link, or click the Lumno icon, and choose Read later."
+  },
+  "read_later_done": {
+    "message": "Done, remove"
+  },
+  "read_later_done_next": {
+    "message": "Done, next page"
+  },
+  "read_later_more": {
+    "message": "More"
+  },
+  "read_later_reading": {
+    "message": "Reading"
+  },
+  "read_later_save_current": {
+    "message": "Add this page"
+  },
+  "read_later_mark_unread": {
+    "message": "Mark as unread"
+  },
+  "read_later_open_background": {
+    "message": "Open in background"
+  },
+  "read_later_add_bookmark": {
+    "message": "Add to bookmarks"
+  },
+  "read_later_bookmarked": {
+    "message": "Added to bookmarks"
+  },
+  "command_read_later_save_title": {
+    "message": "Read this page later"
+  },
+  "command_read_later_save_action": {
+    "message": "Add"
+  },
+  "command_read_later_list_title": {
+    "message": "Open the Read later list"
+  },
+  "command_read_later_list_action": {
+    "message": "Open"
+  },
+  "settings_read_later_menu_title": {
+    "message": "Show “Read later” in the page context menu"
+  },
+  "command_read_later_remove_title": {
+    "message": "Remove this page from Read later"
+  },
+  "command_read_later_remove_action": {
+    "message": "Remove"
+  },
+  "read_later_bookmark_folder": {
+    "message": "Folder"
+  },
+  "read_later_bookmark_folder_search": {
+    "message": "Search folders"
+  },
+  "read_later_bookmark_folder_none": {
+    "message": "No matching folders"
+  },
+  "read_later_bookmark_local": {
+    "message": "This device only"
+  },
+  "read_later_bookmark_removed": {
+    "message": "Removed from bookmarks"
   }
 }

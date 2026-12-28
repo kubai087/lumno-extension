@@ -3982,5 +3982,131 @@
   },
   "popup_recent_unpinned": {
     "message": "固定を解除しました"
+  },
+  "read_later_title": {
+    "message": "あとで読む"
+  },
+  "context_menu_read_later_page": {
+    "message": "このページをあとで読む"
+  },
+  "context_menu_read_later_link": {
+    "message": "このリンクをあとで読む"
+  },
+  "read_later_added": {
+    "message": "「あとで読む」に追加しました"
+  },
+  "read_later_limit_reached": {
+    "message": "「あとで読む」に保存できるのは {count} ページまでです。先にいくつか削除してください。"
+  },
+  "read_later_unsupported": {
+    "message": "このページは「あとで読む」に追加できません"
+  },
+  "read_later_group_today": {
+    "message": "今日"
+  },
+  "read_later_group_earlier": {
+    "message": "以前"
+  },
+  "read_later_group_opened": {
+    "message": "開いたページ"
+  },
+  "read_later_opened_hint": {
+    "message": "開いてから 7 日後に削除"
+  },
+  "read_later_clear_opened": {
+    "message": "すべて削除"
+  },
+  "read_later_open_some": {
+    "message": "{count} 件を開く"
+  },
+  "read_later_open_all": {
+    "message": "すべて開く"
+  },
+  "read_later_open_all_tooltip": {
+    "message": "バックグラウンドで開き、1 つのタブグループにまとめます"
+  },
+  "read_later_show_all": {
+    "message": "すべて表示"
+  },
+  "read_later_removed": {
+    "message": "「あとで読む」から削除しました"
+  },
+  "read_later_removed_one": {
+    "message": "削除しました：{title}"
+  },
+  "read_later_removed_many": {
+    "message": "{count} ページを削除しました"
+  },
+  "read_later_undo": {
+    "message": "元に戻す"
+  },
+  "read_later_empty_title": {
+    "message": "あとで読むページはありません"
+  },
+  "read_later_empty_text": {
+    "message": "ページやリンクを右クリックするか、Lumno アイコンをクリックして「あとで読む」を選択してください。"
+  },
+  "read_later_done": {
+    "message": "読了して削除"
+  },
+  "read_later_done_next": {
+    "message": "読了して次へ"
+  },
+  "read_later_more": {
+    "message": "その他"
+  },
+  "read_later_reading": {
+    "message": "閲覧中"
+  },
+  "read_later_save_current": {
+    "message": "このページを追加"
+  },
+  "read_later_mark_unread": {
+    "message": "未読に戻す"
+  },
+  "read_later_open_background": {
+    "message": "バックグラウンドで開く"
+  },
+  "read_later_add_bookmark": {
+    "message": "ブックマークに追加"
+  },
+  "read_later_bookmarked": {
+    "message": "ブックマークに追加しました"
+  },
+  "command_read_later_save_title": {
+    "message": "このページをあとで読む"
+  },
+  "command_read_later_save_action": {
+    "message": "追加"
+  },
+  "command_read_later_list_title": {
+    "message": "「あとで読む」リストを開く"
+  },
+  "command_read_later_list_action": {
+    "message": "開く"
+  },
+  "settings_read_later_menu_title": {
+    "message": "ページの右クリックメニューに「あとで読む」を表示"
+  },
+  "command_read_later_remove_title": {
+    "message": "このページを「あとで読む」から削除"
+  },
+  "command_read_later_remove_action": {
+    "message": "削除"
+  },
+  "read_later_bookmark_folder": {
+    "message": "フォルダ"
+  },
+  "read_later_bookmark_folder_search": {
+    "message": "フォルダを検索"
+  },
+  "read_later_bookmark_folder_none": {
+    "message": "一致するフォルダはありません"
+  },
+  "read_later_bookmark_local": {
+    "message": "このデバイスのみ"
+  },
+  "read_later_bookmark_removed": {
+    "message": "ブックマークから削除しました"
   }
 }

@@ -33,7 +33,7 @@ function readTab(chromeApi: typeof chrome, activeTab: chrome.tabs.Tab | null): P
     return null;
   }
   const url = String(activeTab.url || activeTab.pendingUrl || '');
-  const tab: PopupTab = { id: activeTab.id, url, title: String(activeTab.title || ''), favIconUrl: activeTab.favIconUrl };
+  const tab: PopupTab = { id: activeTab.id, windowId: activeTab.windowId, url, title: String(activeTab.title || ''), favIconUrl: activeTab.favIconUrl };
   const page = describePage(url, {
     ownBase: chromeApi.runtime.getURL(''),
     browserName: LumnoBrowserProfile.getBrowserInternalProfile(globalThis.navigator).name,

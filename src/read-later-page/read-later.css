@@ -1,0 +1,443 @@
+/* The read later list: the browser's side panel, about 320px and wider, or a
+   tab where there is no side panel. */
+html,
+body {
+  height: 100%;
+}
+
+body {
+  --read-later-bg: #ffffff;
+  --read-later-divider: var(--lumno-color-border);
+  --read-later-icon-bg: rgba(15, 23, 42, 0.05);
+  --read-later-current-bg: rgba(59, 130, 246, 0.1);
+  --read-later-button-bg: #ffffff;
+  --read-later-button-border: rgba(15, 23, 42, 0.12);
+  --read-later-error-text: #b42318;
+  --read-later-menu-bg: #ffffff;
+  --read-later-menu-shadow: 0 10px 30px rgba(15, 23, 42, 0.16), 0 0 0 1px rgba(15, 23, 42, 0.07);
+  margin: 0;
+  background: var(--read-later-bg);
+  color: var(--lumno-color-text);
+  font-family: "Open Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+    "Helvetica Neue", Arial, sans-serif;
+  font-size: var(--lumno-font-size-md);
+  line-height: 1.4;
+  -webkit-font-smoothing: antialiased;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+body[data-theme="dark"] {
+  --read-later-bg: rgb(25, 25, 25);
+  --read-later-icon-bg: rgba(255, 255, 255, 0.08);
+  --read-later-current-bg: rgba(96, 165, 250, 0.16);
+  --read-later-button-bg: rgba(255, 255, 255, 0.06);
+  --read-later-button-border: rgba(255, 255, 255, 0.12);
+  --read-later-error-text: #fda29b;
+  --read-later-menu-bg: #2a2a2c;
+  --read-later-menu-shadow: 0 10px 30px rgba(0, 0, 0, 0.45), 0 0 0 1px rgba(255, 255, 255, 0.1);
+}
+
+#x-lumno-read-later-root {
+  height: 100%;
+}
+
+.x-lumno-read-later {
+  display: flex;
+  flex-direction: column;
+  max-width: 640px;
+  height: 100%;
+  margin: 0 auto;
+}
+
+.x-lumno-read-later :where(button) {
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+
+.x-lumno-read-later button:focus-visible {
+  outline: 2px solid var(--lumno-color-focus-ring);
+  outline-offset: 1px;
+}
+
+.x-lumno-read-later .ri-icon {
+  line-height: 1;
+}
+
+.x-lumno-read-later :where(h1, h2, p, ul) {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.x-lumno-read-later__head {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 8px;
+  min-height: 30px;
+  padding: 12px 14px 8px;
+}
+
+.x-lumno-read-later__head h1 {
+  font-size: var(--lumno-font-size-lg);
+  font-weight: 600;
+}
+
+.x-lumno-read-later__count,
+.x-lumno-read-later__hint,
+.x-lumno-read-later__host {
+  color: var(--lumno-color-text-muted);
+  font-size: var(--lumno-font-size-xs);
+}
+
+.x-lumno-read-later__head > .x-lumno-read-later__button {
+  margin-left: auto;
+}
+
+.x-lumno-read-later__button {
+  display: inline-flex;
+  min-width: 0;
+  min-height: 30px;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 4px 12px;
+  border: 1px solid var(--read-later-button-border);
+  border-radius: var(--lumno-radius-md);
+  background: var(--read-later-button-bg);
+  font-size: var(--lumno-font-size-sm);
+}
+
+.x-lumno-read-later__button:hover {
+  background: var(--lumno-color-hover);
+}
+
+.x-lumno-read-later__button[data-primary="true"] {
+  border-color: var(--lumno-color-primary-border);
+  background: var(--lumno-color-primary);
+  color: var(--lumno-color-on-primary);
+}
+
+.x-lumno-read-later__button[data-primary="true"]:hover {
+  background: var(--lumno-color-primary-hover);
+}
+
+.x-lumno-read-later__list {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 0 8px 12px;
+}
+
+.x-lumno-read-later__group + .x-lumno-read-later__group {
+  margin-top: 12px;
+}
+
+.x-lumno-read-later__group-head {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  padding: 4px 6px;
+}
+
+.x-lumno-read-later__group-head h2 {
+  flex: 0 0 auto;
+  color: var(--lumno-color-text-muted);
+  font-size: var(--lumno-font-size-sm);
+  font-weight: 500;
+}
+
+.x-lumno-read-later__group > ul {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.x-lumno-read-later__link {
+  flex: 0 0 auto;
+  margin-left: auto;
+  padding: 2px 4px;
+  border: 0;
+  border-radius: var(--lumno-radius-xs);
+  background: transparent;
+  font-size: var(--lumno-font-size-sm);
+}
+
+.x-lumno-read-later__link:hover {
+  background: var(--lumno-color-hover);
+}
+
+.x-lumno-read-later__row {
+  position: relative;
+  border-radius: var(--lumno-radius-md);
+}
+
+.x-lumno-read-later__row:hover,
+.x-lumno-read-later__row:focus-within {
+  background: var(--lumno-color-hover);
+}
+
+.x-lumno-read-later__row[data-current="true"] {
+  background: var(--read-later-current-bg);
+}
+
+.x-lumno-read-later__page {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 6px;
+  border: 0;
+  border-radius: inherit;
+  background: transparent;
+  text-align: left;
+}
+
+/* The buttons sit over the row's end, so a title keeps its full width until
+   the pointer or the focus is on the row. */
+.x-lumno-read-later__row:is(:hover, :focus-within) .x-lumno-read-later__page {
+  padding-right: 68px;
+}
+
+.x-lumno-read-later__icon {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: var(--lumno-radius-sm);
+  background: var(--read-later-icon-bg);
+  color: var(--lumno-color-text-muted);
+  font-size: 15px;
+}
+
+.x-lumno-read-later__icon img {
+  border-radius: 3px;
+}
+
+.x-lumno-read-later__text,
+.x-lumno-read-later__bar-text {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+}
+
+.x-lumno-read-later__title,
+.x-lumno-read-later__host {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.x-lumno-read-later__row[data-opened="true"] .x-lumno-read-later__title {
+  color: var(--lumno-color-text-muted);
+}
+
+.x-lumno-read-later__row-actions {
+  position: absolute;
+  top: 50%;
+  right: 6px;
+  display: flex;
+  gap: 2px;
+  opacity: 0;
+  transform: translateY(-50%);
+}
+
+.x-lumno-read-later__row:is(:hover, :focus-within) .x-lumno-read-later__row-actions {
+  opacity: 1;
+}
+
+.x-lumno-read-later__icon-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--lumno-radius-sm);
+  background: transparent;
+  font-size: 16px;
+}
+
+.x-lumno-read-later__icon-button:hover {
+  background: var(--lumno-color-hover);
+}
+
+.x-lumno-read-later__empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 48px 24px;
+  text-align: center;
+}
+
+.x-lumno-read-later__empty h2 {
+  margin-top: 8px;
+  font-size: var(--lumno-font-size-md);
+  font-weight: 500;
+}
+
+.x-lumno-read-later__empty p {
+  max-width: 260px;
+  color: var(--lumno-color-text-muted);
+  font-size: var(--lumno-font-size-sm);
+}
+
+.x-lumno-read-later__foot {
+  flex: 0 0 auto;
+}
+
+.x-lumno-read-later__bar,
+.x-lumno-read-later__undo {
+  display: flex;
+  gap: 8px;
+  padding: 10px 14px;
+  border-top: 1px solid var(--read-later-divider);
+}
+
+.x-lumno-read-later__undo {
+  align-items: center;
+  padding-block: 6px;
+  font-size: var(--lumno-font-size-sm);
+}
+
+.x-lumno-read-later__bar {
+  flex-direction: column;
+}
+
+.x-lumno-read-later__bar-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.x-lumno-read-later__bar-actions > .x-lumno-read-later__button {
+  flex: 1 1 0;
+}
+
+.x-lumno-read-later__menu {
+  position: fixed;
+  z-index: var(--lumno-z-context-menu);
+  display: flex;
+  min-width: 180px;
+  max-width: calc(100vw - 16px);
+  flex-direction: column;
+  padding: 6px;
+  border-radius: var(--lumno-radius-xl);
+  background: var(--read-later-menu-bg);
+  box-shadow: var(--read-later-menu-shadow);
+}
+
+.x-lumno-read-later__menu button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 32px;
+  padding: 4px 10px;
+  border: 0;
+  border-radius: var(--lumno-radius-sm);
+  background: transparent;
+  text-align: left;
+}
+
+.x-lumno-read-later__menu button:is(:hover, :focus-visible) {
+  background: var(--lumno-color-hover);
+  outline: none;
+}
+
+.x-lumno-read-later__menu .ri-icon {
+  color: var(--lumno-color-text-muted);
+  font-size: 16px;
+}
+
+/* Keeping a page as a bookmark. The colours are the ones the shared select
+   reads. */
+.x-lumno-read-later__dialog {
+  --panel-text: var(--lumno-color-text);
+  --panel-subtext: var(--lumno-color-text-muted);
+  --tab-border: var(--read-later-button-border);
+  --control-bg: var(--read-later-button-bg);
+  --control-hover-bg: var(--lumno-color-hover);
+  --control-open-bg: var(--read-later-button-bg);
+  --menu-bg: var(--read-later-menu-bg);
+  box-sizing: border-box;
+  width: min(340px, calc(100vw - 24px));
+  overflow: visible;
+  padding: 0;
+  border: 0;
+  border-radius: var(--lumno-radius-dialog);
+  background: var(--read-later-menu-bg);
+  box-shadow: var(--read-later-menu-shadow);
+  color: inherit;
+}
+
+.x-lumno-read-later__dialog::backdrop {
+  background: rgba(15, 23, 42, 0.32);
+}
+
+.x-lumno-read-later__dialog form {
+  display: flex;
+  flex-direction: column;
+  padding: 16px;
+}
+
+.x-lumno-read-later__dialog h2 {
+  font-size: var(--lumno-font-size-md);
+  font-weight: 600;
+}
+
+.x-lumno-read-later__field-label {
+  margin: 12px 0 4px;
+  color: var(--lumno-color-text-muted);
+  font-size: var(--lumno-font-size-sm);
+}
+
+.x-lumno-read-later__input {
+  box-sizing: border-box;
+  width: 100%;
+  height: 32px;
+  padding: 0 10px;
+  border: 1px solid var(--read-later-button-border);
+  border-radius: var(--lumno-radius-md);
+  background: var(--read-later-button-bg);
+  color: inherit;
+  font: inherit;
+  -webkit-user-select: text;
+  user-select: text;
+}
+
+.x-lumno-read-later__input:focus-visible {
+  outline: 2px solid var(--lumno-color-focus-ring);
+  outline-offset: -1px;
+}
+
+.x-lumno-read-later__select {
+  width: 100%;
+}
+
+.x-lumno-read-later__error {
+  margin-top: 10px;
+  color: var(--read-later-error-text);
+  font-size: var(--lumno-font-size-sm);
+}
+
+.x-lumno-read-later__dialog-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+.x-lumno-read-later__dialog-actions > [data-remove="true"] {
+  margin-right: auto;
+  margin-left: -4px;
+}
+
+.x-lumno-read-later__dialog-actions button:disabled {
+  cursor: default;
+  opacity: 0.55;
+}

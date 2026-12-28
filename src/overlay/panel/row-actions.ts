@@ -25,6 +25,7 @@ interface RowActionsDeps {
   removeOverlay(overlay: HTMLElement | null): void;
   activateOpenTabsSearchMode(): void;
   openDocumentPipPickerFromOverlay(): void;
+  runReadLaterCommand(type: string | undefined): boolean;
   openOverlayCommunityQrDialog(qrUrl: string): void;
   applyThemeModeChange(mode: string): void;
   applyWebAppearanceMode(mode: WebAppearanceMode): void;
@@ -57,6 +58,7 @@ function createRowActions(deps: RowActionsDeps): void {
     removeOverlay,
     activateOpenTabsSearchMode,
     openDocumentPipPickerFromOverlay,
+    runReadLaterCommand,
     openOverlayCommunityQrDialog,
     applyThemeModeChange,
     applyWebAppearanceMode,
@@ -140,6 +142,9 @@ function createRowActions(deps: RowActionsDeps): void {
     if (suggestion.type === 'commandDocumentPip') {
       openDocumentPipPickerFromOverlay();
       removeOverlay(elements.overlay);
+      return;
+    }
+    if (runReadLaterCommand(suggestion.type)) {
       return;
     }
     if (suggestion.type === 'siteSearchPrompt' && provider) {

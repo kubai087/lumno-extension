@@ -11,6 +11,7 @@ import { createProviderStorageRuntime } from '../platform/provider-storage';
 import { createSettingsStore } from '../platform/settings-store';
 import { loadShortcutState, saveShortcutState } from '../platform/shortcut-storage';
 import { MENU_ITEM_ID, createController } from './page-shortcut-menu';
+import { createPageToasts } from './page-toast';
 import { WORKER_SETTINGS } from './worker-settings';
 import type { WorkerFakeOptions } from '../../tests/fakes/worker';
 import { bootWorker, browserTab, injectedCommand, injectedModules, installWorkerFake, settleWorker } from '../../tests/fakes/worker';
@@ -27,11 +28,12 @@ function createMenu(options: WorkerFakeOptions & { scriptingFails?: boolean } = 
   fake.chrome.scripting.executeScript.mockImplementation(() => (options.scriptingFails
     ? Promise.reject(new Error('Cannot access contents of the page'))
     : Promise.resolve([{ result: true }])));
+  const settingsStore = createSettingsStore({ chromeApi: chrome, settings: WORKER_SETTINGS });
   const controller = createController({
     chrome,
     provider: createProviderStorageRuntime(chrome),
-    settingsStore: createSettingsStore({ chromeApi: chrome, settings: WORKER_SETTINGS }),
-    loadLocaleMessages: async (locale) => readMessages(locale)
+    settingsStore,
+    toasts: createPageToasts({ chromeApi: chrome, settingsStore, loadLocaleMessages: async (locale) => readMessages(locale) })
   });
   const menuItem = () => fake.chrome.contextMenus.items.get(MENU_ITEM_ID);
   const click = (pageUrl: string, tab: chrome.tabs.Tab) =>
@@ -60,8 +62,11 @@ describe('the page menu item that adds a page to the shortcuts', () => {
     const fake = await bootWorker();
     await settleWorker(50);
 
-    expect(fake.chrome.contextMenus.create.mock.calls.map(([properties]) => properties.id)).toEqual([MENU_ITEM_ID]);
-    expect(fake.chrome.contextMenus.onClicked.listeners).toHaveLength(1);
+    expect(fake.chrome.contextMenus.create.mock.calls.map(([properties]) => properties.id)).toEqual([
+      MENU_ITEM_ID, 'lumno-read-later-page', 'lumno-read-later-link'
+    ]);
+    // This controller's and the read later one's.
+    expect(fake.chrome.contextMenus.onClicked.listeners).toHaveLength(2);
   });
 
   it("follows the language picked in Lumno, not only the browser's", async () => {

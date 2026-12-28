@@ -2,6 +2,7 @@
 // The page owns the values and stores them under the same keys as the Options page and
 // the sections' own menus, so the model reads through getters, its actions write through
 // setters, and it is drawn again whenever one of those keys changes elsewhere.
+import type { RecentMode } from '../domain/settings/recent-sites';
 import type { StorageChanges } from '../domain/storage-port';
 import type { SelectMenuOption } from '../shared/react/select-menu/menu-options';
 import type { BookmarkViewMode } from './bookmarks/bookmark-display-settings';
@@ -55,8 +56,10 @@ interface SectionPanelSettingsOptions {
   getBookmarkTopbarSurfaceMode?(): string;
   setBookmarkTopbarSurfaceMode?(mode: PanelBookmarkTopbarSurfaceMode): void;
   pickBookmarkTopbarSurfaceColor?(): void;
-  getRecentMode?(): string;
-  setRecentMode?(mode: string): void;
+  getRecentMode?(): RecentMode;
+  // The read later list is offered once it has pages.
+  hasReadLater?(): boolean;
+  setRecentMode?(mode: RecentMode): void;
   getRecentCount?(): number;
   setRecentCount?: PersistedSetter<number>;
 }
@@ -290,11 +293,14 @@ function createRuntime(options: SectionPanelSettingsOptions) {
         expanded: recentExpanded,
         modeLabel: displayModeLabel,
         mode: {
-          active: config.getRecentMode?.() === 'most' ? 'most' : 'latest',
+          active: config.getRecentMode?.() || 'latest',
           label: displayModeLabel,
           options: [
             { value: 'latest', label: t('recent_mode_latest', 'Recent') },
-            { value: 'most', label: t('recent_mode_most', 'Most visited') }
+            { value: 'most', label: t('recent_mode_most', 'Most visited') },
+            ...(config.hasReadLater?.() || config.getRecentMode?.() === 'readLater'
+              ? [{ value: 'readLater' as const, label: t('read_later_title', 'Read later') }]
+              : [])
           ]
         },
         rowsLabel: recentRowsLabel,

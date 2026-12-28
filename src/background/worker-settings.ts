@@ -19,6 +19,7 @@ import {
 } from '../domain/settings/features';
 import { language } from '../domain/settings/locale';
 import { restrictedAction, restrictedActionAutoBrowserSettingDone } from '../domain/settings/overlay-panel';
+import { readLaterMenuEnabled, readLaterPages, readLaterTabs } from '../domain/settings/read-later';
 import { pinnedRecentSites, progressTrackingEnabled } from '../domain/settings/recent-sites';
 import {
   SHOWN_SEARCH_RESULT_SOURCE_SETTINGS,
@@ -88,6 +89,9 @@ const WORKER_SETTINGS: readonly Setting<unknown>[] = Object.freeze([
   newtabShortcutFaviconCache,
   shortcutFolderBindings,
   pageShortcutMenuEnabled,
+  readLaterMenuEnabled,
+  readLaterPages,
+  readLaterTabs,
   webdavStatus
 ]);
 

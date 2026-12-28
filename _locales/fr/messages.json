@@ -3982,5 +3982,131 @@
   },
   "popup_recent_unpinned": {
     "message": "Retiré des récents épinglés"
+  },
+  "read_later_title": {
+    "message": "À lire plus tard"
+  },
+  "context_menu_read_later_page": {
+    "message": "Lire cette page plus tard"
+  },
+  "context_menu_read_later_link": {
+    "message": "Lire ce lien plus tard"
+  },
+  "read_later_added": {
+    "message": "Ajoutée à « À lire plus tard »"
+  },
+  "read_later_limit_reached": {
+    "message": "« À lire plus tard » contient au maximum {count} pages. Retirez-en d’abord."
+  },
+  "read_later_unsupported": {
+    "message": "Cette page ne peut pas être enregistrée pour plus tard"
+  },
+  "read_later_group_today": {
+    "message": "Aujourd’hui"
+  },
+  "read_later_group_earlier": {
+    "message": "Plus tôt"
+  },
+  "read_later_group_opened": {
+    "message": "Ouvertes"
+  },
+  "read_later_opened_hint": {
+    "message": "Retirées 7 jours après l’ouverture"
+  },
+  "read_later_clear_opened": {
+    "message": "Tout retirer"
+  },
+  "read_later_open_some": {
+    "message": "Ouvrir {count} pages"
+  },
+  "read_later_open_all": {
+    "message": "Tout ouvrir"
+  },
+  "read_later_open_all_tooltip": {
+    "message": "Ouvre en arrière-plan, dans un même groupe d’onglets"
+  },
+  "read_later_show_all": {
+    "message": "Tout afficher"
+  },
+  "read_later_removed": {
+    "message": "Retirée de « À lire plus tard »"
+  },
+  "read_later_removed_one": {
+    "message": "Retirée : {title}"
+  },
+  "read_later_removed_many": {
+    "message": "{count} pages retirées"
+  },
+  "read_later_undo": {
+    "message": "Annuler"
+  },
+  "read_later_empty_title": {
+    "message": "Aucune page à lire plus tard"
+  },
+  "read_later_empty_text": {
+    "message": "Faites un clic droit sur une page ou un lien, ou cliquez sur l’icône Lumno, puis choisissez « À lire plus tard »."
+  },
+  "read_later_done": {
+    "message": "Lue, retirer"
+  },
+  "read_later_done_next": {
+    "message": "Lue, suivante"
+  },
+  "read_later_more": {
+    "message": "Plus"
+  },
+  "read_later_reading": {
+    "message": "En cours de lecture"
+  },
+  "read_later_save_current": {
+    "message": "Ajouter cette page"
+  },
+  "read_later_mark_unread": {
+    "message": "Marquer comme non lue"
+  },
+  "read_later_open_background": {
+    "message": "Ouvrir en arrière-plan"
+  },
+  "read_later_add_bookmark": {
+    "message": "Ajouter aux favoris"
+  },
+  "read_later_bookmarked": {
+    "message": "Ajoutée aux favoris"
+  },
+  "command_read_later_save_title": {
+    "message": "Lire cette page plus tard"
+  },
+  "command_read_later_save_action": {
+    "message": "Ajouter"
+  },
+  "command_read_later_list_title": {
+    "message": "Ouvrir la liste « À lire plus tard »"
+  },
+  "command_read_later_list_action": {
+    "message": "Ouvrir"
+  },
+  "settings_read_later_menu_title": {
+    "message": "Afficher « À lire plus tard » dans le menu contextuel des pages"
+  },
+  "command_read_later_remove_title": {
+    "message": "Retirer cette page de « À lire plus tard »"
+  },
+  "command_read_later_remove_action": {
+    "message": "Retirer"
+  },
+  "read_later_bookmark_folder": {
+    "message": "Dossier"
+  },
+  "read_later_bookmark_folder_search": {
+    "message": "Rechercher un dossier"
+  },
+  "read_later_bookmark_folder_none": {
+    "message": "Aucun dossier correspondant"
+  },
+  "read_later_bookmark_local": {
+    "message": "Cet appareil uniquement"
+  },
+  "read_later_bookmark_removed": {
+    "message": "Retirée des favoris"
   }
 }

@@ -66,6 +66,7 @@ function createRecentCorePart(ctx: PageContext, deps: RecentCorePartDeps) {
     isRecentSitePinned,
     mergeRecentSitesWithPinned,
     togglePinnedRecentSite,
+    finishReadLaterPage,
     getRecentProgressState,
     toggleRecentProgressTracking
   } = NEWTAB_RECENT_SITES_CONTROLLER.createRecentSitesController({
@@ -118,6 +119,7 @@ function createRecentCorePart(ctx: PageContext, deps: RecentCorePartDeps) {
     recentSitesReadyTask,
     recentSourceReads,
     togglePinnedRecentSite,
+    finishReadLaterPage,
     toggleRecentProgressTracking,
     writeHiddenRecentSites
   };

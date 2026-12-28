@@ -6,7 +6,8 @@ const ROUTE_PATHS = Object.freeze({
   lumnoNewtab: 'src/newtab/lumno-newtab.html',
   onboarding: 'src/onboarding/onboarding.html',
   options: 'src/options/options.html',
-  optionsAppearance: 'src/options/options.html#appearance'
+  optionsAppearance: 'src/options/options.html#appearance',
+  readLater: 'src/read-later-page/read-later.html'
 });
 
 // The part of the extension API that turns a packaged path into a URL.

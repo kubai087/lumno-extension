@@ -46,8 +46,12 @@ const ENTRIES = [
   { name: 'onboarding', kind: 'page', source: 'src/onboarding/onboarding-entry.ts' },
 
   // Toolbar popup
-  { name: 'popup-preload', kind: 'preload', source: 'src/popup/popup-theme-preload.ts' },
+  { name: 'popup-preload', kind: 'preload', source: 'src/shared/page-theme-preload.ts' },
   { name: 'popup', kind: 'page', source: 'src/popup/app/main.ts' },
+
+  // Read later: the side panel's list, which also opens as a tab
+  { name: 'read-later-preload', kind: 'preload', source: 'src/shared/page-theme-preload.ts' },
+  { name: 'read-later', kind: 'page', source: 'src/read-later-page/app/main.ts' },
 
   // Shared by the pages
   { name: 'cjk-font-faces', kind: 'classic', source: 'src/shared/cjk-font-faces.ts' },

@@ -10,6 +10,8 @@ interface SelectMenuOption {
   /** Toggles `checked` through `onCheckedChange` and keeps the menu open, for picking several values. */
   checkbox?: boolean;
   checked?: boolean;
+  /** Levels the row is indented by, for options that sit inside one another (folders). */
+  depth?: number;
   disabled?: boolean;
   dividerBefore?: boolean;
   /** Renders the label in this family, so a font picker previews each face. */

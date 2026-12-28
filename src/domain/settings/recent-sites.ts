@@ -1,16 +1,17 @@
 // New Tab recent sites: which list shows, how many, the pinned and hidden
 // sites, and episode progress tracking.
 import { defineSetting } from './define';
-import { custom, flag, opaque } from './schema';
+import { custom, flag, oneOf, opaque } from './schema';
 
-type RecentMode = 'latest' | 'most';
+type RecentMode = 'latest' | 'most' | 'readLater';
 
-// Most visited unless the person picked the latest.
+// Most visited unless the person picked another list; the read later list
+// takes the same place.
 const recentMode = defineSetting({
   key: '_x_extension_recent_mode_2024_unique_',
   area: 'preferences',
   sync: 'browser',
-  schema: custom((value): RecentMode => (value === 'latest' ? 'latest' : 'most'))
+  schema: oneOf<RecentMode>(['latest', 'most', 'readLater'], 'most')
 });
 
 // The cards come in rows of four, up to two rows; 0 hides them.

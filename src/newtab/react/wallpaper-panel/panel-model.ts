@@ -10,6 +10,7 @@ import type {
 import type { SelectMenuOption } from '../../../shared/react/select-menu/menu-options';
 import type { SvgNode } from '../../../shared/ui/svg-tree';
 import type { Store } from '../../../shared/state/store';
+import type { RecentMode } from '../../../domain/settings/recent-sites';
 
 // The appearance panel renders from two inputs: a static model (asset URLs, icons,
 // slider marks) given once, and the state the wallpaper runtime rebuilds whenever a
@@ -132,7 +133,7 @@ export interface RecentSettingsState {
   enabled: boolean;
   expanded: boolean;
   modeLabel: string;
-  mode: SegmentState<'latest' | 'most'>;
+  mode: SegmentState<RecentMode>;
   rowsLabel: string;
   rows: SegmentState<'1' | '2'>;
 }
@@ -146,7 +147,7 @@ export interface SectionSettingsActions {
   setBookmarkTopbarLayout(layout: 'docked' | 'floating'): void;
   toggleRecentExpanded(): void;
   setRecentVisible(visible: boolean): void;
-  setRecentMode(mode: 'latest' | 'most'): void;
+  setRecentMode(mode: RecentMode): void;
   setRecentRows(rows: '1' | '2'): void;
 }
 

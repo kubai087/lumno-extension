@@ -226,14 +226,14 @@ body[data-theme="dark"] {
 }
 
 
-/* Four to six actions make rows of two, with the icon beside the label so
-   the popup stays inside the browser's 600px height limit; a fifth takes the
-   whole last row. */
-.x-lumno-popup__actions[data-count="5"] > :last-child {
+/* Four to seven actions make rows of two, with the icon beside the label so
+   the popup stays inside the browser's 600px height limit; an odd last one takes
+   the whole row. */
+.x-lumno-popup__actions:is([data-count="5"], [data-count="7"]) > :last-child {
   grid-column: 1 / -1;
 }
 
-.x-lumno-popup__actions:is([data-count="4"], [data-count="5"], [data-count="6"]) .x-lumno-popup__action {
+.x-lumno-popup__actions:is([data-count="4"], [data-count="5"], [data-count="6"], [data-count="7"]) .x-lumno-popup__action {
   flex-direction: row;
   justify-content: flex-start;
   gap: 8px;
@@ -242,9 +242,19 @@ body[data-theme="dark"] {
   text-align: left;
 }
 
-.x-lumno-popup__actions:is([data-count="4"], [data-count="5"], [data-count="6"]) .x-lumno-popup__action > .ri-icon {
+.x-lumno-popup__actions:is([data-count="4"], [data-count="5"], [data-count="6"], [data-count="7"]) .x-lumno-popup__action > .ri-icon {
   flex: 0 0 auto;
   font-size: 16px;
+}
+
+/* Four rows leave less room for the quick settings below. */
+.x-lumno-popup__actions[data-count="7"] {
+  gap: 6px;
+}
+
+.x-lumno-popup__actions[data-count="7"] .x-lumno-popup__action {
+  min-height: 34px;
+  padding-block: 4px;
 }
 
 /* An action with options: the cell holds the action and a corner chevron. */
@@ -556,6 +566,11 @@ label.x-lumno-popup__row-label {
 .x-lumno-popup__icon-button:hover {
   background: var(--lumno-color-hover);
   color: var(--popup-text);
+}
+
+.x-lumno-popup__read-later {
+  flex: 0 0 auto;
+  margin-left: auto;
 }
 
 .x-lumno-popup__sync[data-tone="error"] {

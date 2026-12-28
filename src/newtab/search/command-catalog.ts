@@ -89,6 +89,11 @@ function createCommandCatalog(deps: CommandCatalogDeps) {
       primary: '/mode',
       aliases: []
     },
+    {
+      type: 'commandReadLaterList',
+      primary: '/list',
+      aliases: ['/readlist']
+    },
     ...PAGE_MODE_COMMANDS.map((mode) => ({
       type: mode.type,
       primary: mode.command,
@@ -167,6 +172,8 @@ function createCommandCatalog(deps: CommandCatalogDeps) {
       titleText = formatMessage('command_settings', '打开设置', {
         name: 'Lumno'
       });
+    } else if (command.type === 'commandReadLaterList') {
+      titleText = t('command_read_later_list_title', '打开稍后再读列表');
     } else {
       titleText = t('command_newtab', '新建标签页');
     }
