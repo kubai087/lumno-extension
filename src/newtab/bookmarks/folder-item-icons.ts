@@ -1,6 +1,7 @@
-// Icons chosen for websites inside shortcut folders. Bookmarks have no icon
-// of their own, so these stay on this device, keyed by local bookmark id,
-// and only show where the folder is opened from a shortcut.
+// What this device keeps for bookmarks by local bookmark id: what a site had
+// as a shortcut before it moved into a folder, for its way back out. Chosen
+// icons are kept by address (bookmark-icons.ts); the ones saved here before
+// that move there (moveSavedIcons in shortcuts/site-icons.ts).
 import type { StorageAreaLike } from '../../domain/storage-port';
 import { shortcutFolderItemIcons } from '../../domain/settings/newtab-shortcuts';
 
@@ -169,7 +170,11 @@ function createStore(options?: FolderItemIconStoreOptions) {
     return operation;
   }
 
-  return { ready, get, update };
+  function entries(): FolderItemIconMap {
+    return { ...icons };
+  }
+
+  return { ready, get, entries, update };
 }
 
 type FolderItemIconStore = ReturnType<typeof createStore>;

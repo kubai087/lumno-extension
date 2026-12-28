@@ -1,4 +1,5 @@
 // Applying a merged state to this device, and mirroring it into Chrome sync.
+import type { BookmarkIconMap } from '../../domain/bookmark-icons';
 import type { StorageItems } from '../../domain/storage-port';
 import type { WallpaperRecordInput } from '../../shared/wallpaper-records';
 import { capture } from './capture';
@@ -12,7 +13,7 @@ import type { WebDavState } from '../../domain/webdav/types';
 import { planChromeBackup } from '../../domain/webdav/chrome-backup';
 import { insertLocalFolders, pickLocalPreferences } from '../../domain/webdav/device-state';
 import { toDataUrl } from '../../domain/webdav/images';
-import { ICONS_KEY, LOCAL_PREFERENCE_KEYS, MAX_SHORTCUTS, OVERFLOW_KEY, byteLength, canonical, equal } from '../../domain/webdav/state-base';
+import { BOOKMARK_ICONS_KEY, ICONS_KEY, LOCAL_PREFERENCE_KEYS, MAX_SHORTCUTS, OVERFLOW_KEY, byteLength, canonical, equal } from '../../domain/webdav/state-base';
 import { validateState } from '../../domain/webdav/validation';
 import { error } from '../webdav-client/errors';
 import { LEGACY_SHORTCUTS_CHUNK_KEYS } from '../../domain/shortcuts/constants';
@@ -76,6 +77,12 @@ async function apply(
   const localIcons = captured.local[ICONS_KEY];
   Object.entries(isRecord(localIcons) ? localIcons : {}).forEach(([id, data]) => { if (folderIds.has(id)) icons[id] = data; });
   for (const [id, digest] of Object.entries(state.icons)) icons[id] = toDataUrl(await getAsset(conn, digest, state.assets[digest], client), 'image/png');
+  const bookmarkIcons: BookmarkIconMap = {};
+  for (const [key, { source, image }] of Object.entries(state.bookmarkIcons)) {
+    bookmarkIcons[key] = image
+      ? { source, dataUrl: toDataUrl(await getAsset(conn, image, state.assets[image], client), 'image/png') }
+      : { source };
+  }
   const wallpapers: WallpaperRecordInput[] = [];
   for (const wallpaper of state.wallpapers) {
     const image = await getAsset(conn, wallpaper.image, state.assets[wallpaper.image], client);
@@ -90,7 +97,7 @@ async function apply(
       Object.prototype.hasOwnProperty.call(captured.local, key) && !Object.prototype.hasOwnProperty.call(state.data, key));
     const localValues: StorageItems = {
       ...pickLocalPreferences(payload),
-      [OVERFLOW_KEY]: payload[OVERFLOW_KEY], [ICONS_KEY]: icons,
+      [OVERFLOW_KEY]: payload[OVERFLOW_KEY], [ICONS_KEY]: icons, [BOOKMARK_ICONS_KEY]: bookmarkIcons,
       [LumnoSettings.assetRevision.key]: conn.ports.crypto.randomUUID(),
       ...(conn.ports.runtime.isActiveAreaName('local') && conn.ports.syncArea ? { [LumnoSettings.localPrimary.key]: false } : {}) };
     let wrote = false;

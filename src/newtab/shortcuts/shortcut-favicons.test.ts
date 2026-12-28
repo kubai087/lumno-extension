@@ -48,8 +48,7 @@ function createFavicons() {
   const favicons = createShortcutFavicons({
     settings: createSettingsStore({ chromeApi: browser, settings: [] }),
     shortcutList,
-    bookmarksRuntime: { getNode: () => null, getSnapshot: vi.fn() },
-    folderItemIconStore: { get: () => null, update: async () => ({}) },
+    getBookmarkIcon: () => null,
     shortcutFaviconStore: {
       readAll: async () => ({}),
       mergeAll: async (entries) => normalizeCacheMap(entries),

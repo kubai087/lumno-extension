@@ -1,3 +1,4 @@
+import { isMonochromeBundledIconUrl } from '../../domain/favicon/shortcut-favicon/bundled-icons';
 import * as LumnoNewtabDismissStack from '../dismiss-stack';
 import type { BlockedDropTarget, CascadeDropTarget } from '../cross-surface-drag';
 import type { DismissStack } from '../dismiss-stack';
@@ -1336,7 +1337,7 @@ function createBookmarkCascadeMenuRuntime(options?: BookmarkCascadeMenuOptions) 
       folderIconSuffix: isFolder ? `${id || 'folder'}-cascade-${index}` : '',
       iconUrl,
       // Lumno's black glyph icons need inverting on dark menus.
-      iconMonochrome: /\/glyph-(?:gh|gpt|mdn|wk|zw)\.svg(?:[?#]|$)/.test(iconUrl),
+      iconMonochrome: isMonochromeBundledIconUrl(iconUrl),
       iconAlt
     };
   }

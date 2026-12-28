@@ -80,7 +80,7 @@ function createSectionViewsPart(ctx: PageContext, deps: SectionViewsPartDeps) {
     bookmarksRuntime,
     bookmarksShown
   } = deps.bookmarkStore;
-  const { getFolderItemIconUrl, refreshShortcutFolderReferences, shortcutList } = deps.shortcutStore;
+  const { refreshShortcutFolderReferences, shortcutList, siteIcons } = deps.shortcutStore;
   const { navigateToUrl, openUrlFromNewtabCard } = deps.navigation;
   const {
     closeBookmarkCascadeMenu,
@@ -193,7 +193,7 @@ function createSectionViewsPart(ctx: PageContext, deps: SectionViewsPartDeps) {
     navigateToUrl,
     openUrlFromNewtabCard,
     dismissStack,
-    getFolderItemIconUrl,
+    siteIcons,
     bookmarksRuntime,
     bookmarkCascadeCopyTooltipController,
     hideTopActionTooltip,

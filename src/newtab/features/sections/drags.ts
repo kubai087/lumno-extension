@@ -74,7 +74,8 @@ function createDragsPart(ctx: PageContext, deps: DragsPartDeps) {
     shortcutGroupHeaders,
     shortcutLayoutAnimation,
     shortcutList,
-    shortcutTiles
+    shortcutTiles,
+    siteIcons
   } = deps.shortcutStore;
   const {
     applyBookmarkShortcutTransfer,
@@ -140,6 +141,7 @@ function createDragsPart(ctx: PageContext, deps: DragsPartDeps) {
     openShortcutUrl,
     shortcutData,
     shortcutFavicons,
+    siteIcons,
     locale,
     dragSessions,
     shortcutList,

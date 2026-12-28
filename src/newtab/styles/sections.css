@@ -371,9 +371,10 @@ body[data-glass-style] .x-nt-section-mode-select[data-open="true"][data-glass-in
   contain: none;
 }
 .x-nt-bookmark-card-drag-preview--topbar .x-nt-bookmark-icon {
-  width: 17px;
-  height: 17px;
+  width: 18px;
+  height: 18px;
   border-radius: var(--lumno-radius-xs);
+  background: transparent;
 }
 .x-nt-bookmark-card-drag-preview--topbar
   .x-nt-bookmark-icon--figma {
@@ -608,6 +609,10 @@ body[data-drag-blocked="true"] {
   flex-shrink: 0;
   -webkit-user-drag: none;
   user-select: none;
+}
+body[data-theme="dark"] .x-nt-bookmark-icon[data-builtin-monochrome="true"],
+body[data-glass-style] [data-glass-ink-theme="dark"] .x-nt-bookmark-icon[data-builtin-monochrome="true"] {
+  filter: invert(1);
 }
 .x-nt-bookmark-icon--figma {
   width: 28px;

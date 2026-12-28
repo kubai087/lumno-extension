@@ -296,7 +296,13 @@ function getBundledShortcutIconAssetPath(pageUrl: unknown, providers: readonly I
   return lookup(SHORTCUT_PINNED_ICON_ASSETS, getProviderAssetKey(provider)) || '';
 }
 
+// The packaged glyphs drawn in plain black, which dark surfaces invert.
+function isMonochromeBundledIconUrl(url: string): boolean {
+  return /\/glyph-(?:gh|gpt|mdn|wk|zw)\.svg(?:[?#]|$)/.test(url);
+}
+
 export {
+  isMonochromeBundledIconUrl,
   GOOGLE_BRAND_ICON_URL,
   SHORTCUT_ICON_PATH_SCOPES,
   SHORTCUT_ICON_SITE_HOSTS,

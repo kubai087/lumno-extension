@@ -21,6 +21,7 @@ import * as NEWTAB_CROSS_SURFACE_DRAG from '../cross-surface-drag';
 import { BOOKMARK_TOPBAR_IDS, createBookmarksTopbar } from '../react/bookmarks-topbar';
 import type { BookmarkSectionParts } from './bookmark-section-parts';
 import type { BookmarksShown } from './bookmarks-shown';
+import type { SiteIcons } from '../shortcuts/site-icons';
 import { isBookmarkHoverSuppressed } from '../dom/drag-hover';
 import type { DragSessions } from '../drag-sessions';
 import { getBookmarkCascadeViewportTopPaddingPx } from '../dom/top-inset';
@@ -72,7 +73,7 @@ interface BookmarkSectionDeps {
     options: { openInBackgroundTab?: boolean; openInOtherTab?: boolean; anchor?: HTMLElement | null; surface: string }
   ): unknown;
   dismissStack: DismissStack;
-  getFolderItemIconUrl(bookmarkId: string, url: string): string;
+  siteIcons: Pick<SiteIcons, 'shown' | 'getBookmarkIconUrl'>;
   bookmarksRuntime: BookmarksRuntime;
   bookmarkCascadeCopyTooltipController: TooltipController;
   hideTopActionTooltip(): void;
@@ -123,7 +124,7 @@ function createBookmarkSection(deps: BookmarkSectionDeps) {
     navigateToUrl,
     openUrlFromNewtabCard,
     dismissStack,
-    getFolderItemIconUrl,
+    siteIcons,
     bookmarksRuntime,
     bookmarkCascadeCopyTooltipController,
     hideTopActionTooltip,
@@ -154,6 +155,8 @@ function createBookmarkSection(deps: BookmarkSectionDeps) {
     cards: bookmarkCards,
     content: bookmarksShown.grid,
     contextMenuBookmark: bookmarkParts.contextMenuBookmark,
+    icons: siteIcons.shown,
+    getIconUrl: siteIcons.getBookmarkIconUrl,
     cardElementCache: bookmarkCardElementCache,
     folderIconsVisible: preview.get(bookmarkFolderIconsVisible),
     t,
@@ -201,8 +204,7 @@ function createBookmarkSection(deps: BookmarkSectionDeps) {
     initFolderPathMorph,
     playFolderPathMorph,
     attachFaviconWithFallbacks,
-    getItemIconUrl: (item, anchor) => isShortcutFolderAnchor(anchor) && item.url
-      ? getFolderItemIconUrl(item.id, item.url) : '',
+    getItemIconUrl: (item) => (item.url ? siteIcons.getBookmarkIconUrl(item.id, item.url) : ''),
     isLocalNetworkHost,
     getChromeFaviconUrl,
     getBrowserPageFaviconUrl,

@@ -5,7 +5,7 @@
 // writes it expects to see echoed back.
 import * as LumnoNewtabWallpaperLocalStore from '../../shared/wallpaper-local-store';
 import * as LumnoSettings from '../../domain/settings';
-import { ICONS_KEY, LOCAL_PREFERENCE_KEYS, OVERFLOW_KEY, canonical } from '../../domain/webdav/state-base';
+import { BOOKMARK_ICONS_KEY, ICONS_KEY, LOCAL_PREFERENCE_KEYS, OVERFLOW_KEY, canonical } from '../../domain/webdav/state-base';
 import { RETRY_AFTER_MAX_MS } from '../webdav-client/errors';
 import type { WebDavClientOptions } from '../webdav-client/types';
 import * as ProviderStorage from '../../platform/provider-storage';
@@ -215,7 +215,7 @@ function readPorts(opts: ConnectionControllerOptions): ConnectionPorts {
     clientOptions: opts.clientOptions,
     hasPendingApply: opts.hasPendingApply,
     managed: Boolean(opts.managed),
-    watchedKeys: [...LumnoSettings.BROWSER_SYNC_KEYS, ICONS_KEY, ...LOCAL_PREFERENCE_KEYS, OVERFLOW_KEY, LumnoSettings.assetRevision.key]
+    watchedKeys: [...LumnoSettings.BROWSER_SYNC_KEYS, ICONS_KEY, BOOKMARK_ICONS_KEY, ...LOCAL_PREFERENCE_KEYS, OVERFLOW_KEY, LumnoSettings.assetRevision.key]
   };
 }
 

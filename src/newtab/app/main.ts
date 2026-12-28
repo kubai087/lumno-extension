@@ -57,6 +57,8 @@ function startNewtab(): void {
     layoutPreferences: {
       appearance: appearance.initialAppearanceReadyTask,
       bookmarkTopbar: menus.initialBookmarkTopbarLayoutReady,
+      // Chosen icons are on the first cards drawn, not swapped in later.
+      bookmarkIcons: stores.bookmarkIcons.ready,
       bookmarkViewMode: sections.followBookmarkViewMode(),
       pageModes: search.followPageModes(),
       actionButtonVisibility: actionButtonVisibilityReady,
@@ -75,6 +77,9 @@ function startNewtab(): void {
       const { recent, bookmarks } = sections.startSectionDataPass();
       const releaseSourceReads = () => sources.recentSourceReads.release();
       recent.then(releaseSourceReads, releaseSourceReads);
+      bookmarks.then(() => stores.siteIcons.moveSavedIcons()).catch((error: unknown) => {
+        console.warn('[Lumno] Failed to move saved bookmark icons', error);
+      });
       return Promise.all([recent, bookmarks]);
     },
     // The wallpaper leads: content enters once its tones are on the controls.

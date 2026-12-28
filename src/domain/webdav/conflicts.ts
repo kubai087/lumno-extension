@@ -4,7 +4,7 @@ import * as settings from '../settings';
 import type { WebDavOperation } from '../messages';
 import * as ShortcutNormalize from '../shortcuts/normalize';
 import type { GroupedShortcutItem, ShortcutStateRead } from '../shortcuts/types';
-import { LOCAL_WALLPAPER_KEY, WALLPAPER_KEY, asRecord, equal, fieldMergeable, fieldNames, isObject } from './state-base';
+import { BOOKMARK_ICONS_KEY, LOCAL_WALLPAPER_KEY, WALLPAPER_KEY, asRecord, equal, fieldMergeable, fieldNames, isObject } from './state-base';
 import type { ConflictDescription, ListChangeSummary, NameSample, ValueSummary, WebDavState } from './types';
 
 // A conflict summary is display data only: names are capped and values are
@@ -209,6 +209,8 @@ function describeConflict(base: WebDavState, local: WebDavState, remote: WebDavS
   return [...new Set(keys)].flatMap((key): ConflictDescription | ConflictDescription[] => {
     if (key === 'shortcuts') return { key, domain: 'shortcuts', local: describeShortcuts(base, local), remote: describeShortcuts(base, remote) };
     if (key === 'wallpapers') return { key, domain: 'wallpapers', local: describeWallpapers(base, local), remote: describeWallpapers(base, remote) };
+    // Icons are named by address hashes, which mean nothing to a person.
+    if (key === BOOKMARK_ICONS_KEY) return { key, domain: 'preference', local: { kind: 'changed' }, remote: { kind: 'changed' } };
     if (fieldMergeable(key, base.data[key], local.data[key], remote.data[key])) {
       return describeFields(key, base.data[key], local.data[key], remote.data[key]);
     }

@@ -459,7 +459,7 @@ function isConnectionLike<C extends ConnectionLike>(value: unknown): value is C 
 
 // A state as a client writes it, with nothing in it but these settings.
 function emptyState(data: StorageValues = {}): WebDavState {
-  return { version: 1, data, groups: [], shortcuts: [], icons: {}, wallpapers: [], assets: {} };
+  return { version: 1, data, groups: [], shortcuts: [], icons: {}, bookmarkIcons: {}, wallpapers: [], assets: {} };
 }
 
 // Writes to a storage area and resolves once it is done.

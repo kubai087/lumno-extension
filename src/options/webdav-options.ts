@@ -247,7 +247,7 @@ const PREFERENCE_LABELS: ReadonlyArray<readonly [fragment: string, messageKey: s
   ['overlay_enter_animation', 'settings_overlay_enter_animation_title'],
   ['overlay_page_theme_adaptation', 'settings_overlay_page_theme_adaptation_title'],
   ['bookmark_count', 'settings_bookmarks_title'], ['bookmark_columns', 'settings_bookmark_columns_title'],
-  ['bookmark_folder_icons', 'settings_bookmark_folder_icons_visible_title'],
+  ['bookmark_icons', 'settings_bookmarks_title'], ['bookmark_folder_icons', 'settings_bookmark_folder_icons_visible_title'],
   ['bookmark_folder_color', 'folder_color_title'], ['bookmark_topbar_surface', 'bookmark_topbar_surface_title'],
   ['newtab_shortcuts_visible', 'settings_newtab_shortcuts_title'], ['shortcut_add_visible', 'settings_newtab_shortcut_add_title'],
   ['dock_magnification', 'settings_newtab_shortcut_dock_magnification_title'],

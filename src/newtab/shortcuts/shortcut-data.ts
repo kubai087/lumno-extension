@@ -28,6 +28,7 @@ import type { ShortcutIconMap, ShortcutIconStore } from './shortcut-icon-store';
 import type { ShortcutList } from './shortcut-list';
 import type { PersistShortcuts, PersistShortcutsOptions, ShortcutIconChange, ShortcutSite } from './shortcut-types';
 import { shortcutEvents } from './shortcut-events';
+import type { SiteIcons } from './site-icons';
 
 interface ShortcutDataDeps {
   settings: Pick<SettingsStore, 'get' | 'getStored' | 'include' | 'subscribe'>;
@@ -36,6 +37,7 @@ interface ShortcutDataDeps {
   shortcutList: Pick<ShortcutList, 'icons' | 'items' | 'replaceIcons' | 'replaceItems'>;
   shortcutIconStore: Pick<ShortcutIconStore, 'readAll' | 'writeAll'>;
   shortcutFavicons: Pick<ShortcutFavicons, 'loadShortcutFavicons' | 'pruneShortcutFavicons'>;
+  siteIcons: Pick<SiteIcons, 'holdLeavingIcons'>;
   shortcutFolderRuntime: Pick<FolderBindingRuntime, 'ready' | 'flush' | 'getNode' | 'reconcile' | 'visibleItems'>;
   bookmarksRuntime: Pick<BookmarksRuntime, 'getNode' | 'getNodeMap' | 'getSnapshot' | 'ensureReady'>;
   bookmarkMoveHistory: Pick<BookmarkMoveHistory, 'push'>;
@@ -94,6 +96,7 @@ function createShortcutData(deps: ShortcutDataDeps) {
     shortcutList,
     shortcutIconStore,
     shortcutFavicons,
+    siteIcons,
     shortcutFolderRuntime,
     bookmarksRuntime,
     bookmarkMoveHistory,
@@ -326,13 +329,6 @@ function createShortcutData(deps: ShortcutDataDeps) {
     }, delayMs !== undefined && Number.isFinite(delayMs) ? delayMs : 32);
   }
 
-  function getShortcutIconDataUrl(shortcutId: unknown): string {
-    const id = String(shortcutId || '').trim();
-    return id && shortcutList.icons[id] ? shortcutList.icons[id] : '';
-  }
-
-
-
   // Why a folder from another device does not open here.
   function getUnavailableFolderMessage(reason: ShortcutFolderUnavailableReason): string {
     return reason === 'device-only'
@@ -473,6 +469,7 @@ function createShortcutData(deps: ShortcutDataDeps) {
     }, options);
     const normalized = nextState.items;
     const previousIcons = shortcutList.icons;
+    const keepLeavingIcons = siteIcons.holdLeavingIcons(normalized);
     const nextIcons = getNextShortcutIconMap(normalized, iconChange);
     const iconsChanged = !areShortcutIconMapsEqual(previousIcons, nextIcons);
     let didWriteIcons = false;
@@ -518,6 +515,9 @@ function createShortcutData(deps: ShortcutDataDeps) {
       .then((result) => {
         applyShortcutState(result.state);
         pruneShortcutFavicons(shortcutList.items);
+        return keepLeavingIcons().then(() => result);
+      })
+      .then((result) => {
         // Group changes and added or removed sites can re-center the grid;
         // those renders slide the tiles over instead of jumping.
         if (settings.render !== false) {
@@ -865,7 +865,6 @@ function createShortcutData(deps: ShortcutDataDeps) {
     getVisibleShortcuts,
     getUnavailableFolderMessage,
     getShortcutTitle,
-    getShortcutIconDataUrl,
     getShortcutStoreOptions,
     refreshShortcutFolderReferences,
     followStoredShortcutData,

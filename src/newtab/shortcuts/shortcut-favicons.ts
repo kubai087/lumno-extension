@@ -1,6 +1,6 @@
 // The icon snapshots shortcut tiles show, saved by page URL and fetched a
-// few at a time; the icons websites inside shortcut folders keep; and the
-// icon choices the shortcut dialog offers.
+// few at a time; the icon a shortcut takes into a folder; and the icon
+// choices the shortcut dialog offers.
 import { trySendBackgroundMessage } from '../../platform/messaging';
 import { getExtensionResourceUrl } from '../../platform/extension-url';
 import * as ShortcutIconCache from '../../domain/favicon/shortcut-favicon/persisted';
@@ -12,6 +12,7 @@ import { getShortcutUrl, isShortcutFolder } from '../../domain/shortcuts/normali
 import { isRecord } from '../../platform/storage-call';
 import { faviconEnhancedFetchEnabled, faviconRequestBlacklist } from '../../domain/settings/search';
 import { newtabShortcutFaviconCache } from '../../domain/settings/newtab-shortcuts';
+import type { BookmarkIcon } from '../../domain/bookmark-icons';
 import type { FaviconDataEntry } from '../../domain/favicon/favicon-cache';
 import type { FaviconUrlResolver } from '../../domain/favicon/resolver';
 import type { CachedIconMap, CachedIconSource } from '../../domain/favicon/shortcut-favicon/types';
@@ -19,36 +20,25 @@ import type { ShortcutIconSource, ShortcutItem, ShortcutLink } from '../../domai
 import type { FaviconCacheRuntime } from '../../platform/favicon-cache';
 import type { SettingsStore } from '../../platform/settings-store';
 import type { ShortcutFaviconStore } from '../../platform/shortcut-favicon-store';
-import type { BookmarksRuntime } from '../bookmarks/bookmarks-runtime';
 import type {
   FolderItemIcon,
-  FolderItemIconMap,
-  FolderItemIconStore,
   FolderItemShortcutSettings
 } from '../bookmarks/folder-item-icons';
-import type { OnlineShortcutIcon, ShortcutDialogPayload } from '../react/shortcut-dialog';
+import type { OnlineShortcutIcon } from '../react/shortcut-dialog';
 import type { ShortcutList } from './shortcut-list';
 import { shortcutIconEvents } from './shortcut-icon-events';
 import { shortcutEvents } from './shortcut-events';
 
 interface ShortcutFaviconsDeps {
   settings: Pick<SettingsStore, 'getStored' | 'subscribe'>;
-  shortcutList: Pick<ShortcutList, 'items'>;
-  bookmarksRuntime: Pick<BookmarksRuntime, 'getNode' | 'getSnapshot'>;
-  folderItemIconStore: Pick<FolderItemIconStore, 'get' | 'update'>;
+  shortcutList: Pick<ShortcutList, 'icons' | 'items'>;
+  // The icon kept for bookmarks of an address.
+  getBookmarkIcon(url: string): Pick<BookmarkIcon, 'source'> | null;
   shortcutFaviconStore: Pick<ShortcutFaviconStore, 'readAll' | 'mergeAll' | 'retainAll'>;
   faviconCacheRuntime: Pick<FaviconCacheRuntime, 'ensureCachesReady'>;
   getPersistedFaviconDataEntry(cacheKey: string): FaviconDataEntry | null;
   getPageFaviconUrlResolver(): Pick<FaviconUrlResolver,
     'getShortcutFaviconCandidateUrl' | 'getShortcutFaviconFetchCandidates'> | null;
-}
-
-// The icon a website in a shortcut folder was given in the dialog.
-interface FolderItemIconChoice {
-  source: NonNullable<ShortcutDialogPayload['iconSource']>;
-  action?: ShortcutDialogPayload['iconAction'];
-  dataUrl?: string;
-  onlineIcon?: OnlineShortcutIcon;
 }
 
 interface FaviconRequestTask {
@@ -60,12 +50,20 @@ function isCachedIconSource(value: unknown): value is CachedIconSource {
   return value === 'service' || value === 'favicon-is' || value === 'cache';
 }
 
+// The packaged icon for a page; '' without one.
+function getShortcutDialogBuiltinIconUrl(url: unknown): string {
+  const pageUrl = ShortcutNormalize.normalizeShortcutUrl(url);
+  const assetPath = BundledIcons.getBundledShortcutIconAssetPath(
+    pageUrl, SearchSiteSearchProviders.getDefaultSiteSearchProviders()
+  );
+  return assetPath ? getExtensionResourceUrl(assetPath) : '';
+}
+
 function createShortcutFavicons(deps: ShortcutFaviconsDeps) {
   const {
     settings,
     shortcutList,
-    bookmarksRuntime,
-    folderItemIconStore,
+    getBookmarkIcon,
     shortcutFaviconStore,
     faviconCacheRuntime,
     getPersistedFaviconDataEntry,
@@ -98,10 +96,13 @@ function createShortcutFavicons(deps: ShortcutFaviconsDeps) {
   }
 
   // A built-in choice only holds while this extension still packages artwork
-  // for the URL; otherwise the tile resolves its icon automatically.
+  // for the URL; otherwise the tile resolves its icon automatically. A
+  // shortcut without a choice takes the built-in icon chosen for a bookmark
+  // of its address; an image chosen there is the tile's own (site-icons.ts).
   function getShortcutIconSource(shortcut: ShortcutItem | null | undefined): ShortcutIconSource | undefined {
     if (!shortcut || isShortcutFolder(shortcut)) return undefined;
-    const source = shortcut.iconSource;
+    const hasChoice = Boolean(shortcutList.icons[shortcut.id] || (shortcut.iconSource && shortcut.iconSource !== 'cache'));
+    const source = !hasChoice && getBookmarkIcon(shortcut.url)?.source === 'builtin' ? 'builtin' : shortcut.iconSource;
     return source === 'builtin' && !getShortcutDialogBuiltinIconUrl(shortcut.url) ? undefined : source;
   }
 
@@ -154,18 +155,6 @@ function createShortcutFavicons(deps: ShortcutFaviconsDeps) {
       left.updatedAt === right.updatedAt);
   }
 
-  // Websites inside shortcut folders keep their own icon choice; '' means
-  // the automatic favicon.
-  function getFolderItemIconUrl(bookmarkId: string, url: string): string {
-    const entry = folderItemIconStore.get(bookmarkId);
-    if (!entry) return '';
-    return entry.iconSource === 'builtin' ? getShortcutDialogBuiltinIconUrl(url) : entry.dataUrl || '';
-  }
-
-  function getFolderItemIcon(bookmarkId: string): FolderItemIcon | null {
-    return folderItemIconStore.get(bookmarkId);
-  }
-
   // The icon a website shortcut keeps once moved into a folder, with the
   // plate and source the folder cannot show kept for its way back out.
   function getFolderItemIconForShortcut(shortcut: ShortcutLink, iconDataUrl: string | undefined): FolderItemIcon | null {
@@ -188,58 +177,9 @@ function createShortcutFavicons(deps: ShortcutFaviconsDeps) {
     return icon || hasSettings ? { ...(icon || {}), ...(hasSettings ? { shortcut: settings } : {}) } : null;
   }
 
-  function updateFolderItemIcons(changes: Readonly<Record<string, FolderItemIcon | null>>): Promise<FolderItemIconMap> {
-    const snapshot = bookmarksRuntime.getSnapshot();
-    return folderItemIconStore.update(changes, snapshot.ready ? (id) => snapshot.nodeMap.has(id) : undefined);
-  }
-
-  // The icon chosen in the edit dialog; the plate the site had as a
-  // shortcut stays for when it becomes one again.
-  function getNextFolderItemIcon(bookmarkId: string, url: string, iconState: FolderItemIconChoice): FolderItemIcon | null {
-    const current = folderItemIconStore.get(bookmarkId);
-    const image = getNextFolderItemImage(bookmarkId, url, iconState);
-    const next: FolderItemIcon | null = image && { iconSource: image.iconSource, ...(image.dataUrl ? { dataUrl: image.dataUrl } : {}) };
-    const kept = current && current.shortcut ? current.shortcut : null;
-    const settings: FolderItemShortcutSettings = {
-      ...(kept && kept.iconPlate ? { iconPlate: kept.iconPlate } : {}),
-      ...(kept && kept.iconPlateColor ? { iconPlateColor: kept.iconPlateColor } : {})
-    };
-    const hasSettings = Object.keys(settings).length > 0;
-    return next || hasSettings ? { ...(next || {}), ...(hasSettings ? { shortcut: settings } : {}) } : null;
-  }
-
-  function getNextFolderItemImage(bookmarkId: string, url: string, iconState: FolderItemIconChoice): FolderItemIcon | null {
-    const current = folderItemIconStore.get(bookmarkId);
-    const source = iconState.source;
-    if (source === 'custom') {
-      return iconState.action === 'replace' && iconState.dataUrl
-        ? { iconSource: 'custom', dataUrl: iconState.dataUrl }
-        : current && current.iconSource === 'custom' ? current : null;
-    }
-    if (source === 'builtin') return { iconSource: 'builtin' };
-    const toPageUrl = (value: unknown): string =>
-      ShortcutIconCache.normalizePageUrl(ShortcutNormalize.normalizeShortcutUrl(value));
-    const pageUrl = toPageUrl(url);
-    const onlineIcon = iconState.onlineIcon;
-    if (onlineIcon && onlineIcon.dataUrl && pageUrl && onlineIcon.pageUrl === pageUrl) {
-      return { iconSource: source, dataUrl: onlineIcon.dataUrl };
-    }
-    // An unchanged choice keeps its image until the URL changes.
-    const node = bookmarksRuntime.getNode(bookmarkId);
-    return current && current.iconSource === source && node && toPageUrl(node.url) === pageUrl ? current : null;
-  }
-
   function getShortcutDialogOnlineIconUrl(url: string): string {
     const pageUrl = ShortcutNormalize.normalizeShortcutUrl(url);
     return pageUrl ? getShortcutFaviconDataUrl(pageUrl) || getShortcutFaviconCandidateUrl(pageUrl) : '';
-  }
-
-  function getShortcutDialogBuiltinIconUrl(url: unknown): string {
-    const pageUrl = ShortcutNormalize.normalizeShortcutUrl(url);
-    const assetPath = BundledIcons.getBundledShortcutIconAssetPath(
-      pageUrl, SearchSiteSearchProviders.getDefaultSiteSearchProviders()
-    );
-    return assetPath ? getExtensionResourceUrl(assetPath) : '';
   }
 
   function getShortcutDialogOnlineIconSource(url: string): CachedIconSource | 'builtin' {
@@ -485,11 +425,7 @@ function createShortcutFavicons(deps: ShortcutFaviconsDeps) {
     resolveShortcutFaviconDataUrl,
     loadShortcutFavicons,
     pruneShortcutFavicons,
-    getFolderItemIconUrl,
-    getFolderItemIcon,
     getFolderItemIconForShortcut,
-    updateFolderItemIcons,
-    getNextFolderItemIcon,
     getShortcutDialogOnlineIconUrl,
     getShortcutDialogBuiltinIconUrl,
     getShortcutDialogOnlineIconSource,
@@ -500,5 +436,5 @@ function createShortcutFavicons(deps: ShortcutFaviconsDeps) {
 
 type ShortcutFavicons = ReturnType<typeof createShortcutFavicons>;
 
-export { createShortcutFavicons };
-export type { FolderItemIconChoice, ShortcutFavicons, ShortcutFaviconsDeps };
+export { getShortcutDialogBuiltinIconUrl, createShortcutFavicons };
+export type { ShortcutFavicons, ShortcutFaviconsDeps };

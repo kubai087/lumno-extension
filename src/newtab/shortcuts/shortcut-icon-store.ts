@@ -1,5 +1,6 @@
 // Custom shortcut icons: reading a picked image file, fitting it into a
-// 128 px PNG, and keeping the images by shortcut id in local storage.
+// 128 px PNG, and keeping the images by shortcut id in local storage. Bookmark
+// icons are fitted here too, at their own size.
 import { createCanvas } from '../../shared/dom/canvas';
 import type { StorageAreaLike } from '../../domain/storage-port';
 import { MAX_OUTPUT_BYTES, getDataUrlByteLength, normalizeIconDataUrl, normalizeIconMap } from '../../domain/shortcut-icon-map';
@@ -184,17 +185,17 @@ function createShortcutIconStore(options?: ShortcutIconStoreOptions) {
     });
   }
 
-  function renderNormalizedPng(image: HTMLImageElement, sourceWidth: number, sourceHeight: number): string {
+  function renderNormalizedPng(image: HTMLImageElement, sourceWidth: number, sourceHeight: number, size = OUTPUT_SIZE): string {
     if (!documentObj || typeof documentObj.createElement !== 'function') {
       throw createIconError('render-failed', 'Canvas is unavailable.');
     }
-    const canvas = createCanvas(documentObj, OUTPUT_SIZE, OUTPUT_SIZE);
+    const canvas = createCanvas(documentObj, size, size);
     const context = canvas.getContext('2d');
     if (!context) {
       throw createIconError('render-failed', 'Canvas is unavailable.');
     }
-    const target = getContainedRect(sourceWidth, sourceHeight, OUTPUT_SIZE);
-    context.clearRect(0, 0, OUTPUT_SIZE, OUTPUT_SIZE);
+    const target = getContainedRect(sourceWidth, sourceHeight, size);
+    context.clearRect(0, 0, size, size);
     context.imageSmoothingEnabled = true;
     context.imageSmoothingQuality = 'high';
     context.drawImage(image, target.x, target.y, target.width, target.height);
@@ -204,6 +205,13 @@ function createShortcutIconStore(options?: ShortcutIconStoreOptions) {
       throw createIconError('render-failed', 'Failed to render shortcut icon.');
     }
     return normalized;
+  }
+
+  // Fits an image already read as a data URL into a square PNG. An SVG
+  // without a size of its own fills the square.
+  async function fitImage(dataUrl: string, size: number): Promise<string> {
+    const image = await loadImage(dataUrl);
+    return renderNormalizedPng(image, image.naturalWidth || size, image.naturalHeight || size, size);
   }
 
   // Reads a picked image and fits it into the icon size.
@@ -235,6 +243,7 @@ function createShortcutIconStore(options?: ShortcutIconStoreOptions) {
 
   return Object.freeze({
     storageKey,
+    fitImage,
     prepareFile,
     readAll,
     writeAll

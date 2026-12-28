@@ -33,6 +33,8 @@ import type { ShortcutFavicons } from './shortcut-favicons';
 import type { ShortcutIconStore } from './shortcut-icon-store';
 import type { ShortcutList } from './shortcut-list';
 import type { ShortcutIconChange } from './shortcut-types';
+import type { SiteIcons } from './site-icons';
+import type { FaviconParts } from '../theme/favicon-parts';
 
 interface ShortcutDialogActionsDeps {
   settings: Pick<SettingsStore, 'get' | 'include' | 'set'>;
@@ -47,7 +49,10 @@ interface ShortcutDialogActionsDeps {
   shortcutIconStore: Pick<ShortcutIconStore, 'prepareFile'>;
   shortcutData: ShortcutData;
   shortcutFavicons: ShortcutFavicons;
-  bookmarksRuntime: Pick<BookmarksRuntime, 'runControlledMutation' | 'update'>;
+  siteIcons: Pick<SiteIcons, 'finishShortcutSave' | 'getKeptCustomImage' | 'prepareBookmarkSave'>;
+  faviconParts: Pick<FaviconParts, 'view'>;
+  getBrowserPageFaviconUrl(url: string): string;
+  bookmarksRuntime: Pick<BookmarksRuntime, 'getNode' | 'runControlledMutation' | 'update'>;
   bookmarkParts: Pick<BookmarkSectionParts, 'cascade'>;
 }
 
@@ -72,7 +77,7 @@ interface ShortcutDialogSubmission {
   iconPlateColor?: string;
 }
 
-// What the dialog submitted for a bookmark or folder inside a shortcut folder.
+// What the dialog submitted for a bookmark or bookmark folder.
 interface BookmarkDialogSubmission {
   itemType: ShortcutDialogPayload['itemType'];
   itemId: string;
@@ -97,6 +102,9 @@ function createShortcutDialogActions(deps: ShortcutDialogActionsDeps) {
     shortcutIconStore,
     shortcutData,
     shortcutFavicons,
+    siteIcons,
+    faviconParts,
+    getBrowserPageFaviconUrl,
     bookmarksRuntime,
     bookmarkParts
   } = deps;
@@ -114,8 +122,6 @@ function createShortcutDialogActions(deps: ShortcutDialogActionsDeps) {
   } = shortcutData;
   const {
     saveShortcutFaviconSnapshot,
-    getNextFolderItemIcon,
-    updateFolderItemIcons,
     getShortcutDialogOnlineIconUrl,
     getShortcutDialogOnlineIconSource,
     getShortcutDialogBuiltinIconUrl,
@@ -377,10 +383,13 @@ function createShortcutDialogActions(deps: ShortcutDialogActionsDeps) {
       }
       nextShortcuts.push(item);
     });
+    // The dialog may have kept a custom icon that was chosen for a bookmark.
+    const keptImage = iconState.source === 'custom' && iconState.action !== 'replace'
+      ? siteIcons.getKeptCustomImage(currentShortcut) : '';
     return persistShortcuts(
       nextShortcuts,
       t('newtab_shortcuts_edited', 'Shortcut updated'),
-      getDialogIconChange(nextShortcut.id, iconState)
+      getDialogIconChange(nextShortcut.id, keptImage ? { action: 'replace', dataUrl: keptImage } : iconState)
     );
   }
 
@@ -398,13 +407,13 @@ function createShortcutDialogActions(deps: ShortcutDialogActionsDeps) {
     return saveNewShortcutFromDialog(title, url, iconState);
   }
 
-  function saveBookmarkFromDialog(title: string, url: string, dialogState: BookmarkDialogSubmission): Promise<boolean> {
+  async function saveBookmarkFromDialog(title: string, url: string, dialogState: BookmarkDialogSubmission): Promise<boolean> {
     const itemId = String(dialogState.itemId || dialogState.shortcutId || '');
     const isFolder = dialogState.itemType === SHORTCUT_DIALOG_ITEM_FOLDER;
     const nextUrl = String(url || '').trim();
     if (!itemId || (!isFolder && !nextUrl)) {
       setShortcutError(t('bookmarks_invalid_url', 'Enter a valid URL.'));
-      return Promise.resolve(false);
+      return false;
     }
     const changes: { title: string; url?: string } = {
       title: String(title || '').trim()
@@ -412,19 +421,26 @@ function createShortcutDialogActions(deps: ShortcutDialogActionsDeps) {
     if (!isFolder) {
       changes.url = nextUrl;
     }
-    const iconEntry = !isFolder && dialogState.iconSource
-      ? getNextFolderItemIcon(itemId, nextUrl, {
-        source: dialogState.iconSource,
-        action: dialogState.iconAction,
-        dataUrl: dialogState.iconDataUrl,
-        onlineIcon: dialogState.onlineIcon
-      })
-      : undefined;
+    let saveIcon: (() => Promise<unknown>) | null = null;
+    try {
+      saveIcon = !isFolder && dialogState.iconSource
+        ? await siteIcons.prepareBookmarkSave({ bookmarkId: itemId, previousUrl: String(bookmarksRuntime.getNode(itemId)?.url || nextUrl), url: nextUrl }, {
+          source: dialogState.iconSource,
+          action: dialogState.iconAction,
+          dataUrl: dialogState.iconDataUrl,
+          onlineIcon: dialogState.onlineIcon
+        }, persistShortcuts)
+        : null;
+    } catch (error) {
+      console.warn('[Lumno] Failed to prepare a bookmark icon', error);
+      setShortcutIconError(t('newtab_shortcuts_icon_invalid', 'This image could not be used. Choose another image.'));
+      return false;
+    }
     const keepCascadeOpen = Boolean(bookmarkParts.cascade && bookmarkParts.cascade.isOpen());
     return bookmarksRuntime.runControlledMutation(() => {
       return bookmarksRuntime.update(itemId, changes);
     }).then(() => {
-      return iconEntry === undefined ? null : updateFolderItemIcons({ [itemId]: iconEntry });
+      return saveIcon ? saveIcon() : null;
     }).then(() => {
       bookmarkSectionEvents.emit('changed', { keepCascadeOpen: keepCascadeOpen });
       showToast(t(
@@ -452,6 +468,9 @@ function createShortcutDialogActions(deps: ShortcutDialogActionsDeps) {
       getOnlineIconUrl: getShortcutDialogOnlineIconUrl,
       getOnlineIconSource: getShortcutDialogOnlineIconSource,
       getBuiltinIconUrl: getShortcutDialogBuiltinIconUrl,
+      showAutomaticIcon: (image, url) => {
+        faviconParts.view?.attachFaviconWithFallbacks(image, url, '', { primaryUrl: getBrowserPageFaviconUrl(url) });
+      },
       isIconSourceAvailable: isShortcutDialogIconSourceAvailable,
       refreshOnlineIcon: refreshShortcutDialogOnlineIcon,
       analyzeIcon: (image) => NEWTAB_SHORTCUT_ICON_PLATE.analyzeImage(image, { documentObj: document }),
@@ -474,6 +493,8 @@ function createShortcutDialogActions(deps: ShortcutDialogActionsDeps) {
             onlineIcon: payload.onlineIcon
           });
         }
+        const edited = getShortcutById(payload.shortcutId);
+        const previousUrl = edited ? getShortcutUrl(edited) : '';
         return saveShortcutFromDialog(payload.title, payload.url, {
           mode: payload.mode,
           shortcutId: payload.shortcutId,
@@ -491,7 +512,12 @@ function createShortcutDialogActions(deps: ShortcutDialogActionsDeps) {
             saveShortcutFaviconSnapshot(pageUrl, onlineIcon.dataUrl, onlineIcon.sourceUrl, true);
             shortcutEvents.emit('stale', null);
           }
-          return saved;
+          if (!saved || !payload.iconSource) return saved;
+          return siteIcons.finishShortcutSave(ShortcutNormalize.normalizeShortcutUrl(payload.url), previousUrl, {
+            source: payload.iconSource, onlineIcon
+          }).catch((error: unknown) => {
+            console.warn('[Lumno] Failed to update a bookmark icon', error);
+          }).then(() => saved);
         });
       }
     });

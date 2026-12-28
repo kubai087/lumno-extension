@@ -1,6 +1,7 @@
 // The state WebDAV carries between devices and the shapes of its merges,
 // conflicts and browser sync backups.
 import type { StorageItems } from '../storage-port';
+import type { BookmarkIconSource } from '../bookmark-icons';
 import type { GroupedShortcutItem, ShortcutGroup } from '../shortcuts/types';
 
 type WebDavAssetMime = 'image/png' | 'image/webp';
@@ -22,6 +23,13 @@ interface WebDavWallpaper {
   thumbnail: string;
 }
 
+// An icon chosen for a bookmark; 'builtin' has no image.
+interface WebDavBookmarkIcon {
+  source: BookmarkIconSource;
+  // Asset hash.
+  image?: string;
+}
+
 interface WebDavState {
   // 1: links only; 2: portable folders; 3: shortcut groups.
   version: number;
@@ -31,9 +39,12 @@ interface WebDavState {
   shortcuts: GroupedShortcutItem[];
   // Shortcut id to icon asset hash.
   icons: Record<string, string>;
+  // By bookmark address hash. A writer that carries them lists
+  // BOOKMARK_ICONS_KEY in `keys`; older versions drop the field.
+  bookmarkIcons: Record<string, WebDavBookmarkIcon>;
   wallpapers: WebDavWallpaper[];
   assets: Record<string, WebDavAsset>;
-  // Every preference key the writer knew; absent from states written by
+  // Every preference key the writer knew, and BOOKMARK_ICONS_KEY; absent from states written by
   // 1.0.0 or earlier.
   keys?: string[];
 }
@@ -113,6 +124,7 @@ export type {
   ValueSummary,
   WebDavAsset,
   WebDavAssetMime,
+  WebDavBookmarkIcon,
   WebDavErrorCode,
   WebDavState,
   WebDavWallpaper

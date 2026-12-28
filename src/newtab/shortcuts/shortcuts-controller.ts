@@ -10,6 +10,7 @@ import type { ShortcutDock } from '../dom/shortcut-dock';
 import type { ShortcutPageActions } from './shortcut-page-actions';
 import type { ShortcutFavicons } from './shortcut-favicons';
 import type { ShortcutData } from './shortcut-data';
+import type { SiteIcons } from './site-icons';
 import type { ShortcutDialogActions } from './shortcut-dialog-actions';
 import type { ShortcutLayoutAnimation } from '../dom/shortcut-layout-animation';
 import { shortcutEvents } from './shortcut-events';
@@ -73,6 +74,7 @@ interface ShortcutsControllerDeps {
   locale: Pick<SurfaceLocale, 'store'>;
   shortcutFavicons: ShortcutFavicons;
   shortcutData: ShortcutData;
+  siteIcons: Pick<SiteIcons, 'getShortcutIconDataUrl'>;
   openShortcutUrl: ShortcutPageActions['openShortcutUrl'];
 }
 
@@ -119,6 +121,7 @@ function createShortcutsController(deps: ShortcutsControllerDeps) {
     locale,
     shortcutFavicons,
     shortcutData,
+    siteIcons,
     openShortcutUrl
   } = deps;
   const {
@@ -132,7 +135,6 @@ function createShortcutsController(deps: ShortcutsControllerDeps) {
     getVisibleShortcuts,
     isShortcutGroupLayoutActive,
     getShortcutGroups,
-    getShortcutIconDataUrl,
     getShortcutTitle,
     getUnavailableFolderMessage
   } = shortcutData;
@@ -229,7 +231,7 @@ function createShortcutsController(deps: ShortcutsControllerDeps) {
       onFolderMenuChange: syncShortcutDockFolderMenu,
       getShortcutTitle,
       getHostFromUrl,
-      getShortcutIconDataUrl,
+      getShortcutIconDataUrl: siteIcons.getShortcutIconDataUrl,
       getShortcutFaviconDataUrl,
       resolveShortcutFaviconDataUrl,
       getShortcutFaviconPolicyRevision,

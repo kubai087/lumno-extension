@@ -72,6 +72,14 @@ const bookmarkFolderColorsLegacy = defineSetting({
   schema: opaque()
 });
 
+// Icons chosen for bookmarks, by address; the format belongs to
+// domain/bookmark-icons.ts. WebDAV carries them as image assets.
+const bookmarkIcons = defineSetting({
+  key: '_x_extension_bookmark_icons_2026_unique_',
+  area: 'device',
+  schema: opaque()
+});
+
 // The bookmark bar's material is chosen against the wallpaper. Browser sync
 // carries no custom wallpapers, so these stay on the device; WebDAV carries
 // them with the wallpapers.
@@ -134,6 +142,7 @@ export {
   bookmarkFolderColorRefs,
   bookmarkFolderColorsLegacy,
   bookmarkFolderIconsVisible,
+  bookmarkIcons,
   bookmarkTopbarLayout,
   bookmarkTopbarSurfaceColorDark,
   bookmarkTopbarSurfaceColorLegacy,

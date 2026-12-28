@@ -1,8 +1,9 @@
 // Validating a WebDAV state read from a server or another device.
+import { BOOKMARK_ICON_KEY_PATTERN, MAX_BOOKMARK_ICON_BYTES, isBookmarkIconSource } from '../bookmark-icons';
 import * as ShortcutNormalize from '../shortcuts/normalize';
 import type { ShortcutGroup } from '../shortcuts/types';
 import { GROUPED_STATE_VERSION, HASH_PATTERN, LEGACY_MAX_SHORTCUTS, MAX_ASSET_BYTES, MAX_SHORTCUTS, MAX_STATE_BYTES, WebDavContractError, byteLength, collectAssets, fail, isAssetMime, isObject, isWholeNumber, own, selectPreferences } from './state-base';
-import type { WebDavAsset, WebDavAssetMime, WebDavState, WebDavWallpaper } from './types';
+import type { WebDavAsset, WebDavAssetMime, WebDavBookmarkIcon, WebDavState, WebDavWallpaper } from './types';
 
 // A state from the server, a saved baseline or this device, checked and
 // reduced to what this version keeps. Throws a WebDavContractError.
@@ -98,6 +99,18 @@ function readStateWallpapers(rawWallpapers: unknown[], checkRef: ReturnType<type
   });
 }
 
+// The bookmark icons; states from versions without them have none.
+function readStateBookmarkIcons(rawIcons: unknown, checkRef: ReturnType<typeof createAssetRefChecker>): Record<string, WebDavBookmarkIcon> {
+  if (rawIcons === undefined) return {};
+  if (!isObject(rawIcons)) fail('invalid-state');
+  return Object.fromEntries(Object.entries(rawIcons).map(([key, icon]): [string, WebDavBookmarkIcon] => {
+    if (!BOOKMARK_ICON_KEY_PATTERN.test(key) || !isObject(icon) || !isBookmarkIconSource(icon.source)) return fail('invalid-icon');
+    return [key, icon.source === 'builtin'
+      ? { source: icon.source }
+      : { source: icon.source, image: checkRef(icon.image, 'image/png', MAX_BOOKMARK_ICON_BYTES) }];
+  }));
+}
+
 // The preference keys a state carries, when it lists them.
 function readStateKeys(rawKeys: unknown): string[] {
   if (!Array.isArray(rawKeys) || rawKeys.length > 2000) fail('invalid-state');
@@ -123,7 +136,7 @@ function validateState(input: unknown): WebDavState {
   }));
   const wallpapers = readStateWallpapers(value.wallpapers, checkRef);
   const state: WebDavState = { version: value.version, data: selectPreferences(value.data), groups: shortcutState.groups,
-    shortcuts, icons, wallpapers, assets };
+    shortcuts, icons, bookmarkIcons: readStateBookmarkIcons(value.bookmarkIcons, checkRef), wallpapers, assets };
   if (own(value, 'keys')) {
     state.keys = readStateKeys(value.keys);
   }
@@ -139,6 +152,7 @@ export {
   createAssetRefChecker,
   isWebDavContractError,
   readStateAssets,
+  readStateBookmarkIcons,
   readStateEnvelope,
   readStateGroups,
   readStateKeys,

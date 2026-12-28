@@ -18,6 +18,7 @@ import { FolderIcon } from './folder-icon';
 import { HoverMotionIcon } from '../../shared/react/hover-motion-icon';
 import type { ShortcutFolderUnavailableReason, ShortcutGroup, ShortcutLink, VisibleShortcutItem } from '../../domain/shortcuts/types';
 import { getPagePortals } from '../app/portals';
+import { isMonochromeBundledIconUrl } from '../../domain/favicon/shortcut-favicon/bundled-icons';
 import * as ShortcutIconCache from '../../domain/favicon/shortcut-favicon/persisted';
 import { shortcutIconEvents } from '../shortcuts/shortcut-icon-events';
 import { useCardTheme } from './card-theme';
@@ -325,7 +326,7 @@ function ShortcutFavicon({
   const localIconDataUrl = options.getShortcutIconDataUrl(shortcutId);
   const primaryFaviconUrl = options.getShortcutFaviconCandidateUrl(url);
   const isBuiltinIcon = !localIconDataUrl && /\/assets\/images\/site-search\/glyph-[a-z0-9]+\.(?:svg|png)(?:[?#]|$)/.test(primaryFaviconUrl);
-  const isMonochromeBuiltinIcon = isBuiltinIcon && /\/glyph-(?:gh|gpt|mdn|wk|zw)\.svg(?:[?#]|$)/.test(primaryFaviconUrl);
+  const isMonochromeBuiltinIcon = isBuiltinIcon && isMonochromeBundledIconUrl(primaryFaviconUrl);
   const cachedFaviconDataUrl = options.getShortcutFaviconDataUrl(url);
   const faviconPolicyRevision = options.getShortcutFaviconPolicyRevision();
   const [resolvedFavicon, setResolvedFavicon] = useState({ url, iconSource, dataUrl: cachedFaviconDataUrl });
