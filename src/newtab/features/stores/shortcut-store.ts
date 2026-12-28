@@ -65,10 +65,11 @@ function createShortcutStorePart(ctx: PageContext, deps: ShortcutStorePartDeps) 
     lockManager: window.navigator && window.navigator.locks
   });
 
-  // The icons kept for bookmarks, by address.
+  // The icons kept by address, for bookmarks and shortcuts.
   const bookmarkIcons = createBookmarkIcons({
     settings,
     bookmarksRuntime,
+    shortcutList,
     fitImage: shortcutIconStore.fitImage,
     getBuiltinIconUrl: getShortcutDialogBuiltinIconUrl
   });

@@ -1,9 +1,8 @@
 // The shapes the worker's favicon modules share.
 import type { SiteSearchProvider } from '../../domain/search/types';
-import type { ShortcutIconMap } from '../../domain/shortcut-icon-map';
 import type { ShortcutFaviconData } from '../../domain/messages';
 import type { ShortcutFetchCandidateKind } from '../../domain/favicon/types';
-import type { CachedIconMap } from '../../domain/favicon/shortcut-favicon/types';
+import type { ShortcutIconSources } from '../../domain/favicon/shortcut-favicon/shortcut-icons';
 import type { GroupedShortcutItem } from '../../domain/shortcuts/types';
 
 
@@ -47,10 +46,8 @@ interface ShortcutIconResult extends ShortcutFaviconData {
 }
 
 // The New Tab shortcut data that picks site-search icons.
-interface SiteSearchShortcutIconSources {
+interface SiteSearchShortcutIconSources extends ShortcutIconSources {
   shortcuts: GroupedShortcutItem[];
-  shortcutIcons: ShortcutIconMap;
-  shortcutFavicons: CachedIconMap;
 }
 
 interface SiteSearchIconWarmItem {

@@ -84,19 +84,19 @@ describe('icons for bookmarks on the top bar', () => {
     await save(page);
 
     const shown = `(() => { const icon = document.querySelector('${ICON}'); return icon.src.startsWith('data:image/png') && icon.complete ? icon.naturalWidth : 0; })()`;
-    await page.waitFor(`${shown} === 64`, { message: 'the bar does not show the uploaded image at 64 px' });
+    await page.waitFor(`${shown} === 128`, { message: 'the bar does not show the uploaded image at 128 px' });
     expect(await readStored(page)).toEqual({ [getBookmarkIconKey(SITE)]: { source: 'custom', dataUrl: expect.stringMatching(/^data:image\/png;base64,/) } });
     // The bar keeps its layout.
     expect(await page.evaluate(measure)).toEqual(size);
 
     await page.goto(browser.extensionUrl('newtab.html'));
-    await page.waitFor(`document.querySelector('${ICON}') !== null && ${shown} === 64`, { timeout: 10000, message: 'the icon is gone after a reload' });
+    await page.waitFor(`document.querySelector('${ICON}') !== null && ${shown} === 128`, { timeout: 10000, message: 'the icon is gone after a reload' });
     await delay(500);
     // The site has no icon the browser knows, which must not stop this.
     await openEditor(page);
     await pickSource(page, 'cache');
     await save(page);
-    await page.waitFor(`${shown} !== 64`, { message: 'the bar kept the removed icon' });
+    await page.waitFor(`${shown} !== 128`, { message: 'the bar kept the removed icon' });
     expect(await readStored(page)).toEqual({});
   });
 

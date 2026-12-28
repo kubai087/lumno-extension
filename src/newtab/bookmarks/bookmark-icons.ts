@@ -1,25 +1,30 @@
-// The icons kept for bookmarks, by address. An address that is a shortcut
-// too keeps its icon there; shortcuts/site-icons.ts decides which one shows.
+// The icons kept by address: those chosen for bookmarks, and the images of
+// the third-party icons chosen for shortcuts. A shortcut keeps its uploaded
+// and built-in icons itself; shortcuts/site-icons.ts decides which one shows.
 import { BOOKMARK_ICON_SIZE, MAX_BOOKMARK_ICONS, getBookmarkIconKey, normalizeBookmarkIcon, normalizeBookmarkIconMap } from '../../domain/bookmark-icons';
 import type { BookmarkIcon, BookmarkIconMap, BookmarkIconSource } from '../../domain/bookmark-icons';
 import { getDataUrlByteLength } from '../../domain/shortcut-icon-map';
 import { bookmarkIcons } from '../../domain/settings/bookmarks';
 import type { SettingsStore } from '../../platform/settings-store';
 import { createStore } from '../../shared/state/store';
+import { getShortcutUrl } from '../../domain/shortcuts/normalize';
 import type { ShortcutIconStore } from '../shortcuts/shortcut-icon-store';
+import type { ShortcutList } from '../shortcuts/shortcut-list';
 import type { BookmarksRuntime } from './bookmarks-runtime';
 
-// About what an icon of BOOKMARK_ICON_SIZE takes.
+// An image this small needs no fitting, whatever its size in pixels.
 const SMALL_IMAGE_BYTES = 4 * 1024;
 
 interface BookmarkIconsDeps {
   settings: Pick<SettingsStore, 'getStored' | 'include' | 'isRead' | 'set' | 'subscribe'>;
   bookmarksRuntime: Pick<BookmarksRuntime, 'getSnapshot'>;
+  shortcutList: Pick<ShortcutList, 'items'>;
   fitImage: ShortcutIconStore['fitImage'];
   getBuiltinIconUrl(url: string): string;
 }
 
-// The bookmark an icon is saved for; its address before and after the edit.
+// The bookmark an icon is saved for, '' for a shortcut; its address before
+// and after the edit.
 interface BookmarkIconTarget {
   bookmarkId: string;
   previousUrl: string;
@@ -27,7 +32,7 @@ interface BookmarkIconTarget {
 }
 
 function createBookmarkIcons(deps: BookmarkIconsDeps) {
-  const { settings, bookmarksRuntime, fitImage, getBuiltinIconUrl } = deps;
+  const { settings, bookmarksRuntime, shortcutList, fitImage, getBuiltinIconUrl } = deps;
   const shown = createStore<{ icons: BookmarkIconMap }>({ icons: {} });
 
   function showStored(): void {
@@ -63,13 +68,13 @@ function createBookmarkIcons(deps: BookmarkIconsDeps) {
     return icon;
   }
 
-  // The addresses of the bookmarks other than `exceptId`; null while the
-  // bookmarks are not loaded.
-  function getBookmarkKeys(exceptId?: string): Set<string> | null {
+  // The addresses of the shortcuts and of the bookmarks other than
+  // `exceptId`; null while the bookmarks are not loaded.
+  function getUsedKeys(exceptId?: string): Set<string> | null {
     const { ready: loaded, nodeMap } = bookmarksRuntime.getSnapshot();
-    return loaded
-      ? new Set([...nodeMap.values()].filter((node) => node.url && String(node.id) !== exceptId).map((node) => getBookmarkIconKey(node.url)))
-      : null;
+    if (!loaded) return null;
+    const bookmarkUrls = [...nodeMap.values()].filter((node) => String(node.id) !== exceptId).map((node) => node.url);
+    return new Set([...bookmarkUrls, ...shortcutList.items.map(getShortcutUrl)].filter(Boolean).map(getBookmarkIconKey));
   }
 
   // Each save starts from what the one before it left.
@@ -87,14 +92,14 @@ function createBookmarkIcons(deps: BookmarkIconsDeps) {
     const key = getBookmarkIconKey(target.url);
     const previousKey = getBookmarkIconKey(target.previousUrl);
     let next = { ...shown.getSnapshot().icons };
-    if (key !== previousKey && Object.hasOwn(next, previousKey) && !getBookmarkKeys(target.bookmarkId)?.has(previousKey)) {
+    if (key !== previousKey && Object.hasOwn(next, previousKey) && getUsedKeys(target.bookmarkId)?.has(previousKey) === false) {
       delete next[previousKey];
     }
     if (icon) {
       if (!Object.hasOwn(next, key) && Object.keys(next).length >= MAX_BOOKMARK_ICONS) {
-        // Icons outlive their bookmarks, which may come back by undo or be on
-        // another device; they only go to make room.
-        const used = getBookmarkKeys();
+        // Icons outlive their bookmarks and shortcuts, which may come back by
+        // undo or be on another device; they only go to make room.
+        const used = getUsedKeys();
         if (used) next = Object.fromEntries(Object.entries(next).filter(([entryKey]) => used.has(entryKey)));
         if (Object.keys(next).length >= MAX_BOOKMARK_ICONS) throw new Error('Too many bookmark icons');
       }
@@ -108,6 +113,8 @@ function createBookmarkIcons(deps: BookmarkIconsDeps) {
   }
 
   async function keep(url: string, source: BookmarkIconSource, image: string): Promise<void> {
+    const kept = getIcon(url);
+    if (kept && kept.source === source && kept.dataUrl === image) return;
     await save({ bookmarkId: '', previousUrl: url, url }, await fit(source, image));
   }
 

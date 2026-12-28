@@ -4,6 +4,7 @@ import { shortcutIconEvents } from './shortcut-icon-events';
 import { ShortcutList } from './shortcut-list';
 import { createSettingsStore } from '../../platform/settings-store';
 import { getGstaticFaviconUrl } from '../../domain/favicon/candidate-urls';
+import type { BookmarkIcon } from '../../domain/bookmark-icons';
 import { normalizeCacheMap } from '../../domain/favicon/shortcut-favicon/persisted';
 import { createBrowserFake } from '../../../tests/fakes/browser';
 
@@ -32,7 +33,7 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-function createFavicons() {
+function createFavicons(kept: BookmarkIcon | null = null) {
   // The background answers each icon request with the snapshot.
   const browser = createBrowserFake({
     respond: (message) => (message.action === 'getShortcutFaviconData'
@@ -48,7 +49,7 @@ function createFavicons() {
   const favicons = createShortcutFavicons({
     settings: createSettingsStore({ chromeApi: browser, settings: [] }),
     shortcutList,
-    getBookmarkIcon: () => null,
+    getBookmarkIcon: (url) => (url === pageUrl ? kept : null),
     shortcutFaviconStore: {
       readAll: async () => ({}),
       mergeAll: async (entries) => normalizeCacheMap(entries),
@@ -82,5 +83,17 @@ describe('shortcut icon snapshots', () => {
     expect(saved).toEqual([pageUrl]);
     expect(browser.runtime.sendMessage.mock.calls).toHaveLength(requests);
     stop();
+  });
+
+  it('shows the image kept for the address of the chosen service without fetching one', async () => {
+    const keptImage = `data:image/png;base64,${png(128, 3).toString('base64')}`;
+    const { favicons, browser } = createFavicons({ source: 'service', dataUrl: keptImage });
+    expect(favicons.getShortcutFaviconDataUrl(pageUrl)).toBe(keptImage);
+    expect(await favicons.resolveShortcutFaviconDataUrl(pageUrl)).toBe(keptImage);
+    expect(browser.runtime.sendMessage).not.toHaveBeenCalled();
+
+    // Another service's image is not the one chosen.
+    const other = createFavicons({ source: 'favicon-is', dataUrl: keptImage });
+    expect(await other.favicons.resolveShortcutFaviconDataUrl(pageUrl)).toBe(snapshot);
   });
 });

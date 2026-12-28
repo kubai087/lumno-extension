@@ -37,7 +37,7 @@ interface ShortcutDataDeps {
   shortcutList: Pick<ShortcutList, 'icons' | 'items' | 'replaceIcons' | 'replaceItems'>;
   shortcutIconStore: Pick<ShortcutIconStore, 'readAll' | 'writeAll'>;
   shortcutFavicons: Pick<ShortcutFavicons, 'loadShortcutFavicons' | 'pruneShortcutFavicons'>;
-  siteIcons: Pick<SiteIcons, 'holdLeavingIcons'>;
+  siteIcons: Pick<SiteIcons, 'holdLeavingIcons' | 'ready'>;
   shortcutFolderRuntime: Pick<FolderBindingRuntime, 'ready' | 'flush' | 'getNode' | 'reconcile' | 'visibleItems'>;
   bookmarksRuntime: Pick<BookmarksRuntime, 'getNode' | 'getNodeMap' | 'getSnapshot' | 'ensureReady'>;
   bookmarkMoveHistory: Pick<BookmarkMoveHistory, 'push'>;
@@ -399,7 +399,8 @@ function createShortcutData(deps: ShortcutDataDeps) {
 
 
   function loadVisibleShortcuts(): Promise<ShortcutItem[]> {
-    return Promise.all([loadShortcuts(), loadShortcutIcons(), loadShortcutFavicons()]).then(() => {
+    // A tile drawn before its icon is read would fetch one.
+    return Promise.all([loadShortcuts(), loadShortcutIcons(), loadShortcutFavicons(), siteIcons.ready]).then(() => {
       if (shortcutStateTorn) {
         shortcutEvents.emit('changed', { animateLayout: false });
         return shortcutList.items;
@@ -517,6 +518,9 @@ function createShortcutData(deps: ShortcutDataDeps) {
         pruneShortcutFavicons(shortcutList.items);
         return keepLeavingIcons().then(() => result);
       })
+      .then((result) => (settings.saveAddressIcon ? settings.saveAddressIcon() : Promise.resolve())
+        .catch((error: unknown) => console.warn('[Lumno] Failed to keep the icon of a shortcut', error))
+        .then(() => result))
       .then((result) => {
         // Group changes and added or removed sites can re-center the grid;
         // those renders slide the tiles over instead of jumping.

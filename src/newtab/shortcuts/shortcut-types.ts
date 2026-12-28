@@ -14,6 +14,9 @@ interface PersistShortcutsOptions {
   // A shortcut that may go to the local overflow when sync is full.
   syncOverflowShortcutId?: string;
   animateLayout?: boolean;
+  // Saves the icon kept by address once the list is saved and before it is
+  // drawn, or a tile would fetch the icon. Its failure keeps the list.
+  saveAddressIcon?: () => Promise<void>;
   // false saves without drawing the shortcuts again.
   render?: boolean;
 }

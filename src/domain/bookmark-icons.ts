@@ -1,14 +1,17 @@
-// The icons chosen for bookmarks, as stored: small PNG data URLs in
-// chrome.storage.local, keyed by a hash of the bookmark's address. A
-// bookmark id only means something on one device, while the address is the
-// same on every device, so WebDAV can carry the choices; bookmarks with one
-// address share their icon.
+// The icons chosen for bookmarks, and the images of the third-party icons
+// chosen for shortcuts, as stored: PNG data URLs in chrome.storage.local,
+// keyed by a hash of the address. A bookmark id only means something on one
+// device, while the address is the same on every device, so WebDAV can carry
+// the choices; everything with one address shares its icon.
 import { hashText } from './bookmark-folder-reference';
-import { getDataUrlByteLength, normalizeIconDataUrl } from './shortcut-icon-map';
+import { MAX_OUTPUT_BYTES, normalizeIconDataUrl } from './shortcut-icon-map';
 
 // 'builtin' is resolved from the address when shown; every other source
 // keeps the image it produced. A bookmark on its automatic icon has no entry.
-type BookmarkIconSource = 'custom' | 'service' | 'favicon-is' | 'builtin';
+type BookmarkIconSource = 'custom' | OnlineIconSource | 'builtin';
+
+// The third-party icon services.
+type OnlineIconSource = 'service' | 'favicon-is';
 
 interface BookmarkIcon {
   source: BookmarkIconSource;
@@ -19,17 +22,21 @@ interface BookmarkIcon {
 // The icons by getBookmarkIconKey().
 type BookmarkIconMap = Record<string, BookmarkIcon>;
 
-// The largest a bookmark icon shows is 22 px, so 64 px stays sharp on dense
-// screens and holds an image to at most about 17 KB.
-const BOOKMARK_ICON_SIZE = 64;
-const MAX_BOOKMARK_ICON_BYTES = 24 * 1024;
-// How many icons one device adds. Merging two devices may go past it: a
-// sync drops nothing to fit.
-const MAX_BOOKMARK_ICONS = 200;
+// Shortcut tiles show these images too, so they have the size and the limit
+// of the icons uploaded for shortcuts (shortcut-icon-map.ts).
+const BOOKMARK_ICON_SIZE = 128;
+const MAX_BOOKMARK_ICON_BYTES = MAX_OUTPUT_BYTES;
+// How many icons one device adds: room for every shortcut and as many
+// bookmarks. Merging two devices may go past it: a sync drops nothing to fit.
+const MAX_BOOKMARK_ICONS = 400;
 const BOOKMARK_ICON_KEY_PATTERN = /^[a-f0-9]{16}$/;
 
+function isOnlineIconSource(value: unknown): value is OnlineIconSource {
+  return value === 'service' || value === 'favicon-is';
+}
+
 function isBookmarkIconSource(value: unknown): value is BookmarkIconSource {
-  return value === 'custom' || value === 'service' || value === 'favicon-is' || value === 'builtin';
+  return value === 'custom' || value === 'builtin' || isOnlineIconSource(value);
 }
 
 // The key of an address's icon; '' without an address.
@@ -47,7 +54,12 @@ function normalizeBookmarkIcon(value: unknown): BookmarkIcon | null {
   if (!value || typeof value !== 'object' || !('source' in value) || !isBookmarkIconSource(value.source)) return null;
   if (value.source === 'builtin') return { source: 'builtin' };
   const dataUrl = normalizeIconDataUrl('dataUrl' in value ? value.dataUrl : '');
-  return dataUrl && getDataUrlByteLength(dataUrl) <= MAX_BOOKMARK_ICON_BYTES ? { source: value.source, dataUrl } : null;
+  return dataUrl ? { source: value.source, dataUrl } : null;
+}
+
+// The image kept for an address from this third-party service; '' without one.
+function getOnlineIconImage(icon: BookmarkIcon | null | undefined, source: unknown): string {
+  return icon && icon.source === source && isOnlineIconSource(source) ? icon.dataUrl || '' : '';
 }
 
 function normalizeBookmarkIconMap(value: unknown): BookmarkIconMap {
@@ -65,8 +77,10 @@ export {
   MAX_BOOKMARK_ICONS,
   MAX_BOOKMARK_ICON_BYTES,
   getBookmarkIconKey,
+  getOnlineIconImage,
   isBookmarkIconSource,
+  isOnlineIconSource,
   normalizeBookmarkIcon,
   normalizeBookmarkIconMap
 };
-export type { BookmarkIcon, BookmarkIconMap, BookmarkIconSource };
+export type { BookmarkIcon, BookmarkIconMap, BookmarkIconSource, OnlineIconSource };

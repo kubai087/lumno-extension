@@ -49,7 +49,7 @@ interface ShortcutDialogActionsDeps {
   shortcutIconStore: Pick<ShortcutIconStore, 'prepareFile'>;
   shortcutData: ShortcutData;
   shortcutFavicons: ShortcutFavicons;
-  siteIcons: Pick<SiteIcons, 'finishShortcutSave' | 'getKeptCustomImage' | 'prepareBookmarkSave'>;
+  siteIcons: Pick<SiteIcons, 'getKeptCustomImage' | 'prepareBookmarkSave' | 'prepareShortcutSave'>;
   faviconParts: Pick<FaviconParts, 'view'>;
   getBrowserPageFaviconUrl(url: string): string;
   bookmarksRuntime: Pick<BookmarksRuntime, 'getNode' | 'runControlledMutation' | 'update'>;
@@ -315,7 +315,7 @@ function createShortcutDialogActions(deps: ShortcutDialogActionsDeps) {
     return iconState.action === 'remove' ? { shortcutId, action: 'remove' } : undefined;
   }
 
-  function saveNewShortcutFromDialog(title: string, url: string, iconState: DialogIconState): Promise<boolean> {
+  function saveNewShortcutFromDialog(title: string, url: string, iconState: DialogIconState, saveAddressIcon?: () => Promise<void>): Promise<boolean> {
     const nextShortcut = createShortcutLinkRecord({ title, url,
       iconSource: iconState.source,
       iconPlate: iconState.plate,
@@ -345,12 +345,13 @@ function createShortcutDialogActions(deps: ShortcutDialogActionsDeps) {
       getDialogIconChange(nextShortcut.id, iconState),
       {
         syncOverflowShortcutId: nextShortcut.id,
-        animateLayout: true
+        animateLayout: true,
+        saveAddressIcon
       }
     );
   }
 
-  function saveEditedShortcutFromDialog(title: string, url: string, shortcutId: string, iconState: DialogIconState): Promise<boolean> {
+  function saveEditedShortcutFromDialog(title: string, url: string, shortcutId: string, iconState: DialogIconState, saveAddressIcon?: () => Promise<void>): Promise<boolean> {
     const currentShortcut = getShortcutById(shortcutId);
     // Folders are edited as bookmarks.
     if (!currentShortcut || isShortcutFolder(currentShortcut)) {
@@ -389,11 +390,12 @@ function createShortcutDialogActions(deps: ShortcutDialogActionsDeps) {
     return persistShortcuts(
       nextShortcuts,
       t('newtab_shortcuts_edited', 'Shortcut updated'),
-      getDialogIconChange(nextShortcut.id, keptImage ? { action: 'replace', dataUrl: keptImage } : iconState)
+      getDialogIconChange(nextShortcut.id, keptImage ? { action: 'replace', dataUrl: keptImage } : iconState),
+      { saveAddressIcon }
     );
   }
 
-  function saveShortcutFromDialog(title: string, url: string, dialogState: ShortcutDialogSubmission): Promise<boolean> {
+  function saveShortcutFromDialog(title: string, url: string, dialogState: ShortcutDialogSubmission, saveAddressIcon?: () => Promise<void>): Promise<boolean> {
     const iconState: DialogIconState = {
       action: dialogState.iconAction,
       dataUrl: dialogState.iconDataUrl,
@@ -402,9 +404,41 @@ function createShortcutDialogActions(deps: ShortcutDialogActionsDeps) {
       plateColor: dialogState.iconPlateColor
     };
     if (dialogState.mode === 'edit') {
-      return saveEditedShortcutFromDialog(title, url, dialogState.shortcutId, iconState);
+      return saveEditedShortcutFromDialog(title, url, dialogState.shortcutId, iconState, saveAddressIcon);
     }
-    return saveNewShortcutFromDialog(title, url, iconState);
+    return saveNewShortcutFromDialog(title, url, iconState, saveAddressIcon);
+  }
+
+  // Saves a website shortcut and the icon chosen for it.
+  async function saveWebsiteFromDialog(payload: ShortcutDialogPayload): Promise<boolean> {
+    const edited = getShortcutById(payload.shortcutId);
+    const url = ShortcutNormalize.normalizeShortcutUrl(payload.url);
+    const pageUrl = ShortcutIconCache.normalizePageUrl(url);
+    const source = payload.iconSource;
+    // An icon fetched before the address was edited is not this page's.
+    const onlineIcon = pageUrl && payload.onlineIcon?.pageUrl === pageUrl ? payload.onlineIcon : undefined;
+    const saveAddressIcon = source && url
+      ? await siteIcons.prepareShortcutSave(url, edited ? getShortcutUrl(edited) : '', { source, onlineIcon })
+        .catch((error: unknown) => {
+          // The tile fetches the icon itself then.
+          console.warn('[Lumno] Failed to prepare the icon of a shortcut', error);
+          return undefined;
+        })
+      : undefined;
+    const saved = await saveShortcutFromDialog(payload.title, payload.url, {
+      mode: payload.mode,
+      shortcutId: payload.shortcutId,
+      iconAction: payload.iconAction,
+      iconDataUrl: payload.iconDataUrl,
+      iconSource: source,
+      iconPlate: payload.iconPlate,
+      iconPlateColor: payload.iconPlateColor
+    }, saveAddressIcon);
+    if (saved && onlineIcon && source === 'cache') {
+      saveShortcutFaviconSnapshot(pageUrl, onlineIcon.dataUrl, onlineIcon.sourceUrl, true);
+      shortcutEvents.emit('stale', null);
+    }
+    return saved;
   }
 
   async function saveBookmarkFromDialog(title: string, url: string, dialogState: BookmarkDialogSubmission): Promise<boolean> {
@@ -493,32 +527,7 @@ function createShortcutDialogActions(deps: ShortcutDialogActionsDeps) {
             onlineIcon: payload.onlineIcon
           });
         }
-        const edited = getShortcutById(payload.shortcutId);
-        const previousUrl = edited ? getShortcutUrl(edited) : '';
-        return saveShortcutFromDialog(payload.title, payload.url, {
-          mode: payload.mode,
-          shortcutId: payload.shortcutId,
-          iconAction: payload.iconAction,
-          iconDataUrl: payload.iconDataUrl,
-          iconSource: payload.iconSource,
-          iconPlate: payload.iconPlate,
-          iconPlateColor: payload.iconPlateColor
-        }).then((saved) => {
-          const onlineIcon = payload.onlineIcon;
-          const pageUrl = ShortcutIconCache.normalizePageUrl(
-            ShortcutNormalize.normalizeShortcutUrl(payload.url)
-          );
-          if (saved && onlineIcon && pageUrl && pageUrl === onlineIcon.pageUrl) {
-            saveShortcutFaviconSnapshot(pageUrl, onlineIcon.dataUrl, onlineIcon.sourceUrl, true);
-            shortcutEvents.emit('stale', null);
-          }
-          if (!saved || !payload.iconSource) return saved;
-          return siteIcons.finishShortcutSave(ShortcutNormalize.normalizeShortcutUrl(payload.url), previousUrl, {
-            source: payload.iconSource, onlineIcon
-          }).catch((error: unknown) => {
-            console.warn('[Lumno] Failed to update a bookmark icon', error);
-          }).then(() => saved);
-        });
+        return saveWebsiteFromDialog(payload);
       }
     });
   }

@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { getBookmarkIconKey, type BookmarkIconMap } from '../../domain/bookmark-icons';
+import { getBookmarkIconKey, type BookmarkIconMap, type BookmarkIconSource } from '../../domain/bookmark-icons';
 import { bookmarkIcons as bookmarkIconsSetting } from '../../domain/settings/bookmarks';
 import type { ShortcutLink } from '../../domain/shortcuts/types';
 import { createSettingsStore } from '../../platform/settings-store';
@@ -31,7 +31,7 @@ interface Saved {
 }
 
 const shortcut = (fields: Partial<ShortcutLink> = {}): ShortcutLink => ({ id: 's', title: 'Site', url: SITE, host: 'site.example', ...fields });
-const kept = (url: string, text: string) => ({ [getBookmarkIconKey(url)]: { source: 'custom' as const, dataUrl: png(text) } });
+const kept = (url: string, text: string, source: BookmarkIconSource = 'custom') => ({ [getBookmarkIconKey(url)]: { source, dataUrl: png(text) } });
 
 async function setup(saved: Saved) {
   const folderKey = 'folder-items';
@@ -46,11 +46,11 @@ async function setup(saved: Saved) {
   const shortcutList = new ShortcutList();
   shortcutList.replaceItems(saved.shortcuts || []);
   shortcutList.replaceIcons(saved.images || {});
-  const snapshots = { ...saved.snapshots };
   const getBuiltinIconUrl = (url: unknown) => `builtin:${String(url)}`;
   const icons = createBookmarkIcons({
     settings: createSettingsStore({ chromeApi: browser, settings: [] }),
     bookmarksRuntime,
+    shortcutList,
     fitImage: async (image) => image,
     getBuiltinIconUrl
   });
@@ -59,8 +59,9 @@ async function setup(saved: Saved) {
     shortcutList,
     shortcutFavicons: {
       getShortcutDialogBuiltinIconUrl: getBuiltinIconUrl,
-      getShortcutFaviconDataUrl: (url) => snapshots[String(url)] || '',
-      saveShortcutFaviconSnapshot: (url, dataUrl) => (snapshots[url] = String(dataUrl))
+      getShortcutFaviconDataUrl: (url) => saved.snapshots?.[String(url)] || '',
+      // These snapshots came from Gstatic.
+      getShortcutDialogOnlineIconSource: (url) => (saved.snapshots?.[url] ? 'service' : 'cache')
     },
     bookmarkIcons: icons,
     folderItemIconStore,
@@ -68,7 +69,7 @@ async function setup(saved: Saved) {
   });
   await Promise.all([icons.ready, folderItemIconStore.ready]);
   // What saving the shortcuts does with their list and images.
-  const persist: PersistShortcuts = async (items, _toast, change) => {
+  const persist: PersistShortcuts = async (items, _toast, change, options) => {
     const keepLeaving = site.holdLeavingIcons(items);
     const images = { ...shortcutList.icons };
     [change || []].flat().forEach((one) => {
@@ -78,6 +79,7 @@ async function setup(saved: Saved) {
     shortcutList.replaceItems([...items]);
     shortcutList.replaceIcons(images);
     await keepLeaving();
+    await options?.saveAddressIcon?.();
     shortcutEvents.emit('changed', { animateLayout: false });
     return true;
   };
@@ -99,6 +101,21 @@ describe('the icon an address shows', () => {
 
     const online = await setup({ shortcuts: [shortcut({ iconSource: 'service' })], snapshots: { [SITE]: png('online') } });
     expect(online.site.getBookmarkIconUrl('b', SITE)).toBe(png('online'));
+  });
+
+  it('is the image kept by address for a third-party icon, and a snapshot only without one', async () => {
+    const shortcuts = [shortcut({ iconSource: 'service' })];
+    const snapshots = { [SITE]: png('fetched here') };
+    const synced = await setup({ shortcuts, snapshots, icons: kept(SITE, 'chosen', 'service') });
+    expect(synced.site.getShortcutIconDataUrl('s')).toBe(png('chosen'));
+    expect(synced.site.getBookmarkIconUrl('b', SITE)).toBe(png('chosen'));
+
+    // The image of another service is not the one chosen.
+    for (const icons of [{}, kept(SITE, 'older', 'favicon-is')]) {
+      const { site } = await setup({ shortcuts, snapshots, icons });
+      expect(site.getShortcutIconDataUrl('s')).toBe('');
+      expect(site.getBookmarkIconUrl('b', SITE)).toBe(png('fetched here'));
+    }
   });
 
   it('is the bookmark\'s while the shortcut has no choice of its own', async () => {
@@ -129,6 +146,17 @@ describe('choosing an icon for a bookmark', () => {
     expect(page.icons()).toEqual({});
     expect(page.site.getBookmarkIconUrl('b', SITE)).toBe(png('new'));
     expect(changed).toHaveBeenCalled();
+  });
+
+  it('keeps the image of a third-party icon by address, for the shortcut too', async () => {
+    const page = await setup({ shortcuts: [shortcut({ iconSource: 'custom' })], images: { s: png('mine') }, bookmarks: { b: SITE } });
+    const onlineIcon = { dataUrl: png('online'), pageUrl: SITE };
+    await (await page.site.prepareBookmarkSave(target, { source: 'service', onlineIcon }, page.persist))();
+
+    expect(page.shortcutList.items).toMatchObject([{ iconSource: 'service' }]);
+    expect(page.shortcutList.icons).toEqual({});
+    expect(page.icons()).toEqual(kept(SITE, 'online', 'service'));
+    expect(page.site.getShortcutIconDataUrl('s')).toBe(png('online'));
   });
 
   it('gives the browser\'s icon back to both', async () => {
@@ -172,13 +200,63 @@ describe('changing the shortcuts', () => {
     expect(page.icons()).toEqual({});
   });
 
-  it('drops the bookmark\'s copy once the shortcut\'s dialog has saved a choice', async () => {
-    const page = await setup({ shortcuts: [shortcut()], bookmarks: { b: SITE }, icons: kept(SITE, 'bar') });
+  it('leaves a removed shortcut\'s third-party icon where it is', async () => {
+    const icons = kept(SITE, 'online', 'service');
+    const page = await setup({ shortcuts: [shortcut({ iconSource: 'service' })], bookmarks: { b: SITE }, icons });
+    await page.persist([]);
+
+    expect(page.icons()).toEqual(icons);
+    expect(page.site.getBookmarkIconUrl('b', SITE)).toBe(png('online'));
+  });
+});
+
+describe('saving a shortcut\'s dialog', () => {
+  const online = (text: string) => ({ dataUrl: png(text), pageUrl: SITE });
+
+  it('drops the bookmark\'s copy of an icon the shortcut now holds or gave up', async () => {
+    const page = await setup({ shortcuts: [shortcut()], bookmarks: { b: SITE, c: OTHER }, icons: kept(SITE, 'bar') });
     expect(page.site.getKeptCustomImage(shortcut())).toBe(png('bar'));
-    await page.site.finishShortcutSave(SITE, '', { source: 'cache' });
+    // The shortcut just got this address; nobody gave its icon up.
+    await (await page.site.prepareShortcutSave(SITE, OTHER, { source: 'cache' }))();
     expect(page.icons()).toEqual(kept(SITE, 'bar'));
-    await page.site.finishShortcutSave(SITE, SITE, { source: 'cache' });
+    await (await page.site.prepareShortcutSave(SITE, SITE, { source: 'cache' }))();
     expect(page.icons()).toEqual({});
+  });
+
+  it('keeps the image of a third-party icon by address, once the shortcut is saved', async () => {
+    const page = await setup({ shortcuts: [shortcut({ iconSource: 'service' })], icons: kept(SITE, 'older', 'service') });
+    const save = await page.site.prepareShortcutSave(SITE, SITE, { source: 'service', onlineIcon: online('new') });
+    expect(page.icons()).toEqual(kept(SITE, 'older', 'service'));
+    await save();
+    expect(page.icons()).toEqual(kept(SITE, 'new', 'service'));
+
+    // A dialog that fetched nothing new leaves it alone.
+    await (await page.site.prepareShortcutSave(SITE, SITE, { source: 'service' }))();
+    expect(page.icons()).toEqual(kept(SITE, 'new', 'service'));
+    for (const source of ['cache', 'custom', 'builtin'] as const) {
+      const other = await setup({ shortcuts: [shortcut({ iconSource: 'service' })], icons: kept(SITE, 'older', 'service') });
+      await (await other.site.prepareShortcutSave(SITE, SITE, { source }))();
+      expect(other.icons()).toEqual({});
+    }
+  });
+
+  it('takes along an image that so far was only a snapshot', async () => {
+    // Chosen before, or fetched by the tile with no choice made.
+    for (const iconSource of ['service' as const, undefined]) {
+      const page = await setup({ shortcuts: [shortcut({ iconSource })], snapshots: { [SITE]: png('fetched here') } });
+      await (await page.site.prepareShortcutSave(SITE, SITE, { source: 'service' }))();
+      expect(page.icons()).toEqual(kept(SITE, 'fetched here', 'service'));
+    }
+  });
+
+  it('gives up the image of the address the shortcut left, unless something else is there', async () => {
+    const cases: Array<Record<string, string>> = [{}, { b: SITE }];
+    for (const bookmarks of cases) {
+      const icons = kept(SITE, 'online', 'service');
+      const page = await setup({ shortcuts: [shortcut({ url: OTHER, iconSource: 'service' })], bookmarks, icons });
+      await (await page.site.prepareShortcutSave(OTHER, SITE, { source: 'service' }))();
+      expect(page.icons()).toEqual(bookmarks.b ? icons : {});
+    }
   });
 });
 

@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { getBookmarkIconKey } from '../../../src/domain/bookmark-icons';
 import { getBundledShortcutIconAssetPath } from '../../../src/domain/favicon/shortcut-favicon/bundled-icons';
 import { normalizePageUrl, setCachedIcon } from '../../../src/domain/favicon/shortcut-favicon/persisted';
 import { getDefaultSiteSearchProviders } from '../../../src/domain/search/utils/site-search-providers';
@@ -42,6 +43,46 @@ describe('a shortcut icon\'s source', () => {
     await cache.chooseSource('service');
     await cache.refresh();
     expect(cache.messages()[cache.messages().length - 1].iconSource).toBe('service');
+  });
+});
+
+// The image of an icon chosen from a third-party service is kept by address,
+// where WebDAV carries it to devices that then need no request.
+describe('the image of a chosen third-party icon', () => {
+  const key = getBookmarkIconKey(PAGE);
+
+  it('is kept by address when the editor is saved, and shown without another request', async () => {
+    const page = await openFrontend(createAcquisition(), NORMALIZED_PAGE, { iconSource: 'cache' });
+    await page.waitForTileIcon();
+    await page.openEditor();
+    await page.chooseSource('service');
+    await page.waitForEditorIcon('service');
+    const chosen = page.editorIcon();
+    const requests = page.messages().length;
+    expect(page.keptIcons()).toEqual({});
+    expect(await page.save(false)).toBe(true);
+    expect(page.keptIcons()).toEqual({ [getBookmarkIconKey(NORMALIZED_PAGE)]: { source: 'service', dataUrl: chosen } });
+    expect(page.tileIcon()).toBe(chosen);
+    await pause(200);
+    expect(page.messages()).toHaveLength(requests);
+    // The snapshots stay what the page fetched by itself.
+    expect(required(page.snapshots()[NORMALIZED_PAGE]).dataUrl).not.toBe(chosen);
+
+    await page.openEditor();
+    expect([page.editorSource(), page.editorIcon()]).toEqual(['service', chosen]);
+  });
+
+  it('shows on a device that never asked the service, over an older snapshot', async () => {
+    const chosen = dataUrl(png(128, 5));
+    const page = await openFrontend(createAcquisition(), PAGE, {
+      iconSource: 'service',
+      initialSnapshots: setCachedIcon({}, PAGE, dataUrl(png(64, 7)), 'https://t2.gstatic.cn/faviconV2?url=https%3A%2F%2Fdeveloper.chrome.com%2F'),
+      keptIcons: { [key]: { source: 'service', dataUrl: chosen } }
+    });
+    await page.waitForTileIcon();
+    expect(page.tileIcon()).toBe(chosen);
+    await pause(200);
+    expect(page.messages()).toEqual([]);
   });
 });
 

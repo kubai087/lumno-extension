@@ -1,11 +1,13 @@
 // One icon for one address, wherever New Tab shows it: a shortcut, a
 // bookmark on the bar or in a folder, whichever way the folder was opened.
-// The icon is kept with the shortcut while there is one for the address, and
-// with the bookmark icons (bookmarks/bookmark-icons.ts) otherwise; choosing
-// an icon in any place changes it in all of them.
+// The image of a third-party icon is always kept by address, in
+// bookmarks/bookmark-icons.ts, so WebDAV carries it. An uploaded or built-in
+// icon is kept with the shortcut while there is one for the address, and by
+// address otherwise. Choosing an icon in any place changes it in all of them.
 import { getShortcutUrl, isShortcutFolder } from '../../domain/shortcuts/normalize';
 import type { ShortcutItem, ShortcutLink } from '../../domain/shortcuts/types';
-import type { BookmarkIconSource } from '../../domain/bookmark-icons';
+import { getOnlineIconImage, isOnlineIconSource } from '../../domain/bookmark-icons';
+import type { BookmarkIcon, BookmarkIconSource } from '../../domain/bookmark-icons';
 import * as ShortcutIconCache from '../../domain/favicon/shortcut-favicon/persisted';
 import { createStore } from '../../shared/state/store';
 import type { BookmarkIconTarget, BookmarkIcons } from '../bookmarks/bookmark-icons';
@@ -21,7 +23,7 @@ import type { PersistShortcuts, ShortcutIconChange } from './shortcut-types';
 interface SiteIconsDeps {
   shortcutList: Pick<ShortcutList, 'icons' | 'items'>;
   shortcutFavicons: Pick<ShortcutFavicons,
-    'getShortcutDialogBuiltinIconUrl' | 'getShortcutFaviconDataUrl' | 'saveShortcutFaviconSnapshot'>;
+    'getShortcutDialogBuiltinIconUrl' | 'getShortcutDialogOnlineIconSource' | 'getShortcutFaviconDataUrl'>;
   bookmarkIcons: Pick<BookmarkIcons, 'fit' | 'getIcon' | 'getIconUrl' | 'keep' | 'ready' | 'remove' | 'save' | 'shown'>;
   folderItemIconStore: Pick<FolderItemIconStore, 'entries' | 'get' | 'ready' | 'update'>;
   bookmarksRuntime: Pick<BookmarksRuntime, 'ensureReady' | 'getNode' | 'getSnapshot'>;
@@ -61,11 +63,21 @@ function createSiteIcons(deps: SiteIconsDeps) {
   shortcutEvents.on('stale', redrawBookmarks);
   shortcutIconEvents.on('snapshotSaved', ({ pageUrl }) => {
     // Only chosen online icons show on bookmarks, not every tile's favicon.
-    if (shortcutList.items.some((item) => !isShortcutFolder(item) &&
-        (item.iconSource === 'service' || item.iconSource === 'favicon-is') &&
+    if (shortcutList.items.some((item) => !isShortcutFolder(item) && isOnlineIconSource(item.iconSource) &&
         ShortcutIconCache.normalizePageUrl(item.url) === pageUrl)) redrawBookmarks();
   });
+  // Set while an icon is saved as part of a shortcut, which draws both next.
+  let savingWithShortcut = false;
+  async function saveWithShortcut(save: () => Promise<void>): Promise<void> {
+    savingWithShortcut = true;
+    try {
+      await save();
+    } finally {
+      savingWithShortcut = false;
+    }
+  }
   bookmarkIcons.shown.subscribe(() => {
+    if (savingWithShortcut) return;
     // Shortcuts not loaded yet read the icons when they are.
     if (shortcutList.items.length) shortcutEvents.emit('stale', null);
     else redrawBookmarks();
@@ -82,7 +94,7 @@ function createSiteIcons(deps: SiteIconsDeps) {
     return shortcutsByUrl.get(getHref(url)) || null;
   }
 
-  // The icon a shortcut keeps itself; the browser's icon is no choice.
+  // The icon chosen for a shortcut; the browser's icon is no choice.
   function getOwnIcon(shortcut: ShortcutLink): SiteIcon | null {
     const image = shortcutList.icons[shortcut.id];
     if (image) return { source: 'custom', imageUrl: image };
@@ -91,24 +103,23 @@ function createSiteIcons(deps: SiteIconsDeps) {
       const imageUrl = shortcutFavicons.getShortcutDialogBuiltinIconUrl(shortcut.url);
       return imageUrl ? { source, imageUrl } : null;
     }
-    return source === 'service' || source === 'favicon-is'
-      ? { source, imageUrl: shortcutFavicons.getShortcutFaviconDataUrl(shortcut.url) }
+    return isOnlineIconSource(source)
+      ? { source, imageUrl: getOnlineIconImage(bookmarkIcons.getIcon(shortcut.url), source) || shortcutFavicons.getShortcutFaviconDataUrl(shortcut.url) }
       : null;
   }
 
   function getIcon(url: string): SiteIcon | null {
     const shortcut = findShortcut(url);
     const own = shortcut ? getOwnIcon(shortcut) : null;
-    if (own && own.imageUrl) return own;
+    if (own) return own;
     const kept = bookmarkIcons.getIcon(url);
-    if (!kept || (own && own.source !== kept.source)) return own;
-    const imageUrl = bookmarkIcons.getIconUrl(url);
-    return imageUrl ? { source: kept.source, imageUrl } : own;
+    const imageUrl = kept ? bookmarkIcons.getIconUrl(url) : '';
+    return kept && imageUrl ? { source: kept.source, imageUrl } : null;
   }
 
-  // The image a tile shows in place of its favicon: its own, or the one
-  // chosen for a bookmark of the same address. A built-in icon is drawn as
-  // the tile's favicon (see getShortcutIconSource in shortcut-favicons.ts).
+  // The image a tile shows in place of its favicon: its own, or the one kept
+  // for its address. A built-in icon, or an online one with no image kept, is
+  // drawn as the tile's favicon (see shortcut-favicons.ts).
   function getShortcutIconDataUrl(shortcutId: unknown): string {
     const id = String(shortcutId || '').trim();
     const image = id ? shortcutList.icons[id] : '';
@@ -117,7 +128,7 @@ function createSiteIcons(deps: SiteIconsDeps) {
     if (!shortcut || isShortcutFolder(shortcut)) return '';
     const own = getOwnIcon(shortcut);
     const kept = bookmarkIcons.getIcon(shortcut.url);
-    return kept && (!own || (!own.imageUrl && own.source === kept.source)) ? kept.dataUrl || '' : '';
+    return kept && (!own || own.source === kept.source) ? kept.dataUrl || '' : '';
   }
 
   // A bookmark's icon. Until 1.4.11 websites in shortcut folders kept icons
@@ -227,19 +238,18 @@ function createSiteIcons(deps: SiteIconsDeps) {
       (source === 'custom' || getHref(target.previousUrl) === getHref(target.url)) ? current : null;
   }
 
-  async function saveToShortcut(shortcut: ShortcutLink, icon: SiteIcon | null, choice: SiteIconChoice, persistShortcuts: PersistShortcuts): Promise<void> {
+  // `fitted` is the image to keep of an online icon.
+  async function saveToShortcut(shortcut: ShortcutLink, icon: SiteIcon | null, fitted: BookmarkIcon | null, persistShortcuts: PersistShortcuts): Promise<void> {
     const iconSource: ShortcutLink['iconSource'] = icon ? icon.source : 'cache';
     const change: ShortcutIconChange = icon && icon.source === 'custom'
       ? { shortcutId: shortcut.id, action: 'replace', dataUrl: icon.imageUrl }
       : { shortcutId: shortcut.id, action: 'remove' };
     const items = shortcutList.items.map((item): ShortcutItem => (item.id === shortcut.id ? { ...shortcut, iconSource } : item));
-    if (!await persistShortcuts(items, '', change)) throw new Error('The shortcut did not keep the icon');
-    const pageUrl = ShortcutIconCache.normalizePageUrl(shortcut.url);
-    if (icon && icon.source !== 'custom' && icon.source !== 'builtin' && pageUrl) {
-      shortcutFavicons.saveShortcutFaviconSnapshot(pageUrl, icon.imageUrl, choice.onlineIcon?.sourceUrl, true);
-      shortcutEvents.emit('stale', null);
-    }
-    await bookmarkIcons.remove(shortcut.url);
+    let iconError: unknown = null;
+    const saveAddressIcon = () => saveWithShortcut(() => bookmarkIcons.save({ bookmarkId: '', previousUrl: shortcut.url, url: shortcut.url }, fitted))
+      .catch((error: unknown) => { iconError = error || new Error('The icon was not kept'); });
+    if (!await persistShortcuts(items, '', change, { saveAddressIcon })) throw new Error('The shortcut did not keep the icon');
+    if (iconError) throw iconError;
   }
 
   // Readies the icon chosen for a bookmark and returns what saves it once the
@@ -258,15 +268,16 @@ function createSiteIcons(deps: SiteIconsDeps) {
     };
     const shortcut = findShortcut(target.url);
     // A bookmark that had no choice takes the icon its new address has.
+    const keptByAddress = !shortcut || isOnlineIconSource(icon?.source);
+    const fitted = icon && keptByAddress ? await bookmarkIcons.fit(icon.source, icon.imageUrl) : null;
     if (!shortcut || unchanged && !icon) {
-      const fitted = icon && await bookmarkIcons.fit(icon.source, icon.imageUrl);
       return async () => {
         await bookmarkIcons.save(target, fitted);
         await clearSaved();
       };
     }
     return async () => {
-      await saveToShortcut(shortcut, icon, choice, persistShortcuts);
+      await saveToShortcut(shortcut, icon, fitted, persistShortcuts);
       if (moved) await bookmarkIcons.save(target, null);
       await clearSaved();
     };
@@ -289,22 +300,43 @@ function createSiteIcons(deps: SiteIconsDeps) {
     return icon && icon.source === 'custom' ? icon.imageUrl : '';
   }
 
-  // Call once a shortcut's dialog is saved: from then on the shortcut holds
-  // the icon of its address.
-  async function finishShortcutSave(url: string, previousUrl: string, choice: Pick<SiteIconChoice, 'source' | 'onlineIcon'>): Promise<void> {
+  // The online image a shortcut's dialog leaves for its address: the one it
+  // fetched, or the one it opened with when neither changed. That may be an
+  // icon the tile fetched from the service with nobody choosing it so far.
+  function getDialogOnlineImage(url: string, previousUrl: string, choice: Pick<SiteIconChoice, 'source' | 'onlineIcon'>): string {
+    if (choice.onlineIcon && choice.onlineIcon.dataUrl) return choice.onlineIcon.dataUrl;
+    if (getHref(url) !== getHref(previousUrl)) return '';
+    const current = getIcon(url);
+    if (current && current.source === choice.source) return current.imageUrl;
+    return shortcutFavicons.getShortcutDialogOnlineIconSource(url) === choice.source ? shortcutFavicons.getShortcutFaviconDataUrl(url) : '';
+  }
+
+  // Readies what a shortcut's dialog changes in the icons kept by address,
+  // and returns what saves it along with the shortcut (saveAddressIcon in
+  // shortcut-types.ts): the image of an online icon joins them, while the
+  // shortcut holds any other icon.
+  async function prepareShortcutSave(url: string, previousUrl: string, choice: Pick<SiteIconChoice, 'source' | 'onlineIcon'>): Promise<() => Promise<void>> {
+    const target: BookmarkIconTarget = { bookmarkId: '', previousUrl: previousUrl || url, url };
+    const moved = getHref(url) !== getHref(target.previousUrl);
+    const { source } = choice;
     const kept = bookmarkIcons.getIcon(url);
-    if (!kept) return;
-    const hasImage = Boolean(choice.onlineIcon && choice.onlineIcon.dataUrl);
-    const isOnline = choice.source === 'service' || choice.source === 'favicon-is';
-    // The shortcut has no copy of an online image its dialog did not fetch.
-    if (isOnline && !hasImage && kept.source === choice.source) return;
-    // Nobody chose the browser's icon for an address just typed in.
-    if (choice.source === 'cache' && !hasImage && getHref(url) !== getHref(previousUrl)) return;
-    await bookmarkIcons.remove(url);
+    const image = isOnlineIconSource(source) ? getDialogOnlineImage(url, target.previousUrl, choice) : '';
+    if (isOnlineIconSource(source) && image && image !== getOnlineIconImage(kept, source)) {
+      const fitted = await bookmarkIcons.fit(source, image);
+      return () => saveWithShortcut(() => bookmarkIcons.save(target, fitted));
+    }
+    // Nobody chose the browser's icon for an address just typed in, and an
+    // online image that is kept already stays.
+    const stays = isOnlineIconSource(source) ? kept?.source === source : source === 'cache' && moved && !choice.onlineIcon;
+    return () => saveWithShortcut(async () => {
+      if (moved) await bookmarkIcons.save(target, null);
+      if (kept && !stays) await bookmarkIcons.remove(url);
+    });
   }
 
   return {
     shown,
+    ready: bookmarkIcons.ready,
     getShortcutIconDataUrl,
     getBookmarkIcon,
     getBookmarkIconUrl,
@@ -315,7 +347,7 @@ function createSiteIcons(deps: SiteIconsDeps) {
     prepareBookmarkSave,
     getShortcutEditIcon,
     getKeptCustomImage,
-    finishShortcutSave
+    prepareShortcutSave
   };
 }
 

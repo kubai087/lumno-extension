@@ -37,6 +37,7 @@ import {
 } from '../domain/settings/search';
 import { webdavStatus } from '../domain/settings/sync-state';
 import { themeMode } from '../domain/settings/appearance';
+import { bookmarkIcons } from '../domain/settings/bookmarks';
 import {
   NEWTAB_SHORTCUT_LIST_SETTINGS,
   newtabShortcutFaviconCache,
@@ -83,6 +84,7 @@ const WORKER_SETTINGS: readonly Setting<unknown>[] = Object.freeze([
   ...NEWTAB_SHORTCUT_LIST_SETTINGS,
   newtabShortcutsLocalOverflow,
   newtabShortcutIcons,
+  bookmarkIcons,
   newtabShortcutFaviconCache,
   shortcutFolderBindings,
   pageShortcutMenuEnabled,

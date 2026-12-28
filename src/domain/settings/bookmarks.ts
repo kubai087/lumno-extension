@@ -72,8 +72,8 @@ const bookmarkFolderColorsLegacy = defineSetting({
   schema: opaque()
 });
 
-// Icons chosen for bookmarks, by address; the format belongs to
-// domain/bookmark-icons.ts. WebDAV carries them as image assets.
+// Icons chosen for bookmarks, and shortcuts' third-party icons, by address;
+// the format belongs to domain/bookmark-icons.ts. WebDAV carries them as image assets.
 const bookmarkIcons = defineSetting({
   key: '_x_extension_bookmark_icons_2026_unique_',
   area: 'device',

@@ -12,6 +12,7 @@ import { getShortcutUrl, isShortcutFolder } from '../../domain/shortcuts/normali
 import { isRecord } from '../../platform/storage-call';
 import { faviconEnhancedFetchEnabled, faviconRequestBlacklist } from '../../domain/settings/search';
 import { newtabShortcutFaviconCache } from '../../domain/settings/newtab-shortcuts';
+import { getOnlineIconImage } from '../../domain/bookmark-icons';
 import type { BookmarkIcon } from '../../domain/bookmark-icons';
 import type { FaviconDataEntry } from '../../domain/favicon/favicon-cache';
 import type { FaviconUrlResolver } from '../../domain/favicon/resolver';
@@ -32,8 +33,8 @@ import { shortcutEvents } from './shortcut-events';
 interface ShortcutFaviconsDeps {
   settings: Pick<SettingsStore, 'getStored' | 'subscribe'>;
   shortcutList: Pick<ShortcutList, 'icons' | 'items'>;
-  // The icon kept for bookmarks of an address.
-  getBookmarkIcon(url: string): Pick<BookmarkIcon, 'source'> | null;
+  // The icon kept for an address (bookmarks/bookmark-icons.ts).
+  getBookmarkIcon(url: string): BookmarkIcon | null;
   shortcutFaviconStore: Pick<ShortcutFaviconStore, 'readAll' | 'mergeAll' | 'retainAll'>;
   faviconCacheRuntime: Pick<FaviconCacheRuntime, 'ensureCachesReady'>;
   getPersistedFaviconDataEntry(cacheKey: string): FaviconDataEntry | null;
@@ -106,10 +107,16 @@ function createShortcutFavicons(deps: ShortcutFaviconsDeps) {
     return source === 'builtin' && !getShortcutDialogBuiltinIconUrl(shortcut.url) ? undefined : source;
   }
 
+  // The image of a page's icon. A third-party icon chosen by hand has its
+  // image kept by address; the snapshot stands in where there is none, as on
+  // a device that only learned which service was chosen.
   function getShortcutFaviconDataUrl(pageUrl: unknown): string {
     const normalizedPageUrl = ShortcutIconCache.normalizePageUrl(pageUrl);
-    const source = getShortcutIconSource(findShortcutByPageUrl(normalizedPageUrl));
+    const shortcut = findShortcutByPageUrl(normalizedPageUrl);
+    const source = getShortcutIconSource(shortcut);
     if (source === 'builtin') return '';
+    const keptImage = shortcut ? getOnlineIconImage(getBookmarkIcon(getShortcutUrl(shortcut)), source) : '';
+    if (keptImage) return keptImage;
     const entry = normalizedPageUrl ? newtabShortcutFavicons[normalizedPageUrl] : undefined;
     if (entry && isCachedIconSource(source)) {
       const savedSource = ShortcutIconCache.getCachedIconSource(entry);

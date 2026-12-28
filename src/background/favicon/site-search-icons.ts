@@ -1,10 +1,12 @@
 // High-resolution icons for site-search providers: their cache and warmup.
 import * as LumnoShortcutFaviconStore from '../../platform/shortcut-favicon-store';
+import { normalizeBookmarkIconMap } from '../../domain/bookmark-icons';
 import * as SHORTCUT_ICON_MAP from '../../domain/shortcut-icon-map';
 import { readSiteSearchProviders } from '../../domain/search/site-search-provider-reader';
 import { providerStorageRuntime, warnBackgroundFailure, workerSettings } from '../worker-context';
 import type { ShortcutFaviconStore } from '../../platform/shortcut-favicon-store';
 import type { SiteSearchProvider } from '../../domain/search/types';
+import { bookmarkIcons } from '../../domain/settings/bookmarks';
 import { NEWTAB_SHORTCUT_LIST_SETTINGS, newtabShortcutFaviconCache, newtabShortcutIcons, newtabShortcutsLocalOverflow } from '../../domain/settings/newtab-shortcuts';
 import * as SearchSettings from '../../domain/settings/search';
 
@@ -189,7 +191,8 @@ function drainSiteSearchIconWarmQueue(): void {
 
 
 // What site search needs from the New Tab shortcuts: the list, uploaded
-// icons, and the saved online-icon snapshots. Kept until one of them changes.
+// icons, the icons kept by address, and the saved online-icon snapshots. Kept
+// until one of them changes.
 // Resolves null when they cannot be read whole, so a bad read keeps the
 // icons already written instead of dropping them.
 function loadSiteSearchShortcutIconSources(): Promise<SiteSearchShortcutIconSources | null> {
@@ -203,6 +206,7 @@ function loadSiteSearchShortcutIconSources(): Promise<SiteSearchShortcutIconSour
     return {
       shortcuts: state.items,
       shortcutIcons: SHORTCUT_ICON_MAP.normalizeIconMap(workerSettings.getStored(newtabShortcutIcons)),
+      addressIcons: normalizeBookmarkIconMap(workerSettings.getStored(bookmarkIcons)),
       shortcutFavicons: ShortcutIconCache.normalizeCacheMap(workerSettings.getStored(newtabShortcutFaviconCache))
     };
   });
@@ -213,6 +217,7 @@ const SITE_SEARCH_SHORTCUT_ICON_SETTINGS = Object.freeze([
   ...NEWTAB_SHORTCUT_LIST_SETTINGS,
   newtabShortcutsLocalOverflow,
   newtabShortcutIcons,
+  bookmarkIcons,
   newtabShortcutFaviconCache
 ]);
 
@@ -226,8 +231,7 @@ function applySiteSearchShortcutIcons(providers: readonly SiteSearchProvider[]):
       ShortcutIcons.getSiteSearchShortcutIcons(
         providers,
         sources.shortcuts,
-        sources.shortcutIcons,
-        sources.shortcutFavicons
+        sources
       ),
       Date.now(),
       SITE_SEARCH_ICON_CACHE_OPTIONS
