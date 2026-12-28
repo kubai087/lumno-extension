@@ -48,6 +48,7 @@ const RELEASED_BROWSER_SYNC_KEYS: readonly string[] = [
   '_x_extension_newtab_shortcuts_visible_2026_unique_',
   '_x_extension_newtab_shortcut_add_visible_2026_unique_',
   '_x_extension_newtab_shortcut_dock_magnification_enabled_2026_unique_',
+  '_x_extension_newtab_shortcut_group_auto_fill_2026_unique_',
   '_x_extension_newtab_feedback_button_visible_2026_unique_',
   '_x_extension_newtab_appearance_button_visible_2026_unique_',
   '_x_extension_newtab_glass_style_2026_unique_',

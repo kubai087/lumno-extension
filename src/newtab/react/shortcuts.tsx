@@ -23,6 +23,8 @@ import { shortcutIconEvents } from '../shortcuts/shortcut-icon-events';
 import { useCardTheme } from './card-theme';
 import { getAddShortcutTile, getShortcutTileButtons } from '../dom/shortcut-tiles';
 import { getEmptyShortcutGroupSlots, getShortcutGroupHeaders } from '../dom/shortcut-groups';
+import { clearShortcutGroupRows, layOutShortcutGroupRows } from '../dom/shortcut-group-rows';
+import type { ShortcutGroupRows } from '../../domain/shortcuts/group-rows';
 
 // A site's theme as the page resolves it; the view passes it through.
 type ThemeValue = Partial<ThemeVariant> | null;
@@ -33,6 +35,8 @@ export type { ShortcutGroup, VisibleShortcutItem };
 export interface ShortcutsLayout {
   grouped?: boolean;
   groups?: ShortcutGroup[];
+  // Groups share a row while they fit in it.
+  autoFill?: boolean;
 }
 
 // The tiles the grid shows and how they group, as the shortcuts set them.
@@ -64,6 +68,8 @@ export interface ShortcutsViewOptions {
   grid?: HTMLElement | null;
   tiles?: ShortcutTileElement[];
   maxShortcuts?: number;
+  // The most tiles a row holds, for a grid with no width to measure yet.
+  getMaxColumns?: () => number;
   getShortcutTitle?: (shortcut: VisibleShortcutItem) => string;
   getHostFromUrl?: (url: string) => string;
   getShortcutIconDataUrl?: (shortcutId: string) => string;
@@ -146,6 +152,7 @@ export type ShortcutContextMenuMark =
 
 export interface ShortcutsViewController {
   fitGroupedColumns(items: VisibleShortcutItem[], groups: ShortcutGroup[]): boolean;
+  layOutGroupRows(): void;
   getTiles(): ShortcutTileElement[];
   getAddButton(): HTMLButtonElement | null;
 }
@@ -160,6 +167,7 @@ interface NormalizedOptions {
   grid: HTMLElement;
   tiles: ShortcutTileElement[];
   maxShortcuts: number;
+  getMaxColumns: () => number;
   getShortcutTitle: (shortcut: VisibleShortcutItem) => string;
   getHostFromUrl: (url: string) => string;
   getShortcutIconDataUrl: (shortcutId: string) => string;
@@ -244,6 +252,7 @@ function normalizeOptions(
     maxShortcuts: Number.isFinite(Number(options.maxShortcuts))
       ? Math.max(0, Math.floor(Number(options.maxShortcuts)))
       : Number.POSITIVE_INFINITY,
+    getMaxColumns: options.getMaxColumns || (() => 1),
     getShortcutTitle: options.getShortcutTitle || (() => ''),
     getHostFromUrl: options.getHostFromUrl || (() => ''),
     getShortcutIconDataUrl: options.getShortcutIconDataUrl || (() => ''),
@@ -616,7 +625,8 @@ function ShortcutTile({
 }
 
 // A group's title row spans the whole grid, so its tiles start on a new row
-// and every row holds tiles of one group. The title renames in a dialog.
+// and every row holds tiles of one group, unless groups share rows
+// (dom/shortcut-group-rows.ts). The title renames in a dialog.
 function ShortcutGroupHeader({
   group,
   options
@@ -788,6 +798,7 @@ function createNoopController(
     fitGroupedColumns() {
       return false;
     },
+    layOutGroupRows() {},
     getTiles() {
       return tiles;
     },
@@ -806,9 +817,10 @@ function ShortcutGrid({ options, addButtonRef, onDrawn }: {
 }) {
   const { items, layout } = useStore(options.tilesState);
   const groups = layout.grouped && layout.groups && layout.groups.length ? layout.groups : null;
+  const { autoFill } = layout;
   useLayoutEffect(() => {
     onDrawn(items, groups);
-  }, [items, groups, onDrawn]);
+  }, [items, groups, autoFill, onDrawn]);
   return <ShortcutsList addButtonRef={addButtonRef} items={items} layout={{ ...layout, grouped: Boolean(groups) }} options={options} />;
 }
 
@@ -821,6 +833,10 @@ export function createShortcutsView(
   }
   const options: NormalizedOptions = normalizedOptions;
   const addButtonRef: { current: HTMLButtonElement | null } = { current: null };
+  // The groups' rows as last drawn, which a drag keeps the groups on, and
+  // as shown now.
+  let drawnRows: ShortcutGroupRows | null = null;
+  let shownRows: ShortcutGroupRows | null = null;
   options.grid.setAttribute('data-react-island', 'shortcuts');
 
   function refreshElements(): void {
@@ -851,8 +867,14 @@ export function createShortcutsView(
     options.hideTooltip();
     if (groups) {
       options.grid.setAttribute('data-shortcut-grouped', 'true');
-      fitGroupedColumns(items, groups);
+      if (options.tilesState.getSnapshot().layout.autoFill) {
+        layOutGroupRows();
+      } else {
+        clearGroupRows();
+        fitGroupedColumns(items, groups);
+      }
     } else {
+      clearGroupRows();
       options.grid.removeAttribute('data-shortcut-grouped');
       options.grid.style.removeProperty('--x-nt-shortcut-grouped-columns');
     }
@@ -885,7 +907,15 @@ export function createShortcutsView(
         !Array.isArray(items) || !Array.isArray(groups) || !groups.length) {
       return false;
     }
-    const next = String(getGroupedColumnCount(items, groups));
+    if (drawnRows) {
+      const before = JSON.stringify(shownRows);
+      return JSON.stringify(showGroupRows(drawnRows)) !== before;
+    }
+    return setGroupedColumns(getGroupedColumnCount(items, groups));
+  }
+
+  function setGroupedColumns(count: number): boolean {
+    const next = String(count);
     if (options.grid.style.getPropertyValue('--x-nt-shortcut-grouped-columns') === next) {
       return false;
     }
@@ -893,9 +923,37 @@ export function createShortcutsView(
     return true;
   }
 
+  // Puts the titles and tiles on their groups' rows.
+  function showGroupRows(held: ShortcutGroupRows | null): ShortcutGroupRows {
+    const rows = layOutShortcutGroupRows(
+      options.grid,
+      options.getMaxColumns(),
+      held && held.places
+    );
+    setGroupedColumns(rows.columns);
+    shownRows = rows;
+    return rows;
+  }
+
+  // Shares the rows out anew: after a render, and when the room for the
+  // columns changes.
+  function layOutGroupRows(): void {
+    const { layout } = options.tilesState.getSnapshot();
+    if (layout.autoFill && options.grid.getAttribute('data-shortcut-grouped') === 'true') {
+      drawnRows = showGroupRows(null);
+    }
+  }
+
+  function clearGroupRows(): void {
+    drawnRows = null;
+    shownRows = null;
+    clearShortcutGroupRows(options.grid);
+  }
+
   getPagePortals().show(options.grid, <ShortcutGrid addButtonRef={addButtonRef} onDrawn={onDrawn} options={options} />);
   return {
     fitGroupedColumns,
+    layOutGroupRows,
     getTiles() {
       return options.tiles;
     },

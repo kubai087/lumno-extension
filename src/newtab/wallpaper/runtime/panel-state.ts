@@ -57,7 +57,7 @@ import { getAppearanceModeLabels } from './appearance-labels';
 import { getDynamicWallpaperArt, loadDynamicWallpaperArt } from '../dynamic-wallpaper-loader';
 import type { DynamicWallpaperClock } from './dynamic-wallpaper-clock';
 import { isLinkWallpaperId } from './wallpaper-library';
-import { NEWTAB_SHORTCUT_GRID_SETTINGS, newtabShortcutIconScale } from '../../../domain/settings/newtab-shortcuts';
+import { NEWTAB_SHORTCUT_GRID_SETTINGS, newtabShortcutGroupAutoFill, newtabShortcutIconScale } from '../../../domain/settings/newtab-shortcuts';
 import { newtabGlassAdaptive, newtabGlassStyle, newtabInputAutoFocusEnabled, newtabLiquidGlassTintDark, newtabLiquidGlassTintLight, newtabSearchWidth, newtabWidthMode } from '../../../domain/settings/newtab-page';
 
 // The CRT settings stored as physical values and shown as percentages.
@@ -509,6 +509,7 @@ function createPanelState(deps: PanelStateDeps) {
       'settings_newtab_shortcut_dock_magnification_title',
       'macOS Dock-style magnification'
     );
+    const groupAutoFillTitle = t('settings_newtab_shortcut_group_auto_fill_title', 'Auto-fill rows with groups');
     const size = normalizeShortcutSizeValue(getShortcutSize());
     const gap = normalizeShortcutGapValue(getShortcutGap());
     const iconScale = preview.get(newtabShortcutIconScale);
@@ -518,6 +519,10 @@ function createPanelState(deps: PanelStateDeps) {
       toggle: buildPanelToggle(enabled, title),
       add: { title: addTitle, toggle: buildPanelToggle(getShortcutAddVisible(), addTitle) },
       dock: { title: dockTitle, toggle: buildPanelToggle(getShortcutDockMagnificationEnabled(), dockTitle) },
+      groupAutoFill: {
+        title: groupAutoFillTitle,
+        toggle: buildPanelToggle(preview.get(newtabShortcutGroupAutoFill), groupAutoFillTitle)
+      },
       columns: {
         label: t('settings_newtab_shortcut_columns_title', 'Shortcuts per row'),
         value: normalizeShortcutColumnsValue(getShortcutColumns()),

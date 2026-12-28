@@ -878,6 +878,12 @@
   "settings_newtab_shortcut_dock_magnification_title": {
     "message": "Vergrößerung wie im macOS-Dock"
   },
+  "settings_newtab_shortcut_group_auto_fill_title": {
+    "message": "Zeilen mit Gruppen auffüllen"
+  },
+  "settings_newtab_shortcut_group_auto_fill_info": {
+    "message": "Gruppen stehen nebeneinander, wenn sie in eine Zeile passen"
+  },
   "settings_newtab_shortcut_width_title": {
     "message": "Breite der Verknüpfungen"
   },

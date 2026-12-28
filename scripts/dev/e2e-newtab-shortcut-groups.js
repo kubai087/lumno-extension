@@ -1014,6 +1014,248 @@ check('a scrolling shortcut area keeps the search box and dock still', { width: 
   return [...scrolled, ...movedBetween(only(before), await page.snapshot()).map((e) => ({ ...e, key: `after drag ${e.key}` }))];
 });
 
+// Groups sharing rows ("auto-fill"): two rows of 工作 | 阅读 and 娱乐 | 设计.
+const AUTO_FILL = { _x_extension_newtab_shortcut_group_auto_fill_2026_unique_: true };
+const ROW_GROUPS = [{ id: 'work', title: '工作' }, { id: 'read', title: '阅读' }, { id: 'play', title: '娱乐' }, { id: 'design', title: '设计' }];
+const rowItems = (counts) => ROW_GROUPS.flatMap(({ id }, index) => Array.from({ length: counts[index] }, (_, item) => link(`${id}${item + 1}`, id)));
+const problem = (key) => ({ key, dx: 0, dy: 0 });
+const problemUnless = (ok, key) => (ok ? [] : [problem(key)]);
+// The groups on each row of titles, and whether every tile sits under its own title.
+const groupRows = (page) => page.evaluate(`(() => {
+  const headers = Array.from(document.querySelectorAll('.x-nt-shortcut-group-header')).map((header) => ({
+    id: header.getAttribute('data-shortcut-group-id'), rect: header.getBoundingClientRect() }));
+  const rows = [];
+  headers.forEach(({ id, rect }) => {
+    const row = rows.find((entry) => Math.abs(entry.bottom - rect.bottom) < 2);
+    if (row) row.ids.push(id); else rows.push({ bottom: rect.bottom, ids: [id] });
+  });
+  const astray = Array.from(document.querySelectorAll('.x-nt-shortcut-tile[data-shortcut-id]')).filter((tile) => {
+    const { rect } = headers.find((header) => header.id === tile.getAttribute('data-shortcut-group-id'));
+    const box = tile.getBoundingClientRect();
+    return box.left < rect.left - 1 || box.right > rect.right + 1 || box.top < rect.bottom;
+  }).map((tile) => tile.getAttribute('data-shortcut-id'));
+  return { rows: rows.map((row) => row.ids.join('+')).join(' / '), astray };
+})()`);
+const storedItems = (page) => page.evaluate(`Array.from(document.querySelectorAll('.x-nt-shortcut-tile[data-shortcut-id]'))
+  .map((tile) => tile.getAttribute('data-shortcut-group-id') + ':' + tile.getAttribute('data-shortcut-id')).join(' ')`);
+async function expectRows(page, expected, when) {
+  const { rows, astray } = await groupRows(page);
+  return [...problemUnless(rows === expected, `${when}: rows ${rows}, not ${expected}`),
+    ...problemUnless(!astray.length, `${when}: outside their group ${astray}`)];
+}
+// Moves the held pointer a little and counts how often the tiles change places.
+async function countJumps(page, point) {
+  const order = () => page.evaluate(`Array.from(document.querySelector('.x-nt-shortcuts-grid').children)
+    .map((element) => (element.getAttribute('data-shortcut-id') || element.getAttribute('data-shortcut-group-id') || '') + element.style.gridArea).join()`);
+  let jumps = 0;
+  let last = await order();
+  for (let step = 0; step < 12; step += 1) {
+    await page.mouse('mouseMoved', point.x + (step % 2), point.y, { buttons: 1 });
+    await delay(50);
+    const next = await order();
+    if (next !== last) jumps += 1;
+    last = next;
+  }
+  return jumps;
+}
+
+check('auto-fill puts groups side by side and off puts them back', WIDE, async (page) => {
+  await page.seed(ROW_GROUPS, rowItems([5, 5, 4, 3]), AUTO_FILL);
+  const problems = await expectRows(page, 'work+read / play+design', 'on');
+  const set = (value) => page.evaluate(`new Promise((resolve) => chrome.storage.sync.set(
+    ${JSON.stringify({ _x_extension_newtab_shortcut_group_auto_fill_2026_unique_: value })}, resolve))`);
+  await set(false);
+  await page.settle(700);
+  problems.push(...await expectRows(page, 'work / read / play / design', 'off'));
+  const leftovers = await page.evaluate(`document.querySelectorAll('.x-nt-shortcuts-grid > [style*="grid-area"], [data-shortcut-group-row]').length`);
+  problems.push(...problemUnless(!leftovers, `off left ${leftovers} places behind`));
+  await set(true);
+  await page.settle(700);
+  return [...problems, ...await expectRows(page, 'work+read / play+design', 'on again')];
+});
+
+check('auto-fill follows the window and the column setting', WIDE, async (page) => {
+  await page.seed(ROW_GROUPS, rowItems([5, 5, 4, 3]), AUTO_FILL);
+  await page.send('Emulation.setDeviceMetricsOverride', { width: 480, height: 1100, deviceScaleFactor: 1, mobile: false });
+  await page.settle(800);
+  const problems = await expectRows(page, 'work / read / play / design', 'narrow');
+  await page.send('Emulation.setDeviceMetricsOverride', { ...WIDE, deviceScaleFactor: 1, mobile: false });
+  await page.settle(800);
+  problems.push(...await expectRows(page, 'work+read / play+design', 'wide'));
+  await page.evaluate(`new Promise((resolve) => chrome.storage.sync.set({ _x_extension_newtab_shortcut_columns_2026_unique_: 16 }, resolve))`);
+  await page.settle(800);
+  return [...problems, ...await expectRows(page, 'work+read+play / design', '16 columns')];
+});
+
+check('auto-fill drag moves a tile to the group beside it', WIDE, async (page) => {
+  await page.seed(ROW_GROUPS, rowItems([5, 4, 4, 3]), AUTO_FILL);
+  const target = await page.rect('[data-shortcut-id="read2"]');
+  const point = { x: target.right - 4, y: target.y };
+  let jumps = 0;
+  await page.drag('[data-shortcut-id="work2"]', point, { hold: 300, before: async () => { jumps = await countJumps(page, point); } });
+  await page.settle(900);
+  const order = await storedItems(page);
+  return [...problemUnless(jumps <= 1, `tiles jumped ${jumps} times under a still pointer`),
+    ...problemUnless(/^work:work1 work:work3 work:work4 work:work5 .*read:work2/.test(order), order),
+    ...await expectRows(page, 'work+read / play+design', 'dropped')];
+});
+
+check('auto-fill drag into a full row keeps the groups in place until the drop', WIDE, async (page) => {
+  await page.seed(ROW_GROUPS, rowItems([5, 5, 4, 3]), AUTO_FILL);
+  const target = await page.rect('[data-shortcut-id="work3"]');
+  const point = { x: target.right - 4, y: target.y };
+  let jumps = 0;
+  let during = [];
+  await page.drag('[data-shortcut-id="play1"]', point, { hold: 400, before: async () => {
+    during = await expectRows(page, 'work+read / play+design', 'dragging');
+    during = during.filter((entry) => !entry.key.includes('outside'));
+    jumps = await countJumps(page, point);
+  } });
+  await page.settle(900);
+  return [...during, ...problemUnless(jumps <= 1, `tiles jumped ${jumps} times under a still pointer`),
+    ...await expectRows(page, 'work / read+play / design', 'dropped'),
+    ...problemUnless(/work:play1/.test(await storedItems(page)), await storedItems(page))];
+});
+
+check('auto-fill drag cancelled with a tile back in its place', WIDE, async (page) => {
+  await page.seed(ROW_GROUPS, rowItems([5, 4, 4, 3]), AUTO_FILL);
+  const before = await page.snapshot();
+  const order = await storedItems(page);
+  const target = await page.rect('[data-shortcut-id="read2"]');
+  await page.drag('[data-shortcut-id="work2"]', { x: target.right - 4, y: target.y }, { cancel: true });
+  await page.settle(900);
+  return [...movedBetween(before, await page.snapshot()), ...problemUnless(await storedItems(page) === order, 'order changed')];
+});
+
+check('auto-fill drag keeps the only tile of a group until it leaves', WIDE, async (page) => {
+  await page.seed(ROW_GROUPS, rowItems([4, 1, 4, 3]), AUTO_FILL);
+  const start = await page.rect('[data-shortcut-id="read1"]');
+  const order = await storedItems(page);
+  await page.drag('[data-shortcut-id="read1"]', { x: start.x + 14, y: start.y }, { hold: 300 });
+  await page.settle(900);
+  return problemUnless(await storedItems(page) === order, await storedItems(page));
+});
+
+for (const [side, dragged, target, expected] of [
+  ['left', 'design', 'work', 'design,work,read,play'],
+  ['right', 'work', 'play', 'read,play,work,design']
+]) {
+  check(`auto-fill drag of a group title drops it on the ${side} of another`, WIDE, async (page) => {
+    await page.seed(ROW_GROUPS, rowItems([5, 5, 4, 3]), AUTO_FILL);
+    const before = await page.snapshot();
+    const first = await page.rect(`[data-shortcut-id="${target}1"]`);
+    const last = await page.rect(`[data-shortcut-id="${target}4"]`);
+    const point = side === 'left' ? { x: first.x, y: first.y } : { x: last.x, y: last.y };
+    let line = null;
+    let moved = [];
+    await page.drag(`[data-shortcut-group-id="${dragged}"] .x-nt-shortcut-group-title`, point, { before: async () => {
+      line = await page.rect('.x-nt-shortcut-group-drop-line');
+      moved = movedBetween(before, await page.snapshot());
+    } });
+    await page.settle(900);
+    const order = (await storedGroups(page)).map((group) => group[0]).join();
+    const beside = line && line.bottom - line.top > 60 && line.right - line.left <= 2.5 &&
+      (side === 'left' ? line.x < first.left && line.x > first.left - 10 : line.x > last.right && line.x < last.right + 74);
+    return [...moved, ...problemUnless(beside, `line ${JSON.stringify(line)}`), ...problemUnless(order === expected, order)];
+  });
+}
+
+// Named or not, on its own rows or sharing them, a group is taken hold of
+// over its icons and in what its last line leaves free, never by an icon.
+for (const fill of [false, true]) {
+  check(`a group drags by its bare space, named or not${fill ? ' (auto-fill)' : ''}`, WIDE, async (page) => {
+    const groups = ROW_GROUPS.map((group, index) => (index % 2 ? { ...group, title: '' } : group));
+    await page.seed(groups, rowItems([6, 1, 6, 1]), fill ? AUTO_FILL : {});
+    const problems = [];
+    const state = () => page.evaluate(`(() => {
+      const awake = document.querySelector('[data-shortcut-group-awake]');
+      const more = awake && awake.querySelector('.x-nt-shortcut-group-more');
+      const ghost = document.querySelector('.x-nt-shortcut-group-ghost');
+      return { awake: awake ? awake.getAttribute('data-shortcut-group-id') : '', more: more ? Number(getComputedStyle(more).opacity) : 0,
+        cursor: getComputedStyle(document.querySelector('.x-nt-shortcuts-grid')).cursor, ghost: ghost ? ghost.textContent.trim() : '',
+        ghostRect: ghost ? ghost.getBoundingClientRect().toJSON() : null,
+        dimmed: Array.from(document.querySelectorAll('.x-nt-shortcut-tile[data-shortcut-group-dragging]')).map((tile) => tile.getAttribute('data-shortcut-id')).join() };
+    })()`);
+    for (const [id, name] of [['play', '娱乐'], ['read', '未命名分组']]) {
+      const icon = await page.rect(`[data-shortcut-id="${id}1"]`);
+      const last = await page.rect(`[data-shortcut-id="${id}${id === 'play' ? 6 : 1}"]`);
+      const spots = { over: { x: icon.right - 6, y: icon.top - 4 } };
+      if (id === 'read') spots.after = { x: last.right + 20, y: last.y };
+      for (const [spot, point] of Object.entries(spots)) {
+        await page.mouse('mouseMoved', point.x, point.y, { button: 'none' });
+        await page.settle(250);
+        const hover = await state();
+        if (hover.awake !== id || hover.more !== 1 || hover.cursor !== 'grab') problems.push(problem(`${spot} ${id} ${JSON.stringify(hover)}`));
+        await page.mouse('mousePressed', point.x, point.y, { buttons: 1 });
+        for (let step = 1; step <= 5; step += 1) {
+          await page.mouse('mouseMoved', point.x + step * 4, point.y + step * 4, { buttons: 1 });
+          await delay(30);
+        }
+        await page.settle(200);
+        const drag = await state();
+        const box = drag.ghostRect;
+        const held = box && point.x + 20 >= box.left - 1 && point.x + 20 <= box.right + 1 && point.y + 20 >= box.top - 1 && point.y + 20 <= box.bottom + 1;
+        if (drag.ghost !== name || !held || !drag.dimmed.startsWith(`${id}1`)) problems.push(problem(`${spot} ${id} drag ${JSON.stringify(drag)}`));
+        await page.key('Escape');
+        await page.mouse('mouseReleased', point.x + 20, point.y + 20, { buttons: 0 });
+        await page.settle(200);
+      }
+      await page.mouse('mouseMoved', icon.x, icon.y, { button: 'none' });
+      await page.settle(200);
+      if ((await state()).awake) problems.push(problem(`${id} awake from its icon`));
+    }
+    const left = await page.evaluate(`document.querySelectorAll('[data-shortcut-group-dragging]').length`);
+    return [...problems, ...problemUnless(!left, `${left} parts still dimmed`)];
+  });
+}
+
+// The dragged title has its own background, so its text must suit that one
+// in both themes, whatever the wallpaper asks of the titles on the page.
+for (const scheme of ['light', 'dark']) {
+  check(`a dragged group title is readable in the ${scheme} theme`, WIDE, async (page) => {
+    await page.send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-color-scheme', value: scheme }] });
+    await page.seed(ROW_GROUPS.map((group, index) => (index % 2 ? { ...group, title: '' } : group)), rowItems([3, 2, 3, 2]));
+    const problems = [];
+    for (const id of ['play', 'read']) {
+      const icon = await page.rect(`[data-shortcut-id="${id}1"]`);
+      const start = { x: icon.x, y: icon.top - 4 };
+      await page.mouse('mouseMoved', start.x, start.y, { button: 'none' });
+      await page.mouse('mousePressed', start.x, start.y, { buttons: 1 });
+      for (let step = 1; step <= 5; step += 1) {
+        await page.mouse('mouseMoved', start.x + step * 4, start.y + step * 4, { buttons: 1 });
+        await delay(30);
+      }
+      const colors = await page.evaluate(`(() => {
+        const ghost = document.querySelector('.x-nt-shortcut-group-ghost');
+        const light = (color) => { const [r, g, b] = color.match(/[\\d.]+/g).map(Number); return (r * 0.299 + g * 0.587 + b * 0.114) / 255; };
+        return ghost && { theme: document.body.getAttribute('data-theme'), text: light(getComputedStyle(ghost.querySelector('.x-nt-shortcut-group-title')).color),
+          background: light(getComputedStyle(ghost).backgroundColor) };
+      })()`);
+      await page.key('Escape');
+      await page.mouse('mouseReleased', start.x + 20, start.y + 20, { buttons: 0 });
+      await page.settle(200);
+      if (!colors || (colors.theme === 'dark') !== (scheme === 'dark') || Math.abs(colors.text - colors.background) < 0.6) {
+        problems.push(problem(`${id} ${JSON.stringify(colors)}`));
+      }
+    }
+    return problems;
+  });
+}
+
+check('auto-fill drag in a scrolling area', { width: 1280, height: 760 }, async (page) => {
+  await page.seed(ROW_GROUPS, rowItems([5, 4, 12, 13]), AUTO_FILL);
+  const scrollable = await page.evaluate(`document.querySelector('.x-nt-shortcuts-section').getAttribute('data-shortcuts-scrollable')`);
+  const target = await page.rect('[data-shortcut-id="read2"]');
+  const point = { x: target.right - 4, y: target.y };
+  let jumps = 0;
+  await page.drag('[data-shortcut-id="work2"]', point, { hold: 300, before: async () => { jumps = await countJumps(page, point); } });
+  await page.settle(900);
+  return [...problemUnless(scrollable === 'true', 'shortcut area did not scroll'),
+    ...problemUnless(jumps <= 1, `tiles jumped ${jumps} times under a still pointer`),
+    ...problemUnless(/read:work2/.test(await storedItems(page)), await storedItems(page)),
+    ...await expectRows(page, 'work+read / play / design', 'dropped')];
+});
+
 async function main() {
   shortcutsStore = await importSource('src/domain/shortcuts/storage-plan.ts');
   const only = process.env.LUMNO_E2E_ONLY;

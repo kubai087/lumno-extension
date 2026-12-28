@@ -67,6 +67,14 @@ const newtabShortcutDockMagnificationEnabled = defineSetting({
   schema: flag(true)
 });
 
+// Groups share a row while they fit in it, instead of each starting its own.
+const newtabShortcutGroupAutoFill = defineSetting({
+  key: '_x_extension_newtab_shortcut_group_auto_fill_2026_unique_',
+  area: 'preferences',
+  sync: 'browser',
+  schema: flag(false)
+});
+
 // The grid width older versions stored; the column count replaced it and is
 // inferred from it when only the width is stored.
 const newtabShortcutWidth = defineSetting({
@@ -251,6 +259,7 @@ const NEWTAB_SHORTCUT_GRID_SETTINGS = [
   newtabShortcutsVisible,
   newtabShortcutAddVisible,
   newtabShortcutDockMagnificationEnabled,
+  newtabShortcutGroupAutoFill,
   newtabShortcutColumns,
   newtabShortcutSize,
   newtabShortcutGap,
@@ -286,6 +295,7 @@ export {
   newtabShortcutDockMagnificationEnabled,
   newtabShortcutFaviconCache,
   newtabShortcutGap,
+  newtabShortcutGroupAutoFill,
   newtabShortcutIconScale,
   newtabShortcutIcons,
   newtabShortcutSize,

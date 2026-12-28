@@ -878,6 +878,12 @@
   "settings_newtab_shortcut_dock_magnification_title": {
     "message": "Ampliação no estilo do Dock do macOS"
   },
+  "settings_newtab_shortcut_group_auto_fill_title": {
+    "message": "Preencher linhas com grupos"
+  },
+  "settings_newtab_shortcut_group_auto_fill_info": {
+    "message": "Os grupos ficam lado a lado quando cabem em uma linha"
+  },
   "settings_newtab_shortcut_width_title": {
     "message": "Largura dos atalhos"
   },

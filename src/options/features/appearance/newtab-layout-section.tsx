@@ -12,6 +12,7 @@ import {
   newtabShortcutAddVisible,
   newtabShortcutColumns,
   newtabShortcutDockMagnificationEnabled,
+  newtabShortcutGroupAutoFill,
   newtabShortcutGap,
   newtabShortcutIconScale,
   newtabShortcutSize,
@@ -34,6 +35,7 @@ const TOGGLES = [
   newtabShortcutsVisible,
   newtabShortcutAddVisible,
   newtabShortcutDockMagnificationEnabled,
+  newtabShortcutGroupAutoFill,
   bookmarkFolderIconsVisible,
   newtabFeedbackButtonVisible,
   newtabAppearanceButtonVisible
@@ -50,6 +52,7 @@ export function NewtabLayoutSection() {
     shortcutsVisible: useSetting(settingsStore, newtabShortcutsVisible),
     shortcutAdd: useSetting(settingsStore, newtabShortcutAddVisible),
     shortcutDock: useSetting(settingsStore, newtabShortcutDockMagnificationEnabled),
+    shortcutGroupAutoFill: useSetting(settingsStore, newtabShortcutGroupAutoFill),
     shortcutColumns: settingsStore.getStored(newtabShortcutColumns) === undefined
       ? inferNewtabShortcutColumnsFromWidth(settingsStore.getStored(newtabShortcutWidth))
       : storedColumns,

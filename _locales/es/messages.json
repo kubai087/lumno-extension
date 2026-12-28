@@ -878,6 +878,12 @@
   "settings_newtab_shortcut_dock_magnification_title": {
     "message": "Ampliación al estilo del Dock de macOS"
   },
+  "settings_newtab_shortcut_group_auto_fill_title": {
+    "message": "Rellenar filas con grupos"
+  },
+  "settings_newtab_shortcut_group_auto_fill_info": {
+    "message": "Los grupos se muestran uno al lado del otro si caben en una fila"
+  },
   "settings_newtab_shortcut_width_title": {
     "message": "Ancho de los accesos directos"
   },

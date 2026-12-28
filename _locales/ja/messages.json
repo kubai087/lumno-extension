@@ -878,6 +878,12 @@
   "settings_newtab_shortcut_dock_magnification_title": {
     "message": "macOS Dock風の拡大効果"
   },
+  "settings_newtab_shortcut_group_auto_fill_title": {
+    "message": "グループを自動で横に詰める"
+  },
+  "settings_newtab_shortcut_group_auto_fill_info": {
+    "message": "1 行に収まる場合、グループを並べて表示します"
+  },
   "settings_newtab_shortcut_width_title": {
     "message": "タイル幅"
   },

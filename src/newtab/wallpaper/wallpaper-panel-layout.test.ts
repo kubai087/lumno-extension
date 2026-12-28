@@ -157,6 +157,13 @@ describe('the shortcut settings', () => {
     expect(panelState(runtime).shortcuts.add.toggle.checked).toBe(false);
     expect(panelState(runtime).shortcuts.dock.toggle.checked).toBe(false);
   });
+
+  it('switch groups sharing rows, which starts off', async () => {
+    const { runtime } = await setup();
+    expect(panelState(runtime).shortcuts.groupAutoFill.toggle.checked).toBe(false);
+    panelActions(runtime).setShortcutGroupAutoFill(true);
+    await vi.waitFor(() => expect(panelState(runtime).shortcuts.groupAutoFill.toggle.checked).toBe(true));
+  });
 });
 
 describe('the input auto-focus setting', () => {

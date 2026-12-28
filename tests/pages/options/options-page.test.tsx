@@ -419,6 +419,7 @@ describe('Options page storage wiring', () => {
       ['newtab_shortcut_add', SETTINGS.newtabShortcutAddVisible.key, SETTINGS.newtabShortcutAddVisible.parse],
       ['newtab_shortcut_dock_magnification', SETTINGS.newtabShortcutDockMagnificationEnabled.key,
         SETTINGS.newtabShortcutDockMagnificationEnabled.parse],
+      ['newtab_shortcut_group_auto_fill', SETTINGS.newtabShortcutGroupAutoFill.key, SETTINGS.newtabShortcutGroupAutoFill.parse],
       ['bookmark_folder_icons_visible', SETTINGS.bookmarkFolderIconsVisible.key, SETTINGS.bookmarkFolderIconsVisible.parse],
       ['newtab_feedback_button_visible', SETTINGS.newtabFeedbackButtonVisible.key, SETTINGS.newtabFeedbackButtonVisible.parse],
       ['newtab_appearance_button_visible', SETTINGS.newtabAppearanceButtonVisible.key,

@@ -57,6 +57,7 @@ interface PanelActionsDeps extends
     'persistTimeInk' | 'persistTimeFont' |
     'persistTimeSecondsVisible' | 'persistTime12Hour' | 'persistShortcutColumnsFromSlider' |
     'persistShortcutSizeFromSlider' | 'persistShortcutGapFromSlider' | 'persistShortcutIconScaleFromSlider' |
+    'persistShortcutGroupAutoFill' |
     'getShortcutLayoutDefault'>,
   Pick<CustomWallpapers, 'deleteCustomWallpaper' | 'importCustomWallpaperFile' | 
     'showLocalWallpaperLimitToast' | 'setCustomWallpaperUrlFormOpen' | 'openOnlineWallpaperMenu' | 'closeOnlineWallpaperMenu' |
@@ -150,6 +151,7 @@ function createPanelActions(deps: PanelActionsDeps) {
     persistShortcutSizeFromSlider,
     persistShortcutGapFromSlider,
     persistShortcutIconScaleFromSlider,
+    persistShortcutGroupAutoFill,
     getShortcutLayoutDefault,
     shortcutSizeConfig,
     shortcutGapConfig,
@@ -273,6 +275,7 @@ function createPanelActions(deps: PanelActionsDeps) {
         setShortcutDockMagnificationEnabled(enabled, { persist: true });
         renderWallpaperPanelState();
       },
+      setShortcutGroupAutoFill: persistShortcutGroupAutoFill,
       setShortcutColumns: persistShortcutColumnsFromSlider,
       setShortcutSize: persistShortcutSizeFromSlider,
       setShortcutGap: persistShortcutGapFromSlider,

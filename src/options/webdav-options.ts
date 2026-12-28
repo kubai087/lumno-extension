@@ -251,6 +251,7 @@ const PREFERENCE_LABELS: ReadonlyArray<readonly [fragment: string, messageKey: s
   ['bookmark_folder_color', 'folder_color_title'], ['bookmark_topbar_surface', 'bookmark_topbar_surface_title'],
   ['newtab_shortcuts_visible', 'settings_newtab_shortcuts_title'], ['shortcut_add_visible', 'settings_newtab_shortcut_add_title'],
   ['dock_magnification', 'settings_newtab_shortcut_dock_magnification_title'],
+  ['shortcut_group_auto_fill', 'settings_newtab_shortcut_group_auto_fill_title'],
   ['feedback_button', 'settings_newtab_feedback_button_visible_title'],
   ['appearance_button', 'settings_newtab_appearance_button_visible_title'],
   ['shortcut_width', 'settings_newtab_shortcut_width_title'], ['shortcut_columns', 'settings_newtab_shortcut_columns_title'],

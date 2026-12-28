@@ -3,7 +3,7 @@
 import { getBookmarkElementDropTarget, isBookmarkCascadeSurfaceAtPoint, isBookmarkCopyAction } from '../dom/bookmark-drop-targets';
 import type { ShortcutAreaScroll } from '../dom/shortcut-area-scroll';
 import type { BookmarkCascadeActions } from './bookmark-cascade-actions';
-import { getShortcutInsertionSlotAt, getShortcutReorderTiles, getShortcutTileId, getShortcutTileLayoutRect, placeShortcutDragTile } from '../dom/shortcut-tiles';
+import { getShortcutInsertionSlotAt, getShortcutReorderTiles, getShortcutTileGroupId, getShortcutTileId, getShortcutTileLayoutRect, placeShortcutDragTile } from '../dom/shortcut-tiles';
 import { getBookmarkCardFromNode, getBookmarkCardId, getBookmarkCardLayoutRect, getBookmarkReorderCards } from '../dom/bookmark-cards';
 import { BOOKMARK_REORDER_EASING } from '../dom/bookmark-layout-animation';
 import type { BookmarkLayoutAnimation } from '../dom/bookmark-layout-animation';
@@ -494,9 +494,11 @@ function createBookmarkDragController(deps: BookmarkDragControllerDeps) {
     );
   }
 
+  // Two shortcut groups can share a row; the gap opens within one.
   function isSameLayoutRow(element: HTMLElement, anchor: HTMLElement): boolean {
     const height = Math.min(element.offsetHeight, anchor.offsetHeight) || 1;
-    return Math.abs(element.offsetTop - anchor.offsetTop) < height / 2;
+    return Math.abs(element.offsetTop - anchor.offsetTop) < height / 2 &&
+      getShortcutTileGroupId(element) === getShortcutTileGroupId(anchor);
   }
 
   function getInsertLineNeighbors(

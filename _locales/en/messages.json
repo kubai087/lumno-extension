@@ -878,6 +878,12 @@
   "settings_newtab_shortcut_dock_magnification_title": {
     "message": "macOS Dock-style magnification"
   },
+  "settings_newtab_shortcut_group_auto_fill_title": {
+    "message": "Auto-fill rows with groups"
+  },
+  "settings_newtab_shortcut_group_auto_fill_info": {
+    "message": "Groups sit side by side when they fit in one row"
+  },
   "settings_newtab_shortcut_width_title": {
     "message": "Shortcut width"
   },

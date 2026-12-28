@@ -14,7 +14,7 @@ import type { ShortcutDialogActions } from './shortcut-dialog-actions';
 import type { ShortcutLayoutAnimation } from '../dom/shortcut-layout-animation';
 import { shortcutEvents } from './shortcut-events';
 import * as ShortcutNormalize from '../../domain/shortcuts/normalize';
-import { NEWTAB_SHORTCUT_GRID_SETTINGS, newtabShortcutAddVisible, newtabShortcutColumns, newtabShortcutWidth } from '../../domain/settings/newtab-shortcuts';
+import { NEWTAB_SHORTCUT_GRID_SETTINGS, newtabShortcutAddVisible, newtabShortcutColumns, newtabShortcutGroupAutoFill, newtabShortcutWidth } from '../../domain/settings/newtab-shortcuts';
 import type { SettingsStore } from '../../platform/settings-store';
 import * as NEWTAB_SHORTCUT_ICON_PLATE from './shortcut-icon-plate';
 import { DEFAULT_MAX_SHORTCUTS } from '../../domain/shortcuts/constants';
@@ -161,7 +161,7 @@ function createShortcutsController(deps: ShortcutsControllerDeps) {
     shortcutList.replaceItems(ShortcutNormalize.normalizeShortcuts(shortcutList.items, getShortcutStoreOptions()));
     const items = getVisibleShortcuts();
     const grouped = isShortcutGroupLayoutActive();
-    tilesState.setState({ items, layout: { grouped, groups: getShortcutGroups() } });
+    tilesState.setState({ items, layout: { grouped, groups: getShortcutGroups(), autoFill: settings.get(newtabShortcutGroupAutoFill) } });
     if (grouped) {
       adaptiveToneEvents.emit('stale', {});
     }
@@ -171,6 +171,8 @@ function createShortcutsController(deps: ShortcutsControllerDeps) {
     section.setAttribute('data-count', String(items.length));
     section.setAttribute('aria-label', t('newtab_shortcuts_section_label', 'Shortcuts'));
     applyNewtabShortcutsVisibility();
+    // A section that was hidden until now had no width to share out.
+    shortcutsView.layOutGroupRows();
     updateBookmarkSectionPosition({
       preserveSearchEntryLayout: Boolean(
         document.body && document.body.getAttribute('data-nt-ready') === '1'
@@ -192,9 +194,10 @@ function createShortcutsController(deps: ShortcutsControllerDeps) {
   }
 
   // Reads the grid settings, filling in the columns of a device that only
-  // stored the older width, then follows the add button's.
+  // stored the older width, then follows the add button's and the groups'.
   function followNewtabShortcutPreferences(): Promise<void> {
     settings.subscribe(newtabShortcutAddVisible, () => renderShortcuts());
+    settings.subscribe(newtabShortcutGroupAutoFill, () => shortcutLayoutAnimation.change(renderShortcuts));
     return settings.include(NEWTAB_SHORTCUT_GRID_SETTINGS.concat(newtabShortcutWidth)).then(() => {
       if (settings.getStored(newtabShortcutColumns) === undefined) {
         void settings.set(newtabShortcutColumns, inferNewtabShortcutColumnsFromWidth(settings.getStored(newtabShortcutWidth)));
@@ -220,6 +223,7 @@ function createShortcutsController(deps: ShortcutsControllerDeps) {
       tilesState,
       contextMenuMark,
       maxShortcuts: DEFAULT_MAX_SHORTCUTS,
+      getMaxColumns: () => settings.get(newtabShortcutColumns),
       initFolderIcon: initFolderPathMorph,
       animateFolderIcon: playFolderPathMorph,
       onFolderMenuChange: syncShortcutDockFolderMenu,
@@ -286,6 +290,9 @@ function createShortcutsController(deps: ShortcutsControllerDeps) {
   // The tiles draw their labels and menus in the page's language.
   locale.store.subscribe(() => renderShortcuts());
   shortcutEvents.on('stale', () => renderShortcuts());
+  shortcutEvents.on('columnsChanged', () => {
+    if (shortcutsView) shortcutsView.layOutGroupRows();
+  });
   shortcutEvents.on('menuMarked', ({ mark }) => contextMenuMark.setState({ mark }));
   shortcutEvents.on('changed', ({ animateLayout }) => {
     if (animateLayout) {

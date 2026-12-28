@@ -256,6 +256,7 @@ export interface WallpaperPanelActions extends TooltipActions {
   setShortcutColumns(value: number, change: SliderChange): void;
   setShortcutDockMagnification(enabled: boolean): void;
   setShortcutGap(value: number, change: SliderChange): void;
+  setShortcutGroupAutoFill(enabled: boolean): void;
   setShortcutIconScale(value: number, change: SliderChange): void;
   setShortcutSize(value: number, change: SliderChange): void;
   setShortcutsVisible(visible: boolean): void;
@@ -325,6 +326,7 @@ export interface WallpaperPanelState {
     add: { title: string; toggle: ToggleState };
     columns: SliderState;
     dock: { title: string; toggle: ToggleState };
+    groupAutoFill: { title: string; toggle: ToggleState };
     enabled: boolean;
     gap: SliderState & { resetLabel: string; resetVisible: boolean };
     iconScale: SliderState & { resetLabel: string; resetVisible: boolean };

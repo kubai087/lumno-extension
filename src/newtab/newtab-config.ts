@@ -129,6 +129,7 @@ const SYNCED_PAGE_STORAGE_KEYS: readonly string[] = Object.freeze([
   LumnoSettings.newtabShortcutsVisible.key,
   LumnoSettings.newtabShortcutAddVisible.key,
   LumnoSettings.newtabShortcutDockMagnificationEnabled.key,
+  LumnoSettings.newtabShortcutGroupAutoFill.key,
   LumnoSettings.newtabShortcutWidth.key,
   LumnoSettings.newtabShortcutColumns.key,
   LumnoSettings.newtabShortcutSize.key,

@@ -22,6 +22,7 @@ import { SEARCH_WIDTH_CONFIG } from './dom/layout';
 import type { ViewportActivity } from './viewport-activity';
 import type { RecentPointer } from './recent/recent-pointer';
 import type { ShortcutList } from './shortcuts/shortcut-list';
+import { shortcutEvents } from './shortcuts/shortcut-events';
 import type { BottomDockParts } from './shortcuts/bottom-dock-parts';
 import type { BookmarksShown } from './bookmarks/bookmarks-shown';
 import { adaptiveToneEvents } from './wallpaper/tone-requests';
@@ -277,6 +278,11 @@ function createPageLayout(deps: PageLayoutDeps) {
   }
 
   function applyNewtabShortcutColumns(): void {
+    applyNewtabShortcutsTargetWidth();
+    shortcutEvents.emit('columnsChanged', null);
+  }
+
+  function applyNewtabShortcutsTargetWidth(): void {
     if (!document.documentElement || !document.documentElement.style) {
       return;
     }

@@ -15,7 +15,7 @@ import {
   newtabTopContentMode
 } from '../../../domain/settings/newtab-time';
 import { newtabLiquidGlassTintDark, newtabLiquidGlassTintLight } from '../../../domain/settings/newtab-page';
-import { newtabShortcutIconScale } from '../../../domain/settings/newtab-shortcuts';
+import { newtabShortcutGroupAutoFill, newtabShortcutIconScale } from '../../../domain/settings/newtab-shortcuts';
 import type { LiquidGlassTintTheme } from '../../react/wallpaper-panel/panel-model';
 import { createDebouncedSaver } from './debounced-saver';
 import type { WallpaperPanelView } from './panel-view';
@@ -330,6 +330,10 @@ function createPanelSettings(deps: PanelSettingsDeps) {
     saveSliderSetting('shortcutIconScale', () => void settings.set(newtabShortcutIconScale, scale), change);
   }
 
+  function persistShortcutGroupAutoFill(enabled: boolean): void {
+    void settings.set(newtabShortcutGroupAutoFill, enabled).catch(() => {});
+  }
+
   return {
     persistTopContentMode,
     persistTimeFontWeight,
@@ -363,7 +367,8 @@ function createPanelSettings(deps: PanelSettingsDeps) {
     normalizeShortcutGapValue,
     persistShortcutSizeFromSlider,
     persistShortcutGapFromSlider,
-    persistShortcutIconScaleFromSlider
+    persistShortcutIconScaleFromSlider,
+    persistShortcutGroupAutoFill
   };
 }
 

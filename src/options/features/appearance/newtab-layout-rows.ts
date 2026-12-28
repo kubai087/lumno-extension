@@ -7,6 +7,7 @@ import {
   newtabShortcutsVisible,
   newtabShortcutAddVisible,
   newtabShortcutDockMagnificationEnabled,
+  newtabShortcutGroupAutoFill,
   newtabShortcutColumns,
   newtabShortcutSize,
   newtabShortcutGap,
@@ -37,6 +38,7 @@ interface NewtabLayoutValues {
   shortcutsVisible: boolean;
   shortcutAdd: boolean;
   shortcutDock: boolean;
+  shortcutGroupAutoFill: boolean;
   shortcutColumns: number;
   shortcutSize: number;
   shortcutGap: number;
@@ -59,6 +61,7 @@ function getShortcutRows(t: GetMessage, values: NewtabLayoutValues): SettingsRow
   const shortcutsTitle = t('settings_newtab_shortcuts_title', '快捷方式');
   const addTitle = t('settings_newtab_shortcut_add_title', '展示「+」');
   const dockTitle = t('settings_newtab_shortcut_dock_magnification_title', '仿 macOS Dock 程序坞缩放效果');
+  const autoFillTitle = t('settings_newtab_shortcut_group_auto_fill_title', '分组自动补齐');
   return [
     {
       type: 'toggle',
@@ -99,6 +102,24 @@ function getShortcutRows(t: GetMessage, values: NewtabLayoutValues): SettingsRow
         disabled,
         ariaLabel: dockTitle,
         ariaLabelKey: 'settings_newtab_shortcut_dock_magnification_title'
+      }
+    },
+    {
+      type: 'toggle',
+      key: newtabShortcutGroupAutoFill.key,
+      rowId: '_x_extension_newtab_shortcut_group_auto_fill_row_2026_unique_',
+      subrow: true,
+      disabled,
+      title: {
+        text: autoFillTitle,
+        info: t('settings_newtab_shortcut_group_auto_fill_info', '一行放得下时，多个分组并排显示')
+      },
+      toggle: {
+        id: '_x_extension_newtab_shortcut_group_auto_fill_toggle_2026_unique_',
+        checked: values.shortcutGroupAutoFill,
+        disabled,
+        ariaLabel: autoFillTitle,
+        ariaLabelKey: 'settings_newtab_shortcut_group_auto_fill_title'
       }
     },
     {

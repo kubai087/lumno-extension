@@ -1,5 +1,5 @@
 // The shortcuts section: showing shortcuts, the add tile, dock
-// magnification, the grid's columns, size and gap, and how much of its
+// magnification, groups sharing rows, the grid's columns, size and gap, and how much of its
 // plate each icon fills.
 import { ref, Switch, PanelSlider } from './panel-primitives';
 import { SectionTrigger } from './panel-controls';
@@ -75,6 +75,16 @@ export function ShortcutsSection({ panel }: { panel: WallpaperPanelContext }) {
                 name="shortcutDockMagnificationToggle"
                 onChange={actions.setShortcutDockMagnification}
                 toggle={{ ...shortcuts.dock.toggle, disabled: shortcutControlsDisabled }}
+              />
+            </div>
+            <div className="x-nt-appearance-setting-row">
+              <span {...ref('shortcutGroupAutoFillTitle')} className="x-nt-appearance-setting-title">
+                {shortcuts.groupAutoFill.title}
+              </span>
+              <Switch
+                name="shortcutGroupAutoFillToggle"
+                onChange={actions.setShortcutGroupAutoFill}
+                toggle={{ ...shortcuts.groupAutoFill.toggle, disabled: shortcutControlsDisabled }}
               />
             </div>
             <div

@@ -871,6 +871,8 @@ describe('New Tab React wallpaper view', () => {
     expect((expectTag(refs().shortcutColumnsSlider, 'input')).disabled).toBe(false);
     act(() => (expectTag(refs().shortcutAddToggle, 'input')).click());
     expect(actions.setShortcutAddVisible).toHaveBeenCalledWith(false);
+    act(() => (expectTag(refs().shortcutGroupAutoFillToggle, 'input')).click());
+    expect(actions.setShortcutGroupAutoFill).toHaveBeenCalledWith(true);
     const sizeReset = expectTag(refs().shortcutSizeResetButton, 'button');
     expect(sizeReset.disabled).toBe(true);
     expect(sizeReset.parentElement?.classList.contains('x-range-slider-field-label')).toBe(true);

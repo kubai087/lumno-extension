@@ -21,7 +21,7 @@ vi.mock('../react/shortcuts', () => ({
     tilesState.subscribe(() => {
       view.renders += 1;
     });
-    return { getAddButton: () => null };
+    return { getAddButton: () => null, layOutGroupRows: () => {} };
   }
 }));
 

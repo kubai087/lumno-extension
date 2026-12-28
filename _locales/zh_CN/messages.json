@@ -878,6 +878,12 @@
   "settings_newtab_shortcut_dock_magnification_title": {
     "message": "仿 macOS Dock 程序坞缩放效果"
   },
+  "settings_newtab_shortcut_group_auto_fill_title": {
+    "message": "分组自动补齐"
+  },
+  "settings_newtab_shortcut_group_auto_fill_info": {
+    "message": "一行放得下时，多个分组并排显示"
+  },
   "settings_newtab_shortcut_width_title": {
     "message": "快捷方式宽度"
   },

@@ -14,7 +14,7 @@ import {
   newtabShortcutColumns,
   newtabShortcutWidth
 } from './newtab-shortcuts';
-import { NEWTAB_SHORTCUT_WIDTH_DEFAULT, NEWTAB_SHORTCUT_WIDTH_MAX, NEWTAB_SHORTCUT_WIDTH_MIN, newtabShortcutAddVisible, newtabShortcutDockMagnificationEnabled, newtabShortcutGap, newtabShortcutIconScale, newtabShortcutSize, newtabShortcutsVisible } from './newtab-shortcuts';
+import { NEWTAB_SHORTCUT_WIDTH_DEFAULT, NEWTAB_SHORTCUT_WIDTH_MAX, NEWTAB_SHORTCUT_WIDTH_MIN, newtabShortcutAddVisible, newtabShortcutGroupAutoFill, newtabShortcutDockMagnificationEnabled, newtabShortcutGap, newtabShortcutIconScale, newtabShortcutSize, newtabShortcutsVisible } from './newtab-shortcuts';
 
 // How many shortcuts a New Tab row holds, and their size and spacing.
 describe('the shortcut grid settings', () => {
@@ -53,6 +53,11 @@ describe('the shortcut section settings', () => {
     });
     expect(newtabShortcutAddVisible.key).toBe('_x_extension_newtab_shortcut_add_visible_2026_unique_');
     expect(newtabShortcutDockMagnificationEnabled.key).toBe('_x_extension_newtab_shortcut_dock_magnification_enabled_2026_unique_');
+  });
+
+  it('shares rows between groups only once turned on', () => {
+    expect([false, true, undefined, 'true'].map((value) => newtabShortcutGroupAutoFill.parse(value))).toEqual([false, true, false, false]);
+    expect(newtabShortcutGroupAutoFill.key).toBe('_x_extension_newtab_shortcut_group_auto_fill_2026_unique_');
   });
 
   it('keeps the old width within 360 to 1440 px, rounded', () => {

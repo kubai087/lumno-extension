@@ -8,6 +8,7 @@ import {
   newtabShortcutAddVisible,
   newtabShortcutColumns,
   newtabShortcutDockMagnificationEnabled,
+  newtabShortcutGroupAutoFill,
   newtabShortcutIconScale,
   newtabShortcutSize,
   newtabShortcutWidth,
@@ -223,6 +224,30 @@ describe('the shortcut grid layout', () => {
       expect(Math.abs(icon - size * 0.75)).toBeLessThanOrEqual(1);
       expect(Math.abs(favicon - size * 0.75 * NEWTAB_SHORTCUT_ICON_SCALE_DEFAULT / 100)).toBeLessThanOrEqual(1);
     }
+  });
+
+  it('puts groups on one row once that is turned on, and follows the column setting', async () => {
+    const item = (id: string, groupId: string) => ({ id, title: id, url: `https://${id}.example.com/`, host: `${id}.example.com`, groupId });
+    const { payload } = createShortcutStoragePlan({
+      groups: [{ id: 'work', title: 'Work' }, { id: 'read', title: 'Read' }],
+      items: [item('w1', 'work'), item('w2', 'work'), item('w3', 'work'), item('r1', 'read')]
+    });
+    const browser = createBrowserFake({ sync: payload });
+    await bootReadyNewtab(browser);
+    const rows = () => Array.from(document.querySelectorAll('.x-nt-shortcut-group-header'), (header) => header.getAttribute('data-shortcut-group-row'));
+    expect(rows()).toEqual([null, null]);
+
+    await act(async () => browser.storage.sync.externalSet({ [newtabShortcutGroupAutoFill.key]: true }));
+    await settle(2);
+    expect(rows()).toEqual(['1', '1']);
+
+    await act(async () => browser.storage.sync.externalSet({ [newtabShortcutColumns.key]: 4 }));
+    await settle(2);
+    expect(rows()).toEqual(['1', '3']);
+
+    await act(async () => browser.storage.sync.externalSet({ [newtabShortcutGroupAutoFill.key]: false }));
+    await settle(2);
+    expect(rows()).toEqual([null, null]);
   });
 
   it('sizes the icon as a share of its plate, up to the whole plate', async () => {

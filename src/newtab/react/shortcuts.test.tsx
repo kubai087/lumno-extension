@@ -13,7 +13,7 @@ import {
 import { createViewStore } from '../../shared/react/view-store';
 import type { Store } from '../../shared/state/store';
 import { expectElement, getElement, getTag, required } from '../../../tests/fakes/dom';
-import { queryHtmlTag } from '../../shared/dom-lookup';
+import { queryHtmlElements, queryHtmlTag } from '../../shared/dom-lookup';
 import type { ShortcutLink, VisibleShortcutFolder } from '../../domain/shortcuts/types';
 import { createMemorySettings } from '../../../tests/fakes/memory-settings';
 
@@ -782,6 +782,28 @@ describe('Shortcuts React island', () => {
       expect(columns()).toBe('2');
       renderItems(view, items, { grouped: false, groups });
       expect(columns()).toBe('');
+    });
+
+    it('shares rows between groups while that is on, and keeps the rows through a drag', () => {
+      const { view, options } = createView({ maxShortcuts: 50, getMaxColumns: () => 5 });
+      const grid = expectElement(options.grid);
+      const places = () => queryHtmlElements(grid, ':scope > *').map((element) => element.style.gridArea);
+      const layout = { grouped: true, groups };
+      renderItems(view, items, { ...layout, autoFill: true });
+      // Two columns at least for the first group, then b, c and the add tile.
+      expect(places()).toEqual(['1 / 1 / auto / span 2', '2 / 1', '1 / 3 / auto / span 3', '2 / 3', '2 / 4', '2 / 5']);
+      expect(grid.style.getPropertyValue('--x-nt-shortcut-grouped-columns')).toBe('5');
+
+      // A drag moves the tile by hand; the last group outgrows nothing.
+      expect(view.fitGroupedColumns(items, groups)).toBe(false);
+      getElement(grid, '[data-shortcut-group-id="work"]').before(getElement(grid, '[data-shortcut-id="b"]'));
+      getElement(grid, '[data-shortcut-id="b"]').after(getElement(grid, '[data-shortcut-id="c"]'));
+      expect(view.fitGroupedColumns(items, groups)).toBe(true);
+      expect(getElement(grid, '[data-shortcut-id="c"]').style.gridArea).toBe('2 / 3');
+
+      renderItems(view, items, { ...layout, autoFill: false });
+      expect(places().every((place) => !place)).toBe(true);
+      expect(grid.style.getPropertyValue('--x-nt-shortcut-grouped-columns')).toBe('3');
     });
 
     it('fits the grouped grid to the longest row as a dragged tile joins or leaves it', () => {

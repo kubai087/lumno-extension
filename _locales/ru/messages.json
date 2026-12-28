@@ -878,6 +878,12 @@
   "settings_newtab_shortcut_dock_magnification_title": {
     "message": "Увеличение как в Dock macOS"
   },
+  "settings_newtab_shortcut_group_auto_fill_title": {
+    "message": "Заполнять строки группами"
+  },
+  "settings_newtab_shortcut_group_auto_fill_info": {
+    "message": "Группы стоят рядом, если помещаются в одну строку"
+  },
   "settings_newtab_shortcut_width_title": {
     "message": "Ширина ярлыков"
   },
