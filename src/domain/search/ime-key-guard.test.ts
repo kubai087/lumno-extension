@@ -36,6 +36,24 @@ describe('IME key guard', () => {
     expect(guard.shouldIgnoreKeydown({ ...ENTER, target: INPUT })).toBe(false);
   });
 
+  it('ignores the Space of a composition and the one that commits it, and allows the next', () => {
+    const { guard, tick } = createGuard();
+    const space = { key: ' ', target: INPUT };
+    expect(guard.shouldIgnoreSpace(space)).toBe(false);
+    expect(guard.shouldIgnoreSpace({ ...space, keyCode: 229 })).toBe(true);
+    guard.markCompositionStart({ target: INPUT });
+    expect(guard.shouldIgnoreSpace(space)).toBe(true);
+    guard.markCompositionEnd({ target: INPUT });
+    expect(guard.shouldIgnoreSpace(space)).toBe(true);
+    // Other keys only wait for the composition.
+    expect(guard.shouldIgnoreKeydown(space)).toBe(false);
+    guard.markKeyUp();
+    expect(guard.shouldIgnoreSpace(space)).toBe(false);
+    guard.markCompositionEnd({ target: INPUT });
+    tick(121);
+    expect(guard.shouldIgnoreSpace(space)).toBe(false);
+  });
+
   it('does not end a composition on keyup', () => {
     const { guard } = createGuard();
     guard.markCompositionStart({ target: INPUT });

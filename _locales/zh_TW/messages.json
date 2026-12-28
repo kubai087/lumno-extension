@@ -251,6 +251,9 @@
   "settings_help_center_ask_caption": {
     "message": "在新分頁或指令列輸入 lm 或「說明中心」，按 Tab，再寫下你的問題。"
   },
+  "settings_help_center_ask_space_caption": {
+    "message": "在新分頁或指令列輸入 lm 或「說明中心」，按空白鍵，再寫下你的問題。"
+  },
   "settings_help_center_ask_demo_query": {
     "message": "怎麼修改快捷鍵"
   },
@@ -1052,6 +1055,9 @@
   "newtab_help_center_ask_feature_hint_text": {
     "message": "不會用某個功能？輸入 lm 或「說明中心」按 Tab，直接向說明中心提問。"
   },
+  "newtab_help_center_ask_feature_hint_space_text": {
+    "message": "不會用某個功能？輸入 lm 或「說明中心」按空白鍵，直接向說明中心提問。"
+  },
   "newtab_help_center_ask_feature_hint_link": {
     "message": "試試看"
   },
@@ -1543,6 +1549,9 @@
   },
   "shortcuts_group_ai_desc": {
     "message": "輸入關鍵字，按下 Tab 並輸入內容（Prompt）後，可前往以下 AI 網站並自動填入（需先登入對應網站）"
+  },
+  "shortcuts_group_ai_space_desc": {
+    "message": "輸入關鍵字，按下空白鍵並輸入內容（Prompt）後，可前往以下 AI 網站並自動填入（需先登入對應網站）"
   },
   "shortcuts_badge_custom": {
     "message": "自訂"
@@ -2179,6 +2188,9 @@
   },
   "search_scope_active_placeholder": {
     "message": "搜尋特定內容，再按 Tab 開啟範圍面板…"
+  },
+  "search_scope_active_space_placeholder": {
+    "message": "搜尋特定內容，再按空白鍵開啟範圍面板…"
   },
   "search_scope_group_engines": {
     "message": "搜尋引擎"
@@ -3604,6 +3616,24 @@
   },
   "settings_page_shortcut_menu_title": {
     "message": "在網頁右鍵選單中顯示「新增到捷徑」"
+  },
+  "settings_newtab_search_prefill_title": {
+    "message": "搜尋框預填搜尋引擎"
+  },
+  "settings_newtab_search_prefill_info": {
+    "message": "新分頁預設用它搜尋，按退格鍵可取消"
+  },
+  "settings_newtab_search_prefill_off": {
+    "message": "不預填"
+  },
+  "settings_site_search_trigger_key_title": {
+    "message": "站內搜尋觸發鍵"
+  },
+  "site_search_tab_key": {
+    "message": "Tab"
+  },
+  "site_search_space_key": {
+    "message": "空白鍵"
   },
   "settings_newtab_open_in_new_tab_title": {
     "message": "點擊後在新分頁開啟"

@@ -251,6 +251,9 @@
   "settings_help_center_ask_caption": {
     "message": "新しいタブまたはコマンドバーで lm または「ヘルプセンター」と入力して Tab を押し、質問を入力します。"
   },
+  "settings_help_center_ask_space_caption": {
+    "message": "新しいタブまたはコマンドバーで lm または「ヘルプセンター」と入力してスペースキーを押し、質問を入力します。"
+  },
   "settings_help_center_ask_demo_query": {
     "message": "ショートカットを変更したい"
   },
@@ -1052,6 +1055,9 @@
   "newtab_help_center_ask_feature_hint_text": {
     "message": "使い方がわからないときは、lm または「ヘルプセンター」と入力して Tab を押すと、ヘルプセンターに質問できます。"
   },
+  "newtab_help_center_ask_feature_hint_space_text": {
+    "message": "使い方がわからないときは、lm または「ヘルプセンター」と入力してスペースキーを押すと、ヘルプセンターに質問できます。"
+  },
   "newtab_help_center_ask_feature_hint_link": {
     "message": "試してみる"
   },
@@ -1552,6 +1558,9 @@
   },
   "shortcuts_group_ai_desc": {
     "message": "検索語を入力してTabを押し、質問文を入力すると、以下のAIサイトへ移動して自動入力します（事前に各サイトへのログインが必要です）"
+  },
+  "shortcuts_group_ai_space_desc": {
+    "message": "検索語を入力してスペースキーを押し、質問文を入力すると、以下のAIサイトへ移動して自動入力します（事前に各サイトへのログインが必要です）"
   },
   "shortcuts_badge_custom": {
     "message": "追加"
@@ -2179,6 +2188,9 @@
   },
   "search_scope_active_placeholder": {
     "message": "対象を絞って検索、もう一度 Tab で検索範囲パネルを開く…"
+  },
+  "search_scope_active_space_placeholder": {
+    "message": "対象を絞って検索、もう一度スペースキーで検索範囲パネルを開く…"
   },
   "search_scope_group_engines": {
     "message": "検索エンジン"
@@ -3604,6 +3616,24 @@
   },
   "settings_page_shortcut_menu_title": {
     "message": "ページの右クリックメニューに「ショートカットに追加」を表示"
+  },
+  "settings_newtab_search_prefill_title": {
+    "message": "検索ボックスにあらかじめ設定する検索エンジン"
+  },
+  "settings_newtab_search_prefill_info": {
+    "message": "新しいタブでは既定でこのエンジンで検索します。Backspace で解除できます。"
+  },
+  "settings_newtab_search_prefill_off": {
+    "message": "設定しない"
+  },
+  "settings_site_search_trigger_key_title": {
+    "message": "サイト内検索の起動キー"
+  },
+  "site_search_tab_key": {
+    "message": "Tab"
+  },
+  "site_search_space_key": {
+    "message": "スペース"
   },
   "settings_newtab_open_in_new_tab_title": {
     "message": "クリックで新しいタブで開く"

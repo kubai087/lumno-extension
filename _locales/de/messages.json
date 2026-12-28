@@ -251,6 +251,9 @@
   "settings_help_center_ask_caption": {
     "message": "Geben Sie auf der Neuer-Tab-Seite oder in der Befehlsleiste lm ein, drücken Sie Tab und schreiben Sie dann Ihre Frage."
   },
+  "settings_help_center_ask_space_caption": {
+    "message": "Geben Sie auf der Neuer-Tab-Seite oder in der Befehlsleiste lm ein, drücken Sie die Leertaste und schreiben Sie dann Ihre Frage."
+  },
   "settings_help_center_ask_demo_query": {
     "message": "wie ändere ich eine Tastenkombination"
   },
@@ -1052,6 +1055,9 @@
   "newtab_help_center_ask_feature_hint_text": {
     "message": "Geben Sie lm ein, drücken Sie Tab und fragen Sie das Hilfe-Center."
   },
+  "newtab_help_center_ask_feature_hint_space_text": {
+    "message": "Geben Sie lm ein, drücken Sie die Leertaste und fragen Sie das Hilfe-Center."
+  },
   "newtab_help_center_ask_feature_hint_link": {
     "message": "Ausprobieren"
   },
@@ -1552,6 +1558,9 @@
   },
   "shortcuts_group_ai_desc": {
     "message": "Geben Sie ein Kürzel ein, drücken Sie Tab und tippen Sie dann Ihren Prompt, um eine dieser KI-Websites zu öffnen und ihn automatisch einzufügen (melden Sie sich vorher auf der Website an)"
+  },
+  "shortcuts_group_ai_space_desc": {
+    "message": "Geben Sie ein Kürzel ein, drücken Sie die Leertaste und tippen Sie dann Ihren Prompt, um eine dieser KI-Websites zu öffnen und ihn automatisch einzufügen (melden Sie sich vorher auf der Website an)"
   },
   "shortcuts_badge_custom": {
     "message": "Benutzerdefiniert"
@@ -2179,6 +2188,9 @@
   },
   "search_scope_active_placeholder": {
     "message": "In diesem Bereich suchen; erneut Tab öffnet die Bereichsauswahl…"
+  },
+  "search_scope_active_space_placeholder": {
+    "message": "In diesem Bereich suchen; erneut Leertaste öffnet die Bereichsauswahl…"
   },
   "search_scope_group_engines": {
     "message": "Suchmaschinen"
@@ -3604,6 +3616,24 @@
   },
   "settings_page_shortcut_menu_title": {
     "message": "„Zu Verknüpfungen hinzufügen“ im Kontextmenü von Webseiten anzeigen"
+  },
+  "settings_newtab_search_prefill_title": {
+    "message": "Vorausgewählte Suchmaschine im Suchfeld"
+  },
+  "settings_newtab_search_prefill_info": {
+    "message": "Neue Tabs suchen standardmäßig damit. Rücktaste entfernt sie."
+  },
+  "settings_newtab_search_prefill_off": {
+    "message": "Keine"
+  },
+  "settings_site_search_trigger_key_title": {
+    "message": "Taste für die Websitesuche"
+  },
+  "site_search_tab_key": {
+    "message": "Tab"
+  },
+  "site_search_space_key": {
+    "message": "Leertaste"
   },
   "settings_newtab_open_in_new_tab_title": {
     "message": "Beim Klicken in neuem Tab öffnen"

@@ -251,6 +251,9 @@
   "settings_help_center_ask_caption": {
     "message": "在新标签页或命令栏输入 lm 或「帮助中心」，按 Tab，再写下你的问题。"
   },
+  "settings_help_center_ask_space_caption": {
+    "message": "在新标签页或命令栏输入 lm 或「帮助中心」，按空格，再写下你的问题。"
+  },
   "settings_help_center_ask_demo_query": {
     "message": "怎么修改快捷键"
   },
@@ -1052,6 +1055,9 @@
   "newtab_help_center_ask_feature_hint_text": {
     "message": "不会用某个功能？输入 lm 或「帮助中心」按 Tab，直接向帮助中心提问。"
   },
+  "newtab_help_center_ask_feature_hint_space_text": {
+    "message": "不会用某个功能？输入 lm 或「帮助中心」按空格，直接向帮助中心提问。"
+  },
   "newtab_help_center_ask_feature_hint_link": {
     "message": "试一试"
   },
@@ -1552,6 +1558,9 @@
   },
   "shortcuts_group_ai_desc": {
     "message": "输入关键词，按下 Tab 并键入内容（Prompt）后，可跳转至以下 AI 网站并自动填入（需先登录对应网站）"
+  },
+  "shortcuts_group_ai_space_desc": {
+    "message": "输入关键词，按下空格并键入内容（Prompt）后，可跳转至以下 AI 网站并自动填入（需先登录对应网站）"
   },
   "shortcuts_badge_custom": {
     "message": "自定义"
@@ -2179,6 +2188,9 @@
   },
   "search_scope_active_placeholder": {
     "message": "搜索特定内容，复按 Tab 打开范围面板…"
+  },
+  "search_scope_active_space_placeholder": {
+    "message": "搜索特定内容，复按空格打开范围面板…"
   },
   "search_scope_group_engines": {
     "message": "搜索引擎"
@@ -3604,6 +3616,24 @@
   },
   "settings_page_shortcut_menu_title": {
     "message": "在网页右键菜单中显示「添加到快捷方式」"
+  },
+  "settings_newtab_search_prefill_title": {
+    "message": "搜索框预填搜索引擎"
+  },
+  "settings_newtab_search_prefill_info": {
+    "message": "新标签页默认用它搜索，按退格可取消"
+  },
+  "settings_newtab_search_prefill_off": {
+    "message": "不预填"
+  },
+  "settings_site_search_trigger_key_title": {
+    "message": "站内搜索触发键"
+  },
+  "site_search_tab_key": {
+    "message": "Tab"
+  },
+  "site_search_space_key": {
+    "message": "空格"
   },
   "settings_newtab_open_in_new_tab_title": {
     "message": "点击后在新标签页打开"

@@ -20,7 +20,7 @@ import type { SearchQuery } from '../../shared/search-panel/search-query';
 import type { SearchMode } from '../../shared/search-panel/search-mode';
 import type { SearchResults } from '../../shared/search-panel/search-results';
 import { getSiteSearchDisplayName, getSiteSearchPrefixText } from '../../shared/search-panel/labels';
-import type { SearchLocale } from '../../shared/search-panel/labels';
+import type { SurfaceLocale } from '../../shared/i18n/surface-locale';
 import type { SearchModeMenuOrder } from '../../shared/search-panel/mode-menu-order';
 import type { SearchModeActions } from '../../shared/search-panel/mode-actions';
 import type { SearchModeMenu } from '../../shared/search-panel/mode-menu';
@@ -35,7 +35,7 @@ type ModeOption<K extends keyof InputModeConfig> = NonNullable<InputModeConfig[K
 
 interface SearchModeControllerDeps {
   modeActions: SearchModeActions<SiteSearchProvider>;
-  locale: SearchLocale;
+  locale: Pick<SurfaceLocale, 'store' | 't' | 'formatMessage'>;
   searchResults: SearchResults<Suggestion>;
   searchMode: SearchMode<SiteSearchProvider>;
   searchQuery: SearchQuery;
@@ -126,7 +126,7 @@ function createSearchModeController(deps: SearchModeControllerDeps): void {
   const modeController = SEARCH_INPUT_MODE.createInputModeController(inputParts, {
     surface: 'newtab',
     prefixTransition: inputModePrefixTransition,
-    defaultPlaceholder,
+    getDefaultPlaceholder: () => t('search_placeholder', defaultPlaceholder),
     defaultCaretColor,
     modeBadgeElement: inputParts.modeBadge,
     rightReserveBase: 100,
@@ -176,8 +176,9 @@ function createSearchModeController(deps: SearchModeControllerDeps): void {
     );
     searchModeMenuResultResizeObserver.observe(suggestionsContainer);
   }
-  // The active site search's prefix shows its icon once the icons are read.
-  function showActiveProviderIcon(): void {
+  // Draws the active site search's prefix again, once its icon is read or its
+  // name changes with the language.
+  function redrawActiveProviderPrefix(): void {
     if (!searchMode.site) {
       return;
     }
@@ -189,17 +190,20 @@ function createSearchModeController(deps: SearchModeControllerDeps): void {
       }
     }).catch(() => {});
   }
-  void siteSearchIconCache.load().then(showActiveProviderIcon);
+  void siteSearchIconCache.load().then(redrawActiveProviderPrefix);
   // Icons another page stored redraw the prefix, the mode menu and the
   // suggestions.
   settings.subscribe(siteSearchIconCacheSetting, () => {
     siteSearchIconCache.applyStored(settings.getStored(siteSearchIconCacheSetting));
-    showActiveProviderIcon();
+    redrawActiveProviderPrefix();
     modeController.refreshModeMenu();
     if (searchQuery.text) {
       requestSuggestions(searchQuery.text, { immediate: true });
     }
   });
+
+  // The tag may be there before the page's language is.
+  locale.store.subscribe(redrawActiveProviderPrefix);
 
   // The site search tag takes its site's theme when that theme changes.
   siteThemeEvents.on('changed', ({ host, theme }) => {

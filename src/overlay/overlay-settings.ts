@@ -31,6 +31,7 @@ import {
   searchSourceOrder,
   siteSearchCustom,
   siteSearchDisabled,
+  siteSearchSpaceTriggerEnabled,
   tabRankScoreDebug
 } from '../domain/settings/search';
 import { createSettingsStore, getContextSettingsStore } from '../platform/settings-store';
@@ -68,6 +69,7 @@ const OVERLAY_SETTINGS: readonly Setting<unknown>[] = Object.freeze([
   searchSourceOrder,
   siteSearchCustom,
   siteSearchDisabled,
+  siteSearchSpaceTriggerEnabled,
   tabRankScoreDebug
 ]);
 

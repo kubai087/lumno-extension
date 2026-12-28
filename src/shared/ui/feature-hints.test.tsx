@@ -185,6 +185,16 @@ describe('feature hints', () => {
     expect(hint.element.querySelector('.x-lumno-feature-hint__arrow-tip')).toBeNull();
   });
 
+  it('reads its text again from the options with each language update', () => {
+    let fallback = 'Press Tab';
+    const hint = createHint({ definition: 'newtab-help-center-ask', getText: () => ({ key: '', fallback }) });
+    expect(hint.element.textContent).toContain('Press Tab');
+    fallback = 'Press Space';
+    act(() => hint.updateLanguage());
+    expect(hint.element.textContent).toContain('Press Space');
+    expect(hint.element.textContent).not.toContain('Press Tab');
+  });
+
   it('settles hidden when destroyed before storage answers, and ignores the late answer', async () => {
     const chromeApi = createBrowserFake();
     const pending: { answer: (() => void) | null } = { answer: null };

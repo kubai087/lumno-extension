@@ -251,6 +251,9 @@
   "settings_help_center_ask_caption": {
     "message": "На новой вкладке или в панели команд введите lm, нажмите Tab и напишите свой вопрос."
   },
+  "settings_help_center_ask_space_caption": {
+    "message": "На новой вкладке или в панели команд введите lm, нажмите Пробел и напишите свой вопрос."
+  },
   "settings_help_center_ask_demo_query": {
     "message": "как изменить быстрые клавиши"
   },
@@ -1052,6 +1055,9 @@
   "newtab_help_center_ask_feature_hint_text": {
     "message": "Введите lm, нажмите Tab и задайте вопрос Справочному центру."
   },
+  "newtab_help_center_ask_feature_hint_space_text": {
+    "message": "Введите lm, нажмите Пробел и задайте вопрос Справочному центру."
+  },
   "newtab_help_center_ask_feature_hint_link": {
     "message": "Попробовать"
   },
@@ -1552,6 +1558,9 @@
   },
   "shortcuts_group_ai_desc": {
     "message": "Введите ключевое слово, нажмите Tab и напишите запрос, чтобы открыть один из этих сайтов ИИ с автоматически заполненным запросом (сначала войдите на сайт)"
+  },
+  "shortcuts_group_ai_space_desc": {
+    "message": "Введите ключевое слово, нажмите Пробел и напишите запрос, чтобы открыть один из этих сайтов ИИ с автоматически заполненным запросом (сначала войдите на сайт)"
   },
   "shortcuts_badge_custom": {
     "message": "Свой"
@@ -2179,6 +2188,9 @@
   },
   "search_scope_active_placeholder": {
     "message": "Поиск в этой области; нажмите Tab еще раз, чтобы открыть панель областей…"
+  },
+  "search_scope_active_space_placeholder": {
+    "message": "Поиск в этой области; нажмите Пробел еще раз, чтобы открыть панель областей…"
   },
   "search_scope_group_engines": {
     "message": "Поисковые системы"
@@ -3604,6 +3616,24 @@
   },
   "settings_page_shortcut_menu_title": {
     "message": "Показывать «Добавить в ярлыки» в контекстном меню страниц"
+  },
+  "settings_newtab_search_prefill_title": {
+    "message": "Поисковая система, заданная в строке поиска"
+  },
+  "settings_newtab_search_prefill_info": {
+    "message": "Новые вкладки по умолчанию ищут через неё. Backspace убирает её."
+  },
+  "settings_newtab_search_prefill_off": {
+    "message": "Нет"
+  },
+  "settings_site_search_trigger_key_title": {
+    "message": "Клавиша поиска по сайту"
+  },
+  "site_search_tab_key": {
+    "message": "Tab"
+  },
+  "site_search_space_key": {
+    "message": "Пробел"
   },
   "settings_newtab_open_in_new_tab_title": {
     "message": "Открывать по клику в новой вкладке"

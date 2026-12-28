@@ -102,6 +102,20 @@ describe('Search scope menu: keys, pointer focus and filtering', () => {
     controller.destroy();
   });
 
+  it('names the key that enters the search in the hint, and hides it while none does', () => {
+    const parts = createModeParts('newtab');
+    const controller = LumnoSearchInputMode.createInputModeController(parts, { surface: 'newtab' });
+    controller.setTabHintKey('space');
+    expect(parts.modeTabHint.style.display).toBe('none');
+    controller.setTabHintVisible(true, { key: 'yt', name: 'YouTube' });
+    expect(parts.modeTabHintKey.textContent).toBe('空格');
+    controller.setTabHintKey('none');
+    expect(parts.modeTabHint.style.display).toBe('none');
+    controller.setTabHintKey('tab');
+    expect(parts.modeTabHint.textContent).toBe('Tab使用 YouTube 搜索');
+    controller.destroy();
+  });
+
   it('returns New Tab pointer selection focus to the input', async () => {
     const parts = createModeParts();
     const items: ModeMenuItem[] = [

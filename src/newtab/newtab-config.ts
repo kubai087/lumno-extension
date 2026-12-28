@@ -69,13 +69,15 @@ const NEWTAB_SEARCH_SETTINGS = [
   SearchSettings.searchResultDisplayLimit,
   SearchSettings.numberShortcutInstantEnabled,
   SearchSettings.macosCtrlSuggestionNavigationEnabled,
+  SearchSettings.siteSearchSpaceTriggerEnabled,
   SearchSettings.tabRankScoreDebug,
   SearchSettings.searchBlacklist,
   SearchSettings.faviconRequestBlacklist,
   SearchSettings.faviconEnhancedFetchEnabled,
   LumnoSettings.overlayTabPriority,
   LumnoSettings.simpleModeEnabled,
-  LumnoSettings.newtabOpenInNewTab
+  LumnoSettings.newtabOpenInNewTab,
+  LumnoSettings.newtabSearchPrefill
 ];
 
 const SYNCED_PAGE_STORAGE_KEYS: readonly string[] = Object.freeze([
@@ -85,6 +87,7 @@ const SYNCED_PAGE_STORAGE_KEYS: readonly string[] = Object.freeze([
   LumnoSettings.recentCount.key,
   LumnoSettings.newtabWidthMode.key,
   LumnoSettings.newtabSearchWidth.key,
+  LumnoSettings.newtabSearchPrefill.key,
   LumnoSettings.newtabInputAutoFocusEnabled.key,
   LumnoSettings.newtabQuotePrefs.key,
   LumnoSettings.newtabFeedbackButtonVisible.key,

@@ -251,6 +251,9 @@
   "settings_help_center_ask_caption": {
     "message": "En la Nueva pestaña o en la barra de comandos, escribe lm, pulsa Tab y escribe tu pregunta."
   },
+  "settings_help_center_ask_space_caption": {
+    "message": "En la Nueva pestaña o en la barra de comandos, escribe lm, pulsa Espacio y escribe tu pregunta."
+  },
   "settings_help_center_ask_demo_query": {
     "message": "cómo cambiar una combinación de teclas"
   },
@@ -1052,6 +1055,9 @@
   "newtab_help_center_ask_feature_hint_text": {
     "message": "Escribe lm, pulsa Tab y pregunta al Centro de ayuda."
   },
+  "newtab_help_center_ask_feature_hint_space_text": {
+    "message": "Escribe lm, pulsa Espacio y pregunta al Centro de ayuda."
+  },
   "newtab_help_center_ask_feature_hint_link": {
     "message": "Probar"
   },
@@ -1552,6 +1558,9 @@
   },
   "shortcuts_group_ai_desc": {
     "message": "Escribe una palabra clave, pulsa Tab y escribe tu petición para abrir uno de estos sitios de IA y rellenarla automáticamente (primero inicia sesión en el sitio)"
+  },
+  "shortcuts_group_ai_space_desc": {
+    "message": "Escribe una palabra clave, pulsa Espacio y escribe tu petición para abrir uno de estos sitios de IA y rellenarla automáticamente (primero inicia sesión en el sitio)"
   },
   "shortcuts_badge_custom": {
     "message": "Personalizada"
@@ -2179,6 +2188,9 @@
   },
   "search_scope_active_placeholder": {
     "message": "Busca dentro de este ámbito; pulsa Tab otra vez para abrir el panel de ámbitos…"
+  },
+  "search_scope_active_space_placeholder": {
+    "message": "Busca dentro de este ámbito; pulsa Espacio otra vez para abrir el panel de ámbitos…"
   },
   "search_scope_group_engines": {
     "message": "Buscadores"
@@ -3604,6 +3616,24 @@
   },
   "settings_page_shortcut_menu_title": {
     "message": "Mostrar «Añadir a accesos directos» en el menú contextual de las páginas"
+  },
+  "settings_newtab_search_prefill_title": {
+    "message": "Buscador preseleccionado en el cuadro de búsqueda"
+  },
+  "settings_newtab_search_prefill_info": {
+    "message": "Las pestañas nuevas buscan con él por defecto. Retroceso lo quita."
+  },
+  "settings_newtab_search_prefill_off": {
+    "message": "Ninguno"
+  },
+  "settings_site_search_trigger_key_title": {
+    "message": "Tecla de búsqueda en sitios"
+  },
+  "site_search_tab_key": {
+    "message": "Tab"
+  },
+  "site_search_space_key": {
+    "message": "Espacio"
   },
   "settings_newtab_open_in_new_tab_title": {
     "message": "Abrir en una pestaña nueva al hacer clic"

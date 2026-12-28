@@ -251,6 +251,9 @@
   "settings_help_center_ask_caption": {
     "message": "새 탭이나 커맨드 바에서 lm을 입력하고 Tab을 누른 다음 질문을 입력하세요."
   },
+  "settings_help_center_ask_space_caption": {
+    "message": "새 탭이나 커맨드 바에서 lm을 입력하고 스페이스바를 누른 다음 질문을 입력하세요."
+  },
   "settings_help_center_ask_demo_query": {
     "message": "단축키 변경 방법"
   },
@@ -1052,6 +1055,9 @@
   "newtab_help_center_ask_feature_hint_text": {
     "message": "사용법이 궁금하신가요? lm을 입력하고 Tab을 눌러 고객센터에 질문해 보세요."
   },
+  "newtab_help_center_ask_feature_hint_space_text": {
+    "message": "사용법이 궁금하신가요? lm을 입력하고 스페이스바를 눌러 고객센터에 질문해 보세요."
+  },
   "newtab_help_center_ask_feature_hint_link": {
     "message": "사용해 보기"
   },
@@ -1552,6 +1558,9 @@
   },
   "shortcuts_group_ai_desc": {
     "message": "키워드를 입력하고 Tab을 누른 다음 프롬프트를 입력하면 아래 AI 사이트가 열리고 자동으로 입력됩니다(먼저 해당 사이트에 로그인해야 함)"
+  },
+  "shortcuts_group_ai_space_desc": {
+    "message": "키워드를 입력하고 스페이스바를 누른 다음 프롬프트를 입력하면 아래 AI 사이트가 열리고 자동으로 입력됩니다(먼저 해당 사이트에 로그인해야 함)"
   },
   "shortcuts_badge_custom": {
     "message": "사용자 지정"
@@ -2179,6 +2188,9 @@
   },
   "search_scope_active_placeholder": {
     "message": "이 범위에서 검색하거나 Tab을 다시 눌러 범위 패널 열기…"
+  },
+  "search_scope_active_space_placeholder": {
+    "message": "이 범위에서 검색하거나 스페이스바를 다시 눌러 범위 패널 열기…"
   },
   "search_scope_group_engines": {
     "message": "검색엔진"
@@ -3604,6 +3616,24 @@
   },
   "settings_page_shortcut_menu_title": {
     "message": "페이지 우클릭 메뉴에 ‘바로가기에 추가’ 표시"
+  },
+  "settings_newtab_search_prefill_title": {
+    "message": "검색창에 미리 지정할 검색엔진"
+  },
+  "settings_newtab_search_prefill_info": {
+    "message": "새 탭에서 기본으로 이 엔진으로 검색합니다. Backspace로 해제할 수 있습니다."
+  },
+  "settings_newtab_search_prefill_off": {
+    "message": "지정 안 함"
+  },
+  "settings_site_search_trigger_key_title": {
+    "message": "사이트 검색 실행 키"
+  },
+  "site_search_tab_key": {
+    "message": "Tab"
+  },
+  "site_search_space_key": {
+    "message": "스페이스"
   },
   "settings_newtab_open_in_new_tab_title": {
     "message": "클릭하면 새 탭에서 열기"

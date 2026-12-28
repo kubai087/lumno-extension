@@ -110,6 +110,25 @@ describe('Options General search results section', () => {
     ]);
   });
 
+  it('chooses between Tab and Space for entering a site search, with no tooltip', async () => {
+    const { host, writes, settings } = setUp({ [SOURCE_TYPES_KEY]: ['topSite', 'bookmark', 'history'] });
+    const wrap = getElement(host, '#_x_extension_site_search_trigger_key_tabs_wrap_2026_unique_');
+    const buttons = () => getTags(wrap, 'button', 'button');
+    const active = () => buttons().map((button) => button.dataset.active);
+    expect(buttons().map((button) => button.textContent)).toEqual(['Tab', '空格']);
+    expect(active()).toEqual(['true', 'false']);
+    expect(wrap.closest('._x_extension_setting_row_2024_unique_')?.querySelector('[data-tooltip]')).toBeNull();
+    act(() => buttons()[1]?.click());
+    await settings.settle();
+    expect(active()).toEqual(['false', 'true']);
+    act(() => buttons()[0]?.click());
+    await settings.settle();
+    expect(writes).toEqual([
+      { [Settings.siteSearchSpaceTriggerEnabled.key]: true },
+      { [Settings.siteSearchSpaceTriggerEnabled.key]: false }
+    ]);
+  });
+
   it('shows the quick tab switching switch, on by default, and saves it off', async () => {
     const { host, writes, settings, store } = setUp({ [SOURCE_TYPES_KEY]: ['topSite', 'bookmark', 'history'] });
     const toggle = () => getTag(host, '#_x_extension_overlay_tab_quick_switch_2024_unique_', 'input');

@@ -87,6 +87,7 @@ interface SuggestionsControllerDeps {
   buildPageModeSuggestion(pageMode: PageModeCommand): Suggestion;
   buildCommandSuggestion(command: SlashCommand): Suggestion;
   getDirectUrlSuggestion: SearchNavigation['getDirectUrlSuggestion'];
+  getPrefilledDirectUrlSuggestion: SearchNavigation['getPrefilledDirectUrlSuggestion'];
   quickNavigation: Pick<QuickNavigation, 'keywordRows'>;
   getProviderIcon: SiteSearchProviders['getProviderIcon'];
   formatMessage: FormatMessage;
@@ -155,6 +156,7 @@ function createSuggestionsController(deps: SuggestionsControllerDeps) {
     buildPageModeSuggestion,
     buildCommandSuggestion,
     getDirectUrlSuggestion,
+    getPrefilledDirectUrlSuggestion,
     quickNavigation,
     getProviderIcon,
     formatMessage,
@@ -498,6 +500,7 @@ function createSuggestionsController(deps: SuggestionsControllerDeps) {
           })()
         : null;
 
+      const prefilledDirectUrlSuggestion = siteSearchQueryModeActive ? getPrefilledDirectUrlSuggestion(query) : null;
       const helpCenterSuggestions: Suggestion[] = siteSearchQueryModeActive && siteSearchProvider
         ? helpCenterRows.getRows(query, siteSearchProvider, getProviderIcon(siteSearchProvider))
         : [];
@@ -521,7 +524,8 @@ function createSuggestionsController(deps: SuggestionsControllerDeps) {
           item.type === searchMode.local.sourceType
         ))
         : (slashCommandModeActive ? [...preSuggestions] : (siteSearchQueryModeActive
-          ? (siteSearchSuggestion ? [siteSearchSuggestion, ...helpCenterSuggestions] : [])
+          ? [prefilledDirectUrlSuggestion, siteSearchSuggestion, ...(siteSearchSuggestion ? helpCenterSuggestions : [])]
+            .filter((item): item is Suggestion => Boolean(item))
           : (toggleCommandActive ? [...preSuggestions] : groupedDefaultSuggestions)));
       allSuggestions.forEach((item) => {
         if (!item || !item.url) {

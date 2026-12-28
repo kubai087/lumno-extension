@@ -19,6 +19,8 @@ interface FeedbackSupportModelInput {
   links: Readonly<CommunityLinks>;
   webLocale: string;
   helpCenterSearchEnabled: boolean;
+  // Whether Space, not Tab, enters a typed site search.
+  spaceEntersSiteSearch: boolean;
   helpIconUrl?: string;
 }
 
@@ -33,6 +35,19 @@ function getFeedbackSupportWebLocale(locale: string): string {
   return locale === 'ja' ? 'ja' : 'en';
 }
 
+// The demo's caption and key cap, by the key that enters a site search.
+function getAskKeyCopy(getMessage: GetMessage, spaceEnters: boolean) {
+  return spaceEnters ? {
+    caption: getMessage('settings_help_center_ask_space_caption', '在新标签页或命令栏输入 lm 或「帮助中心」，按空格，再写下你的问题。'),
+    captionKey: 'settings_help_center_ask_space_caption',
+    keyLabel: getMessage('site_search_space_key', '空格')
+  } : {
+    caption: getMessage('settings_help_center_ask_caption', '在新标签页或命令栏输入 lm 或「帮助中心」，按 Tab，再写下你的问题。'),
+    captionKey: 'settings_help_center_ask_caption',
+    keyLabel: getMessage('site_search_tab_key', 'Tab')
+  };
+}
+
 function buildFeedbackSupportModel(input: FeedbackSupportModelInput): FeedbackSupportRenderModel {
   const { communityLinks, getMessage, links, webLocale } = input;
   const communityIsWechat = communityLinks.getCommunityChannel(links, webLocale) === 'wechat';
@@ -41,8 +56,7 @@ function buildFeedbackSupportModel(input: FeedbackSupportModelInput): FeedbackSu
     headingKey: 'settings_feedback_support_section_title',
     help: {
       ask: input.helpCenterSearchEnabled !== true ? null : {
-        caption: getMessage('settings_help_center_ask_caption', '在新标签页或命令栏输入 lm 或「帮助中心」，按 Tab，再写下你的问题。'),
-        captionKey: 'settings_help_center_ask_caption',
+        ...getAskKeyCopy(getMessage, input.spaceEntersSiteSearch),
         descriptionTemplate: getMessage('settings_help_center_desc_with_ask', '每个功能的用法和常见问题都在这里，也可以{ask}。'),
         iconUrl: input.helpIconUrl || '',
         label: getMessage('settings_help_center_ask_action', '在搜索框里直接提问'),

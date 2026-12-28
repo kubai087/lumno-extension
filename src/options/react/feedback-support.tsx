@@ -32,13 +32,15 @@ export interface FeedbackSupportAskDemoResult {
   title: string;
 }
 
-/** The hover demo of asking the Help Center from the search box: lm, Tab, then a question. */
+/** The hover demo of asking the Help Center from the search box: lm, the key that enters it, then a question. */
 export interface FeedbackSupportAskDemo {
   caption: string;
   captionKey: string;
   /** The Help Center description with an {ask} slot, where the demo's trigger sits. */
   descriptionTemplate: string;
   iconUrl: string;
+  /** The key that enters the site search. */
+  keyLabel: string;
   label: string;
   labelKey: string;
   prefix: string;
@@ -208,7 +210,7 @@ interface AskDemoFrame {
   phase: AskDemoPhase;
 }
 
-// One loop of the demo: type the keyword, press Tab, type the question, then show the pages.
+// One loop of the demo: type the keyword, press the key, type the question, then show the pages.
 export function buildAskDemoFrames(prefix: string, query: string): AskDemoFrame[] {
   const prefixChars = Array.from(prefix);
   const queryChars = Array.from(query);
@@ -272,7 +274,7 @@ function FeedbackSupportAskDemoView({ demo, playing }: { demo: FeedbackSupportAs
           data-visible={frame.phase === 'prefix' || frame.phase === 'tab' ? 'true' : 'false'}
           data-pressed={frame.phase === 'tab' ? 'true' : 'false'}
         >
-          Tab
+          {demo.keyLabel}
         </kbd>
       </div>
       {/* Placeholder rows hold the space while the question is typed; the pages fade in over them. */}

@@ -8,6 +8,7 @@ import * as SearchNavigationMatching from '../../domain/search/utils/navigation-
 import { overlayTabPriority } from '../../domain/settings/overlay-panel';
 import type { SettingsStore } from '../../platform/settings-store';
 import { QuickNavigation } from '../../shared/search-panel/quick-navigation';
+import type { SearchMode } from '../../shared/search-panel/search-mode';
 import type { SearchBoxParts } from './search-box-parts';
 import type { OpenTabs } from '../../shared/search-panel/open-tabs';
 
@@ -24,6 +25,7 @@ interface SearchNavigationDeps {
   getPageFaviconCandidateUrl(pageUrl: string): string;
   searchBox: Pick<SearchBoxParts, 'focusInput' | 'inputParts'>;
   openTabs: Pick<OpenTabs, 'currentTabId' | 'received' | 'tabs'>;
+  searchMode: Pick<SearchMode<unknown>, 'sitePrefilled'>;
 }
 
 
@@ -31,6 +33,7 @@ interface SearchNavigationDeps {
 function createSearchNavigation(deps: SearchNavigationDeps) {
   const {
     openTabs,
+    searchMode,
     settings,
     formatMessage,
     getPageFaviconCandidateUrl
@@ -59,6 +62,13 @@ function createSearchNavigation(deps: SearchNavigationDeps) {
     };
   }
 
+  // The address that opens under the tag the page came with, which the
+  // person did not choose: the one that would open without a tag. Text with
+  // a space in it is always searched. A tag chosen on the page searches
+  // addresses too.
+  function getPrefilledDirectUrlSuggestion(input: string): Suggestion | null {
+    return searchMode.sitePrefilled && !/\s/.test(input.trim()) ? getDirectUrlSuggestion(input) : null;
+  }
 
   function normalizeTabMatchUrl(url: unknown): string {
     return SearchNavigationMatching.buildTabMatchUrl(url);
@@ -149,6 +159,7 @@ function createSearchNavigation(deps: SearchNavigationDeps) {
   return {
     quickNavigation,
     getDirectUrlSuggestion,
+    getPrefilledDirectUrlSuggestion,
     getMatchedOpenTabIdForSuggestion,
     shouldSwitchMatchedTabSuggestion,
     refreshTabsForSearchContext

@@ -251,6 +251,9 @@
   "settings_help_center_ask_caption": {
     "message": "Dans le Nouvel onglet ou la barre de commandes, saisissez lm, appuyez sur Tab, puis écrivez votre question."
   },
+  "settings_help_center_ask_space_caption": {
+    "message": "Dans le Nouvel onglet ou la barre de commandes, saisissez lm, appuyez sur Espace, puis écrivez votre question."
+  },
   "settings_help_center_ask_demo_query": {
     "message": "comment modifier un raccourci"
   },
@@ -1052,6 +1055,9 @@
   "newtab_help_center_ask_feature_hint_text": {
     "message": "Saisissez lm, appuyez sur Tab et posez votre question au centre d’aide."
   },
+  "newtab_help_center_ask_feature_hint_space_text": {
+    "message": "Saisissez lm, appuyez sur Espace et posez votre question au centre d’aide."
+  },
   "newtab_help_center_ask_feature_hint_link": {
     "message": "Essayer"
   },
@@ -1552,6 +1558,9 @@
   },
   "shortcuts_group_ai_desc": {
     "message": "Saisissez un mot-clé, appuyez sur Tab, puis tapez votre prompt pour ouvrir l’un de ces sites d’IA et le remplir automatiquement (connectez-vous d’abord au site)"
+  },
+  "shortcuts_group_ai_space_desc": {
+    "message": "Saisissez un mot-clé, appuyez sur Espace, puis tapez votre prompt pour ouvrir l’un de ces sites d’IA et le remplir automatiquement (connectez-vous d’abord au site)"
   },
   "shortcuts_badge_custom": {
     "message": "Personnalisé"
@@ -2179,6 +2188,9 @@
   },
   "search_scope_active_placeholder": {
     "message": "Recherchez dans cette portée\u00a0; appuyez à nouveau sur Tab pour ouvrir le panneau des portées…"
+  },
+  "search_scope_active_space_placeholder": {
+    "message": "Recherchez dans cette portée\u00a0; appuyez à nouveau sur Espace pour ouvrir le panneau des portées…"
   },
   "search_scope_group_engines": {
     "message": "Moteurs de recherche"
@@ -3604,6 +3616,24 @@
   },
   "settings_page_shortcut_menu_title": {
     "message": "Afficher « Ajouter aux raccourcis » dans le menu contextuel des pages"
+  },
+  "settings_newtab_search_prefill_title": {
+    "message": "Moteur présélectionné dans le champ de recherche"
+  },
+  "settings_newtab_search_prefill_info": {
+    "message": "Les nouveaux onglets l’utilisent par défaut. Retour arrière le retire."
+  },
+  "settings_newtab_search_prefill_off": {
+    "message": "Aucun"
+  },
+  "settings_site_search_trigger_key_title": {
+    "message": "Touche de recherche sur site"
+  },
+  "site_search_tab_key": {
+    "message": "Tab"
+  },
+  "site_search_space_key": {
+    "message": "Espace"
   },
   "settings_newtab_open_in_new_tab_title": {
     "message": "Ouvrir dans un nouvel onglet au clic"

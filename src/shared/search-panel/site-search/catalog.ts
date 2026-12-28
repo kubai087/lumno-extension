@@ -138,12 +138,11 @@ class SiteSearchCatalog {
     return load;
   }
 
-  // Reads the stored providers again, dropping any load underway.
-  private reloadProviders(): Promise<SiteSearchProvider[]> {
-    this.providerVersion += 1;
-    this.providerLoad = null;
+  // The bundled providers merged with the stored changes, from the settings
+  // alone: ready as soon as those are read, without asking the worker.
+  readStoredProviders(): Promise<SiteSearchProvider[]> {
     const settings = this.settings;
-    return this.beginProviderLoad(() => settings.include([siteSearchCustom, siteSearchDisabled]).then(() => {
+    return settings.include([siteSearchCustom, siteSearchDisabled]).then(() => {
       const storedDisabledKeys: unknown = settings.get(siteSearchDisabled);
       return SITE_SEARCH_STORE.mergeStoredProviders(
         this.defaults,
@@ -151,7 +150,14 @@ class SiteSearchCatalog {
         Array.isArray(storedDisabledKeys) ? storedDisabledKeys : [],
         SearchSiteSearchProviders.mergeCustomProviders
       );
-    }));
+    });
+  }
+
+  // Reads the stored providers again, dropping any load underway.
+  private reloadProviders(): Promise<SiteSearchProvider[]> {
+    this.providerVersion += 1;
+    this.providerLoad = null;
+    return this.beginProviderLoad(() => this.readStoredProviders());
   }
 
   // The stored aggregate searches changed: they replace the list now, over

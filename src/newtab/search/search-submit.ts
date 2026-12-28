@@ -23,7 +23,7 @@ import type { WebAppearance } from './web-appearance';
 
 import type { CommandMatch, SearchNavigation } from './search-navigation';
 
-interface SearchSubmitDeps extends Pick<SearchNavigation, 'quickNavigation' | 'shouldSwitchMatchedTabSuggestion'> {
+interface SearchSubmitDeps extends Pick<SearchNavigation, 'getPrefilledDirectUrlSuggestion' | 'quickNavigation' | 'shouldSwitchMatchedTabSuggestion'> {
   siteSearchRunner: SiteSearchRunner;
   modeActions: SearchModeActions<SiteSearchProvider>;
   searchResults: SearchResults<Suggestion>;
@@ -52,6 +52,7 @@ interface SearchSubmitDeps extends Pick<SearchNavigation, 'quickNavigation' | 's
 
 function createSearchSubmit(deps: SearchSubmitDeps) {
   const {
+    getPrefilledDirectUrlSuggestion,
     quickNavigation,
     shouldSwitchMatchedTabSuggestion,
     siteSearchRunner,
@@ -77,6 +78,10 @@ function createSearchSubmit(deps: SearchSubmitDeps) {
     searchBox,
     appliedTheme
   } = deps;
+
+  function openQuickNavigation(url: string | undefined, query: string, event: KeyboardEvent): void {
+    resultActivation.openUrl({ url, title: query, type: 'quickNavigation' }, query, event);
+  }
 
   // Enter in the search box: a typed command, the highlighted (or
   // automatically highlighted) suggestion, the active search scope, an
@@ -192,6 +197,11 @@ function createSearchSubmit(deps: SearchSubmitDeps) {
       return;
     }
     if (searchMode.site) {
+      const directUrl = getPrefilledDirectUrlSuggestion(query);
+      if (directUrl) {
+        openQuickNavigation(directUrl.url, query, event);
+        return;
+      }
       if (siteSearchRunner.run(
         searchMode.site,
         query,
@@ -230,11 +240,7 @@ function createSearchSubmit(deps: SearchSubmitDeps) {
     }
     void quickNavigation.resolve(query).then((targetUrl) => {
       if (targetUrl) {
-        resultActivation.openUrl({
-          url: targetUrl,
-          title: query,
-          type: 'quickNavigation'
-        }, query, event);
+        openQuickNavigation(targetUrl, query, event);
         return;
       }
       navigateToQuery(query, false, resultActivation.getDisposition(event));

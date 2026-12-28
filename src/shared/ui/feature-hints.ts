@@ -333,6 +333,7 @@ function readNavigator(ctx: FeatureHintContext): NavigatorLike | null {
 
 function readLabels(ctx: FeatureHintContext): FeatureHintViewLabels {
   const { config, hint, t } = ctx.settings;
+  const text = config.getText?.() || { key: hint.textKey, fallback: hint.textFallback };
   const actionLabels: Record<string, string> = {};
   ctx.settings.actions.forEach((action) => {
     actionLabels[action.id] = getMessage(t, action.labelKey, action.labelFallback);
@@ -346,7 +347,7 @@ function readLabels(ctx: FeatureHintContext): FeatureHintViewLabels {
     link: ctx.settings.hasLink
       ? getMessage(t, config.linkKey || hint.linkKey, config.linkFallback || hint.linkFallback)
       : '',
-    text: formatShortcutText(getMessage(t, hint.textKey, hint.textFallback), 'Alt+Q', readNavigator(ctx)),
+    text: formatShortcutText(getMessage(t, text.key, text.fallback), 'Alt+Q', readNavigator(ctx)),
     trailing: readOptionalLabel(t, config.trailingKey || hint.trailingKey || '',
       config.trailingFallback || hint.trailingFallback || '')
   };

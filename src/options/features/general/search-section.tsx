@@ -1,7 +1,8 @@
 // The General tab's search results section, shared by the webpage overlay
 // and the New Tab search box: where result tabs open, which result comes
 // first, whether Enter switches to a result's open tab, the browser content
-// types shown and their order, how many results show, and fuzzy pinyin.
+// types shown and their order, how many results show, fuzzy pinyin, and
+// which key enters a typed site search trigger.
 import { useMemo } from 'react';
 import type { SearchSourceType } from '../../../domain/search/types';
 import { overlayTabPriority } from '../../../domain/settings/overlay-panel';
@@ -10,7 +11,8 @@ import {
   searchResultDisplayLimit,
   searchResultPriority,
   searchResultSourceTypes,
-  searchResultTabPosition
+  searchResultTabPosition,
+  siteSearchSpaceTriggerEnabled
 } from '../../../domain/settings/search';
 import { useSetting } from '../../../shared/react/use-setting';
 import { useStore } from '../../../shared/react/use-store';
@@ -32,6 +34,7 @@ interface SearchValues {
   quickSwitch: boolean;
   displayLimit: number;
   fuzzyPinyin: boolean;
+  spaceTrigger: boolean;
   selected: ReadonlySet<string>;
   // The source types in their shown order.
   ordered: readonly string[];
@@ -156,6 +159,21 @@ function getSearchRows(t: GetMessage, values: SearchValues): SettingsRowModel[] 
         checked: values.fuzzyPinyin,
         ariaLabel: t('settings_search_fuzzy_pinyin_title', '拼音模糊音')
       }
+    },
+    {
+      type: 'segmented',
+      key: siteSearchSpaceTriggerEnabled.key,
+      title: { text: t('settings_site_search_trigger_key_title', '站内搜索触发键') },
+      groupId: '_x_extension_site_search_trigger_key_tabs_wrap_2026_unique_',
+      ariaLabel: t('settings_site_search_trigger_key_title', '站内搜索触发键'),
+      segmented: {
+        activeValue: values.spaceTrigger ? 'space' : 'tab',
+        dataAttribute: 'data-site-search-trigger-key',
+        items: [
+          { value: 'tab', labelKey: 'site_search_tab_key', label: t('site_search_tab_key', 'Tab') },
+          { value: 'space', labelKey: 'site_search_space_key', label: t('site_search_space_key', '空格') }
+        ]
+      }
     }
   ];
 }
@@ -168,6 +186,7 @@ export function GeneralSearchSection() {
   const quickSwitch = useSetting(settingsStore, overlayTabPriority);
   const displayLimit = useSetting(settingsStore, searchResultDisplayLimit);
   const fuzzyPinyin = useSetting(settingsStore, searchFuzzyPinyinEnabled);
+  const spaceTrigger = useSetting(settingsStore, siteSearchSpaceTriggerEnabled);
   const sourceTypes = useSetting(settingsStore, searchResultSourceTypes);
   // The types in their shown order, which the search source order keeps.
   useStore(sourceOrder.store);
@@ -188,6 +207,8 @@ export function GeneralSearchSection() {
           saveSetting(settingsStore, searchResultTabPosition, searchResultTabPosition.parse(value));
         } else if (key === searchResultPriority.key) {
           saveSetting(settingsStore, searchResultPriority, searchResultPriority.parse(value));
+        } else if (key === siteSearchSpaceTriggerEnabled.key) {
+          saveSetting(settingsStore, siteSearchSpaceTriggerEnabled, value === 'space');
         }
       },
       onSlide(key, value) {
@@ -225,6 +246,7 @@ export function GeneralSearchSection() {
     quickSwitch,
     displayLimit,
     fuzzyPinyin,
+    spaceTrigger,
     selected: new Set<string>(sourceTypes),
     ordered,
     localOrderIsDefault: sourceOrder.isLocalDefault()

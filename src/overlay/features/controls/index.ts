@@ -116,7 +116,8 @@ function createControlsFeature(ctx: OverlayContext, deps: ControlsFeatureDeps) {
     getSuggestionNavigationKey,
     handleOverlayKeydown,
     handleOverlayKeyup,
-    isSearchInputActive
+    isSearchInputActive,
+    spaceKey
   } = PANEL_PANEL_KEYS.createPanelKeys({
     shouldSwitchMatchedTabSuggestion,
     overlayThemeChoice,
@@ -293,6 +294,7 @@ function createControlsFeature(ctx: OverlayContext, deps: ControlsFeatureDeps) {
     isSearchInputActive,
     openDocumentPipPickerFromOverlay,
     openOverlayCommunityQrDialog,
+    spaceKey,
     startOverlayViewportSizeSync,
     syncLiveSearchInputFromEvent,
     syncSearchTriggerHintFromInput

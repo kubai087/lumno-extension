@@ -28,6 +28,7 @@ import * as SUGGESTION_NAVIGATION from '../../shared/search/suggestion-navigatio
 import type { ResultActivation } from '../../shared/search-panel/result-activation';
 import type { SearchModeMenu } from '../../shared/search-panel/mode-menu';
 import type { QuickNavigation } from '../../shared/search-panel/quick-navigation';
+import { SearchSpaceKey } from '../../shared/search-panel/space-key';
 import { SearchTabKey } from '../../shared/search-panel/tab-key';
 import type { OverlayPanelElements } from './panel-elements';
 import type { OverlayThemeMode } from './overlay-theme-mode';
@@ -47,7 +48,7 @@ interface PanelKeysDeps {
   clearSearchSuggestions(): void;
   clearOpenTabsSearchMode(): void;
   // Whether a key belongs to an IME composition and is not the page's.
-  imeKeyGuard: Pick<ImeKeyGuard, 'shouldIgnoreKeydown'>;
+  imeKeyGuard: Pick<ImeKeyGuard, 'isComposing' | 'shouldIgnoreKeydown' | 'shouldIgnoreSpace'>;
   // The rendered rows, in list order.
   suggestionItems: SuggestionElement[];
   numberShortcutOptions: NumberShortcutOptions;
@@ -138,7 +139,8 @@ function createPanelKeys(deps: PanelKeysDeps) {
 
   // Tab: the mode menu, a typed trigger's mode, or the shown completion;
   // true when it was used.
-  const handleTabKey = new SearchTabKey({
+  const tabKey = new SearchTabKey({
+    settings,
     query: searchQuery,
     mode: searchMode,
     results: searchResults,
@@ -156,7 +158,28 @@ function createPanelKeys(deps: PanelKeysDeps) {
         activateOpenTabsSearchMode({ deferPrefixEntry: true, preserveModeMenuDoubleTab: true });
       }
     }
-  }).handle;
+  });
+  const handleTabKey = tabKey.handle;
+
+  // Space, when its setting is on: a typed trigger's mode, in place of Tab.
+  const spaceKey = new SearchSpaceKey({
+    settings,
+    mode: searchMode,
+    results: searchResults,
+    autocomplete: searchAutocomplete,
+    preview: suggestionInputPreview,
+    catalog: siteSearchCatalog,
+    actions: modeActions,
+    tabKey,
+    surface: {
+      getInput: () => elements.searchInput,
+      getModeController: () => elements.inputModeController,
+      isComposing: imeKeyGuard.isComposing,
+      isImeSpace: (event) => imeKeyGuard.shouldIgnoreSpace(
+        elements.searchInput ? asInputKey(event, elements.searchInput) : event
+      )
+    }
+  });
 
   // Backspace in an empty input removes the mode tag, unless the tag asks
   // for a second press first.
@@ -187,6 +210,9 @@ function createPanelKeys(deps: PanelKeysDeps) {
     suggestionModifiers.syncFromEvent(e);
     if (!e.metaKey && !e.ctrlKey && !e.altKey) {
       e.stopPropagation();
+    }
+    if (spaceKey.handle(e)) {
+      return;
     }
     // An open scope menu closes first and leaves the scope as it is.
     if (e.key === 'Escape' && elements.inputModeController &&
@@ -237,15 +263,17 @@ function createPanelKeys(deps: PanelKeysDeps) {
       if (!shouldRemoveSearchModeTagOnBackspace(e)) {
         return;
       }
-      modeActions.clearSiteSearch();
+      spaceKey.leaveMode(e, modeActions.clearSiteSearch);
       return;
     }
     if (e.key === 'Backspace' && searchMode.local && !input.value) {
       if (!shouldRemoveSearchModeTagOnBackspace(e)) {
         return;
       }
-      modeActions.clearLocalSearchScope();
-      clearSearchSuggestions();
+      spaceKey.leaveMode(e, () => {
+        modeActions.clearLocalSearchScope();
+        clearSearchSuggestions();
+      });
       return;
     }
     if (e.key === 'Backspace' && searchMode.openTabs && !input.value) {
@@ -637,7 +665,8 @@ function createPanelKeys(deps: PanelKeysDeps) {
     getSuggestionNavigationKey,
     handleOverlayKeydown,
     handleOverlayKeyup,
-    isSearchInputActive
+    isSearchInputActive,
+    spaceKey
   };
 }
 

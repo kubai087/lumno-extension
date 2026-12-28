@@ -21,7 +21,8 @@ import { createSearchInput } from '../../../shared/react/search-input';
 import {
   searchInputHistory,
   searchSourceOrder,
-  siteSearchIconCache as siteSearchIconCacheSetting
+  siteSearchIconCache as siteSearchIconCacheSetting,
+  siteSearchSpaceTriggerEnabled
 } from '../../../domain/settings/search';
 import { createSettingPort } from '../../../platform/settings-store';
 import * as BundledIcons from '../../../domain/favicon/shortcut-favicon/bundled-icons';
@@ -126,6 +127,7 @@ function createInputPart(ctx: OverlayContext, deps: InputPartDeps) {
     isSearchInputActive,
     openDocumentPipPickerFromOverlay,
     openOverlayCommunityQrDialog,
+    spaceKey,
     syncLiveSearchInputFromEvent,
     syncSearchTriggerHintFromInput
   } = deps.controls;
@@ -604,6 +606,8 @@ function createInputPart(ctx: OverlayContext, deps: InputPartDeps) {
   inputParts.container.addEventListener('compositionstart', handleSearchInputCompositionStart, true);
   inputParts.container.addEventListener('compositionend', handleSearchInputCompositionEnd, true);
   inputParts.container.addEventListener('input', handleSearchInputEvent, true);
+  addOverlaySessionCleanup(spaceKey.follow(inputParts.container));
+  settings.follow(siteSearchSpaceTriggerEnabled, spaceKey.syncHint);
   const handleOverlayLoadingSessionSelection = (event: Event): void => {
     notifyOverlayLoadingSession(syncLiveSearchInputFromEvent(event));
   };

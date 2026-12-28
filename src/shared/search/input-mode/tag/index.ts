@@ -93,6 +93,8 @@ function getProviderModeId(provider: InputModeProvider | null | undefined, isAgg
   return `provider:${provider && (provider.key || provider.name) ? (provider.key || provider.name) : ''}`;
 }
 
+type TabHintKey = 'tab' | 'space' | 'none';
+
 class ModeTag {
   readonly layout: ModeTagLayout;
   private readonly env: ModeTagEnv;
@@ -103,6 +105,8 @@ class ModeTag {
   private readonly face: ModeTagFace;
   private readonly motion: ModeTagMotion;
   private active = false;
+  private hintWanted = false;
+  private hintKey: TabHintKey = 'tab';
 
   constructor(env: ModeTagEnv, menu: ModeTagMenu, placeholder: InputPlaceholder, events: EventBus<ModeTagEvents>) {
     const { parts, options, win, config } = env;
@@ -215,6 +219,7 @@ class ModeTag {
     // Touch-only devices have no Tab key, so the hint would only crowd the query.
     const noTabKey = typeof win.matchMedia === 'function' && win.matchMedia('(hover: none) and (pointer: coarse)').matches;
     if (!visible || noTabKey) {
+      this.hintWanted = false;
       this.drawing.updateTabHint({ visible: false, title: '' });
       this.layout.updateRightPadding();
       return;
@@ -225,7 +230,24 @@ class ModeTag {
     const explicitLabel = provider && provider.tabHintLabel ? String(provider.tabHintLabel).trim() : '';
     const label = explicitLabel ||
       options.formatMessage('site_search_tab_hint', '使用 {site} 搜索', { site: options.getSiteSearchDisplayName(provider) });
-    this.drawing.updateTabHint({ visible: true, label, title: provider ? label : '' });
+    this.hintWanted = true;
+    this.drawing.updateTabHint({ label, title: provider ? label : '' });
+    this.drawTabHintKey();
+  }
+
+  // The key that enters the hinted search now; the hint hides while none does.
+  setTabHintKey(key: TabHintKey): void {
+    if (this.hintKey !== key) {
+      this.hintKey = key;
+      this.drawTabHintKey();
+    }
+  }
+
+  private drawTabHintKey(): void {
+    this.drawing.updateTabHint({
+      visible: this.hintWanted && this.hintKey !== 'none',
+      keyLabel: this.hintKey === 'space' ? this.env.options.formatMessage('site_search_space_key', '空格', {}) : 'Tab'
+    });
     this.layout.updateRightPadding();
   }
 
@@ -345,5 +367,5 @@ class ModeTag {
   }
 }
 
-export type { ModeTagConfig, ModeTagEnv, ModeTagEvents, ModeTagMenu, ModeTagOptions, ModeTagParts };
+export type { ModeTagConfig, ModeTagEnv, ModeTagEvents, ModeTagMenu, ModeTagOptions, ModeTagParts, TabHintKey };
 export { ModeTag };

@@ -73,7 +73,7 @@ function createImeKeyGuard(options?: ImeKeyGuardOptions) {
   }
 
   function isWithinCompositionCommitWindow(event: ImeKeyEvent | null | undefined): boolean {
-    if (!isEnterKey(event) || !lastCompositionEndAt) {
+    if (!lastCompositionEndAt) {
       return false;
     }
     const elapsed = now() - lastCompositionEndAt;
@@ -88,8 +88,14 @@ function createImeKeyGuard(options?: ImeKeyGuardOptions) {
     return Boolean(
       composing ||
       isNativeCompositionEvent(event) ||
-      isWithinCompositionCommitWindow(event)
+      (isEnterKey(event) && isWithinCompositionCommitWindow(event))
     );
+  }
+
+  // Whether a Space belongs to the IME: it composes, or it just picked the
+  // candidate that ended the composition.
+  function shouldIgnoreSpace(event: ImeKeyEvent | null | undefined): boolean {
+    return shouldIgnoreKeydown(event) || isWithinCompositionCommitWindow(event);
   }
 
   return Object.freeze({
@@ -97,7 +103,8 @@ function createImeKeyGuard(options?: ImeKeyGuardOptions) {
     markCompositionStart,
     markCompositionEnd,
     markKeyUp,
-    shouldIgnoreKeydown
+    shouldIgnoreKeydown,
+    shouldIgnoreSpace
   });
 }
 

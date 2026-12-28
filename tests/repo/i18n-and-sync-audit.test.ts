@@ -53,7 +53,17 @@ const LABEL_KEYS = [
   'newtab_shortcuts_add_hidden',
   'settings_newtab_shortcut_dock_magnification_title',
   'settings_newtab_shortcut_group_auto_fill_title',
-  'settings_page_shortcut_menu_title'
+  'settings_newtab_search_prefill_title',
+  'settings_newtab_search_prefill_info',
+  'settings_newtab_search_prefill_off',
+  'settings_page_shortcut_menu_title',
+  'settings_site_search_trigger_key_title',
+  'site_search_tab_key',
+  'site_search_space_key',
+  'search_scope_active_space_placeholder',
+  'newtab_help_center_ask_feature_hint_space_text',
+  'settings_help_center_ask_space_caption',
+  'shortcuts_group_ai_space_desc'
 ];
 
 describe('i18n audit', () => {
@@ -88,7 +98,9 @@ describe('the sync contract', () => {
     ['_x_extension_newtab_shortcut_add_visible_2026_unique_', settings.newtabShortcutAddVisible],
     ['_x_extension_newtab_shortcut_dock_magnification_enabled_2026_unique_', settings.newtabShortcutDockMagnificationEnabled],
     ['_x_extension_newtab_shortcut_group_auto_fill_2026_unique_', settings.newtabShortcutGroupAutoFill],
-    ['_x_extension_page_shortcut_menu_enabled_2026_unique_', settings.pageShortcutMenuEnabled]
+    ['_x_extension_newtab_search_prefill_2026_unique_', settings.newtabSearchPrefill],
+    ['_x_extension_page_shortcut_menu_enabled_2026_unique_', settings.pageShortcutMenuEnabled],
+    ['_x_extension_site_search_space_trigger_enabled_2026_unique_', settings.siteSearchSpaceTriggerEnabled]
   ])('syncs, exports and imports %s', (key, setting) => {
     expect(setting.key).toBe(key);
     expect(settings.BROWSER_SYNC_KEYS).toContain(key);

@@ -251,6 +251,9 @@
   "settings_help_center_ask_caption": {
     "message": "Na Nova guia ou na barra de comandos, digite lm, pressione Tab e escreva sua pergunta."
   },
+  "settings_help_center_ask_space_caption": {
+    "message": "Na Nova guia ou na barra de comandos, digite lm, pressione Espaço e escreva sua pergunta."
+  },
   "settings_help_center_ask_demo_query": {
     "message": "como mudar um atalho"
   },
@@ -1052,6 +1055,9 @@
   "newtab_help_center_ask_feature_hint_text": {
     "message": "Digite lm, pressione Tab e pergunte à Central de Ajuda."
   },
+  "newtab_help_center_ask_feature_hint_space_text": {
+    "message": "Digite lm, pressione Espaço e pergunte à Central de Ajuda."
+  },
   "newtab_help_center_ask_feature_hint_link": {
     "message": "Experimentar"
   },
@@ -1552,6 +1558,9 @@
   },
   "shortcuts_group_ai_desc": {
     "message": "Digite uma palavra-chave, pressione Tab e escreva seu comando para abrir um destes sites de IA com ele já preenchido (faça login no site antes)"
+  },
+  "shortcuts_group_ai_space_desc": {
+    "message": "Digite uma palavra-chave, pressione Espaço e escreva seu comando para abrir um destes sites de IA com ele já preenchido (faça login no site antes)"
   },
   "shortcuts_badge_custom": {
     "message": "Personalizado"
@@ -2179,6 +2188,9 @@
   },
   "search_scope_active_placeholder": {
     "message": "Pesquise neste escopo; pressione Tab de novo para abrir o painel de escopos…"
+  },
+  "search_scope_active_space_placeholder": {
+    "message": "Pesquise neste escopo; pressione Espaço de novo para abrir o painel de escopos…"
   },
   "search_scope_group_engines": {
     "message": "Mecanismos de pesquisa"
@@ -3604,6 +3616,24 @@
   },
   "settings_page_shortcut_menu_title": {
     "message": "Mostrar “Adicionar aos atalhos” no menu de contexto das páginas"
+  },
+  "settings_newtab_search_prefill_title": {
+    "message": "Mecanismo pré-selecionado na caixa de pesquisa"
+  },
+  "settings_newtab_search_prefill_info": {
+    "message": "As novas guias pesquisam com ele por padrão. Backspace o remove."
+  },
+  "settings_newtab_search_prefill_off": {
+    "message": "Nenhum"
+  },
+  "settings_site_search_trigger_key_title": {
+    "message": "Tecla da pesquisa no site"
+  },
+  "site_search_tab_key": {
+    "message": "Tab"
+  },
+  "site_search_space_key": {
+    "message": "Espaço"
   },
   "settings_newtab_open_in_new_tab_title": {
     "message": "Abrir em nova guia ao clicar"

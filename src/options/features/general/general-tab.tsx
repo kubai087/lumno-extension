@@ -3,6 +3,7 @@ import {
   autoPipEnabled,
   linkPreviewEnabled,
   newtabOpenInNewTab,
+  newtabSearchPrefill,
   overlayTabPriority,
   pageShortcutMenuEnabled,
   pinnedTabRecoveryEnabled,
@@ -22,7 +23,8 @@ import {
   searchResultDisplayLimit,
   searchResultPriority,
   searchResultSourceTypes,
-  searchResultTabPosition
+  searchResultTabPosition,
+  siteSearchSpaceTriggerEnabled
 } from '../../../domain/settings/search';
 import { SettingRows } from '../../react/setting-rows';
 import { GeneralFeaturesSection } from './features-section';
@@ -47,12 +49,14 @@ export const GENERAL_TAB_SETTINGS: readonly Setting<unknown>[] = [
   searchResultPriority,
   searchResultDisplayLimit,
   searchFuzzyPinyinEnabled,
+  siteSearchSpaceTriggerEnabled,
   searchResultSourceTypes,
   overlayOpenInCurrentTab,
   overlayOpenTabsDefaultVisible,
   overlayOpenTabsOrder,
   progressTrackingEnabled,
   pageShortcutMenuEnabled,
+  newtabSearchPrefill,
   newtabOpenInNewTab,
   restrictedAction,
   overlayTabPriority

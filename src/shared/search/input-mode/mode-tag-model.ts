@@ -56,6 +56,8 @@ export interface ModeTagModel {
 
 export interface TabHintModel {
   visible: boolean;
+  // The key that does it: Tab or Space.
+  keyLabel: string;
   label: string;
   // The full label, for when the hint is cut short.
   title: string;

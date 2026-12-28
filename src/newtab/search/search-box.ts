@@ -29,6 +29,7 @@ import type { SearchMode } from '../../shared/search-panel/search-mode';
 import type { SearchResults } from '../../shared/search-panel/search-results';
 import { getSiteSearchDisplayName } from '../../shared/search-panel/labels';
 import type { SearchModeActions } from '../../shared/search-panel/mode-actions';
+import type { SearchSpaceKey } from '../../shared/search-panel/space-key';
 import type { SuggestionModifiers } from '../../shared/search-panel/suggestion-modifiers';
 import { pageColorScheme } from '../theme/page-color-scheme';
 import type { SuggestionSource } from '../../shared/search-panel/suggestion-source';
@@ -120,6 +121,7 @@ interface SearchBoxDeps {
   // Lets results show again after a click on the background hid them.
   forgetSuggestionsDismissal(): void;
   handleSearchTabKey(event: KeyboardEvent): unknown;
+  spaceKey: Pick<SearchSpaceKey, 'handle' | 'leaveMode'>;
   hideSearchInputCursorTooltip(): void;
   modeMenu: Pick<SearchModeMenu, 'openFromDoubleTab'>;
   bindSearchInputCursorTooltip: BindCursorTooltip;
@@ -217,6 +219,7 @@ function createSearchBox(deps: SearchBoxDeps) {
     restoreDismissedSearchSuggestions,
     forgetSuggestionsDismissal,
     handleSearchTabKey,
+    spaceKey,
     hideSearchInputCursorTooltip,
     modeMenu,
     bindSearchInputCursorTooltip
@@ -465,6 +468,10 @@ function createSearchBox(deps: SearchBoxDeps) {
     },
     onKeyDown: function(event) {
       suggestionModifiers.syncFromEvent(event);
+      // Before the shown completion is dropped, which moves the caret.
+      if (spaceKey.handle(event)) {
+        return;
+      }
       searchAutocomplete.dismissOnKey(event);
       const suggestionNavigationKey =
         SUGGESTION_NAVIGATION.getSuggestionNavigationKey(event, {
@@ -515,15 +522,17 @@ function createSearchBox(deps: SearchBoxDeps) {
         if (!shouldRemoveSearchModeTagOnBackspace(event)) {
           return;
         }
-        modeActions.clearSiteSearch();
+        spaceKey.leaveMode(event, modeActions.clearSiteSearch);
         return;
       }
       if (event.key === 'Backspace' && searchMode.local && !input.value) {
         if (!shouldRemoveSearchModeTagOnBackspace(event)) {
           return;
         }
-        modeActions.clearLocalSearchScope();
-        clearSearchSuggestions();
+        spaceKey.leaveMode(event, () => {
+          modeActions.clearLocalSearchScope();
+          clearSearchSuggestions();
+        });
         return;
       }
       if (isImeCompositionEvent(event)) {

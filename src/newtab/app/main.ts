@@ -64,6 +64,7 @@ function startNewtab(): void {
       motionPreference: motionPreferenceReady,
       language: languageReady,
       sectionPolicy: sectionPolicyReady,
+      searchPrefill: search.searchPrefillReady,
       shortcuts: shortcutsReady,
       recentSites: sources.recentSitesReadyTask,
       fonts: fontsReady,

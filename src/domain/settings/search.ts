@@ -114,6 +114,15 @@ const macosCtrlSuggestionNavigationEnabled = defineSetting({
   schema: flag(false)
 });
 
+// Space after a typed site search or local scope trigger enters it, as Tab
+// always does.
+const siteSearchSpaceTriggerEnabled = defineSetting({
+  key: '_x_extension_site_search_space_trigger_enabled_2026_unique_',
+  area: 'preferences',
+  sync: 'browser',
+  schema: flag(false)
+});
+
 // The default search engine's id; the engines belong to domain/search.
 const defaultSearchEngine = defineSetting({
   key: '_x_extension_default_search_engine_2024_unique_',
@@ -269,6 +278,7 @@ export {
   siteSearchCustom,
   siteSearchDisabled,
   siteSearchIconCache,
+  siteSearchSpaceTriggerEnabled,
   siteThemeCache,
   tabRankScoreDebug
 };

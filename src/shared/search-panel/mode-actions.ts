@@ -19,7 +19,11 @@ type TagOptions = Parameters<InputModeController['setProviderPrefix']>[2];
 interface ModeActivationOptions {
   // Keep the rows shown, as when a mode comes back with its results.
   preserveResults?: boolean;
+  // Leave the typed text as it is; an IME may be composing it.
+  keepInput?: boolean;
   animatePrefix?: boolean;
+  // The page opens with this site search, rather than the person choosing it.
+  prefilled?: boolean;
 }
 
 // What differs per surface.
@@ -65,8 +69,10 @@ class SearchModeActions<Provider extends InputModeProvider> {
     if (config.preserveResults === true) {
       this.options.source.cancel();
     }
-    mode.enterSite(provider);
-    this.emptyInput();
+    mode.enterSite(provider, config.prefilled === true);
+    if (config.keepInput !== true) {
+      this.emptyInput();
+    }
     this.setSiteSearchPrefix(provider, surface.getImmediateTheme(provider), { animate: config.animatePrefix !== false });
     void surface.getThemeForProvider(provider).then((theme) => {
       if (mode.site === provider) {

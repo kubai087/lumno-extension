@@ -13,6 +13,8 @@ interface SearchSourcesParts {
   aggregateList: AggregateSearchListRenderModel;
   form: SiteSearchFormRenderModel;
   autoGroup: boolean;
+  // Whether Space, not Tab, enters a typed site search.
+  spaceEntersSiteSearch: boolean;
 }
 
 function getConfirmCopy(t: GetMessage, label: string, confirmMessageKey: string, confirmMessage: string) {
@@ -81,10 +83,15 @@ function getSearchSourcesModel(t: GetMessage, parts: SearchSourcesParts): Shortc
     },
     ai: {
       title: t('shortcuts_group_ai', 'AI 搜索'),
-      info: t(
-        'shortcuts_group_ai_desc',
-        '输入关键词，按下 Tab 并键入内容（Prompt）后，可跳转至以下 AI 网站并自动填入（需先登录对应网站）'
-      ),
+      info: parts.spaceEntersSiteSearch
+        ? t(
+          'shortcuts_group_ai_space_desc',
+          '输入关键词，按下空格并键入内容（Prompt）后，可跳转至以下 AI 网站并自动填入（需先登录对应网站）'
+        )
+        : t(
+          'shortcuts_group_ai_desc',
+          '输入关键词，按下 Tab 并键入内容（Prompt）后，可跳转至以下 AI 网站并自动填入（需先登录对应网站）'
+        ),
       list: parts.lists.ai
     },
     engines: {

@@ -251,6 +251,9 @@
   "settings_help_center_ask_caption": {
     "message": "In the New Tab or the command bar, type lm, press Tab, then write your question."
   },
+  "settings_help_center_ask_space_caption": {
+    "message": "In the New Tab or the command bar, type lm, press Space, then write your question."
+  },
   "settings_help_center_ask_demo_query": {
     "message": "how to change a shortcut"
   },
@@ -1052,6 +1055,9 @@
   "newtab_help_center_ask_feature_hint_text": {
     "message": "Not sure how something works? Type lm, press Tab and ask the Help Center."
   },
+  "newtab_help_center_ask_feature_hint_space_text": {
+    "message": "Not sure how something works? Type lm, press Space and ask the Help Center."
+  },
   "newtab_help_center_ask_feature_hint_link": {
     "message": "Try it"
   },
@@ -1552,6 +1558,9 @@
   },
   "shortcuts_group_ai_desc": {
     "message": "Enter a keyword, press Tab, then type your prompt to open one of these AI sites and fill it in automatically (sign in to the site first)"
+  },
+  "shortcuts_group_ai_space_desc": {
+    "message": "Enter a keyword, press Space, then type your prompt to open one of these AI sites and fill it in automatically (sign in to the site first)"
   },
   "shortcuts_badge_custom": {
     "message": "Custom"
@@ -2179,6 +2188,9 @@
   },
   "search_scope_active_placeholder": {
     "message": "Search within this scope; press Tab again to open the scope panel…"
+  },
+  "search_scope_active_space_placeholder": {
+    "message": "Search within this scope; press Space again to open the scope panel…"
   },
   "search_scope_group_engines": {
     "message": "Search engines"
@@ -3604,6 +3616,24 @@
   },
   "settings_page_shortcut_menu_title": {
     "message": "Show “Add to shortcuts” in the page context menu"
+  },
+  "settings_newtab_search_prefill_title": {
+    "message": "Search engine set in the search box"
+  },
+  "settings_newtab_search_prefill_info": {
+    "message": "New tabs search with it by default. Press Backspace to clear it."
+  },
+  "settings_newtab_search_prefill_off": {
+    "message": "None"
+  },
+  "settings_site_search_trigger_key_title": {
+    "message": "Site search key"
+  },
+  "site_search_tab_key": {
+    "message": "Tab"
+  },
+  "site_search_space_key": {
+    "message": "Space"
   },
   "settings_newtab_open_in_new_tab_title": {
     "message": "Open in a new tab when clicked"

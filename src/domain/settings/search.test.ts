@@ -9,6 +9,7 @@ import {
   searchResultPriority,
   getShownSearchResultSourceTypes,
   searchResultSourceTypes,
+  siteSearchSpaceTriggerEnabled,
   tabRankScoreDebug
 } from './search';
 import { newtabPresentationMode } from './newtab-page';
@@ -19,8 +20,14 @@ describe('search settings', () => {
     expect([undefined, false, true].map((value) => aggregateSearchAutoGroupEnabled.parse(value))).toEqual([true, false, true]);
   });
 
-  it('keeps instant number shortcuts, fuzzy pinyin, Control navigation on macOS and rank debugging off unless turned on', () => {
-    [numberShortcutInstantEnabled, searchFuzzyPinyinEnabled, macosCtrlSuggestionNavigationEnabled, tabRankScoreDebug].forEach((setting) => {
+  it('keeps instant number shortcuts, fuzzy pinyin, Control navigation on macOS, entering a site search with Space and rank debugging off unless turned on', () => {
+    [
+      numberShortcutInstantEnabled,
+      searchFuzzyPinyinEnabled,
+      macosCtrlSuggestionNavigationEnabled,
+      siteSearchSpaceTriggerEnabled,
+      tabRankScoreDebug
+    ].forEach((setting) => {
       expect([true, false, undefined, 'true'].map((value) => setting.parse(value))).toEqual([true, false, false, false]);
     });
     expect(macosCtrlSuggestionNavigationEnabled.key).toBe('_x_extension_macos_ctrl_suggestion_navigation_enabled_2026_unique_');
