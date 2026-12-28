@@ -109,6 +109,40 @@ describe('Overlay search engine prefill', () => {
     expect(await openedUrl(browser)).toMatch(/^https:\/\/www\.bing\.com\/search\?q=lumno/);
   });
 
+  flow('opens with the last site search on another page and in a new tab, until its tag is removed', async ({ browser, fixtures }) => {
+    const page = await open(browser, fixtures.url('/page.html'), {
+      _x_extension_newtab_search_prefill_2026_unique_: '',
+      _x_extension_last_site_search_prefill_enabled_2026_unique_: true
+    });
+    await holdTabs(browser);
+    await openOverlay(browser, page);
+    await waitForTag(page, '');
+    await page.typeKeys('yt');
+    await delay(300);
+    await page.press('Tab');
+    await waitForTag(page, 'YouTube');
+    await page.typeKeys('lumno');
+    await waitForRow(page, 'lumno');
+    await page.press('Enter');
+    expect(await openedUrl(browser)).toMatch(/^https:\/\/www\.youtube\.com\/results\?search_query=lumno/);
+
+    const newtab = await browser.openPage(browser.extensionUrl('newtab.html'));
+    await newtab.waitFor(`document.body.dataset.ntReady === '1' && document.querySelector('${PREFIX}')?.innerText.trim() === 'YouTube'`,
+      { message: 'the new tab has no YouTube tag' });
+
+    const other = await browser.openPage(fixtures.url('/target.html'));
+    await focusTab(browser, other);
+    await delay(700);
+    await openOverlay(browser, other);
+    await waitForTag(other, 'YouTube');
+    await other.press('Backspace');
+    await waitForTag(other, '');
+    await other.press('Escape');
+    await other.waitFor(`!document.getElementById('${OVERLAY_HOST_ID}')`, { message: 'Escape left the overlay open' });
+    await reopenOverlay(browser, other);
+    await waitForTag(other, '');
+  });
+
   for (const removed of [false, true]) {
     flow(`comes back over a page that loads meanwhile ${removed ? 'without the tag that was removed' : 'with its tag'}`, async ({ browser, fixtures }) => {
       const server = createServer((_request, response) => {

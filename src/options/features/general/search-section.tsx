@@ -1,13 +1,16 @@
 // The General tab's search results section, shared by the webpage overlay
 // and the New Tab search box: where result tabs open, which result comes
 // first, whether Enter switches to a result's open tab, the browser content
-// types shown and their order, how many results show, fuzzy pinyin, and the
-// search engine the search box starts with.
+// types shown and their order, how many results show, fuzzy pinyin, the
+// search engine the search box starts with, and whether it starts with the
+// last site search instead.
 import { useMemo } from 'react';
 import { findPrefillProvider, getPrefillRef, listPrefillProviders } from '../../../domain/search/search-prefill';
 import type { SearchSourceType } from '../../../domain/search/types';
 import { overlayTabPriority } from '../../../domain/settings/overlay-panel';
 import {
+  lastSiteSearch,
+  lastSiteSearchPrefillEnabled,
   searchFuzzyPinyinEnabled,
   searchPrefill,
   searchResultDisplayLimit,
@@ -44,6 +47,7 @@ interface SearchValues {
   displayLimit: number;
   fuzzyPinyin: boolean;
   prefill: PrefillChoice;
+  prefillLast: boolean;
   selected: ReadonlySet<string>;
   // The source types in their shown order.
   ordered: readonly string[];
@@ -212,6 +216,16 @@ function getSearchRows(t: GetMessage, values: SearchValues): SettingsRowModel[] 
         value: values.prefill.value,
         items: values.prefill.items
       }
+    },
+    {
+      type: 'toggle',
+      key: lastSiteSearchPrefillEnabled.key,
+      title: { text: t('settings_last_site_search_prefill_title', '再次打开搜索框时沿用上次的站内搜索') },
+      toggle: {
+        id: '_x_extension_last_site_search_prefill_toggle_2026_unique_',
+        checked: values.prefillLast,
+        ariaLabel: t('settings_last_site_search_prefill_title', '再次打开搜索框时沿用上次的站内搜索')
+      }
     }
   ];
 }
@@ -225,6 +239,7 @@ export function GeneralSearchSection() {
   const displayLimit = useSetting(settingsStore, searchResultDisplayLimit);
   const fuzzyPinyin = useSetting(settingsStore, searchFuzzyPinyinEnabled);
   const prefill = usePrefillChoice(t);
+  const prefillLast = useSetting(settingsStore, lastSiteSearchPrefillEnabled);
   const sourceTypes = useSetting(settingsStore, searchResultSourceTypes);
   // The types in their shown order, which the search source order keeps.
   useStore(sourceOrder.store);
@@ -238,6 +253,12 @@ export function GeneralSearchSection() {
           saveSetting(settingsStore, searchFuzzyPinyinEnabled, checked);
         } else if (key === overlayTabPriority.key) {
           saveSetting(settingsStore, overlayTabPriority, checked);
+        } else if (key === lastSiteSearchPrefillEnabled.key) {
+          saveSetting(settingsStore, lastSiteSearchPrefillEnabled, checked);
+          // Turned on again, it starts from the next search.
+          if (!checked) {
+            saveSetting(settingsStore, lastSiteSearch, '');
+          }
         }
       },
       onSelect(key, value) {
@@ -285,6 +306,7 @@ export function GeneralSearchSection() {
     displayLimit,
     fuzzyPinyin,
     prefill,
+    prefillLast,
     selected: new Set<string>(sourceTypes),
     ordered,
     localOrderIsDefault: sourceOrder.isLocalDefault()

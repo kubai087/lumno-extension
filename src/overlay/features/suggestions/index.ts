@@ -106,6 +106,7 @@ function createSuggestionsFeature(ctx: OverlayContext, deps: SuggestionsFeatureD
       getThemeForProvider
     }
   });
+  modeActions.events.on('siteSearchCleared', deps.core.lastSiteSearch.forget);
   const {
     syncOpenTabsScrollbarGutter,
     setOpenTabsResultsViewport,

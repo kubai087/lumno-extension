@@ -14,6 +14,7 @@ import { SearchQuery } from '../../../shared/search-panel/search-query';
 import { SuggestionSource } from '../../../shared/search-panel/suggestion-source';
 import { SuggestionModifiers } from '../../../shared/search-panel/suggestion-modifiers';
 import { createColorScheme } from '../../../shared/ui/color-scheme';
+import { LastSiteSearch } from '../../../shared/search-panel/last-site-search';
 import { SiteSearchRunner } from '../../../shared/search-panel/site-search/runner';
 import { SearchModeMenuOrder } from '../../../shared/search-panel/mode-menu-order';
 import { SearchMatching } from '../../../shared/search-panel/matching';
@@ -47,11 +48,14 @@ function createSearchPart(ctx: OverlayContext, deps: SearchPartDeps) {
   const searchQuery = new SearchQuery();
   const suggestionModifiers = new SuggestionModifiers(settings.store);
   const colorScheme = createColorScheme();
+  const searchMode = new SearchMode<InputModeProvider>();
+  const lastSiteSearch = new LastSiteSearch(settings.store, searchMode);
   const siteSearchRunner = new SiteSearchRunner({
     t,
     showToast: overlayToast.show,
     getHelpCenterLocale: () => locale.store.getSnapshot().locale,
-    openInCurrentTab: (url) => LumnoMessaging.sendBackgroundMessage(chrome.runtime, { action: 'createTab', url, disposition: 'currentTab' })
+    openInCurrentTab: (url) => LumnoMessaging.sendBackgroundMessage(chrome.runtime, { action: 'createTab', url, disposition: 'currentTab' }),
+    onRun: lastSiteSearch.remember
   });
   if (!pageMenuOrder) {
     pageMenuOrder = new SearchModeMenuOrder(settings.store);
@@ -63,7 +67,6 @@ function createSearchPart(ctx: OverlayContext, deps: SearchPartDeps) {
   });
   const searchResults = new SearchResults<OverlaySuggestion>();
   const suggestionSource = new SuggestionSource(searchQuery, searchResults);
-  const searchMode = new SearchMode<InputModeProvider>();
   const searchAutocomplete = new SearchAutocomplete({
     settings: settings.store,
     query: searchQuery,
@@ -89,6 +92,7 @@ function createSearchPart(ctx: OverlayContext, deps: SearchPartDeps) {
 
   return {
     colorScheme,
+    lastSiteSearch,
     menuOrder,
     numberShortcutOptions,
     searchAutocomplete,

@@ -3,6 +3,7 @@ import { createModeParts } from '../../../tests/fakes/search-input-mode';
 import type { SiteSearchProvider } from '../../domain/search/types';
 import { getDefaultSiteSearchProviders } from '../../domain/search/utils/site-search-providers';
 import type { Setting } from '../../domain/settings/define';
+import { searchPrefill } from '../../domain/settings/search';
 import { SearchModeActions } from './mode-actions';
 import { SearchMode } from './search-mode';
 import { opensAddressUnderPrefill, prefillSearchEngine } from './search-prefill';
@@ -20,7 +21,7 @@ function setUp(typed = '', composing = false) {
   const searchMode = new SearchMode<SiteSearchProvider>();
   const settings = {
     include: async () => {},
-    get: <T>(setting: Setting<T>): T => setting.parse('builtin:bi')
+    get: <T>(setting: Setting<T>): T => setting.parse(setting.key === searchPrefill.key ? 'builtin:bi' : undefined)
   };
   const modeActions = new SearchModeActions<SiteSearchProvider>({
     settings,
@@ -39,7 +40,7 @@ function setUp(typed = '', composing = false) {
   });
   const prefill = () => prefillSearchEngine({
     settings,
-    catalog: { readStoredProviders: async () => getDefaultSiteSearchProviders() },
+    catalog: { findStored: async () => null, readStoredProviders: async () => getDefaultSiteSearchProviders() },
     mode: searchMode,
     actions: modeActions,
     imeKeyGuard: { isComposing: () => composing },

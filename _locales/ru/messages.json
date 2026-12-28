@@ -3626,6 +3626,9 @@
   "settings_newtab_search_prefill_off": {
     "message": "Нет (поиск по умолчанию)"
   },
+  "settings_last_site_search_prefill_title": {
+    "message": "Открывать строку поиска с последним поиском по сайту"
+  },
   "settings_site_search_trigger_key_title": {
     "message": "Клавиша поиска по сайту"
   },

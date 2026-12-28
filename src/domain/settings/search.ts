@@ -133,6 +133,23 @@ const searchPrefill = defineSetting({
   schema: custom((value) => (typeof value === 'string' ? value : ''))
 });
 
+// Whether New Tab and the overlay open with the tag last searched under, in
+// place of the chosen engine's.
+const lastSiteSearchPrefillEnabled = defineSetting({
+  key: '_x_extension_last_site_search_prefill_enabled_2026_unique_',
+  area: 'preferences',
+  sync: 'browser',
+  schema: flag(false)
+});
+
+// That tag, as the reference domain/search/search-prefill.ts looks up; ''
+// for none.
+const lastSiteSearch = defineSetting({
+  key: '_x_extension_last_site_search_2026_unique_',
+  area: 'device',
+  schema: custom((value) => (typeof value === 'string' ? value : ''))
+});
+
 // The default search engine's id; the engines belong to domain/search.
 const defaultSearchEngine = defineSetting({
   key: '_x_extension_default_search_engine_2024_unique_',
@@ -273,6 +290,8 @@ export {
   faviconUrlCache,
   faviconVisitDirty,
   getShownSearchResultSourceTypes,
+  lastSiteSearch,
+  lastSiteSearchPrefillEnabled,
   macosCtrlSuggestionNavigationEnabled,
   normalizeSearchResultSourceType,
   numberShortcutInstantEnabled,

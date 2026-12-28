@@ -16,6 +16,7 @@ import { SiteSearchCatalog } from '../../../shared/search-panel/site-search/cata
 import { SearchQuery } from '../../../shared/search-panel/search-query';
 import { SuggestionSource } from '../../../shared/search-panel/suggestion-source';
 import { SuggestionModifiers } from '../../../shared/search-panel/suggestion-modifiers';
+import { LastSiteSearch } from '../../../shared/search-panel/last-site-search';
 import { SiteSearchRunner } from '../../../shared/search-panel/site-search/runner';
 import { SearchModeMenu } from '../../../shared/search-panel/mode-menu';
 import { SearchModeActions } from '../../../shared/search-panel/mode-actions';
@@ -83,11 +84,14 @@ function createSearchCorePart(ctx: PageContext, deps: SearchCorePartDeps) {
   void siteSearchIconCache.load();
   const searchQuery = new SearchQuery();
   const suggestionModifiers = new SuggestionModifiers(settings);
+  const searchMode = new SearchMode<SiteSearchProvider>();
+  const lastSiteSearch = new LastSiteSearch(settings, searchMode);
   const siteSearchRunner = new SiteSearchRunner({
     t: (key, fallback) => locale.t(key, fallback),
     showToast,
     getHelpCenterLocale: () => locale.store.getSnapshot().locale,
-    openInCurrentTab: navigateToUrl
+    openInCurrentTab: navigateToUrl,
+    onRun: lastSiteSearch.remember
   });
   const resultActivation = new ResultActivation(settings, {
     source: 'newtab',
@@ -103,7 +107,6 @@ function createSearchCorePart(ctx: PageContext, deps: SearchCorePartDeps) {
   });
   const searchResults = new SearchResults<Suggestion>();
   const suggestionSource = new SuggestionSource(searchQuery, searchResults);
-  const searchMode = new SearchMode<SiteSearchProvider>();
   const searchAutocomplete = new SearchAutocomplete({
     settings,
     query: searchQuery,
@@ -189,6 +192,7 @@ function createSearchCorePart(ctx: PageContext, deps: SearchCorePartDeps) {
       getThemeForProvider
     }
   });
+  modeActions.events.on('siteSearchCleared', lastSiteSearch.forget);
   const modeMenu = new SearchModeMenu({
     settings,
     locale,

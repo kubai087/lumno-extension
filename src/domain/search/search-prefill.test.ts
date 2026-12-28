@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { findPrefillProvider, getPrefillRef, listPrefillProviders } from './search-prefill';
+import { normalizeAggregateSearches } from './aggregate-search-store';
+import { findPrefillProvider, findSiteSearchByRef, getPrefillRef, getSiteSearchRef, listPrefillProviders } from './search-prefill';
 import type { SiteSearchProvider } from './types';
 import { getDefaultSiteSearchProviders, mergeCustomProviders } from './utils/site-search-providers';
 
@@ -33,5 +34,27 @@ describe('the search engine a New Tab opens with', () => {
     expect(findPrefillProvider('builtin:bi', without('bi'))).toBeNull();
     expect(findPrefillProvider('custom:source-1', defaults)).toBeNull();
     expect(findPrefillProvider('builtin:gpt', defaults)).toBeNull();
+  });
+});
+
+describe('any search by its reference', () => {
+  const providers = mergeCustomProviders(defaults, [intranet]);
+  const aggregates = normalizeAggregateSearches([{ id: 'research', key: 'rs', name: 'Research', sourceRefs: ['builtin:gg', 'builtin:bi'] }]);
+
+  it.each(['yt', 'gpt', 'bi', 'in'])('finds the site search %s', (key) => {
+    const provider = providers.find((item) => item.key === key);
+    expect(provider).toBeDefined();
+    expect(findSiteSearchByRef(getSiteSearchRef(provider || {}), providers, aggregates)).toBe(provider);
+  });
+
+  it('finds an aggregate search, also after its trigger is renamed', () => {
+    const provider = findSiteSearchByRef('aggregate:research', providers, aggregates);
+    expect(provider).toMatchObject({ name: 'Research', aggregateId: 'research' });
+    expect(getSiteSearchRef(provider || {})).toBe('aggregate:research');
+    expect(findSiteSearchByRef('aggregate:research', providers, aggregates.map((item) => ({ ...item, key: 'new' })))?.key).toBe('new');
+  });
+
+  it('is none for an empty reference or a search that is gone', () => {
+    expect(['', 'aggregate:gone', 'custom:gone'].map((ref) => findSiteSearchByRef(ref, providers, aggregates))).toEqual([null, null, null]);
   });
 });

@@ -53,7 +53,8 @@ class SearchModeActions<Provider extends InputModeProvider> {
   // pending open tabs tag). `resultsCleared`: the new mode's rows replace
   // the ones shown; the surface clears them. `resultsInvalidated`: a mode
   // left while keeping the query, so the shown rows belong to the old mode.
-  readonly events = createEventBus<{ enteringSite: null; resultsCleared: null; resultsInvalidated: null }>();
+  // `siteSearchCleared`: this site search's tag was taken out of the box.
+  readonly events = createEventBus<{ enteringSite: null; resultsCleared: null; resultsInvalidated: null; siteSearchCleared: Provider }>();
 
   constructor(options: SearchModeActionsOptions<Provider>) {
     this.options = options;
@@ -100,13 +101,15 @@ class SearchModeActions<Provider extends InputModeProvider> {
   };
 
   readonly clearSiteSearch = (): void => {
-    if (!this.options.mode.site) {
+    const provider = this.options.mode.site;
+    if (!provider) {
       return;
     }
     this.options.mode.leaveSite();
     this.clearSiteSearchPrefix();
     this.options.autocomplete.clear();
     this.events.emit('resultsInvalidated', null);
+    this.events.emit('siteSearchCleared', provider);
   };
 
   // False when no scope was active.

@@ -111,6 +111,19 @@ describe('Options General search results section', () => {
     ]);
   });
 
+  it('shows the last site search switch, off by default, and forgets the kept one when it is turned off', async () => {
+    const { host, writes, localWrites, settings } = setUp({ [SOURCE_TYPES_KEY]: ['topSite', 'bookmark', 'history'] });
+    const toggle = () => getTag(host, '#_x_extension_last_site_search_prefill_toggle_2026_unique_', 'input');
+    expect(toggle().checked).toBe(false);
+    act(() => toggle().click());
+    await settings.settle();
+    expect(writes).toEqual([{ [Settings.lastSiteSearchPrefillEnabled.key]: true }]);
+    act(() => toggle().click());
+    await settings.settle();
+    expect(writes.slice(1)).toEqual([{ [Settings.lastSiteSearchPrefillEnabled.key]: false }]);
+    expect(localWrites).toEqual([{ [Settings.lastSiteSearch.key]: '' }]);
+  });
+
   it('shows the quick tab switching switch, on by default, and saves it off', async () => {
     const { host, writes, settings, store } = setUp({ [SOURCE_TYPES_KEY]: ['topSite', 'bookmark', 'history'] });
     const toggle = () => getTag(host, '#_x_extension_overlay_tab_quick_switch_2024_unique_', 'input');

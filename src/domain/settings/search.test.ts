@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   aggregateSearchAutoGroupEnabled,
   faviconEnhancedFetchEnabled,
+  lastSiteSearchPrefillEnabled,
   macosCtrlSuggestionNavigationEnabled,
   numberShortcutInstantEnabled,
   searchFuzzyPinyinEnabled,
@@ -21,12 +22,13 @@ describe('search settings', () => {
     expect([undefined, false, true].map((value) => aggregateSearchAutoGroupEnabled.parse(value))).toEqual([true, false, true]);
   });
 
-  it('keeps instant number shortcuts, fuzzy pinyin, Control navigation on macOS, entering a site search with Space and rank debugging off unless turned on', () => {
+  it('keeps instant number shortcuts, fuzzy pinyin, Control navigation on macOS, entering a site search with Space, opening with the last site search and rank debugging off unless turned on', () => {
     [
       numberShortcutInstantEnabled,
       searchFuzzyPinyinEnabled,
       macosCtrlSuggestionNavigationEnabled,
       siteSearchSpaceTriggerEnabled,
+      lastSiteSearchPrefillEnabled,
       tabRankScoreDebug
     ].forEach((setting) => {
       expect([true, false, undefined, 'true'].map((value) => setting.parse(value))).toEqual([true, false, false, false]);

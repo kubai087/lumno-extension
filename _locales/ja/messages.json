@@ -3626,6 +3626,9 @@
   "settings_newtab_search_prefill_off": {
     "message": "設定しない（既定の検索エンジン）"
   },
+  "settings_last_site_search_prefill_title": {
+    "message": "検索ボックスを開くとき、前回のサイト内検索を引き継ぐ"
+  },
   "settings_site_search_trigger_key_title": {
     "message": "サイト内検索の起動キー"
   },

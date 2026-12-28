@@ -3626,6 +3626,9 @@
   "settings_newtab_search_prefill_off": {
     "message": "Aucun (moteur par défaut)"
   },
+  "settings_last_site_search_prefill_title": {
+    "message": "Rouvrir le champ avec la dernière recherche sur site"
+  },
   "settings_site_search_trigger_key_title": {
     "message": "Touche de recherche sur site"
   },

@@ -3626,6 +3626,9 @@
   "settings_newtab_search_prefill_off": {
     "message": "지정 안 함(기본 검색엔진)"
   },
+  "settings_last_site_search_prefill_title": {
+    "message": "검색창을 다시 열 때 마지막 사이트 검색 유지"
+  },
   "settings_site_search_trigger_key_title": {
     "message": "사이트 검색 실행 키"
   },

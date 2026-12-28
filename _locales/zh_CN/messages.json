@@ -3626,6 +3626,9 @@
   "settings_newtab_search_prefill_off": {
     "message": "不预填（使用默认搜索引擎）"
   },
+  "settings_last_site_search_prefill_title": {
+    "message": "再次打开搜索框时沿用上次的站内搜索"
+  },
   "settings_site_search_trigger_key_title": {
     "message": "站内搜索触发键"
   },

@@ -3626,6 +3626,9 @@
   "settings_newtab_search_prefill_off": {
     "message": "None (default search engine)"
   },
+  "settings_last_site_search_prefill_title": {
+    "message": "Reopen the search box with the last site search"
+  },
   "settings_site_search_trigger_key_title": {
     "message": "Site search key"
   },

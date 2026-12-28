@@ -3626,6 +3626,9 @@
   "settings_newtab_search_prefill_off": {
     "message": "Ninguno (buscador predeterminado)"
   },
+  "settings_last_site_search_prefill_title": {
+    "message": "Abrir el cuadro de búsqueda con la última búsqueda en un sitio"
+  },
   "settings_site_search_trigger_key_title": {
     "message": "Tecla de búsqueda en sitios"
   },

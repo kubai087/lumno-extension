@@ -280,6 +280,7 @@ const PREFERENCE_LABELS: ReadonlyArray<readonly [fragment: string, messageKey: s
   ['fallback_hotkey', 'settings_shortcuts_title'],
   ['aggregate_search_auto_group', 'settings_aggregate_search_auto_group_title'],
   ['site_search_space_trigger', 'settings_site_search_trigger_key_title'],
+  ['last_site_search_prefill', 'settings_last_site_search_prefill_title'],
   ['site_search', 'settings_tab_shortcuts'], ['aggregate_searches', 'settings_tab_shortcuts'],
   ['default_search_engine', 'settings_tab_shortcuts'], ['favicon_enhanced_fetch', 'settings_favicon_enhanced_fetch_title'],
   ['blacklist', 'settings_tab_blacklist'], ['newtab_quote_prefs', 'newtab_quote_title'],

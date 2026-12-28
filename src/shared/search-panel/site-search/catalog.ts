@@ -5,6 +5,7 @@
 // every list change, for the panel to redraw what depends on them.
 import * as AGGREGATE_SEARCH_STORE from '../../../domain/search/aggregate-search-store';
 import type { AggregateSearch } from '../../../domain/search/aggregate-search-store';
+import { findSiteSearchByRef } from '../../../domain/search/search-prefill';
 import { readSiteSearchProviders } from '../../../domain/search/site-search-provider-reader';
 import type { SiteSearchProvider } from '../../../domain/search/types';
 import * as SearchSiteSearchProviders from '../../../domain/search/utils/site-search-providers';
@@ -59,12 +60,7 @@ class SiteSearchCatalog {
   // The providers the mode menu offers: the stored ones, with the default
   // search engine first when the list lacks it.
   get modeProviders(): SiteSearchProvider[] {
-    const providers = this.providers;
-    const engineProvider = SearchSiteSearchProviders.getSearchEngineSiteSearchProvider(this.engine.engine, providers);
-    if (!engineProvider || providers.some((provider) => getProviderId(provider) === getProviderId(engineProvider))) {
-      return providers;
-    }
-    return [engineProvider].concat(providers);
+    return this.withEngineProvider(this.providers);
   }
 
   // The providers a typed trigger can switch to: the site searches and
@@ -151,6 +147,24 @@ class SiteSearchCatalog {
         SearchSiteSearchProviders.mergeCustomProviders
       );
     });
+  }
+
+  // The site search or aggregate search a reference names
+  // (domain/search/search-prefill.ts), from the settings alone; null when
+  // the mode menu no longer offers it.
+  async findStored(ref: string): Promise<SiteSearchProvider | null> {
+    const [stored, aggregates] = await Promise.all([this.readStoredProviders(), this.loadAggregates(), this.engine.ready]);
+    const providers = this.withEngineProvider(stored);
+    return findSiteSearchByRef(ref, providers, aggregates.filter((item) => this.isAggregateAvailable(item, providers)));
+  }
+
+  // The list, with the default search engine first when it lacks it.
+  private withEngineProvider(providers: SiteSearchProvider[]): SiteSearchProvider[] {
+    const engineProvider = SearchSiteSearchProviders.getSearchEngineSiteSearchProvider(this.engine.engine, providers);
+    if (!engineProvider || providers.some((provider) => getProviderId(provider) === getProviderId(engineProvider))) {
+      return providers;
+    }
+    return [engineProvider].concat(providers);
   }
 
   // Reads the stored providers again, dropping any load underway.

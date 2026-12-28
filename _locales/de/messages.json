@@ -3626,6 +3626,9 @@
   "settings_newtab_search_prefill_off": {
     "message": "Keine (Standardsuchmaschine)"
   },
+  "settings_last_site_search_prefill_title": {
+    "message": "Suchfeld mit der letzten Websitesuche öffnen"
+  },
   "settings_site_search_trigger_key_title": {
     "message": "Taste für die Websitesuche"
   },
