@@ -252,7 +252,8 @@ function createFaviconViewRuntime(options?: FaviconViewRuntimeOptions | null) {
 
   // The fallback tile takes the size of the image it stands in for.
   function sizeFallbackNode(img: FaviconImage, node: HTMLElement): void {
-    if (!node.classList.contains('x-nt-favicon-fallback')) {
+    if (!node.classList.contains('x-nt-favicon-fallback') ||
+        img.getAttribute('data-fallback-size-fixed') === 'true') {
       return;
     }
     const isSearchSuggestionIcon = img.getAttribute('data-x-nt-suggestion-icon') === '1';

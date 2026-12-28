@@ -292,6 +292,7 @@ body[data-glass-style] #_x_extension_newtab_bottom_dock_scroller_2024_unique_[da
 }
 .x-nt-bookmark-cascade-item {
   all: unset;
+  --x-nt-cascade-icon-size: 18px;
   flex: 0 0 auto;
   width: 100%;
   min-height: 32px;
@@ -388,11 +389,15 @@ body[data-glass-style] #_x_extension_newtab_bottom_dock_scroller_2024_unique_[da
   box-shadow: inset 0 0 0 1px var(--x-nt-cascade-drop-ring);
 }
 .x-nt-bookmark-cascade-icon {
-  width: 18px;
-  height: 18px;
+  width: var(--x-nt-cascade-icon-size, 18px);
+  height: var(--x-nt-cascade-icon-size, 18px);
   border-radius: var(--lumno-radius-xs);
   object-fit: contain;
   flex: 0 0 auto;
+}
+.x-nt-bookmark-cascade-item .x-nt-favicon-fallback {
+  --x-nt-favicon-fallback-width: var(--x-nt-cascade-icon-size, 18px);
+  --x-nt-favicon-fallback-height: var(--x-nt-cascade-icon-size, 18px);
 }
 body[data-theme="dark"] .x-nt-bookmark-cascade-icon[data-builtin-monochrome="true"],
 body[data-glass-style] [data-glass-ink-theme="dark"] .x-nt-bookmark-cascade-icon[data-builtin-monochrome="true"],

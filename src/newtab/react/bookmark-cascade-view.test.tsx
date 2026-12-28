@@ -147,4 +147,103 @@ describe('New Tab React bookmark cascade view', () => {
     const menu = mount(createHandlers(), []);
     expect(menu.element.querySelector('.x-nt-bookmark-cascade-empty')?.textContent).toBe('No content');
   });
+
+  it('defers site icon mounting with IntersectionObserver until a row intersects', () => {
+    const observed = new Set<Element>();
+    let intersectionCallback: ((entries: Array<{ target: Element; isIntersecting: boolean }>) => void) | null = null;
+    class MockIntersectionObserver {
+      constructor(callback: (entries: Array<{ target: Element; isIntersecting: boolean }>) => void) {
+        intersectionCallback = callback;
+      }
+      observe = vi.fn((target: Element) => {
+        observed.add(target);
+      });
+      unobserve = vi.fn((target: Element) => {
+        observed.delete(target);
+      });
+      disconnect = vi.fn(() => {
+        observed.clear();
+      });
+    }
+    const originalObserver = window.IntersectionObserver;
+    Object.defineProperty(window, 'IntersectionObserver', {
+      configurable: true,
+      writable: true,
+      value: MockIntersectionObserver
+    });
+    try {
+      const handlers = createHandlers();
+      const firstSite = row({ key: 'id:3', title: 'Site One', bookmarkId: '3', bookmarkIndex: '0' });
+      const secondSite = row({ key: 'id:4', title: 'Site Two', bookmarkId: '4', bookmarkIndex: '1' });
+      const menu = mount(handlers, [firstSite, secondSite]);
+      const rowElements = getTags(menu.element, '.x-nt-bookmark-cascade-row', 'div');
+      const images = getTags(menu.element, '.x-nt-bookmark-cascade-icon', 'img');
+      const fallbacks = getTags(menu.element, '._x_extension_favicon_fallback_2024_unique_', 'span');
+
+      expect(handlers.onSiteIconMount).not.toHaveBeenCalled();
+      expect(observed.size).toBe(2);
+      expect(images[0].getAttribute('data-favicon-placeholder')).toBe('true');
+      expect(images[0].getAttribute('data-fallback-size-fixed')).toBe('true');
+      expect(fallbacks[0].getAttribute('data-visible')).toBe('true');
+
+      act(() => {
+        intersectionCallback?.([{ target: rowElements[0], isIntersecting: true }]);
+      });
+      expect(handlers.onSiteIconMount).toHaveBeenCalledTimes(1);
+      expect(handlers.onSiteIconMount).toHaveBeenCalledWith(0, 'id:3', images[0]);
+      expect(observed.has(rowElements[0])).toBe(false);
+      expect(observed.has(rowElements[1])).toBe(true);
+
+      act(() => menu.destroy());
+      view = null;
+      act(() => {
+        intersectionCallback?.([{ target: rowElements[1], isIntersecting: true }]);
+      });
+      expect(handlers.onSiteIconMount).toHaveBeenCalledTimes(1);
+    } finally {
+      Object.defineProperty(window, 'IntersectionObserver', {
+        configurable: true,
+        writable: true,
+        value: originalObserver
+      });
+    }
+  });
+
+  it('keeps scroll-edge ResizeObserver alive when only row active state changes', () => {
+    const observe = vi.fn();
+    const disconnect = vi.fn();
+    const ResizeObserverSpy = vi.fn(function MockResizeObserver() {
+      return { observe, disconnect };
+    });
+    const originalResizeObserver = window.ResizeObserver;
+    Object.defineProperty(window, 'ResizeObserver', {
+      configurable: true,
+      writable: true,
+      value: ResizeObserverSpy
+    });
+    try {
+      const handlers = createHandlers();
+      mount(handlers, [folderRow, siteRow]);
+      expect(ResizeObserverSpy).toHaveBeenCalledTimes(1);
+      expect(disconnect).not.toHaveBeenCalled();
+
+      act(() => levels.setState({
+        levels: [{
+          key: 'level-0',
+          levelIndex: 0,
+          title: 'Design',
+          emptyLabel: 'No content',
+          rows: [{ ...folderRow, active: true }, siteRow]
+        }]
+      }));
+      expect(ResizeObserverSpy).toHaveBeenCalledTimes(1);
+      expect(disconnect).not.toHaveBeenCalled();
+    } finally {
+      Object.defineProperty(window, 'ResizeObserver', {
+        configurable: true,
+        writable: true,
+        value: originalResizeObserver
+      });
+    }
+  });
 });

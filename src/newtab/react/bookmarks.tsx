@@ -971,6 +971,7 @@ function BookmarkCard({
             alt={siteName || options.t('site_icon_alt', '站点')}
             width={22}
             height={22}
+            data-fallback-size-fixed={isTopbarMode ? 'true' : undefined}
             decoding="async"
             loading={index < 4 ? 'eager' : 'lazy'}
             fetchPriority={index < 4 ? 'high' : undefined}

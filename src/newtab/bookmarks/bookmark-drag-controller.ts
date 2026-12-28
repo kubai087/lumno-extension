@@ -162,10 +162,6 @@ function createBookmarkDragController(deps: BookmarkDragControllerDeps) {
     return items;
   }
 
-  function getBookmarkCardInsertionIndex(card: HTMLElement): number {
-    return getBookmarkReorderCards(bookmarkGrid).findIndex((item) => item === card);
-  }
-
   function getBookmarkPageStartIndex(): number {
     if (settings.get(bookmarkViewMode) === 'top') {
       return 0;
@@ -1004,7 +1000,21 @@ function createBookmarkDragController(deps: BookmarkDragControllerDeps) {
     if (!bookmarkGrid || !card || !dragSessions.bookmark || dragSessions.bookmark.card !== card) {
       return;
     }
-    dragSessions.bookmark.isDragging = true;
+    const state = dragSessions.bookmark;
+    state.isDragging = true;
+    const reorderCards = getBookmarkReorderCards(bookmarkGrid);
+    state.originalAllItems = bookmarksShown.allItems.slice();
+    state.originalPageCardIds = reorderCards.map((reorderCard) => getBookmarkCardId(reorderCard));
+    const pageIndex = state.sourceKind === 'cascade' ? -1 : reorderCards.findIndex((item: HTMLElement) => item === card);
+    state.originalPageIndex = pageIndex;
+    state.pageIndex = pageIndex;
+    const rect = state.sourceKind === 'cascade'
+      ? card.getBoundingClientRect()
+      : getBookmarkCardLayoutRect(card) || card.getBoundingClientRect();
+    state.grabOffsetX = state.startX - rect.left;
+    state.grabOffsetY = state.startY - rect.top;
+    state.baseLeft = rect.left;
+    state.baseTop = rect.top;
     if (document.body) {
       document.body.setAttribute('data-drag-source', 'bookmark');
     }
@@ -1218,28 +1228,20 @@ function createBookmarkDragController(deps: BookmarkDragControllerDeps) {
     if (sourceKind !== 'cascade' && !isOpenCascadeAnchor) {
       closeBookmarkCascadeMenu();
     }
-    const pageIndex = sourceKind === 'cascade' ? -1 : getBookmarkCardInsertionIndex(card);
     const session = NEWTAB_BOOKMARK_DRAG.createSession({
-      allItems: bookmarksShown.allItems,
+      allItems: [],
       bookmarkItem,
       card,
       event,
       bookmarkId,
       parentId,
-      pageIndex,
-      pageCardIds: getBookmarkReorderCards(bookmarkGrid).map((reorderCard) => getBookmarkCardId(reorderCard)),
+      pageIndex: -1,
+      pageCardIds: [],
       sourceKind
     });
     dragSessions.setBookmark(session);
     touchDragHold.press(event, card);
     attachBookmarkDragDocumentListeners();
-    const rect = sourceKind === 'cascade'
-      ? card.getBoundingClientRect()
-      : getBookmarkCardLayoutRect(card) || card.getBoundingClientRect();
-    session.grabOffsetX = Number(event.clientX) - rect.left;
-    session.grabOffsetY = Number(event.clientY) - rect.top;
-    session.baseLeft = rect.left;
-    session.baseTop = rect.top;
     if (typeof card._xDeactivateBookmarkHoverVisual === 'function') {
       card._xDeactivateBookmarkHoverVisual();
     }

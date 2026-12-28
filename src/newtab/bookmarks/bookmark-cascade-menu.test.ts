@@ -681,5 +681,44 @@ describe('New Tab bookmark folder menu: height', () => {
     await openWithSubmenu({ isFullHeightAnchor: () => true, getViewportTopPadding: () => 40 });
     expect(levels()[0].style.getPropertyValue(FULL_HEIGHT)).toBe('628px');
     expect(levels()[1].style.getPropertyValue(FULL_HEIGHT)).toBe('656px');
+    expect(levels()[0].style.getPropertyValue('width')).toBe('210px');
+    expect(levels()[1].style.getPropertyValue('width')).toBe('210px');
+  });
+
+  it('does not rerun ResizeObserver or placement when initial focus fires on the active first row', async () => {
+    const observe = vi.fn();
+    const disconnect = vi.fn();
+    const ResizeObserverSpy = vi.fn(function MockResizeObserver() {
+      return { observe, disconnect };
+    });
+    const originalResizeObserver = window.ResizeObserver;
+    Object.defineProperty(window, 'ResizeObserver', {
+      configurable: true,
+      writable: true,
+      value: ResizeObserverSpy
+    });
+    try {
+      const placeRootCascadeMenu = vi.fn(() => ({ left: 40, top: 70, horizontal: 'left' as const, vertical: 'below' as const }));
+      const fixture = createFixture({
+        positionUtils: {
+          placeRootCascadeMenu,
+          placeCascadeSubmenu: () => ({ left: 252, top: 70, side: 'right' }),
+          getTranslateNeutralRect,
+          buildCascadeSafeTriangle,
+          isPointInsideCascadeSafeTriangle
+        }
+      });
+      await openRoot(fixture);
+      expect(placeRootCascadeMenu).toHaveBeenCalledTimes(1);
+      expect(ResizeObserverSpy).toHaveBeenCalledTimes(1);
+      expect(disconnect).not.toHaveBeenCalled();
+      expect(document.activeElement).toBe(items(levels()[0])[0]);
+    } finally {
+      Object.defineProperty(window, 'ResizeObserver', {
+        configurable: true,
+        writable: true,
+        value: originalResizeObserver
+      });
+    }
   });
 });

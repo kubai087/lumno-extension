@@ -2,7 +2,7 @@
 // level from the controller's model. The controller keeps the state (open
 // levels, active and hover-suppressed rows) and the work that measures or
 // animates (placement, width lock, opening motion, drop marks).
-import { useCallback, useLayoutEffect, useRef } from 'react';
+import { memo, useCallback, useLayoutEffect, useRef } from 'react';
 import { createViewHost } from '../dom/view-hosts';
 import type {
   FocusEvent as ReactFocusEvent,
@@ -81,17 +81,17 @@ export interface CascadeMenuHandlers {
   onFolderIconOpenChange(icon: HTMLElement, open: boolean): void;
 }
 
-function CascadeRow({
-  handlers,
-  index,
-  levelIndex,
-  row
-}: {
+interface CascadeRowProps extends Omit<CascadeRowModel, 'key'> {
   handlers: CascadeMenuHandlers;
   index: number;
   levelIndex: number;
-  row: CascadeRowModel;
-}) {
+  observeSiteIcon(rowElement: HTMLDivElement, mount: () => void): () => void;
+  rowKey: string;
+}
+
+const CascadeRow = memo(function CascadeRow(row: CascadeRowProps) {
+  const { handlers, index, levelIndex, observeSiteIcon, rowKey } = row;
+  const rowRef = useRef<HTMLDivElement>(null);
   const buttonRef = useRef<HTMLButtonElement>(null);
   const folderIconRef = useRef<HTMLSpanElement>(null);
   const siteIconRef = useRef<HTMLImageElement>(null);
@@ -102,15 +102,37 @@ function CascadeRow({
 
   useLayoutEffect(() => {
     const button = buttonRef.current;
+    const rowEl = rowRef.current;
+    const siteIcon = siteIconRef.current;
+    let cancelIconObserve: (() => void) | undefined;
     if (folderIconRef.current) {
       handlers.onFolderIconMount(folderIconRef.current);
     }
-    if (siteIconRef.current && !row.iconUrl) {
-      handlers.onSiteIconMount(levelIndex, row.key, siteIconRef.current);
+    if (siteIcon && !row.iconUrl) {
+      let mountedNow = false;
+      const mountIcon = () => {
+        mountedNow = true;
+        handlers.onSiteIconMount(levelIndex, rowKey, siteIcon);
+      };
+      if (rowEl) {
+        cancelIconObserve = observeSiteIcon(rowEl, mountIcon);
+      } else {
+        mountIcon();
+      }
+      if (!mountedNow) {
+        siteIcon.setAttribute('data-favicon-placeholder', 'true');
+        const fallbackNode = siteIcon.nextElementSibling;
+        if (fallbackNode?.classList.contains('_x_extension_favicon_fallback_2024_unique_')) {
+          fallbackNode.setAttribute('data-visible', 'true');
+        }
+      }
     }
     if (button && !row.isFolder) {
       handlers.onSiteButtonMount(button, () => titleRef.current);
     }
+    return () => {
+      cancelIconObserve?.();
+    };
     // Each row's icon and tooltip are set up once, when it mounts.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -127,7 +149,7 @@ function CascadeRow({
 
   const rowEvent = <E extends Event>(handler: RowHandler<E>) =>
     (event: { nativeEvent: E; currentTarget: HTMLButtonElement }) =>
-      handler(levelIndex, row.key, event.nativeEvent, event.currentTarget);
+      handler(levelIndex, rowKey, event.nativeEvent, event.currentTarget);
   const onPointerEnter = rowEvent(handlers.onRowPointerEnter);
   const onPointerLeave = rowEvent(handlers.onRowPointerLeave);
   const onPointerDown = rowEvent(handlers.onRowPointerDown);
@@ -137,11 +159,12 @@ function CascadeRow({
   const onKeyDown: (event: ReactKeyboardEvent<HTMLButtonElement>) => void = rowEvent(handlers.onRowKeyDown);
   const onContextMenu: (event: ReactMouseEvent<HTMLButtonElement>) => void = rowEvent(handlers.onRowContextMenu);
   const onCopyShow = (event: ReactPointerEvent<HTMLButtonElement> | ReactFocusEvent<HTMLButtonElement>) =>
-    handlers.onCopyShow(levelIndex, row.key, event.nativeEvent, event.currentTarget);
+    handlers.onCopyShow(levelIndex, rowKey, event.nativeEvent, event.currentTarget);
 
   return (
     <div
       className={row.isFolder ? 'x-nt-bookmark-cascade-row x-nt-bookmark-cascade-row--folder' : 'x-nt-bookmark-cascade-row'}
+      ref={rowRef}
       role="none"
     >
       <button
@@ -190,6 +213,7 @@ function CascadeRow({
             alt={row.iconAlt}
             className="x-nt-bookmark-cascade-icon"
             data-builtin-monochrome={row.iconMonochrome ? 'true' : undefined}
+            data-fallback-size-fixed="true"
             draggable={false}
             loading={index < 4 ? 'eager' : 'lazy'}
             ref={siteIconRef}
@@ -210,7 +234,7 @@ function CascadeRow({
           className="x-nt-bookmark-cascade-copy-trigger"
           data-tooltip={row.copyLabel}
           onBlur={() => handlers.onCopyHide()}
-          onClick={(event) => handlers.onCopyClick(levelIndex, row.key, event.nativeEvent, event.currentTarget)}
+          onClick={(event) => handlers.onCopyClick(levelIndex, rowKey, event.nativeEvent, event.currentTarget)}
           onFocus={onCopyShow}
           onPointerDown={(event) => event.stopPropagation()}
           onPointerEnter={onCopyShow}
@@ -222,12 +246,12 @@ function CascadeRow({
       )}
     </div>
   );
-}
+});
 
 // macOS hides overlay scrollbars until the list scrolls, so a level cut off
 // between two rows looks complete. Marks the edges that hide rows; the styles
 // fade them.
-function useScrollEdges(content: { current: HTMLDivElement | null }, rows: readonly CascadeRowModel[]) {
+function useScrollEdges(content: { current: HTMLDivElement | null }, rowCount: number) {
   useLayoutEffect(() => {
     const element = content.current;
     if (!element) {
@@ -253,13 +277,69 @@ function useScrollEdges(content: { current: HTMLDivElement | null }, rows: reado
       element.removeEventListener('scroll', sync);
       observer?.disconnect();
     };
-  }, [content, rows]);
+  }, [content, rowCount]);
 }
 
 function CascadeLevel({ handlers, level }: { handlers: CascadeMenuHandlers; level: CascadeLevelModel }) {
   const levelKey = level.key;
   const contentRef = useRef<HTMLDivElement>(null);
-  useScrollEdges(contentRef, level.rows);
+  const pendingIconsRef = useRef<Map<Element, () => void>>(new Map());
+  const observerRef = useRef<IntersectionObserver | null>(null);
+  useScrollEdges(contentRef, level.rows.length);
+
+  useLayoutEffect(() => {
+    const contentEl = contentRef.current;
+    const view = contentEl?.ownerDocument.defaultView;
+    const pending = pendingIconsRef.current;
+    if (!contentEl || !view || typeof view.IntersectionObserver !== 'function') {
+      return undefined;
+    }
+    const observer = new view.IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (!entry.isIntersecting) {
+            return;
+          }
+          const mount = pending.get(entry.target);
+          if (!mount) {
+            return;
+          }
+          pending.delete(entry.target);
+          observer.unobserve(entry.target);
+          if (entry.target.isConnected) {
+            mount();
+          }
+        });
+      },
+      { root: contentEl, rootMargin: '200px 0px' }
+    );
+    observerRef.current = observer;
+    pending.forEach((_mount, target) => observer.observe(target));
+    return () => {
+      observer.disconnect();
+      observerRef.current = null;
+      pending.clear();
+    };
+  }, []);
+
+  const observeSiteIcon = useCallback((rowElement: HTMLDivElement, mount: () => void): (() => void) => {
+    const view = rowElement.ownerDocument.defaultView;
+    if (!view || typeof view.IntersectionObserver !== 'function') {
+      mount();
+      return () => {};
+    }
+    const pending = pendingIconsRef.current;
+    pending.set(rowElement, mount);
+    const observer = observerRef.current;
+    if (observer) {
+      observer.observe(rowElement);
+    }
+    return () => {
+      pending.delete(rowElement);
+      observerRef.current?.unobserve(rowElement);
+    };
+  }, []);
+
   const ref = useCallback(
     (element: HTMLDivElement | null) => handlers.onLevelElement(levelKey, element),
     [handlers, levelKey]
@@ -285,8 +365,16 @@ function CascadeLevel({ handlers, level }: { handlers: CascadeMenuHandlers; leve
           </div>
         ) : null}
         {level.rows.length === 0 ? <div className="x-nt-bookmark-cascade-empty">{level.emptyLabel}</div> : null}
-        {level.rows.map((row, index) => (
-          <CascadeRow handlers={handlers} index={index} key={row.key} levelIndex={level.levelIndex} row={row} />
+        {level.rows.map(({ key, ...row }, index) => (
+          <CascadeRow
+            handlers={handlers}
+            index={index}
+            key={key}
+            levelIndex={level.levelIndex}
+            observeSiteIcon={observeSiteIcon}
+            rowKey={key}
+            {...row}
+          />
         ))}
       </div>
     </div>
