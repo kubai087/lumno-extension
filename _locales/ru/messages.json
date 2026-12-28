@@ -3624,7 +3624,7 @@
     "message": "Новые вкладки и панель команд по умолчанию ищут через неё. Backspace убирает её."
   },
   "settings_newtab_search_prefill_off": {
-    "message": "Нет"
+    "message": "Нет (поиск по умолчанию)"
   },
   "settings_site_search_trigger_key_title": {
     "message": "Клавиша поиска по сайту"

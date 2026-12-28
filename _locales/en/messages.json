@@ -3624,7 +3624,7 @@
     "message": "New tabs and the command bar search with it by default. Press Backspace to clear it."
   },
   "settings_newtab_search_prefill_off": {
-    "message": "None"
+    "message": "None (default search engine)"
   },
   "settings_site_search_trigger_key_title": {
     "message": "Site search key"

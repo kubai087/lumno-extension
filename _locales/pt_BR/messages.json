@@ -3624,7 +3624,7 @@
     "message": "As novas guias e a barra de comandos pesquisam com ele por padrão. Backspace o remove."
   },
   "settings_newtab_search_prefill_off": {
-    "message": "Nenhum"
+    "message": "Nenhum (mecanismo padrão)"
   },
   "settings_site_search_trigger_key_title": {
     "message": "Tecla da pesquisa no site"

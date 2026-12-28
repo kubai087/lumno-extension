@@ -3624,7 +3624,7 @@
     "message": "새 탭과 커맨드 바에서 기본으로 이 엔진으로 검색합니다. Backspace로 해제할 수 있습니다."
   },
   "settings_newtab_search_prefill_off": {
-    "message": "지정 안 함"
+    "message": "지정 안 함(기본 검색엔진)"
   },
   "settings_site_search_trigger_key_title": {
     "message": "사이트 검색 실행 키"

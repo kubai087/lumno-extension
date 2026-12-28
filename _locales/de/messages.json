@@ -3624,7 +3624,7 @@
     "message": "Neue Tabs und die Befehlsleiste suchen standardmäßig damit. Rücktaste entfernt sie."
   },
   "settings_newtab_search_prefill_off": {
-    "message": "Keine"
+    "message": "Keine (Standardsuchmaschine)"
   },
   "settings_site_search_trigger_key_title": {
     "message": "Taste für die Websitesuche"

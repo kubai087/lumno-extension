@@ -3624,7 +3624,7 @@
     "message": "開啟新分頁和搜尋視窗時預設用它搜尋，按退格鍵可取消"
   },
   "settings_newtab_search_prefill_off": {
-    "message": "不預填"
+    "message": "不預填（使用預設搜尋引擎）"
   },
   "settings_site_search_trigger_key_title": {
     "message": "站內搜尋觸發鍵"

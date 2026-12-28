@@ -67,7 +67,7 @@ function usePrefillChoice(t: GetMessage): PrefillChoice {
   ];
   return {
     items: [
-      { value: '', labelKey: 'settings_newtab_search_prefill_off', label: t('settings_newtab_search_prefill_off', '不预填') },
+      { value: '', labelKey: 'settings_newtab_search_prefill_off', label: t('settings_newtab_search_prefill_off', '不预填（使用默认搜索引擎）') },
       ...ordered.map((provider) => ({
         value: getPrefillRef(provider),
         labelKey: '',

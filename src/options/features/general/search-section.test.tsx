@@ -158,7 +158,7 @@ describe('Options General search results section', () => {
       act(() => page.siteSearchProviders.store.setState(providers));
       expect(select(host).value).toBe('');
       const offered = labels(host);
-      expect(offered[0]).toBe('不预填');
+      expect(offered[0]).toBe('不预填（使用默认搜索引擎）');
       expect(offered).toContain('Bing');
       expect(offered.at(-1)).toBe('Intranet');
       expect(offered).not.toContain('Yandex');

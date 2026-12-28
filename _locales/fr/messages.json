@@ -3624,7 +3624,7 @@
     "message": "Les nouveaux onglets et la barre de commandes l’utilisent par défaut. Retour arrière le retire."
   },
   "settings_newtab_search_prefill_off": {
-    "message": "Aucun"
+    "message": "Aucun (moteur par défaut)"
   },
   "settings_site_search_trigger_key_title": {
     "message": "Touche de recherche sur site"

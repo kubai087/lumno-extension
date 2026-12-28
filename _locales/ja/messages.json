@@ -3624,7 +3624,7 @@
     "message": "新しいタブと検索バーでは既定でこのエンジンで検索します。Backspace で解除できます。"
   },
   "settings_newtab_search_prefill_off": {
-    "message": "設定しない"
+    "message": "設定しない（既定の検索エンジン）"
   },
   "settings_site_search_trigger_key_title": {
     "message": "サイト内検索の起動キー"

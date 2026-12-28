@@ -3624,7 +3624,7 @@
     "message": "打开新标签页和浮层时默认用它搜索，按退格可取消"
   },
   "settings_newtab_search_prefill_off": {
-    "message": "不预填"
+    "message": "不预填（使用默认搜索引擎）"
   },
   "settings_site_search_trigger_key_title": {
     "message": "站内搜索触发键"
