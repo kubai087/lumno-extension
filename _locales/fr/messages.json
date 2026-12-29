@@ -654,7 +654,7 @@
     "message": "Suivre le navigateur"
   },
   "newtab_file_access_notice_title": {
-    "message": "Pour utiliser Lumno sur des pages PDF ou HTML locales, autorisez l’accès aux URL de fichiers"
+    "message": "Pour ouvrir des fichiers PDF ou HTML locaux et y utiliser Lumno, autorisez l’accès aux URL de fichiers"
   },
   "newtab_file_access_notice_body": {
     "message": "Lumno n’a pas encore accès aux URL de fichiers. Ouvrez la page de détails de l’extension, activez «\u00a0Autoriser l’accès aux URL de fichiers\u00a0», puis revenez sur cette page et appuyez à nouveau sur le raccourci clavier."

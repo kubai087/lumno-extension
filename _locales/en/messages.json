@@ -654,7 +654,7 @@
     "message": "Follow browser setting"
   },
   "newtab_file_access_notice_title": {
-    "message": "To use Lumno on local PDF or HTML pages, enable file URL access"
+    "message": "To open local PDF or HTML files and use Lumno on them, enable file URL access"
   },
   "newtab_file_access_notice_body": {
     "message": "Lumno does not have file URL access yet. Open the extension details page, enable Allow access to file URLs, then return to that page and press the shortcut again."

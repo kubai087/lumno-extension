@@ -4,6 +4,7 @@
 import { getExtensionResourceUrl } from '../../platform/extension-url';
 import type { ThemeMode } from '../../domain/settings';
 import type { WebAppearanceMode } from '../../domain/messages';
+import { readLocalFilePath } from '../../domain/search/utils/local-file-path';
 import type { Suggestion } from '../../shared/react/search/suggestion-list/types';
 import type { FormatMessage, Translate } from '../newtab-types';
 import type { SlashCommand } from './search-types';
@@ -216,7 +217,7 @@ function createCommandCatalog(deps: CommandCatalogDeps) {
   }
   function isSlashCommandInput(input: unknown): boolean {
     const raw = String(input || '').trim();
-    return raw.startsWith('/');
+    return raw.startsWith('/') && !readLocalFilePath(raw);
   }
   function isWebAppearanceCommand(input: unknown): boolean {
     const raw = String(input || '').trim().toLowerCase();

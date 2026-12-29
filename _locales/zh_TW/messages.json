@@ -654,7 +654,7 @@
     "message": "遵循瀏覽器設定"
   },
   "newtab_file_access_notice_title": {
-    "message": "由於瀏覽器限制，若要在本機檔案頁面（如 PDF、HTML）中叫出聚焦搜尋，請手動開啟「允許存取檔案網址」"
+    "message": "由於瀏覽器限制，若要開啟本機檔案（如 PDF、HTML）或在其中叫出聚焦搜尋，請手動開啟「允許存取檔案網址」"
   },
   "newtab_file_access_notice_body": {
     "message": "目前尚未授予 file URL 存取權限。請在擴充功能詳細資料頁面開啟「允許存取檔案網址」，再回到剛才的頁面重新按一次快速鍵。"

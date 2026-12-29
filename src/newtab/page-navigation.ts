@@ -33,6 +33,11 @@ function createPageNavigation(deps: PageNavigationDeps) {
     if (!url) {
       return;
     }
+    // The browser may refuse a local file; the worker then shows why.
+    if (/^file:/i.test(url)) {
+      LumnoMessaging.sendBackgroundMessage(chrome.runtime, { action: 'createTab', url, disposition: 'currentTab' });
+      return;
+    }
     if (chrome.tabs && chrome.tabs.getCurrent) {
       chrome.tabs.getCurrent(function(tab) {
         if (chrome.runtime.lastError) {

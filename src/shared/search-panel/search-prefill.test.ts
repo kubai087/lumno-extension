@@ -91,6 +91,7 @@ describe('prefilling the search engine', () => {
   it('opens a typed address only under the tag the panel came with', () => {
     expect(opensAddressUnderPrefill({ sitePrefilled: true }, ' example.com ')).toBe(true);
     expect(opensAddressUnderPrefill({ sitePrefilled: true }, 'example.com docs')).toBe(false);
+    expect(opensAddressUnderPrefill({ sitePrefilled: true }, '/Users/me/My Files/a.pdf')).toBe(true);
     expect(opensAddressUnderPrefill({ sitePrefilled: false }, 'example.com')).toBe(false);
   });
 });

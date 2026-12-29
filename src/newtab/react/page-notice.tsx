@@ -110,7 +110,7 @@ function PageNotice({
           {getMessage(
             messages,
             'newtab_file_access_notice_title',
-            '由于浏览器限制，若要在本地文件页面（如 PDF、HTML）中唤起聚焦搜索，请手动开启“允许访问文件网址”'
+            '由于浏览器限制，若要打开本地文件（如 PDF、HTML）或在其中唤起聚焦搜索，请手动开启“允许访问文件网址”'
           )}
         </div>
       </div>

@@ -3,6 +3,7 @@ import { restrictedAction } from '../domain/settings/overlay-panel';
 import { bootWorker, settleWorker } from '../../tests/fakes/worker';
 import {
   buildNewtabFallbackUrl,
+  explainRefusedFileUrl,
   isLocalFileLikeTargetUrl,
   openBrowserNewtabFallback,
   openNewtabFallback,
@@ -33,6 +34,7 @@ function stubBrowser() {
         callback?.(tab({ id: 99 + created.length, windowId: typeof properties.windowId === 'number' ? properties.windowId : 1, url: properties.url || '' }));
       }),
       group: vi.fn((options: { groupId?: number }, callback?: (groupId: number) => void) => callback?.(options.groupId || 7)),
+      update: vi.fn((_tabId: number, _properties: { url: string }) => Promise.resolve()),
       remove: vi.fn((_tabId: number, callback: () => void) => callback())
     },
     tabGroups: { TAB_GROUP_ID_NONE: -1 },
@@ -86,6 +88,22 @@ describe('New Tab fallback', () => {
       openNewtabFallbackForUrl('https://example.com/docs/report.pdf', { followBrowserNewtab: true });
 
       expect(created.map((properties) => properties.url)).toEqual([`${LUMNO_NEWTAB}?focus=1&notice=file-access&searchFallback=1`, undefined, undefined]);
+    });
+
+    it('explains a refused file in the New Tab it was to load in, else in a new tab', () => {
+      const notice = `${LUMNO_NEWTAB}?focus=1&notice=file-access&searchFallback=1`;
+      explainRefusedFileUrl('file:///Users/example/a.html', { sourceTab: null, noticeTabId: 12 });
+      expect(browser.tabs.update.mock.calls).toEqual([[12, { url: notice }]]);
+      expect(created).toEqual([]);
+      explainRefusedFileUrl('file:///Users/example/a.html', { sourceTab: null });
+      expect(created.map((properties) => properties.url)).toEqual([notice]);
+    });
+
+    it('explains nothing for a web address, or while file access is on', () => {
+      explainRefusedFileUrl('https://example.com/', { sourceTab: null });
+      browser.extension.isAllowedFileSchemeAccess.mockImplementation((callback) => callback(true));
+      explainRefusedFileUrl('file:///Users/example/a.html', { sourceTab: null });
+      expect(created).toEqual([]);
     });
 
     it('opens in the source tab’s window and joins its group', () => {

@@ -2,7 +2,8 @@
 import * as BOOKMARK_TAB_GROUPS from '../bookmark-tab-groups';
 import { getExtensionDetailsUrl, openBookmarkManagerPage, openExtensionOptionsPage, openExtensionShortcutsPage, openOnboardingPage, openReleasePage, openSiteSearchOptionsPage } from '../extension-pages';
 import { isProgressTrackingEnabled, progressTracker } from '../worker-controllers';
-import { createTabWithSourceGroup } from '../browser-urls-service';
+import { createTabWithSourceGroup, isLumnoNewtabUrl } from '../browser-urls-service';
+import { explainRefusedFileUrl } from '../newtab-fallback';
 import { openSearchResultTab } from '../split-view-tabs';
 import type { HandlersFor } from '../message-router';
 import { getErrorMessage, readDisposition, readString } from './readers';
@@ -96,7 +97,11 @@ const EXTENSION_PAGE_MESSAGE_HANDLERS: HandlersFor<ExtensionPageAction> = Object
         : null;
       const updateTab = (tabId: number): void => {
         chrome.tabs.update(tabId, { url: targetUrl, active: true }, () => {
-          sendResponse({ ok: !(chrome.runtime && chrome.runtime.lastError) });
+          const refused = Boolean(chrome.runtime && chrome.runtime.lastError);
+          if (refused) {
+            explainRefusedFileUrl(targetUrl, { sourceTab, noticeTabId: isLumnoNewtabUrl(sender.url) ? tabId : undefined });
+          }
+          sendResponse({ ok: !refused });
         });
       };
       if (typeof senderTabId === 'number') {
@@ -114,7 +119,11 @@ const EXTENSION_PAGE_MESSAGE_HANDLERS: HandlersFor<ExtensionPageAction> = Object
       return true;
     }
     openSearchResultTab(targetUrl, readDisposition(request.disposition), sourceTab, (_tab, info) => {
-      sendResponse({ ok: Boolean(info && info.ok) });
+      const ok = Boolean(info && info.ok);
+      if (!ok) {
+        explainRefusedFileUrl(targetUrl, { sourceTab });
+      }
+      sendResponse({ ok });
     });
     return true;
   },

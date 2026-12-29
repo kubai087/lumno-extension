@@ -26,6 +26,10 @@ export function getSuggestionUrlLineText(
   }
   try {
     const parsed = new URL(rawUrl);
+    // A local file reads as its path, without the slash before a drive.
+    if (parsed.protocol === 'file:' && !parsed.hostname) {
+      return decodeURIComponent(parsed.pathname).replace(/^\/(?=[a-z]:)/i, '');
+    }
     if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') {
       return options.getUrlDisplay(rawUrl);
     }

@@ -150,7 +150,7 @@ To install from source:
 4. Choose "Load unpacked" and select the `dist/chrome` folder the build created.
 5. Optional: open Lumno settings to configure language, theme, new tab content, site search, blacklist rules, PiP and shortcut behavior.
 
-To use the command bar on local HTML, PDF or `file://` pages, enable "Allow access to file URLs" on the extension details page.
+To open local files by pasting their path (such as `/Users/me/report.pdf`), or to use the command bar on local HTML, PDF or `file://` pages, enable "Allow access to file URLs" on the extension details page.
 
 ## Browser compatibility
 
@@ -165,7 +165,7 @@ Lumno is built for Chromium browsers and also ships a Firefox build. Browsers bu
 | Bookmark manager button on New Tab | Hidden | Extensions cannot open Firefox's Library window |
 | Opening `about:` pages (such as `about:config`) from shortcuts or the command bar | Unavailable | Firefox does not let extensions open its privileged pages |
 | Command bar on `about:` pages and addons.mozilla.org | Unavailable | Firefox blocks extension scripts there; the shortcut follows the restricted-page setting |
-| Command bar on local `file://` pages | Unavailable | Firefox has no setting that grants extensions access to file URLs |
+| Opening local files by path, and the command bar on local `file://` pages | Unavailable | Firefox has no setting that grants extensions access to file URLs |
 | Site icons | Works differently | Firefox has no icon endpoint for extensions. Lumno reads Firefox's own icon cache (open tabs and top sites) and then, if enabled, the online icon service; a site you have never visited may show a placeholder until you visit it |
 | Tab switcher on `about:` pages | Works differently | Shows the browser's logo instead of a page preview, because Firefox only returns a blurred capture of those pages |
 | New Tab search box focus | Works differently | Firefox focuses the address bar on new tabs; with auto focus on, Lumno reopens the tab so focus lands in its search box |

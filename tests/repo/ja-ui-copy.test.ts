@@ -16,7 +16,7 @@ const EXPECTED_MESSAGES: Record<string, string> = {
   settings_shortcuts_record_placeholder: 'キーを押す',
   settings_restricted_title: '制限ページでの動作',
   shortcut_reference_title: 'キー一覧',
-  newtab_file_access_notice_title: 'ローカルのPDF/HTMLでLumnoを使うには、「ファイルのURLへのアクセスを許可する」をオンにしてください',
+  newtab_file_access_notice_title: 'ローカルのPDF/HTMLを開いたり、その中でLumnoを使ったりするには、「ファイルのURLへのアクセスを許可する」をオンにしてください',
   settings_bookmarks_title: 'ブックマークの行数',
   settings_bookmark_columns_title: '1行あたりのブックマーク数',
   settings_bookmark_adaptive_count_tooltip: '十分な幅がある場合の最大数です。実際の表示数は利用可能なスペースに応じて自動調整されます。',

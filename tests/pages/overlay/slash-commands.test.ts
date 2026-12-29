@@ -85,6 +85,7 @@ describe('Overlay slash commands', () => {
     const { page } = await openOverlay();
 
     expect(await rowsFor(page, 'example.com')).toContain('directUrl');
+    expect((await rowsFor(page, '/Users/me/My Files/index.html'))[0]).toBe('directUrl');
   });
 
   it('copies the page address with /copy', async () => {

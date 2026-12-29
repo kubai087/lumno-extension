@@ -2,6 +2,7 @@
 // the per-site search config, and telling a typed address (with dev hosts,
 // numeric hosts and full-width dots) from a search.
 import type { SearchSiteConfig } from '../types';
+import { getLocalFileUrl } from './local-file-path';
 
 const SEARCH_COMMON_SECOND_LEVEL_DOMAIN_LABELS = new Set([
   'ac',
@@ -301,6 +302,10 @@ function getDirectNavigationUrl(input: unknown): string {
   }
   if (isExplicitDirectNavigationUrl(trimmed)) {
     return trimmed;
+  }
+  const localFileUrl = getLocalFileUrl(trimmed);
+  if (localFileUrl) {
+    return localFileUrl;
   }
   const normalizedInput = normalizeTypedAddress(normalizeFullWidthHostDots(trimmed));
   const hostOnly = extractDirectNavigationHost(normalizedInput);

@@ -2,6 +2,7 @@
 // typed, the suggestion each builds, and the mode badge the theme mode and
 // website appearance commands show.
 import type { WebAppearanceMode } from '../../domain/messages';
+import { readLocalFilePath } from '../../domain/search/utils/local-file-path';
 import type { ThemeMode } from '../../domain/settings/appearance';
 import type { FormatMessage, Translate } from './types';
 import type { OverlayPanelElements } from './panel-elements';
@@ -189,7 +190,7 @@ function createSlashCommands(deps: SlashCommandsDeps) {
   }
 
   function isSlashCommandInput(input: string): boolean {
-    return String(input || '').trim().startsWith('/');
+    return String(input || '').trim().startsWith('/') && !readLocalFilePath(input);
   }
 
   function getCommandMatch(rawInput: string): { command: SlashCommand; completion: string } | null {

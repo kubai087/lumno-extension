@@ -654,7 +654,7 @@
     "message": "ブラウザ設定に従う"
   },
   "newtab_file_access_notice_title": {
-    "message": "ローカルのPDF/HTMLでLumnoを使うには、「ファイルのURLへのアクセスを許可する」をオンにしてください"
+    "message": "ローカルのPDF/HTMLを開いたり、その中でLumnoを使ったりするには、「ファイルのURLへのアクセスを許可する」をオンにしてください"
   },
   "newtab_file_access_notice_body": {
     "message": "現在、ファイルURLへのアクセス権がありません。拡張機能の詳細ページで「ファイルのURLへのアクセスを許可する」をオンにし、元のページでキーをもう一度押してください。"

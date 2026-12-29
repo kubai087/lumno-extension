@@ -3,6 +3,7 @@
 // for a query that leads straight to one.
 import type { ShortcutRule } from '../../domain/messages';
 import * as SearchDirectNavigation from '../../domain/search/utils/direct-navigation';
+import { readLocalFilePath } from '../../domain/search/utils/local-file-path';
 import { shortcutRuleMatches } from '../../domain/shortcut-rules-reader';
 import * as BROWSER_PROFILE from '../../platform/browser-profile';
 import type { SearchLocale } from './labels';
@@ -56,10 +57,15 @@ class QuickNavigation {
     return rows;
   };
 
-  // The row that opens a typed address, or null when it is no address.
+  // The row that opens a typed address or file path, or null when it is
+  // neither. Firefox never lets an extension open a file URL.
   readonly directUrlRow = (input: string): QuickNavigationRow | null => {
     const url = SearchDirectNavigation.getDirectNavigationUrl(input);
-    return url ? this.row('directUrl', url) : null;
+    if (!url || (/^file:/i.test(url) && BROWSER_PROFILE.isFirefoxExtensionRuntime())) {
+      return null;
+    }
+    const path = readLocalFilePath(input);
+    return this.row('directUrl', url, path ? this.openTitle(path) : '');
   };
 
   // The address a query opens without searching: a typed address or a
@@ -75,10 +81,14 @@ class QuickNavigation {
     });
   };
 
+  private openTitle(address: string): string {
+    return this.options.locale.formatMessage('open_url', '打开 {url}', { url: address });
+  }
+
   private row(type: QuickNavigationRow['type'], url: string, title = ''): QuickNavigationRow {
     return {
       type,
-      title: title || this.options.locale.formatMessage('open_url', '打开 {url}', { url }),
+      title: title || this.openTitle(url),
       url,
       favicon: this.options.getFaviconUrl(url)
     };

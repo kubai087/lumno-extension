@@ -654,7 +654,7 @@
     "message": "Seguir a configuração do navegador"
   },
   "newtab_file_access_notice_title": {
-    "message": "Para usar o Lumno em páginas PDF ou HTML locais, permita o acesso aos URLs de arquivo"
+    "message": "Para abrir arquivos PDF ou HTML locais e usar o Lumno neles, permita o acesso aos URLs de arquivo"
   },
   "newtab_file_access_notice_body": {
     "message": "O Lumno ainda não tem acesso aos URLs de arquivo. Abra a página de detalhes da extensão, ative Permitir acesso aos URLs de arquivo, volte para aquela página e pressione o atalho de novo."

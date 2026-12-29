@@ -6,6 +6,7 @@
 // Both are read once per opening, so a removed tag stays away until the next.
 import type { createImeKeyGuard } from '../../domain/search/ime-key-guard';
 import { findPrefillProvider } from '../../domain/search/search-prefill';
+import { readLocalFilePath } from '../../domain/search/utils/local-file-path';
 import type { SiteSearchProvider } from '../../domain/search/types';
 import { lastSiteSearch, lastSiteSearchPrefillEnabled, searchPrefill } from '../../domain/settings/search';
 import type { SettingsStore } from '../../platform/settings-store';
@@ -63,10 +64,10 @@ async function prefillSearchEngine(deps: SearchPrefillDeps): Promise<void> {
 
 // Whether an address typed now opens rather than being searched: under the
 // tag the panel came with, which the person did not choose, it does as it
-// would without a tag. Text with a space in it is always searched. A tag
-// chosen in the panel searches addresses too.
+// would without a tag. Text with a space in it is always searched, unless it
+// is a file path. A tag chosen in the panel searches addresses too.
 function opensAddressUnderPrefill(mode: Pick<SearchMode<unknown>, 'sitePrefilled'>, input: string): boolean {
-  return mode.sitePrefilled && !/\s/.test(input.trim());
+  return mode.sitePrefilled && (!/\s/.test(input.trim()) || Boolean(readLocalFilePath(input)));
 }
 
 export { opensAddressUnderPrefill, prefillSearchEngine };

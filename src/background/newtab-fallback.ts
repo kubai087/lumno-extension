@@ -153,6 +153,25 @@ function openNewtabFallbackForUrl(url: unknown, options?: FallbackOptions | null
   });
 }
 
+// Chrome refuses to open a file URL while the extension has no file access,
+// and tells only the caller. Shows the notice on turning it on: in the New
+// Tab the file was to load in (noticeTabId), else in a tab of its own.
+function explainRefusedFileUrl(url: string, options: { sourceTab: TabLike | null; noticeTabId?: number }): void {
+  if (!/^file:/i.test(url)) {
+    return;
+  }
+  checkFileSchemeAccess((isAllowed) => {
+    if (isAllowed !== false) {
+      return;
+    }
+    if (typeof options.noticeTabId === 'number') {
+      void chrome.tabs.update(options.noticeTabId, { url: buildNewtabFallbackUrl({ notice: 'file-access' }) });
+      return;
+    }
+    openNewtabFallback({ sourceTab: options.sourceTab, notice: 'file-access' });
+  });
+}
+
 function isLumnoNewtabPageUrl(chromeApi: typeof chrome | null, url: unknown): boolean {
   if (!chromeApi || !chromeApi.runtime || typeof chromeApi.runtime.getURL !== 'function') {
     return false;
@@ -265,6 +284,7 @@ function swapNewtabForFocus(
 export {
   buildNewtabFallbackUrl,
   checkFileSchemeAccess,
+  explainRefusedFileUrl,
   isLocalFileLikeTargetUrl,
   openBrowserNewtabFallback,
   openNewtabFallback,

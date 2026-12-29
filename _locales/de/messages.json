@@ -654,7 +654,7 @@
     "message": "Browsereinstellung folgen"
   },
   "newtab_file_access_notice_title": {
-    "message": "Aktivieren Sie den Zugriff auf Datei-URLs, um Lumno auf lokalen PDF- oder HTML-Seiten zu nutzen"
+    "message": "Aktivieren Sie den Zugriff auf Datei-URLs, um lokale PDF- oder HTML-Dateien zu öffnen und Lumno darauf zu nutzen"
   },
   "newtab_file_access_notice_body": {
     "message": "Lumno hat noch keinen Zugriff auf Datei-URLs. Öffnen Sie die Detailseite der Erweiterung, aktivieren Sie „Zugriff auf Datei-URLs zulassen“, kehren Sie dann zur Seite zurück und drücken Sie die Tastenkombination erneut."

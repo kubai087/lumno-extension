@@ -81,6 +81,7 @@ describe('New Tab slash commands', () => {
     const search = await openSearchPage(createBrowserFake());
 
     expect(await rowsFor(search, 'example.com')).toContain('directUrl');
+    expect((await rowsFor(search, '/Users/me/My Files/index.html'))[0]).toBe('directUrl');
   });
 
   it('cycles the website appearance with /appearance where the browser has one', async () => {

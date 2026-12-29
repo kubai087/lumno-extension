@@ -654,7 +654,7 @@
     "message": "遵循浏览器设置"
   },
   "newtab_file_access_notice_title": {
-    "message": "由于浏览器限制，若要在本地文件页面（如 PDF、HTML）中唤起聚焦搜索，请手动开启“允许访问文件网址”"
+    "message": "由于浏览器限制，若要打开本地文件（如 PDF、HTML）或在其中唤起聚焦搜索，请手动开启“允许访问文件网址”"
   },
   "newtab_file_access_notice_body": {
     "message": "当前未授予 file URL 访问权限。请在扩展详情页打开“允许访问文件网址”，然后回到刚才的页面再按一次快捷键。"
