@@ -1388,6 +1388,42 @@
   "newtab_wallpaper_name_dark_shanshui_moonlit": {
     "message": "月夜山水"
   },
+  "newtab_wallpaper_name_dark_monet_coastal": {
+    "message": "莫奈海岸夜色"
+  },
+  "newtab_wallpaper_name_dark_monet_field": {
+    "message": "莫奈田野夜色"
+  },
+  "newtab_wallpaper_name_dark_impressionist_orchard": {
+    "message": "月夜果园"
+  },
+  "newtab_wallpaper_name_dark_seurat_coast": {
+    "message": "修拉海岸夜色"
+  },
+  "newtab_wallpaper_name_dark_seurat_park": {
+    "message": "修拉公园夜色"
+  },
+  "newtab_wallpaper_name_dark_seurat_riverside": {
+    "message": "修拉河岸夜色"
+  },
+  "newtab_wallpaper_name_dark_pointillist_lakeside": {
+    "message": "夜色点彩湖畔"
+  },
+  "newtab_wallpaper_name_dark_3d_architecture": {
+    "message": "夜色建筑"
+  },
+  "newtab_wallpaper_name_dark_3d_observatory": {
+    "message": "夜幕观星台"
+  },
+  "newtab_wallpaper_name_dark_risograph_collage": {
+    "message": "夜色拼贴"
+  },
+  "newtab_wallpaper_name_dark_shanshui_bamboo_bridge": {
+    "message": "月夜竹桥"
+  },
+  "newtab_wallpaper_name_settings_bg_dark_monet_newtab": {
+    "message": "莫奈深色背景"
+  },
   "newtab_wallpaper_name_monet_coastal_white": {
     "message": "莫奈海岸"
   },

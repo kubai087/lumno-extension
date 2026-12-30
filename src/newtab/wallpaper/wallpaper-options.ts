@@ -26,10 +26,16 @@ const NEWTAB_WALLPAPER_MODE_DARK = 'dark';
 const NEWTAB_WALLPAPER_MODES: readonly WallpaperMode[] = [NEWTAB_WALLPAPER_MODE_LIGHT, NEWTAB_WALLPAPER_MODE_DARK];
 const NEWTAB_WALLPAPER_OPTIONS: readonly BuiltInWallpaper[] = [
   {
-    id: 'dark-linocut-topographic',
-    nameKey: 'newtab_wallpaper_name_dark_linocut_topographic',
-    fallbackName: 'Night topography',
-    file: 'lumno-newtab-dark-linocut-topographic.webp'
+    id: 'dark-monet-coastal',
+    nameKey: 'newtab_wallpaper_name_dark_monet_coastal',
+    fallbackName: 'Monet coast nocturne',
+    file: 'lumno-newtab-dark-monet-coastal.webp'
+  },
+  {
+    id: 'dark-monet-field',
+    nameKey: 'newtab_wallpaper_name_dark_monet_field',
+    fallbackName: 'Monet field nocturne',
+    file: 'lumno-newtab-dark-monet-field.webp'
   },
   {
     id: 'dark-monet-lily-nocturne',
@@ -38,10 +44,76 @@ const NEWTAB_WALLPAPER_OPTIONS: readonly BuiltInWallpaper[] = [
     file: 'lumno-newtab-dark-monet-lily-nocturne.webp'
   },
   {
+    id: 'dark-impressionist-orchard',
+    nameKey: 'newtab_wallpaper_name_dark_impressionist_orchard',
+    fallbackName: 'Orchard nocturne',
+    file: 'lumno-newtab-dark-impressionist-orchard.webp'
+  },
+  {
+    id: 'dark-seurat-coast',
+    nameKey: 'newtab_wallpaper_name_dark_seurat_coast',
+    fallbackName: 'Seurat coast nocturne',
+    file: 'lumno-newtab-dark-seurat-coast.webp'
+  },
+  {
+    id: 'dark-seurat-park',
+    nameKey: 'newtab_wallpaper_name_dark_seurat_park',
+    fallbackName: 'Seurat park nocturne',
+    file: 'lumno-newtab-dark-seurat-park.webp'
+  },
+  {
+    id: 'dark-seurat-riverside',
+    nameKey: 'newtab_wallpaper_name_dark_seurat_riverside',
+    fallbackName: 'Seurat riverside nocturne',
+    file: 'lumno-newtab-dark-seurat-riverside.webp'
+  },
+  {
+    id: 'dark-pointillist-lakeside',
+    nameKey: 'newtab_wallpaper_name_dark_pointillist_lakeside',
+    fallbackName: 'Lakeside pointillism nocturne',
+    file: 'lumno-newtab-dark-pointillist-lakeside.webp'
+  },
+  {
+    id: 'dark-3d-architecture',
+    nameKey: 'newtab_wallpaper_name_dark_3d_architecture',
+    fallbackName: 'Night architecture',
+    file: 'lumno-newtab-dark-3d-architecture.webp'
+  },
+  {
+    id: 'dark-3d-observatory',
+    nameKey: 'newtab_wallpaper_name_dark_3d_observatory',
+    fallbackName: 'Night observatory',
+    file: 'lumno-newtab-dark-3d-observatory.webp'
+  },
+  {
+    id: 'dark-linocut-topographic',
+    nameKey: 'newtab_wallpaper_name_dark_linocut_topographic',
+    fallbackName: 'Night topography',
+    file: 'lumno-newtab-dark-linocut-topographic.webp'
+  },
+  {
+    id: 'dark-risograph-collage',
+    nameKey: 'newtab_wallpaper_name_dark_risograph_collage',
+    fallbackName: 'Night collage',
+    file: 'lumno-newtab-dark-risograph-collage.webp'
+  },
+  {
     id: 'dark-shanshui-moonlit',
     nameKey: 'newtab_wallpaper_name_dark_shanshui_moonlit',
     fallbackName: 'Moonlit shanshui',
     file: 'lumno-newtab-dark-shanshui-moonlit.webp'
+  },
+  {
+    id: 'dark-shanshui-bamboo-bridge',
+    nameKey: 'newtab_wallpaper_name_dark_shanshui_bamboo_bridge',
+    fallbackName: 'Moonlit bamboo bridge',
+    file: 'lumno-newtab-dark-shanshui-bamboo-bridge.webp'
+  },
+  {
+    id: 'settings-bg-dark-monet-newtab',
+    nameKey: 'newtab_wallpaper_name_settings_bg_dark_monet_newtab',
+    fallbackName: 'Monet dark',
+    file: 'settings-bg-dark-monet-newtab.webp'
   },
   {
     id: 'monet-coastal-white',

@@ -1388,6 +1388,42 @@
   "newtab_wallpaper_name_dark_shanshui_moonlit": {
     "message": "달밤 산수"
   },
+  "newtab_wallpaper_name_dark_monet_coastal": {
+    "message": "밤의 모네 해안"
+  },
+  "newtab_wallpaper_name_dark_monet_field": {
+    "message": "밤의 모네 들판"
+  },
+  "newtab_wallpaper_name_dark_impressionist_orchard": {
+    "message": "밤의 과수원"
+  },
+  "newtab_wallpaper_name_dark_seurat_coast": {
+    "message": "밤의 쇠라 해안"
+  },
+  "newtab_wallpaper_name_dark_seurat_park": {
+    "message": "밤의 쇠라 공원"
+  },
+  "newtab_wallpaper_name_dark_seurat_riverside": {
+    "message": "밤의 쇠라 강변"
+  },
+  "newtab_wallpaper_name_dark_pointillist_lakeside": {
+    "message": "밤의 점묘 호숫가"
+  },
+  "newtab_wallpaper_name_dark_3d_architecture": {
+    "message": "밤의 건축"
+  },
+  "newtab_wallpaper_name_dark_3d_observatory": {
+    "message": "밤의 관측소"
+  },
+  "newtab_wallpaper_name_dark_risograph_collage": {
+    "message": "밤의 콜라주"
+  },
+  "newtab_wallpaper_name_dark_shanshui_bamboo_bridge": {
+    "message": "달밤 대나무 다리"
+  },
+  "newtab_wallpaper_name_settings_bg_dark_monet_newtab": {
+    "message": "모네 다크"
+  },
   "newtab_wallpaper_name_monet_coastal_white": {
     "message": "모네의 해안"
   },

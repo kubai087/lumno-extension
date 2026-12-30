@@ -1388,6 +1388,42 @@
   "newtab_wallpaper_name_dark_shanshui_moonlit": {
     "message": "Moonlit shanshui"
   },
+  "newtab_wallpaper_name_dark_monet_coastal": {
+    "message": "Monet coast nocturne"
+  },
+  "newtab_wallpaper_name_dark_monet_field": {
+    "message": "Monet field nocturne"
+  },
+  "newtab_wallpaper_name_dark_impressionist_orchard": {
+    "message": "Orchard nocturne"
+  },
+  "newtab_wallpaper_name_dark_seurat_coast": {
+    "message": "Seurat coast nocturne"
+  },
+  "newtab_wallpaper_name_dark_seurat_park": {
+    "message": "Seurat park nocturne"
+  },
+  "newtab_wallpaper_name_dark_seurat_riverside": {
+    "message": "Seurat riverside nocturne"
+  },
+  "newtab_wallpaper_name_dark_pointillist_lakeside": {
+    "message": "Lakeside pointillism nocturne"
+  },
+  "newtab_wallpaper_name_dark_3d_architecture": {
+    "message": "Night architecture"
+  },
+  "newtab_wallpaper_name_dark_3d_observatory": {
+    "message": "Night observatory"
+  },
+  "newtab_wallpaper_name_dark_risograph_collage": {
+    "message": "Night collage"
+  },
+  "newtab_wallpaper_name_dark_shanshui_bamboo_bridge": {
+    "message": "Moonlit bamboo bridge"
+  },
+  "newtab_wallpaper_name_settings_bg_dark_monet_newtab": {
+    "message": "Monet dark"
+  },
   "newtab_wallpaper_name_monet_coastal_white": {
     "message": "Monet coast"
   },

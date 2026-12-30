@@ -1388,6 +1388,42 @@
   "newtab_wallpaper_name_dark_shanshui_moonlit": {
     "message": "Shanshui im Mondlicht"
   },
+  "newtab_wallpaper_name_dark_monet_coastal": {
+    "message": "Monet-Küste bei Nacht"
+  },
+  "newtab_wallpaper_name_dark_monet_field": {
+    "message": "Monet-Feld bei Nacht"
+  },
+  "newtab_wallpaper_name_dark_impressionist_orchard": {
+    "message": "Obstgarten bei Nacht"
+  },
+  "newtab_wallpaper_name_dark_seurat_coast": {
+    "message": "Seurat-Küste bei Nacht"
+  },
+  "newtab_wallpaper_name_dark_seurat_park": {
+    "message": "Seurat-Park bei Nacht"
+  },
+  "newtab_wallpaper_name_dark_seurat_riverside": {
+    "message": "Seurat-Flussufer bei Nacht"
+  },
+  "newtab_wallpaper_name_dark_pointillist_lakeside": {
+    "message": "Nächtliches Seeufer im Pointillismus"
+  },
+  "newtab_wallpaper_name_dark_3d_architecture": {
+    "message": "Architektur bei Nacht"
+  },
+  "newtab_wallpaper_name_dark_3d_observatory": {
+    "message": "Sternwarte bei Nacht"
+  },
+  "newtab_wallpaper_name_dark_risograph_collage": {
+    "message": "Collage bei Nacht"
+  },
+  "newtab_wallpaper_name_dark_shanshui_bamboo_bridge": {
+    "message": "Bambusbrücke im Mondlicht"
+  },
+  "newtab_wallpaper_name_settings_bg_dark_monet_newtab": {
+    "message": "Monet dunkel"
+  },
   "newtab_wallpaper_name_monet_coastal_white": {
     "message": "Monet-Küste"
   },

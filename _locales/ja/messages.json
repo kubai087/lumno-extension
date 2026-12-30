@@ -1388,6 +1388,42 @@
   "newtab_wallpaper_name_dark_shanshui_moonlit": {
     "message": "月夜の山水"
   },
+  "newtab_wallpaper_name_dark_monet_coastal": {
+    "message": "夜のモネの海岸"
+  },
+  "newtab_wallpaper_name_dark_monet_field": {
+    "message": "夜のモネの野原"
+  },
+  "newtab_wallpaper_name_dark_impressionist_orchard": {
+    "message": "夜の果樹園"
+  },
+  "newtab_wallpaper_name_dark_seurat_coast": {
+    "message": "夜のスーラの海岸"
+  },
+  "newtab_wallpaper_name_dark_seurat_park": {
+    "message": "夜のスーラの公園"
+  },
+  "newtab_wallpaper_name_dark_seurat_riverside": {
+    "message": "夜のスーラの河岸"
+  },
+  "newtab_wallpaper_name_dark_pointillist_lakeside": {
+    "message": "夜の点描の湖畔"
+  },
+  "newtab_wallpaper_name_dark_3d_architecture": {
+    "message": "夜の建築"
+  },
+  "newtab_wallpaper_name_dark_3d_observatory": {
+    "message": "夜の天文台"
+  },
+  "newtab_wallpaper_name_dark_risograph_collage": {
+    "message": "夜の貼り絵"
+  },
+  "newtab_wallpaper_name_dark_shanshui_bamboo_bridge": {
+    "message": "月夜の竹橋"
+  },
+  "newtab_wallpaper_name_settings_bg_dark_monet_newtab": {
+    "message": "モネ風ダーク背景"
+  },
   "newtab_wallpaper_name_monet_coastal_white": {
     "message": "モネの海岸"
   },

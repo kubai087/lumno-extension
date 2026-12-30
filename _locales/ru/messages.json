@@ -1388,6 +1388,42 @@
   "newtab_wallpaper_name_dark_shanshui_moonlit": {
     "message": "Шань-шуй при луне"
   },
+  "newtab_wallpaper_name_dark_monet_coastal": {
+    "message": "Ночное побережье Моне"
+  },
+  "newtab_wallpaper_name_dark_monet_field": {
+    "message": "Ночное поле Моне"
+  },
+  "newtab_wallpaper_name_dark_impressionist_orchard": {
+    "message": "Ночь в саду"
+  },
+  "newtab_wallpaper_name_dark_seurat_coast": {
+    "message": "Ночное побережье Сёра"
+  },
+  "newtab_wallpaper_name_dark_seurat_park": {
+    "message": "Ночной парк Сёра"
+  },
+  "newtab_wallpaper_name_dark_seurat_riverside": {
+    "message": "Ночной берег реки Сёра"
+  },
+  "newtab_wallpaper_name_dark_pointillist_lakeside": {
+    "message": "Ночной пуантилизм у озера"
+  },
+  "newtab_wallpaper_name_dark_3d_architecture": {
+    "message": "Ночная архитектура"
+  },
+  "newtab_wallpaper_name_dark_3d_observatory": {
+    "message": "Ночная обсерватория"
+  },
+  "newtab_wallpaper_name_dark_risograph_collage": {
+    "message": "Ночной коллаж"
+  },
+  "newtab_wallpaper_name_dark_shanshui_bamboo_bridge": {
+    "message": "Бамбуковый мост при луне"
+  },
+  "newtab_wallpaper_name_settings_bg_dark_monet_newtab": {
+    "message": "Тёмный Моне"
+  },
   "newtab_wallpaper_name_monet_coastal_white": {
     "message": "Побережье Моне"
   },

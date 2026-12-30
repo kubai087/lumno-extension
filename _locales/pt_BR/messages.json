@@ -1388,6 +1388,42 @@
   "newtab_wallpaper_name_dark_shanshui_moonlit": {
     "message": "Shanshui ao luar"
   },
+  "newtab_wallpaper_name_dark_monet_coastal": {
+    "message": "Costa de Monet noturna"
+  },
+  "newtab_wallpaper_name_dark_monet_field": {
+    "message": "Campo de Monet noturno"
+  },
+  "newtab_wallpaper_name_dark_impressionist_orchard": {
+    "message": "Pomar noturno"
+  },
+  "newtab_wallpaper_name_dark_seurat_coast": {
+    "message": "Costa de Seurat noturna"
+  },
+  "newtab_wallpaper_name_dark_seurat_park": {
+    "message": "Parque de Seurat noturno"
+  },
+  "newtab_wallpaper_name_dark_seurat_riverside": {
+    "message": "Margem de Seurat noturna"
+  },
+  "newtab_wallpaper_name_dark_pointillist_lakeside": {
+    "message": "Lago pontilhista noturno"
+  },
+  "newtab_wallpaper_name_dark_3d_architecture": {
+    "message": "Arquitetura noturna"
+  },
+  "newtab_wallpaper_name_dark_3d_observatory": {
+    "message": "Observatório noturno"
+  },
+  "newtab_wallpaper_name_dark_risograph_collage": {
+    "message": "Colagem noturna"
+  },
+  "newtab_wallpaper_name_dark_shanshui_bamboo_bridge": {
+    "message": "Ponte de bambu ao luar"
+  },
+  "newtab_wallpaper_name_settings_bg_dark_monet_newtab": {
+    "message": "Monet escuro"
+  },
   "newtab_wallpaper_name_monet_coastal_white": {
     "message": "Costa de Monet"
   },
