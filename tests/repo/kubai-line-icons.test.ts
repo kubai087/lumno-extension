@@ -1,13 +1,15 @@
+import { readdirSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { describe, expect, it } from 'vitest';
 import { ICON_STYLE_ATTRIBUTE, ICON_STYLES } from '../../src/domain/settings/appearance';
 import { REMIX_ICON_NAMES } from '../../src/shared/ui/remix-icon';
 import { readRepoJson, readRepoText, recordField, repoPath } from './repository';
 
-// assets/kubai-icons/line.css and the moving icons' module are written by a
-// script from the kubai-icons package. A stale file, a Remix name the
-// extension no longer draws or an attribute the pages no longer set would
-// leave icons in the wrong style.
+// The stylesheets in assets/kubai-icons, the SVG files the overlay's one draws
+// from and the moving icons' module are written by a script from the
+// kubai-icons package. A stale file, a Remix name the extension no longer
+// draws or an attribute the pages no longer set would leave icons in the
+// wrong style.
 
 interface KubaiLineGenerator {
   ICON_STYLE_ATTRIBUTE: string;
@@ -15,6 +17,8 @@ interface KubaiLineGenerator {
   KUBAI_LINE_STYLE: string;
   MOTION_ICONS: string[];
   renderKubaiLineCss(): Promise<string>;
+  renderKubaiLineFiles(): Promise<Map<string, string>>;
+  renderKubaiLineOverlayCss(): Promise<string>;
   renderKubaiLineMotionModule(): Promise<string>;
 }
 
@@ -24,6 +28,16 @@ const generator: KubaiLineGenerator = require(repoPath('scripts/build/generate-k
 describe('Kubai line icons', () => {
   it('matches what the generator writes from the installed package', async () => {
     expect(readRepoText('assets/kubai-icons/line.css')).toBe(await generator.renderKubaiLineCss());
+    expect(readRepoText('assets/kubai-icons/overlay.css')).toBe(await generator.renderKubaiLineOverlayCss());
+  });
+
+  it('keeps exactly the SVG files the overlay stylesheet draws from', async () => {
+    const files = await generator.renderKubaiLineFiles();
+    expect(readdirSync(repoPath('assets/kubai-icons/line')).sort()).toEqual(Array.from(files.keys()).sort());
+    files.forEach((svg, name) => {
+      expect(readRepoText(`assets/kubai-icons/line/${name}`), name).toBe(svg);
+      expect(readRepoText('assets/kubai-icons/overlay.css')).toContain(`url("line/${name}")`);
+    });
   });
 
   it('writes the moving icons the generator draws from the installed package', async () => {
@@ -45,7 +59,15 @@ describe('Kubai line icons', () => {
     ['newtab.html', 'src/options/options.html', 'src/popup/popup.html', 'src/onboarding/onboarding.html'].forEach((page) => {
       expect(readRepoText(page), page).toContain('assets/kubai-icons/line.css');
     });
-    expect(readRepoText('src/overlay/style-urls.ts')).toContain('assets/kubai-icons/line.css');
+    expect(readRepoText('src/overlay/style-urls.ts')).toContain('assets/kubai-icons/overlay.css');
+  });
+
+  // A web page's CSP can leave data: out of img-src, which blocks such images
+  // in the overlay on it; files of the extension still load.
+  it('leaves no data: image in the stylesheets the overlay loads on web pages', () => {
+    const stylesheets = Array.from(readRepoText('src/overlay/style-urls.ts').matchAll(/'([^']+\.css)'/g), ([, file]) => file);
+    expect(stylesheets).toContain('src/shared/search/search-input.css');
+    stylesheets.forEach((file) => expect(readRepoText(file), file).not.toMatch(/url\(\s*["']?data:image/));
   });
 
   it('pins the package version the stylesheet names', () => {

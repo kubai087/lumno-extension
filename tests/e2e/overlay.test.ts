@@ -57,6 +57,33 @@ describe('search overlay', () => {
     await web.waitFor(`!document.getElementById('${OVERLAY_HOST_ID}')`, { message: 'Escape did not close the overlay' });
   });
 
+  // The page's policy applies to what the overlay's styles load from data:
+  // URLs, but not to files of the extension.
+  flow('draws its icons on a page whose Content Security Policy allows nothing', async ({ browser, fixtures }) => {
+    const web = await browser.openPage(fixtures.url('/strict-csp.html'));
+    await web.evaluate(`(() => {
+      window.blockedLoads = [];
+      document.addEventListener('securitypolicyviolation', (event) => {
+        window.blockedLoads.push(event.effectiveDirective + ' ' + event.blockedURI);
+      });
+    })()`);
+    await focusTab(browser, web);
+    await openOverlay(browser, web);
+    await web.waitForShadow(OVERLAY_HOST_ID, '.x-lumno-search-input__icon .ri-icon', function mask() {
+      return getComputedStyle(this, '::before').maskImage;
+    }, (masks) => strings(masks).some((mask) => mask.includes('/assets/kubai-icons/line/search-line.svg')),
+    { message: 'the search icon is not drawn from its file' });
+    // Tab twice opens the site search menu, whose tiles have masks too.
+    await web.press('Tab');
+    await web.press('Tab');
+    await web.waitForShadow(OVERLAY_HOST_ID, '.x-lumno-search-input-mode__menu-icon', function mask() {
+      return getComputedStyle(this).maskImage;
+    }, (masks) => strings(masks).some((mask) => mask.includes('/assets/smooth-masks/outer.svg')),
+    { message: 'the site search tiles are not masked from their file' });
+    await delay(500);
+    expect(await web.evaluate('window.blockedLoads'), 'the page blocked what the overlay loads').toEqual([]);
+  });
+
   flow('lists other open tabs by recency and omits the current page', async ({ browser, fixtures }) => {
     const older = await browser.openPage(fixtures.url('/fixture.html'));
     const web = await browser.openPage(fixtures.url('/page.html'));
