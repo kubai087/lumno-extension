@@ -4168,5 +4168,20 @@
   },
   "toast_redo_hint": {
     "message": "{shortcut} to redo"
+  },
+  "settings_reset_title": {
+    "message": "Reset settings"
+  },
+  "settings_reset_desc": {
+    "message": "Puts every setting back to its default. What you added stays, such as shortcuts, site searches, wallpapers and read later pages."
+  },
+  "settings_reset_action": {
+    "message": "Reset"
+  },
+  "settings_reset_confirm": {
+    "message": "Reset every setting? This can’t be undone, and devices that sync with this one are reset too. To keep a copy, export your settings first."
+  },
+  "settings_reset_done": {
+    "message": "Settings reset"
   }
 }

@@ -9,6 +9,7 @@ const readLaterPages = defineSetting({
   key: '_x_extension_read_later_pages_2026_unique_',
   area: 'device',
   sync: 'webdav',
+  content: true,
   schema: custom(normalizeReadLaterPages)
 });
 

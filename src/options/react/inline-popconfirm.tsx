@@ -13,20 +13,26 @@ export type InlinePopconfirmCopy = PopconfirmCopy;
 export function InlinePopconfirm({
   copy,
   onConfirm,
+  bubbleClassName,
   triggerAriaLabel,
   triggerClassName,
   triggerIconName,
   triggerDisabled = false,
   triggerId,
+  triggerLabel,
   triggerTooltip
 }: {
   copy: InlinePopconfirmCopy;
   onConfirm(): void | Promise<void>;
+  // Added to the bubble, such as a width for a longer message.
+  bubbleClassName?: string;
   triggerAriaLabel: string;
   triggerClassName: string;
   triggerIconName: RemixIconName;
   triggerDisabled?: boolean;
   triggerId?: string;
+  // Shown beside the icon; without it the trigger is the icon alone.
+  triggerLabel?: string;
   // Shown by the page's floating tooltip.
   triggerTooltip?: string;
 }) {
@@ -57,12 +63,13 @@ export function InlinePopconfirm({
         ref={triggerRef}
         type="button"
       >
-        <RemixIcon name={triggerIconName} />
+        <RemixIcon name={triggerIconName} size={triggerLabel ? 16 : undefined} />
+        {triggerLabel ? <span>{triggerLabel}</span> : null}
       </button>
       <div
         aria-hidden={!open}
         aria-label={copy.message}
-        className="_x_extension_popconfirm_2024_unique_"
+        className={['_x_extension_popconfirm_2024_unique_', bubbleClassName].filter(Boolean).join(' ')}
         data-open={open ? 'true' : 'false'}
         id={popconfirmId}
         role="dialog"

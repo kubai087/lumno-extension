@@ -90,6 +90,7 @@ const customQuotes = defineSetting({
   key: '_x_extension_custom_quotes_2026_unique_',
   area: 'device',
   sync: 'webdav',
+  content: true,
   schema: opaque()
 });
 

@@ -4168,5 +4168,20 @@
   },
   "toast_redo_hint": {
     "message": "{shortcut} para rehacer"
+  },
+  "settings_reset_title": {
+    "message": "Restablecer la configuración"
+  },
+  "settings_reset_desc": {
+    "message": "Devuelve todos los ajustes a sus valores predeterminados. Se conserva lo que añadiste, como accesos directos, búsquedas en sitios, fondos y páginas para leer más tarde."
+  },
+  "settings_reset_action": {
+    "message": "Restablecer"
+  },
+  "settings_reset_confirm": {
+    "message": "¿Restablecer toda la configuración? No se puede deshacer y también se restablecerán los dispositivos sincronizados con este. Para guardar una copia, exporta antes la configuración."
+  },
+  "settings_reset_done": {
+    "message": "Configuración restablecida"
   }
 }

@@ -3,6 +3,7 @@
 // transfer carry, and what each storage area holds.
 import * as Appearance from './appearance';
 import * as Bookmarks from './bookmarks';
+import { bookmarkTopbarSurfaceColorLegacy } from './bookmarks';
 import type { Setting, SettingArea, SettingFamily } from './define';
 import * as Features from './features';
 import * as Locale from './locale';
@@ -12,6 +13,7 @@ import * as NewtabShortcuts from './newtab-shortcuts';
 import * as NewtabTime from './newtab-time';
 import * as NewtabWallpaper from './newtab-wallpaper';
 import * as Overlay from './overlay-panel';
+import { OVERLAY_FONT_SETTINGS } from './overlay-panel';
 import * as PageCache from './page-cache';
 import * as ReadLater from './read-later';
 import * as RecentSites from './recent-sites';
@@ -80,4 +82,13 @@ const BROWSER_SYNC_KEYS = keysOf(BROWSER_SYNC_SETTINGS);
 // Device values WebDAV carries but browser sync never does.
 const WEBDAV_ONLY_KEYS = keysOf(ALL_SETTINGS.filter((setting) => setting.sync === 'webdav'));
 
-export { ALL_SETTINGS, ALL_SETTING_FAMILIES, BROWSER_SYNC_KEYS, BROWSER_SYNC_SETTINGS, WEBDAV_ONLY_KEYS, getSetting, isSetting, keysOf, settingsIn };
+// What resetting settings clears: every option that travels between devices,
+// and the options kept on this device alone. The single bookmark bar color of
+// older versions goes too, or it would be migrated back into the new ones.
+const RESETTABLE_SETTINGS: readonly Setting<unknown>[] = Object.freeze([
+  ...ALL_SETTINGS.filter((setting) => setting.sync !== 'none' && !setting.content),
+  ...OVERLAY_FONT_SETTINGS,
+  bookmarkTopbarSurfaceColorLegacy
+]);
+
+export { ALL_SETTINGS, ALL_SETTING_FAMILIES, BROWSER_SYNC_KEYS, BROWSER_SYNC_SETTINGS, RESETTABLE_SETTINGS, WEBDAV_ONLY_KEYS, getSetting, isSetting, keysOf, settingsIn };

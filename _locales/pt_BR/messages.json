@@ -4168,5 +4168,20 @@
   },
   "toast_redo_hint": {
     "message": "{shortcut} para refazer"
+  },
+  "settings_reset_title": {
+    "message": "Redefinir configurações"
+  },
+  "settings_reset_desc": {
+    "message": "Restaura o padrão de todas as configurações. O que você adicionou é mantido, como atalhos, pesquisas no site, planos de fundo e páginas para ler mais tarde."
+  },
+  "settings_reset_action": {
+    "message": "Redefinir"
+  },
+  "settings_reset_confirm": {
+    "message": "Redefinir todas as configurações? Não é possível desfazer, e os dispositivos sincronizados com este também serão redefinidos. Para guardar uma cópia, exporte as configurações antes."
+  },
+  "settings_reset_done": {
+    "message": "Configurações redefinidas"
   }
 }

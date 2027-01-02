@@ -96,7 +96,7 @@ export function GeneralGlobalSection() {
         onboardingLabel: t('settings_onboarding_tutorial_action', '新手引导'),
         language: {
           title: t('settings_language_title', '语言'),
-          machineNote: t('settings_language_machine_note', '此语言由 AI 翻译，如有不准确之处，欢迎反馈。'),
+          machineNote: t('settings_language_machine_note', '此语言由 AI 翻译，如有不准确之处，欢迎反馈'),
           showMachineNote: Boolean(pageLocale) && isMachineTranslatedLocale(pageLocale),
           translationHelp: buildTranslationHelpModel({
             formatTemplate,

@@ -4168,5 +4168,20 @@
   },
   "toast_redo_hint": {
     "message": "{shortcut} zum Wiederholen"
+  },
+  "settings_reset_title": {
+    "message": "Einstellungen zurücksetzen"
+  },
+  "settings_reset_desc": {
+    "message": "Setzt alle Einstellungen auf die Standardwerte zurück. Von Ihnen Hinzugefügtes bleibt erhalten, etwa Verknüpfungen, Websitesuchen, Hintergrundbilder und „Später lesen“."
+  },
+  "settings_reset_action": {
+    "message": "Zurücksetzen"
+  },
+  "settings_reset_confirm": {
+    "message": "Alle Einstellungen zurücksetzen? Das lässt sich nicht rückgängig machen und gilt auch für Geräte, die mit diesem synchronisiert werden. Exportieren Sie Ihre Einstellungen vorher, wenn Sie eine Kopie behalten möchten."
+  },
+  "settings_reset_done": {
+    "message": "Einstellungen zurückgesetzt"
   }
 }

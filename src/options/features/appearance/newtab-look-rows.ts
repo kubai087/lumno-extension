@@ -342,7 +342,7 @@ function getNewtabLookRows(t: GetMessage, values: NewtabLookValues): SettingsRow
         title: { text: glassAdaptiveTitle },
         description: t(
           'settings_newtab_glass_adaptive_desc',
-          '浅色模式下，壁纸较暗时材质改用深色，让文字保持清晰。关闭后，材质始终与新标签页的深浅色一致。'
+          '浅色模式下，壁纸较暗时材质改用深色，让文字保持清晰。关闭后，材质始终与新标签页的深浅色一致'
         ),
         toggle: {
           id: '_x_extension_newtab_glass_adaptive_toggle_2026_unique_',

@@ -4168,5 +4168,20 @@
   },
   "toast_redo_hint": {
     "message": "{shortcut} でやり直す"
+  },
+  "settings_reset_title": {
+    "message": "設定をリセット"
+  },
+  "settings_reset_desc": {
+    "message": "すべての設定を初期値に戻します。ショートカット、サイト内検索、壁紙、あとで読むなど、追加した内容は残ります。"
+  },
+  "settings_reset_action": {
+    "message": "リセット"
+  },
+  "settings_reset_confirm": {
+    "message": "すべての設定をリセットしますか？元に戻すことはできず、このデバイスと同期しているデバイスもリセットされます。控えが必要な場合は、先に設定を書き出してください。"
+  },
+  "settings_reset_done": {
+    "message": "設定をリセットしました"
   }
 }

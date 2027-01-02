@@ -27,12 +27,16 @@ interface SettingSpec<T> {
   area: SettingArea;
   schema: Schema<T>;
   sync?: SettingSync;
+  // Something the person made or collected (a list, a picked color) rather
+  // than an option; resetting settings keeps it.
+  content?: boolean;
 }
 
 interface Setting<T> {
   readonly key: string;
   readonly area: SettingArea;
   readonly sync: SettingSync;
+  readonly content: boolean;
   // What the setting reads as when nothing is stored.
   readonly default: T;
   parse(value: unknown): T;
@@ -51,6 +55,7 @@ function defineSetting<T>(spec: SettingSpec<T>): Setting<T> {
     key: spec.key,
     area: spec.area,
     sync,
+    content: spec.content === true,
     default: schema.parse(undefined),
     parse: (value: unknown) => schema.parse(value)
   });
@@ -90,6 +95,7 @@ function defineSettingFamily<T>(spec: SettingFamilySpec<T>): SettingFamily<T> {
       key,
       area: spec.area,
       sync: 'none',
+      content: false,
       default: schema.parse(undefined),
       parse
     });

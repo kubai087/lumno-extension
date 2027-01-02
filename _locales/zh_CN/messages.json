@@ -237,10 +237,10 @@
     "message": "帮助中心"
   },
   "settings_help_center_desc": {
-    "message": "每个功能的用法和常见问题都在这里。"
+    "message": "每个功能的用法和常见问题都在这里"
   },
   "settings_help_center_desc_with_ask": {
-    "message": "每个功能的用法和常见问题都在这里，也可以{ask}。"
+    "message": "每个功能的用法和常见问题都在这里，也可以{ask}"
   },
   "settings_help_center_action": {
     "message": "访问帮助中心"
@@ -291,7 +291,7 @@
     "message": "选择界面显示语言"
   },
   "settings_language_machine_note": {
-    "message": "此语言由 AI 翻译，如有不准确之处，欢迎反馈。"
+    "message": "此语言由 AI 翻译，如有不准确之处，欢迎反馈"
   },
   "settings_translation_help_action": {
     "message": "改进翻译"
@@ -300,7 +300,7 @@
     "message": "帮助改进{language}翻译"
   },
   "settings_translation_help_desc": {
-    "message": "看到不准确或不自然的译文？告诉我们是哪一句，或者下载全部文案，直接在表格里改。"
+    "message": "看到不准确或不自然的译文？告诉我们是哪一句，或者下载全部文案，直接在表格里改"
   },
   "settings_translation_help_report_action": {
     "message": "报告问题"
@@ -309,7 +309,7 @@
     "message": "下载翻译表格"
   },
   "settings_translation_help_download_hint": {
-    "message": "用 Excel 或 Google 表格打开，在「建议译文」一列写下修改，再把文件拖进「报告问题」页面提交。"
+    "message": "用 Excel 或 Google 表格打开，在「建议译文」一列写下修改，再把文件拖进「报告问题」页面提交"
   },
   "settings_translation_help_sheet_suggestion": {
     "message": "建议译文"
@@ -1491,7 +1491,7 @@
     "message": "搜索与最近访问黑名单"
   },
   "blacklist_section_desc": {
-    "message": "添加需要从搜索结果和新标签页中隐藏的网址。"
+    "message": "添加需要从搜索结果和新标签页中隐藏的网址"
   },
   "blacklist_group_custom": {
     "message": "全局禁用"
@@ -3048,10 +3048,10 @@
     "message": "应用密码只保存在这台设备上。服务器地址、目录和用户名会通过浏览器同步到你的其他设备。"
   },
   "webdav_password_hint": {
-    "message": "服务器地址、目录和用户名会通过浏览器同步到你的其他设备，应用密码不会。请记好密码，在新设备上需要重新填写。"
+    "message": "服务器地址、目录和用户名会通过浏览器同步到你的其他设备，应用密码不会。请记好密码，在新设备上需要重新填写"
   },
   "webdav_password_hint_synced": {
-    "message": "服务器地址、目录和用户名已从你的其他设备同步过来。应用密码不会同步，请在这里重新填写。"
+    "message": "服务器地址、目录和用户名已从你的其他设备同步过来。应用密码不会同步，请在这里重新填写"
   },
   "webdav_suggestion_label": {
     "message": "来自其他设备"
@@ -3081,10 +3081,10 @@
     "message": "最近同步"
   },
   "webdav_choice_hint": {
-    "message": "服务器上已经有 Lumno 的配置。可以选一边为准，或合并两边的壁纸、其他设置以服务器为准；本机数据会先自动备份。"
+    "message": "服务器上已经有 Lumno 的配置。可以选一边为准，或合并两边的壁纸、其他设置以服务器为准；本机数据会先自动备份"
   },
   "webdav_conflict_hint": {
-    "message": "本机和服务器改了同一处内容。选一个版本保留，其他不冲突的改动会自动合并。"
+    "message": "本机和服务器改了同一处内容。选一个版本保留，其他不冲突的改动会自动合并"
   },
   "webdav_error_endpoint": {
     "message": "请输入有效的 HTTPS WebDAV 地址。"
@@ -3270,7 +3270,7 @@
     "message": "上次配置替换未完成，已暂停上传。可恢复替换前的本机配置，或重新连接并使用远端配置。"
   },
   "webdav_missing_hint": {
-    "message": "服务器上的配置不见了。可以把本机配置重新上传，或先检查服务器地址。"
+    "message": "服务器上的配置不见了。可以把本机配置重新上传，或先检查服务器地址"
   },
   "webdav_error_locked": {
     "message": "另一台设备正在写入，请稍后重试。若长期无法恢复，请按 WebDAV 接入说明处理残留锁。"
@@ -3288,7 +3288,7 @@
     "message": "功能测试中：通过 WebDAV 网盘或 NAS 同步设置、自定义图标和壁纸。相比浏览器内置同步，支持跨浏览器，也能同步图标和壁纸。"
   },
   "webdav_setup_hint": {
-    "message": "通过坚果云或其他 WebDAV 服务同步配置、自定义图标和壁纸，与浏览器自带的同步同时运行。"
+    "message": "通过坚果云或其他 WebDAV 服务同步配置、自定义图标和壁纸，与浏览器自带的同步同时运行"
   },
   "webdav_edit_config": {
     "message": "编辑连接配置"
@@ -3774,25 +3774,25 @@
     "message": "最多可创建 {count} 个分组。"
   },
   "options_shortcut_sync_all": {
-    "message": "快捷方式：{count} 个都随浏览器同步。"
+    "message": "快捷方式：{count} 个都随浏览器同步"
   },
   "options_shortcut_sync_split_webdav": {
-    "message": "快捷方式：{synced} 个随浏览器同步，其余 {local} 个通过 WebDAV 同步。"
+    "message": "快捷方式：{synced} 个随浏览器同步，其余 {local} 个通过 WebDAV 同步"
   },
   "options_shortcut_sync_split_local": {
-    "message": "快捷方式：{synced} 个随浏览器同步，{local} 个超出浏览器同步空间，只保存在本机。开启 WebDAV 后可以同步到其他设备。"
+    "message": "快捷方式：{synced} 个随浏览器同步，{local} 个超出浏览器同步空间，只保存在本机。开启 WebDAV 后可以同步到其他设备"
   },
   "options_shortcut_sync_failed_local": {
-    "message": "快捷方式没能写入浏览器同步，目前 {count} 个都只保存在本机。"
+    "message": "快捷方式没能写入浏览器同步，目前 {count} 个都只保存在本机"
   },
   "options_shortcut_sync_failed_webdav": {
-    "message": "快捷方式没能写入浏览器同步，目前 {count} 个都通过 WebDAV 同步。"
+    "message": "快捷方式没能写入浏览器同步，目前 {count} 个都通过 WebDAV 同步"
   },
   "options_shortcut_sync_none_local": {
-    "message": "快捷方式：浏览器同步空间已满，{count} 个都只保存在本机。开启 WebDAV 后可以同步到其他设备。"
+    "message": "快捷方式：浏览器同步空间已满，{count} 个都只保存在本机。开启 WebDAV 后可以同步到其他设备"
   },
   "options_shortcut_sync_none_webdav": {
-    "message": "快捷方式：浏览器同步空间已满，{count} 个都通过 WebDAV 同步。"
+    "message": "快捷方式：浏览器同步空间已满，{count} 个都通过 WebDAV 同步"
   },
   "newtab_shortcuts_add_site": {
     "message": "添加网站"
@@ -3825,7 +3825,7 @@
     "message": "随壁纸调整材质深浅"
   },
   "settings_newtab_glass_adaptive_desc": {
-    "message": "浅色模式下，壁纸较暗时材质改用深色，让文字保持清晰。关闭后，材质始终与新标签页的深浅色一致。"
+    "message": "浅色模式下，壁纸较暗时材质改用深色，让文字保持清晰。关闭后，材质始终与新标签页的深浅色一致"
   },
   "settings_newtab_liquid_glass_tint_title": {
     "message": "着色不透明度"
@@ -4168,5 +4168,20 @@
   },
   "toast_redo_hint": {
     "message": "按 {shortcut} 重做"
+  },
+  "settings_reset_title": {
+    "message": "重置设置"
+  },
+  "settings_reset_desc": {
+    "message": "把所有设置恢复为默认值。你添加的内容会保留，例如快捷方式、站内搜索、壁纸和稍后再读"
+  },
+  "settings_reset_action": {
+    "message": "重置"
+  },
+  "settings_reset_confirm": {
+    "message": "确认重置所有设置？重置后无法撤销，与这台设备同步的其他设备也会一起重置。如需备份，请先导出配置。"
+  },
+  "settings_reset_done": {
+    "message": "设置已重置"
   }
 }

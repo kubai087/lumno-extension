@@ -237,10 +237,10 @@
     "message": "說明中心"
   },
   "settings_help_center_desc": {
-    "message": "每個功能的用法和常見問題都在這裡。"
+    "message": "每個功能的用法和常見問題都在這裡"
   },
   "settings_help_center_desc_with_ask": {
-    "message": "每個功能的用法和常見問題都在這裡，也可以{ask}。"
+    "message": "每個功能的用法和常見問題都在這裡，也可以{ask}"
   },
   "settings_help_center_action": {
     "message": "前往說明中心"
@@ -291,7 +291,7 @@
     "message": "選擇介面顯示語言"
   },
   "settings_language_machine_note": {
-    "message": "此語言由 AI 翻譯，如有不準確之處，歡迎回饋。"
+    "message": "此語言由 AI 翻譯，如有不準確之處，歡迎回饋"
   },
   "settings_translation_help_action": {
     "message": "改進翻譯"
@@ -300,7 +300,7 @@
     "message": "協助改進{language}翻譯"
   },
   "settings_translation_help_desc": {
-    "message": "看到不準確或不自然的譯文？告訴我們是哪一句，或下載全部文案，直接在表格裡修改。"
+    "message": "看到不準確或不自然的譯文？告訴我們是哪一句，或下載全部文案，直接在表格裡修改"
   },
   "settings_translation_help_report_action": {
     "message": "回報問題"
@@ -309,7 +309,7 @@
     "message": "下載翻譯表格"
   },
   "settings_translation_help_download_hint": {
-    "message": "用 Excel 或 Google 試算表開啟，在「建議譯文」一欄寫下修改，再把檔案拖進「回報問題」頁面送出。"
+    "message": "用 Excel 或 Google 試算表開啟，在「建議譯文」一欄寫下修改，再把檔案拖進「回報問題」頁面送出"
   },
   "settings_translation_help_sheet_suggestion": {
     "message": "建議譯文"
@@ -1482,7 +1482,7 @@
     "message": "搜尋與最近造訪黑名單"
   },
   "blacklist_section_desc": {
-    "message": "加入要從搜尋結果和新分頁中隱藏的網址。"
+    "message": "加入要從搜尋結果和新分頁中隱藏的網址"
   },
   "blacklist_group_custom": {
     "message": "全域停用"
@@ -3048,10 +3048,10 @@
     "message": "應用程式密碼只儲存在這台裝置上。伺服器位址、資料夾和使用者名稱會透過瀏覽器同步到你的其他裝置。"
   },
   "webdav_password_hint": {
-    "message": "伺服器位址、資料夾和使用者名稱會透過瀏覽器同步到你的其他裝置，應用程式密碼不會。請記好密碼，在新裝置上需要重新填寫。"
+    "message": "伺服器位址、資料夾和使用者名稱會透過瀏覽器同步到你的其他裝置，應用程式密碼不會。請記好密碼，在新裝置上需要重新填寫"
   },
   "webdav_password_hint_synced": {
-    "message": "伺服器位址、資料夾和使用者名稱已從你的其他裝置同步過來。應用程式密碼不會同步，請在這裡重新填寫。"
+    "message": "伺服器位址、資料夾和使用者名稱已從你的其他裝置同步過來。應用程式密碼不會同步，請在這裡重新填寫"
   },
   "webdav_suggestion_label": {
     "message": "來自其他裝置"
@@ -3081,10 +3081,10 @@
     "message": "上次同步"
   },
   "webdav_choice_hint": {
-    "message": "伺服器上已經有 Lumno 的設定。可以選一邊為準，或合併兩邊的桌布、其他設定以伺服器為準；本機資料會先自動備份。"
+    "message": "伺服器上已經有 Lumno 的設定。可以選一邊為準，或合併兩邊的桌布、其他設定以伺服器為準；本機資料會先自動備份"
   },
   "webdav_conflict_hint": {
-    "message": "本機和伺服器改了同一處內容。選一個版本保留，其他不衝突的變更會自動合併。"
+    "message": "本機和伺服器改了同一處內容。選一個版本保留，其他不衝突的變更會自動合併"
   },
   "webdav_error_endpoint": {
     "message": "請輸入有效的 HTTPS WebDAV 位址。"
@@ -3270,7 +3270,7 @@
     "message": "上次設定替換未完成，已暫停上傳。可還原替換前的本機設定，或重新連線並使用遠端設定。"
   },
   "webdav_missing_hint": {
-    "message": "伺服器上的設定不見了。可以重新上傳本機設定，或先檢查伺服器位址。"
+    "message": "伺服器上的設定不見了。可以重新上傳本機設定，或先檢查伺服器位址"
   },
   "webdav_error_locked": {
     "message": "另一台裝置正在寫入，請稍後重試。若長期無法還原，請依 WebDAV 接入說明處理殘留鎖。"
@@ -3288,7 +3288,7 @@
     "message": "功能測試中：透過 WebDAV 雲端硬碟或 NAS 同步設定、自訂圖示和桌布。相較於瀏覽器內建同步，支援跨瀏覽器，也能同步圖示和桌布。"
   },
   "webdav_setup_hint": {
-    "message": "透過堅果雲或其他 WebDAV 服務同步設定、自訂圖示和桌布，與瀏覽器內建的同步同時執行。"
+    "message": "透過堅果雲或其他 WebDAV 服務同步設定、自訂圖示和桌布，與瀏覽器內建的同步同時執行"
   },
   "webdav_edit_config": {
     "message": "編輯連線設定"
@@ -3774,25 +3774,25 @@
     "message": "最多可建立 {count} 個群組。"
   },
   "options_shortcut_sync_all": {
-    "message": "捷徑：{count} 個都隨瀏覽器同步。"
+    "message": "捷徑：{count} 個都隨瀏覽器同步"
   },
   "options_shortcut_sync_split_webdav": {
-    "message": "捷徑：{synced} 個隨瀏覽器同步，其餘 {local} 個透過 WebDAV 同步。"
+    "message": "捷徑：{synced} 個隨瀏覽器同步，其餘 {local} 個透過 WebDAV 同步"
   },
   "options_shortcut_sync_split_local": {
-    "message": "捷徑：{synced} 個隨瀏覽器同步，{local} 個超出瀏覽器同步空間，只保存在本機。開啟 WebDAV 後可以同步到其他裝置。"
+    "message": "捷徑：{synced} 個隨瀏覽器同步，{local} 個超出瀏覽器同步空間，只保存在本機。開啟 WebDAV 後可以同步到其他裝置"
   },
   "options_shortcut_sync_failed_local": {
-    "message": "捷徑沒能寫入瀏覽器同步，目前 {count} 個都只保存在本機。"
+    "message": "捷徑沒能寫入瀏覽器同步，目前 {count} 個都只保存在本機"
   },
   "options_shortcut_sync_failed_webdav": {
-    "message": "捷徑沒能寫入瀏覽器同步，目前 {count} 個都透過 WebDAV 同步。"
+    "message": "捷徑沒能寫入瀏覽器同步，目前 {count} 個都透過 WebDAV 同步"
   },
   "options_shortcut_sync_none_local": {
-    "message": "捷徑：瀏覽器同步空間已滿，{count} 個都只保存在本機。開啟 WebDAV 後可以同步到其他裝置。"
+    "message": "捷徑：瀏覽器同步空間已滿，{count} 個都只保存在本機。開啟 WebDAV 後可以同步到其他裝置"
   },
   "options_shortcut_sync_none_webdav": {
-    "message": "捷徑：瀏覽器同步空間已滿，{count} 個都透過 WebDAV 同步。"
+    "message": "捷徑：瀏覽器同步空間已滿，{count} 個都透過 WebDAV 同步"
   },
   "newtab_shortcuts_add_site": {
     "message": "新增網站"
@@ -3825,7 +3825,7 @@
     "message": "隨桌布調整材質深淺"
   },
   "settings_newtab_glass_adaptive_desc": {
-    "message": "淺色模式下，桌布較暗時材質改用深色，讓文字保持清晰。關閉後，材質始終與新分頁的深淺色一致。"
+    "message": "淺色模式下，桌布較暗時材質改用深色，讓文字保持清晰。關閉後，材質始終與新分頁的深淺色一致"
   },
   "settings_newtab_liquid_glass_tint_title": {
     "message": "著色不透明度"
@@ -4168,5 +4168,20 @@
   },
   "toast_redo_hint": {
     "message": "按 {shortcut} 重做"
+  },
+  "settings_reset_title": {
+    "message": "重設設定"
+  },
+  "settings_reset_desc": {
+    "message": "將所有設定還原為預設值。你新增的內容會保留，例如捷徑、站內搜尋、桌布和稍後再讀"
+  },
+  "settings_reset_action": {
+    "message": "重設"
+  },
+  "settings_reset_confirm": {
+    "message": "確認重設所有設定？重設後無法復原，與這台裝置同步的其他裝置也會一併重設。如需備份，請先匯出設定。"
+  },
+  "settings_reset_done": {
+    "message": "設定已重設"
   }
 }

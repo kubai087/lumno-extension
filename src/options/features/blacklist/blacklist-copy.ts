@@ -191,7 +191,7 @@ function getBlacklistTabModel(t: GetMessage, values: BlacklistValues): Blacklist
         t,
         values.search,
         true,
-        t('blacklist_section_desc', '添加需要从搜索结果和新标签页中隐藏的网址。'),
+        t('blacklist_section_desc', '添加需要从搜索结果和新标签页中隐藏的网址'),
         getFormModel(t, t('blacklist_add', '添加')),
         getClearModel(
           t,

@@ -4168,5 +4168,20 @@
   },
   "toast_redo_hint": {
     "message": "{shortcut} pour rétablir"
+  },
+  "settings_reset_title": {
+    "message": "Réinitialiser les paramètres"
+  },
+  "settings_reset_desc": {
+    "message": "Rétablit la valeur par défaut de tous les paramètres. Ce que vous avez ajouté est conservé : raccourcis, recherches sur site, fonds d’écran, pages à lire plus tard, etc."
+  },
+  "settings_reset_action": {
+    "message": "Réinitialiser"
+  },
+  "settings_reset_confirm": {
+    "message": "Réinitialiser tous les paramètres ? Cette action est irréversible et s’applique aussi aux appareils synchronisés avec celui-ci. Pour garder une copie, exportez d’abord vos paramètres."
+  },
+  "settings_reset_done": {
+    "message": "Paramètres réinitialisés"
   }
 }

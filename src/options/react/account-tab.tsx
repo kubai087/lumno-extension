@@ -1,6 +1,7 @@
 import { useRef } from 'react';
 import { InfoButton } from './info-button';
-import { SettingDivider } from './setting-rows';
+import { InlinePopconfirm, type InlinePopconfirmCopy } from './inline-popconfirm';
+import { SettingDivider, SettingTitle } from './setting-rows';
 import { WebDavList, type WebDavListModel, type WebDavListOptions } from './webdav-list';
 import { RemixIcon } from '../../shared/react/remix-icon';
 import { SettingsExportButton, type SettingsExportCopy, type SettingsExportIncludes } from './settings-export-button';
@@ -41,14 +42,24 @@ export interface WebDavCardModel {
   list: WebDavListModel;
 }
 
+// The row that puts every setting back to its default, after asking.
+export interface SettingsResetRowModel {
+  title: string;
+  description: string;
+  actionLabel: string;
+  confirmCopy: InlinePopconfirmCopy;
+}
+
 export interface AccountTabModel {
   browserSync: BrowserSyncCardModel;
   webdav: WebDavCardModel;
+  reset: SettingsResetRowModel;
 }
 
 export interface AccountTabHandlers {
   browserSync: BrowserSyncCardHandlers;
   webdav: WebDavListOptions;
+  onReset(): Promise<void>;
 }
 
 const SYNC_BUTTON_CLASS = [
@@ -183,12 +194,35 @@ function WebDavCard({ model, options }: { model: WebDavCardModel; options: WebDa
   );
 }
 
+function SettingsResetRow({ model, onReset }: { model: SettingsResetRowModel; onReset(): Promise<void> }) {
+  return (
+    <div className="_x_extension_setting_row_2024_unique_">
+      <div>
+        <SettingTitle title={model.title} />
+        <p className="_x_extension_setting_desc_2024_unique_">{model.description}</p>
+      </div>
+      <InlinePopconfirm
+        bubbleClassName="_x_extension_settings_reset_confirm_2026_unique_"
+        copy={model.confirmCopy}
+        onConfirm={onReset}
+        triggerAriaLabel={model.title}
+        triggerClassName={SYNC_BUTTON_CLASS}
+        triggerIconName="ri-reset-left-line"
+        triggerId="_x_extension_settings_reset_2026_unique_"
+        triggerLabel={model.actionLabel}
+      />
+    </div>
+  );
+}
+
 export function AccountTab({ model, handlers }: { model: AccountTabModel; handlers: AccountTabHandlers }) {
   return (
     <>
       <BrowserSyncCard handlers={handlers.browserSync} model={model.browserSync} />
       <SettingDivider />
       <WebDavCard model={model.webdav} options={handlers.webdav} />
+      <SettingDivider />
+      <SettingsResetRow model={model.reset} onReset={handlers.onReset} />
     </>
   );
 }

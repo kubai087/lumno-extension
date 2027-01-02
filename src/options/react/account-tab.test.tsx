@@ -35,6 +35,12 @@ const model: AccountTabModel = {
     showSetupHint: true,
     notice: '',
     list: { connections: [], copy: { webdav_add: '添加 WebDAV' }, ready: true, outdated: false }
+  },
+  reset: {
+    title: '重置设置',
+    description: '把所有设置恢复为默认值。',
+    actionLabel: '重置',
+    confirmCopy: { message: '确认重置所有设置？', messageKey: 'settings_reset_confirm', confirmLabel: '重置', cancelLabel: '取消' }
   }
 };
 
@@ -43,7 +49,8 @@ function setUp() {
   document.body.appendChild(host);
   const handlers = {
     browserSync: { onSyncNow: vi.fn(), onExport: vi.fn().mockResolvedValue(undefined), onImport: vi.fn() },
-    webdav: { onAction: vi.fn().mockResolvedValue({}) }
+    webdav: { onAction: vi.fn().mockResolvedValue({}) },
+    onReset: vi.fn().mockResolvedValue(undefined)
   };
   const root = createRoot(host);
   roots.push(root);
@@ -77,6 +84,19 @@ describe('Options Account tab', () => {
     expect(getElement(host, '#lumno-webdav-version').hidden).toBe(true);
     expect(getElement(host, '#lumno-webdav-beta-info ._x_extension_info_button_2026_unique_').dataset.tooltip).toBe('功能测试中');
     expect(getElement(host, '#lumno-webdav-list').textContent).toContain('添加 WebDAV');
+  });
+
+  it('resets the settings only after asking', async () => {
+    const { host, handlers } = setUp();
+    const trigger = getTag(host, '#_x_extension_settings_reset_2026_unique_', 'button');
+    expect(trigger.textContent).toBe('重置');
+    act(() => trigger.click());
+    const bubble = getElement(host, '#_x_extension_settings_reset_2026_unique__popconfirm');
+    expect(bubble.textContent).toContain('确认重置所有设置？');
+    expect(handlers.onReset).not.toHaveBeenCalled();
+    await act(async () => getTag(bubble, '._x_extension_shortcut_save_2024_unique_', 'button').click());
+    expect(handlers.onReset).toHaveBeenCalledTimes(1);
+    expect(bubble.dataset.open).toBe('false');
   });
 
   it('labels the three sync buttons and runs their actions', () => {

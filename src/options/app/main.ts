@@ -7,6 +7,7 @@ import * as SETTINGS from '../../domain/settings';
 import * as LumnoShortcutDisplay from '../../domain/shortcut-display';
 import * as LumnoBrowserProfile from '../../platform/browser-profile';
 import * as ProviderStorage from '../../platform/provider-storage';
+import { resetSettings } from '../../platform/settings-reset';
 import { getContextSettingsStore, readStoredSetting } from '../../platform/settings-store';
 import type { SettingsStore } from '../../platform/settings-store';
 import { createToastController } from '../../shared/react/toast';
@@ -85,6 +86,7 @@ function createAccount(
     webdav: { chromeApi: chrome, getMessage: locale.t },
     settingsStore,
     locale,
+    resetSettings: () => resetSettings({ chromeApi: chrome, provider: providerStorage.runtime }),
     showTooltipFor: feedback.showTooltipFor
   });
 }

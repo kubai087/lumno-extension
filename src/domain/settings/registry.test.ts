@@ -1,7 +1,7 @@
 import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { ALL_SETTINGS, BROWSER_SYNC_KEYS, WEBDAV_ONLY_KEYS, getSetting } from './registry';
+import { ALL_SETTINGS, BROWSER_SYNC_KEYS, RESETTABLE_SETTINGS, WEBDAV_ONLY_KEYS, getSetting } from './registry';
 import { REMOVED_KEYS } from './removed';
 
 // The keys browser sync carried in the last release. Older devices read and
@@ -157,6 +157,41 @@ describe('settings registry', () => {
           .map((setting) => `${path}: ${setting.key}`);
       });
     expect(outside).toEqual([]);
+  });
+
+  // The registry cannot see what an opaque value holds, so each one that
+  // travels is either declared as content or listed here as an option.
+  it('resets an opaque value only when it is known to be an option', () => {
+    const opaqueOptions = RESETTABLE_SETTINGS
+      .filter((setting) => setting.sync !== 'none' && setting.default === undefined)
+      .map((setting) => setting.key);
+    expect(opaqueOptions).toEqual([
+      '_x_extension_newtab_curated_mix_excluded_2026_unique_',
+      '_x_extension_newtab_daily_wallpaper_picks_2026_unique_',
+      '_x_extension_newtab_dynamic_wallpaper_time_2026_unique_',
+      '_x_extension_newtab_favicon_2026_unique_',
+      '_x_extension_newtab_local_wallpaper_2026_unique_',
+      '_x_extension_newtab_online_wallpaper_2026_unique_',
+      '_x_extension_newtab_wallpaper_2026_unique_',
+      '_x_extension_newtab_wallpaper_effect_2026_unique_',
+      '_x_extension_newtab_wallpaper_overlay_2026_unique_',
+      '_x_extension_bookmark_topbar_layout_2026_unique_',
+      '_x_extension_bookmark_topbar_surface_color_dark_2026_unique_',
+      '_x_extension_bookmark_topbar_surface_color_light_2026_unique_',
+      '_x_extension_bookmark_topbar_surface_mode_2026_unique_',
+      '_x_extension_default_search_engine_2024_unique_',
+      '_x_extension_fallback_hotkey_2024_unique_'
+    ]);
+  });
+
+  it('keeps content and this device\'s own records out of a reset', () => {
+    const keys = RESETTABLE_SETTINGS.map((setting) => setting.key);
+    expect(new Set(keys).size).toBe(keys.length);
+    ALL_SETTINGS.filter((setting) => setting.content || ['cache', 'session', 'browserSync'].includes(setting.area))
+      .forEach((setting) => expect(keys).not.toContain(setting.key));
+    ['_x_extension_newtab_shortcuts_v2_2026_unique_', '_x_extension_site_search_custom_2024_unique_', '_x_extension_read_later_pages_2026_unique_',
+      '_x_extension_local_primary_2026_unique_', '_x_extension_settings_schema_version_2026_unique_']
+      .forEach((key) => expect(keys).not.toContain(key));
   });
 
   it('reads nothing stored as the default', () => {

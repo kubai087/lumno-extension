@@ -105,8 +105,8 @@ function buildTranslationHelpModel(input: TranslationHelpModelInput): Translatio
     actionLabel: getMessage('settings_translation_help_action', '改进翻译'),
     actionLabelKey: 'settings_translation_help_action',
     closeLabel: getMessage('newtab_feedback_wechat_close_tooltip', '关闭'),
-    description: getMessage('settings_translation_help_desc', '看到不准确或不自然的译文？告诉我们是哪一句，或者下载全部文案，直接在表格里改。'),
-    downloadHint: getMessage('settings_translation_help_download_hint', '用 Excel 或 Google 表格打开，在「建议译文」一列写下修改，再把文件拖进「报告问题」页面提交。'),
+    description: getMessage('settings_translation_help_desc', '看到不准确或不自然的译文？告诉我们是哪一句，或者下载全部文案，直接在表格里改'),
+    downloadHint: getMessage('settings_translation_help_download_hint', '用 Excel 或 Google 表格打开，在「建议译文」一列写下修改，再把文件拖进「报告问题」页面提交'),
     downloadLabel: getMessage('settings_translation_help_download_action', '下载翻译表格'),
     onDownload: input.onDownload,
     reportHref: buildTranslationIssueUrl({

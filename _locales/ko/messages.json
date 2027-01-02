@@ -4168,5 +4168,20 @@
   },
   "toast_redo_hint": {
     "message": "{shortcut} 키로 다시 실행"
+  },
+  "settings_reset_title": {
+    "message": "설정 재설정"
+  },
+  "settings_reset_desc": {
+    "message": "모든 설정을 기본값으로 되돌립니다. 바로가기, 사이트 검색, 배경화면, 나중에 읽기 등 직접 추가한 내용은 유지됩니다."
+  },
+  "settings_reset_action": {
+    "message": "재설정"
+  },
+  "settings_reset_confirm": {
+    "message": "모든 설정을 재설정하시겠습니까? 되돌릴 수 없으며, 이 기기와 동기화되는 다른 기기도 함께 재설정됩니다. 사본이 필요하면 먼저 설정을 내보내세요."
+  },
+  "settings_reset_done": {
+    "message": "설정이 재설정됨"
   }
 }

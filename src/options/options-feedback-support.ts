@@ -57,7 +57,7 @@ function buildFeedbackSupportModel(input: FeedbackSupportModelInput): FeedbackSu
     help: {
       ask: input.helpCenterSearchEnabled !== true ? null : {
         ...getAskKeyCopy(getMessage, input.spaceEntersSiteSearch),
-        descriptionTemplate: getMessage('settings_help_center_desc_with_ask', '每个功能的用法和常见问题都在这里，也可以{ask}。'),
+        descriptionTemplate: getMessage('settings_help_center_desc_with_ask', '每个功能的用法和常见问题都在这里，也可以{ask}'),
         iconUrl: input.helpIconUrl || '',
         label: getMessage('settings_help_center_ask_action', '在搜索框里直接提问'),
         labelKey: 'settings_help_center_ask_action',
@@ -75,7 +75,7 @@ function buildFeedbackSupportModel(input: FeedbackSupportModelInput): FeedbackSu
           }
         ]
       },
-      description: getMessage('settings_help_center_desc', '每个功能的用法和常见问题都在这里。'),
+      description: getMessage('settings_help_center_desc', '每个功能的用法和常见问题都在这里'),
       descriptionKey: 'settings_help_center_desc',
       href: communityLinks.getHelpUrl(webLocale),
       label: getMessage('settings_help_center_action', '访问帮助中心'),
